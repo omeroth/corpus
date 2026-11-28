@@ -646,7 +646,7 @@ function mount(html,cls=''){
 }
 function header(label){
   const n=D.steps.length;
-  return `<div class="top"><div class="bar"><button class="x" data-x aria-label="סגירה">✕</button><div class="prog"><i style="width:${Math.round(step/n*100)}%"></i></div><div class="xpill" data-xp dir="ltr">⭐ ${G.xp}</div></div><div class="sub"><span>${label||('שלב '+(step+1)+' מתוך '+n)}</span><span>${D.who}</span></div></div>`;
+  return `<div class="top"><div class="bar"><button class="x" data-x aria-label="סגירה">✕</button><div class="prog"><i style="width:${Math.round(step/n*100)}%"></i></div><div class="xpill" data-xp dir="ltr">⭐ ${G.xp}</div></div><div class="sub"><span>${label||('שלב '+(step+1)+' מתוך '+n)}</span><span>${D.who}${D.steps.some?(DAYS[cur].steps.some(x=>x.lvl)?' · '+LV[LVL][0]+' '+LV[LVL][1]:''):''}</span></div></div>`;
 }
 function screen(label,body,cls){
   const el=mount(header(label)+`<div class="main">${body}</div><div class="foot"></div>`,cls);
@@ -986,7 +986,12 @@ function embers(){let h='';for(let i=0;i<7;i++)h+=`<i class="ember" style="left:
 
 /* ---------------- flow ---------------- */
 let cur=0;
-let LVL=2;function startDay(i){cur=i;D={...DAYS[i],steps:DAYS[i].steps.filter(x=>!x.lvl||x.lvl<=LVL)};step=0;dayScore=0;dayQ=0;dayXP=0;render()}
+let LVL=2;const LV=[null,['🌱','מתחילים','מסלול הליבה. הסברים קצרים, ואפשר לפתוח הסבר מלא בלחיצה.'],['🌿','אמצע','כל הדיאלוג, וההסבר המלא נפתח אחרי כל שאלה.'],['🌳','מתקדמים','הכל פתוח, ועוד שלב לעומק בסוף הדיאלוג.']];
+function startDay(i){cur=i;if(DAYS[i].steps.some(x=>x.lvl)){chooseLevel(i);return}go(i)}
+function go(i){cur=i;D={...DAYS[i],steps:DAYS[i].steps.filter(x=>!x.lvl||x.lvl<=LVL)};step=0;dayScore=0;dayQ=0;dayXP=0;render()}
+function chooseLevel(i){const d=DAYS[i];const el=mount(`<div class="main" style="padding-top:calc(30px + env(safe-area-inset-top))"><div class="th"><img class="ch" src="${IMG[d.home]}" alt=""><div class="bub">באיזה עומק נעבור על הדיאלוג היום?</div></div><h2>${d.t}</h2>${[1,2,3].map(n=>`<button class="opt lvopt ${n===LVL?'sel':''}" data-lv2="${n}"><span class="e">${LV[n][0]}</span><span><b>${LV[n][1]}</b><br><small style="font-weight:600;color:var(--body)">${LV[n][2]}</small></span></button>`).join('')}</div><div class="foot"><button class="btn">יאללה, מתחילים</button><button class="ghost" data-back>חזרה לפרק</button></div>`);
+$$('[data-lv2]',el).forEach(b=>b.onclick=()=>{LVL=+b.dataset.lv2;$$('[data-lv2]',el).forEach(x=>x.classList.toggle('sel',x===b))});
+$('.btn',el).onclick=()=>go(i);$('[data-back]',el).onclick=home}
 function render(){const s=D.steps[step];R[s.k](s)}
 function nextStep(){step++;if(step<D.steps.length)render();else home()}
 function home(){
