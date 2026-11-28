@@ -414,6 +414,7 @@ html[dir=rtl] .tht{direction:rtl}
 .mbin{border:3px dashed var(--p);border-radius:16px;background:var(--pl);color:var(--pd);font-weight:900;font-size:14px;min-height:58px;cursor:pointer}.mbin.hit{animation:pick .35s}
 .whyb{border:0;background:rgba(255,255,255,.75);border-radius:999px;padding:7px 14px;font:800 14px Rubik,sans-serif;color:var(--ink);cursor:pointer;margin:-4px 0 10px}.whyx{display:none;font-size:14.5px;line-height:1.55;background:rgba(255,255,255,.7);border-radius:14px;padding:10px 12px;margin-bottom:12px;max-height:34vh;overflow:auto;color:var(--ink)}.whyx.on{display:block;animation:fin .3s both}
 .lvl{display:flex;gap:6px;margin-top:14px;background:#F4EDE6;border-radius:16px;padding:5px}.lvl button{flex:1;border:0;background:transparent;border-radius:12px;padding:9px 4px;font:800 14px Rubik,sans-serif;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}.lvl button span{font-size:18px}.lvl button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}.lvlnote{font-size:13px;font-weight:700;color:var(--mut);margin-top:8px;text-align:center}
+.deepb{display:block;width:100%;margin-top:10px;border:2px dashed #E8C9AC;background:#FFF8F1;border-radius:14px;padding:11px;font:700 15px Rubik,sans-serif;color:#8A4A12;cursor:pointer}.deepb b{font-weight:900}
 </style>
 </head>
 <body>
@@ -462,7 +463,7 @@ const DAYS=[
    {s:'wundt',t:'שאפשר למדוד תופעות נפשיות, לחקור אותן באופן שיטתי, לבדוק היפותזות.'},
    {s:'wundt',t:'וב1879 הקמתי את המעבדה הפסיכולוגית הראשונה בעולם. זו הייתה הולדת הפסיכולוגיה המודרנית. 🧪'}]},
  {k:'react',label:'הניסוי',img:'wundt-curious',say:'תהיו התלמיד שלי. הקישו על המנורה ברגע שהיא נדלקת. 3 ניסיונות.',after:ms=>`גירוי, תגובה, מדידה: ${ms} אלפיות שנייה. הרגע מדדתם תהליך נפשי, בדיוק כמו במעבדה בלייפציג.`},
- {k:'source',lvl:2,img:'wundt-curious',say:'זה מה שכתבתי, חמש שנים לפני שפתחתי את המעבדה.',src:'מתוך Principles of Physiological Psychology, וילהלם וונדט, 1874',quote:'הפסיכולוגיה היא תחום של מדע אמפירי, ולא של ספקולציה מטאפיזית. המטרה שלה היא לבחון בכלים ניסויים את התודעה, ולא להניח את טבעה מראש. מכאן הצורך במעבדה, במכשור, בשיטות מדידה.'},
+ {k:'source',deep:'מה וונדט כתב בעצמו',label:'להעמיק',img:'wundt-curious',say:'זה מה שכתבתי, חמש שנים לפני שפתחתי את המעבדה.',src:'מתוך Principles of Physiological Psychology, וילהלם וונדט, 1874',quote:'הפסיכולוגיה היא תחום של מדע אמפירי, ולא של ספקולציה מטאפיזית. המטרה שלה היא לבחון בכלים ניסויים את התודעה, ולא להניח את טבעה מראש. מכאן הצורך במעבדה, במכשור, בשיטות מדידה.'},
  {k:'quiz',label:'מה תגידו?',person:'friend-talk',scen:'חבר אומר: "פסיכולוגיה לא יכולה להיות מדע, הנפש לא ניתנת למדידה."',q:'לפי וונדט, מה הבעיה בטענה הזו?',opts:['הוא צודק, אי אפשר למדוד את הנפש','אפשר לחקור את הנפש בתצפית, ניסוי ומדידה','הנפש קיימת רק בדמיון'],c:1,good:['נכון!','זו התובנה המרכזית של וונדט: את הנפש לומדים כמו כל תופעה אחרת.'],bad:'לפי וונדט, את הנפש לומדים כמו כל תופעה אחרת: תצפית, מדידה, ניסוי.',why:'עד וונדט, הנפש הייתה נושא לפילוסופיה ולתאולוגיה, לא למדע. וונדט הציע משהו רדיקלי: שאפשר לחקור את הנפש במעבדה, בשיטה ניסויית. זה לא אומר שכל היבט בנפש מדיד באותה מידה. אבל זה אומר שהדרך לדעת על הנפש היא אותה הדרך שבה אנחנו לומדים על כל דבר אחר: תצפית, מדידה, ניסוי.'},
  {k:'chat',label:'אינטרוספקציה',tag:'כימיה של התודעה',script:[
    {s:'wundt',t:'אז מה בדיוק מדדתי? את התודעה, מבפנים.'},
@@ -472,7 +473,7 @@ const DAYS=[
    {s:'wundt',t:'קראתי לשיטה <b>אינטרוספקציה</b>: התבוננות עצמית מאומנת.'},
    {s:'wundt',t:'המטרה: לפרק את התודעה ליסודות, כמו שפיזיקאי מפרק חומר לאטומים. קראתי לזה "כימיה של התודעה".'}]},
  {k:'tiles',label:'נסו בעצמכם',img:'wundt-curious',say:'תסתכלו על תפוח אדום 🍎. מה אתם חווים? הקישו על כל אחד.',tiles:[['🔴 תחושה של אדום',1],['⚪ תחושה של עיגול',1],['🍎 "אני רואה תפוח"',0]],yes:'🧪 תודעה גולמית',no:'💭 זו כבר פרשנות',after:'תשובה רגילה: "אני רואה תפוח." אבל וונדט היה אומר: זו כבר פרשנות. התודעה הגולמית היא קודם <b>תחושה של אדום</b>, אחר כך <b>תחושה של עיגול</b>, ורק אחר כך <b>זיהוי שזה תפוח</b>.'},
- {k:'quiz',lvl:2,img:'wundt-curious',say:'בדיקה קטנה.',q:'מה בדיוק וונדט ביקש מתלמידיו לעשות במעבדה?',opts:['לחקור את הלא מודע דרך חלומות','לדווח על מחשבות חופשיות','לפרק את התודעה למרכיבים, תחת גירוי מבוקר'],c:2,good:['נכון!','זו האינטרוספקציה: לדווח רק על מה שחווים ברגע.'],bad:'וונדט ביקש לדווח רק על הרכיב התודעתי הגולמי, תחת גירוי מבוקר.',why:'השיטה נקראה אינטרוספקציה, התבוננות עצמית. תלמידים מאומנים נחשפו לגירוי (צליל, אור), והיו צריכים לדווח לא על מסקנות אלא על הרכיב התודעתי הגולמי: מה הם חווים ברגע. וונדט קרא לזה "כימיה של התודעה": ניסיון לפרק חוויה למרכיבים היסודיים שלה.'},
+ {k:'quiz',deep:'עוד שאלה לתרגול',label:'להעמיק',img:'wundt-curious',say:'בדיקה קטנה.',q:'מה בדיוק וונדט ביקש מתלמידיו לעשות במעבדה?',opts:['לחקור את הלא מודע דרך חלומות','לדווח על מחשבות חופשיות','לפרק את התודעה למרכיבים, תחת גירוי מבוקר'],c:2,good:['נכון!','זו האינטרוספקציה: לדווח רק על מה שחווים ברגע.'],bad:'וונדט ביקש לדווח רק על הרכיב התודעתי הגולמי, תחת גירוי מבוקר.',why:'השיטה נקראה אינטרוספקציה, התבוננות עצמית. תלמידים מאומנים נחשפו לגירוי (צליל, אור), והיו צריכים לדווח לא על מסקנות אלא על הרכיב התודעתי הגולמי: מה הם חווים ברגע. וונדט קרא לזה "כימיה של התודעה": ניסיון לפרק חוויה למרכיבים היסודיים שלה.'},
  {k:'chat',label:'הסתירה',tag:'השיטה נשכחה. הרעיון ניצח.',script:[
    {s:'wundt',t:'אם התפוח נשמע לכם קצת מוזר, זה לא במקרה. השיטה שלי בסופו של דבר נכשלה.'},
    {reply:['למה היא נכשלה?','מה השתבש?'],then:[[{s:'critic',t:'היו לה שלוש בעיות.'}],[{s:'critic',t:'שלושה דברים.'}]]},
@@ -486,7 +487,7 @@ const DAYS=[
    {s:'critic',t:'אז כל פסיכולוג מודרני, מהפסיכואנליטיקאי במנהטן ועד חוקר המוח בקליפורניה, עומד על הקרקע שהנחת.'},
    {quiz:{q:'האינטרוספקציה כשיטה נכשלה. אבל וונדט עדיין נחשב למייסד הפסיכולוגיה המודרנית. למה?',opts:['כי השיטה שלו עדיין בשימוש','כי הראה שאפשר לחקור את הנפש מדעית','כי טען שהנפש לא קיימת'],c:1,good:['נכון!','השיטה נזנחה, הרעיון ניצח.'],bad:'השיטה של וונדט נזנחה, אבל הרעיון שלו ניצח.',why:'זו הסתירה המעניינת. השיטה הספציפית של וונדט נזנחה, כי התברר שאינטרוספקציה אינה מהימנה. אבל הרעיון שלו ניצח: הוא הראה שהנפש היא נושא לחקירה מדעית. כל פסיכולוג שבא אחריו, פרויד, סקינר, רוג\'רס, הניח כמובן מאליו את מה שוונדט פתח: שהנפש היא תחום למחקר שיטתי, לא רק להגות פילוסופית.'}}]},
  {k:'info',label:'הוויכוח הגדול',img:'wundt-curious',say:'אבל אם הנפש היא אובייקט מדעי, איך חוקרים אותה? כאן מתחיל הוויכוח של כל הפרק:',flags:[['🧪','#C2621A','וונדט','דרך הדיווח של האדם על התודעה שלו.'],['🌊','#E8853A','ג\'יימס','יציע משהו אחר.'],['🛋️','#8A4A12','פרויד','יציע משהו אחר לגמרי.'],['🐀','#5A3A22','סקינר','יטען שאסור בכלל לחקור את התודעה.']],extra:'<div class="lead fade" style="animation-delay:.7s">כל אחד מהם, כולל אלה שיתקפו את וונדט בחריפות, לוקח כמובן מאליו שזה תחום למחקר. ובזה וונדט שינה את העולם.</div>'},
- {k:'chat',lvl:3,label:'לעומק',tag:'שתי פסיכולוגיות',script:[
+ {k:'chat',deep:'הפסיכולוגיה השנייה של וונדט',label:'להעמיק',tag:'שתי פסיכולוגיות',script:[
    {s:'wundt',t:'משהו שפחות יודעים עליי: לא חשבתי שהמעבדה מספיקה.'},
    {s:'wundt',t:'במעבדה אפשר לחקור תהליכים בסיסיים: תחושה, תגובה, קשב.'},
    {reply:['ומה עם השאר?','מה אי אפשר לחקור שם?'],then:[[{s:'wundt',t:'שפה, מיתוסים, מנהגים. אלה תהליכים נפשיים גבוהים, והם נוצרים בתוך קהילה, לא בתוך ראש אחד.'}],[{s:'wundt',t:'שפה, מיתוסים, מנהגים. אלה תהליכים נפשיים גבוהים, והם נוצרים בתוך קהילה, לא בתוך ראש אחד.'}]]},
@@ -644,14 +645,14 @@ function mount(html,cls=''){
   if(old){old.classList.add('leave');setTimeout(()=>old.remove(),320)}
   return el;
 }
-function header(label){
-  const n=D.steps.length;
-  return `<div class="top"><div class="bar"><button class="x" data-x aria-label="סגירה">✕</button><div class="prog"><i style="width:${Math.round(step/n*100)}%"></i></div><div class="xpill" data-xp dir="ltr">⭐ ${G.xp}</div></div><div class="sub"><span>${label||('שלב '+(step+1)+' מתוך '+n)}</span><span>${D.who}${D.steps.some?(DAYS[cur].steps.some(x=>x.lvl)?' · '+LV[LVL][0]+' '+LV[LVL][1]:''):''}</span></div></div>`;
+const VS=()=>D.steps.filter(x=>!x.deep||x._open);const VI=()=>VS().indexOf(D.steps[step]);function header(label){
+  const n=VS().length,si=VI();
+  return `<div class="top"><div class="bar"><button class="x" data-x aria-label="סגירה">✕</button><div class="prog"><i style="width:${Math.round(si/n*100)}%"></i></div><div class="xpill" data-xp dir="ltr">⭐ ${G.xp}</div></div><div class="sub"><span>${label||('שלב '+(si+1)+' מתוך '+n)}</span><span>${D.who}</span></div></div>`;
 }
 function screen(label,body,cls){
   const el=mount(header(label)+`<div class="main">${body}</div><div class="foot"></div>`,cls);
   $('[data-x]',el).onclick=()=>{$('#mimg').src=IMG[D.home];$('#modal').classList.add('on')};
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const i=$('.prog i',el);if(i)i.style.width=Math.round((step+1)/D.steps.length*100)+'%'}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const i=$('.prog i',el);if(i)i.style.width=Math.round((VI()+1)/VS().length*100)+'%'}));
   const main=$('.main',el);
   main.addEventListener('click',()=>{SPEED=.25;clearTimeout(main._sp);main._sp=setTimeout(()=>SPEED=1,1500)});
   return {el,main,foot:$('.foot',el)};
@@ -694,14 +695,17 @@ function grade(btns,c,q,foot,onDone){
     if(ok&&tries>1){const x=$('.xpill',foot);if(x)x.textContent='+5 XP'}
   });
 }
-function prevStep(){if(!D)return;step=Math.max(0,step-1);render()}
+function prevStep(){if(!D)return;let k=step-1;while(k>0&&D.steps[k].deep&&!D.steps[k]._open)k--;step=Math.max(0,k);render()}
+function ensureDeep(){const v=[...document.querySelectorAll('.view:not(.leave)')].pop();if(!D||!v||!v.querySelector('.top'))return;const f=v.querySelector('.foot');const nx=D.steps[step+1];if(!f||!nx||!nx.deep||nx._open||f.querySelector('.deepb'))return;const b=f.querySelector('.btn');if(!b||b.disabled||/בחרו|…/.test(b.textContent))return;
+ const d=document.createElement('button');d.className='deepb';d.innerHTML='🔍 רוצים להעמיק? <b>'+nx.deep+'</b>';d.onclick=e=>{e.stopPropagation();nx._open=true;nextStep()};f.appendChild(d)}
+new MutationObserver(()=>ensureDeep()).observe(document.getElementById('phone'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
 function ensureBack(){$$('.view:not(.leave) .foot').forEach(f=>{const v=f.closest('.view');if(!D||!v.querySelector('.top')||f.querySelector('.back'))return;const b=f.querySelector('.btn');if(!b)return;
   const row=document.createElement('div');row.className='frow';b.before(row);const bk=document.createElement('button');bk.className='back';bk.setAttribute('aria-label','חזרה');bk.textContent='→';bk.onclick=prevStep;if(step===0)bk.style.display='none';row.append(bk,b)})}
 new MutationObserver(()=>ensureBack()).observe(document.getElementById('phone'),{childList:true,subtree:true});
 function feedback(foot,ok,title,text,fn,why){
   foot.className='foot '+(ok?'ok':'no');
   foot.innerHTML=`<div class="fbt"><span><span class="ic">${ok?'✅':'💡'}</span>${title}</span>${ok?'<span class="xpill" dir="ltr">+15 XP</span>':''}</div><div class="fbx">${text}</div>${why?'<button class="whyb">למה? 📖</button><div class="whyx">'+why+'</div>':''}<button class="btn">המשך</button>`;
-  const wb=$('.whyb',foot);if(wb&&LVL>=2){wb.nextElementSibling.classList.add('on');wb.textContent='סגירה ✕'}if(wb)wb.onclick=e=>{e.stopPropagation();wb.nextElementSibling.classList.toggle('on');wb.textContent=wb.nextElementSibling.classList.contains('on')?'סגירה ✕':'למה? 📖'};$('.btn',foot).onclick=fn||nextStep;
+  const wb=$('.whyb',foot);if(wb)wb.onclick=e=>{e.stopPropagation();wb.nextElementSibling.classList.toggle('on');wb.textContent=wb.nextElementSibling.classList.contains('on')?'סגירה ✕':'למה? 📖'};$('.btn',foot).onclick=fn||nextStep;
 }
 function optHTML(list,abc,start=0){return list.map((o,i)=>`<button class="opt" style="animation-delay:${(start+i)*70}ms" data-i="${i}">${abc?`<span class="k">${'אבגד'[i]}</span><span>${o}</span>`:`<span class="e">${o[0]}</span><span>${o[1]}</span>`}</button>`).join('')}
 function quoteHTML(t){return '"'+t.split(' ').map((w,i)=>`<span class="w" style="animation-delay:${i*28}ms">${w}</span>`).join(' ')+'"'}
@@ -986,21 +990,16 @@ function embers(){let h='';for(let i=0;i<7;i++)h+=`<i class="ember" style="left:
 
 /* ---------------- flow ---------------- */
 let cur=0;
-let LVL=2;const LV=[null,['🌱','מתחילים','מסלול הליבה. הסברים קצרים, ואפשר לפתוח הסבר מלא בלחיצה.'],['🌿','אמצע','כל הדיאלוג, וההסבר המלא נפתח אחרי כל שאלה.'],['🌳','מתקדמים','הכל פתוח, ועוד שלב לעומק בסוף הדיאלוג.']];
-function startDay(i){cur=i;if(DAYS[i].steps.some(x=>x.lvl)){chooseLevel(i);return}go(i)}
-function go(i){cur=i;D={...DAYS[i],steps:DAYS[i].steps.filter(x=>!x.lvl||x.lvl<=LVL)};step=0;dayScore=0;dayQ=0;dayXP=0;render()}
-function chooseLevel(i){const d=DAYS[i];const el=mount(`<div class="main" style="padding-top:calc(30px + env(safe-area-inset-top))"><div class="th"><img class="ch" src="${IMG[d.home]}" alt=""><div class="bub">באיזה עומק נעבור על הדיאלוג היום?</div></div><h2>${d.t}</h2>${[1,2,3].map(n=>`<button class="opt lvopt ${n===LVL?'sel':''}" data-lv2="${n}"><span class="e">${LV[n][0]}</span><span><b>${LV[n][1]}</b><br><small style="font-weight:600;color:var(--body)">${LV[n][2]}</small></span></button>`).join('')}</div><div class="foot"><button class="btn">יאללה, מתחילים</button><button class="ghost" data-back>חזרה לפרק</button></div>`);
-$$('[data-lv2]',el).forEach(b=>b.onclick=()=>{LVL=+b.dataset.lv2;$$('[data-lv2]',el).forEach(x=>x.classList.toggle('sel',x===b))});
-$('.btn',el).onclick=()=>go(i);$('[data-back]',el).onclick=home}
+let LVL=1;function startDay(i){cur=i;D={...DAYS[i],steps:DAYS[i].steps.map(x=>({...x}))};step=0;dayScore=0;dayQ=0;dayXP=0;render()}
 function render(){const s=D.steps[step];R[s.k](s)}
-function nextStep(){step++;if(step<D.steps.length)render();else home()}
+function nextStep(){step++;while(step<D.steps.length&&D.steps[step].deep&&!D.steps[step]._open)step++;if(step<D.steps.length)render();else home()}
 function home(){
   D=null;
   const nodes=DAYS.map((d,i)=>{const done=G.done.has(i),curN=!done&&[...Array(i).keys()].every(j=>G.done.has(j));const L=i%2===0;
    const img=`<img src="${IMG[d.home]}" alt="" class="nimg">`,lab=`<div class="nlab" style="text-align:${L?'right':'left'}"><small>יום ${i+1}${i<6?' · '+d.who.split(' ').pop().toUpperCase():''}</small>${d.t}</div>`;
    return `<div class="node ${done?'done':''} ${curN?'cur':''}">${L?img:lab}<div class="nb">${curN?'<span class="start">התחילו</span>':''}<button class="nbtn" data-d="${i}" aria-label="יום ${i+1}">${done?'✓':i===6?'🏆':i+1}</button></div>${L?lab:img}</div>`}).join('');
-  const el=mount(`<div class="hhead"><div class="t"><div class="pillrow"><span class="pill">🔥 ${G.streak}</span><span class="pill">⭐ ${G.xp}</span></div><span class="pill" style="color:var(--p)">🃏 ${Math.min(6,G.done.size)}/6</span></div><div class="sub2" style="margin-top:14px">פסיכולוגיה · פרק 1</div><h1>מה זאת בכלל נפש?</h1><div class="sub2">שישה הוגים, שבעה דיאלוגים · כל הימים פתוחים באב טיפוס</div><div class="lvl" role="radiogroup" aria-label="רמת עומק">${[["🌱","מתחילים",1],["🌿","אמצע",2],["🌳","מתקדמים",3]].map(x=>`<button role="radio" aria-checked="${LVL===x[2]}" class="${LVL===x[2]?"on":""}" data-lv="${x[2]}"><span>${x[0]}</span>${x[1]}</button>`).join("")}</div><div class="lvlnote">${["","מסלול הליבה. הסברים קצרים.","הליבה, וההסבר המלא פתוח אחרי כל שאלה.","הכל פתוח, ועוד שלב לעומק בכל דיאלוג."][LVL]}</div></div><div class="main"><div class="path">${nodes}</div></div>`,'home');
-  $$('[data-d]',el).forEach(b=>b.onclick=()=>startDay(+b.dataset.d));$$('[data-lv]',el).forEach(b=>b.onclick=()=>{LVL=+b.dataset.lv;home()});
+  const el=mount(`<div class="hhead"><div class="t"><div class="pillrow"><span class="pill">🔥 ${G.streak}</span><span class="pill">⭐ ${G.xp}</span></div><span class="pill" style="color:var(--p)">🃏 ${Math.min(6,G.done.size)}/6</span></div><div class="sub2" style="margin-top:14px">פסיכולוגיה · פרק 1</div><h1>מה זאת בכלל נפש?</h1><div class="sub2">שישה הוגים, שבעה דיאלוגים · כל הימים פתוחים באב טיפוס</div></div></div><div class="main"><div class="path">${nodes}</div></div>`,'home');
+  $$('[data-d]',el).forEach(b=>b.onclick=()=>startDay(+b.dataset.d));
   const c=$('.node.cur',el);if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),300);
 }
 $('#stay').onclick=()=>$('#modal').classList.remove('on');
