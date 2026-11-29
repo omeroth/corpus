@@ -1,0 +1,35 @@
+-- user_progress.bulb — jsonb {level, updatedAt} for the single-bulb
+-- idea-currency model introduced 2026-11-29 (replaces the two-bulb
+-- daily_cap mechanic from 2026-11-28).
+--
+-- Shape: { "level": number in [0, 1], "updatedAt": ISO-8601 string }.
+--   level     — bulb fill at the stamped moment, in [0, 1]. 1.0 is a
+--               full bulb; 0 is empty. Clients NEVER store a derived
+--               value without bumping updatedAt — the current level is
+--               always computed as min(1, level + (now - updatedAt) /
+--               24h), so a stored level alone isn't the live value.
+--   updatedAt — the moment the level was last written. The 24h
+--               continuous-refill contract means this is the clock the
+--               client runs the refill math against.
+--
+-- Merge policy on multi-device sync (lives in client code
+-- _mergeBulb in index.html): compute the CURRENT level (level +
+-- elapsed-refill) on both sides, keep whichever is LOWER, stamp
+-- updatedAt = now. A stale full bulb on a second device can never
+-- undo a drain that landed on the first — the lower reading wins.
+--
+-- Column is nullable. Pre-bulb clients never write this field. A
+-- missing column is tolerated by the client's separate-upsert pattern
+-- (syncProgressToSupabase reports and continues).
+--
+-- Not backfilled. Existing users land on a fresh { level: 1,
+-- updatedAt: now } at next client bootstrap (handled client-side).
+--
+-- The parallel daily_cap column from migration
+-- 20261128120000_user_progress_daily_cap.sql is retained in the
+-- schema; clients stop reading + writing it from this release. Not
+-- dropped — preserves rollback optionality and avoids a destructive
+-- schema change for a column that's just dead weight.
+
+ALTER TABLE public.user_progress
+  ADD COLUMN IF NOT EXISTS bulb jsonb;
