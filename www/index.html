@@ -26514,6 +26514,244 @@
     }
   }
 
+  /* ─── Daily idea bulbs (2026-11-29) ─────────────────────────────────
+     Design A · Illustrated + Drain animation, copied verbatim from the
+     approved ~/Downloads/bulb-final.html reference. Three surfaces:
+       - .cb-bulb-pill        home top-bar indicator (two bulbs)
+       - .cb-popover          tap popover with "Go unlimited" CTA
+       - .pwv7-dc-bulbs       daily_limit paywall header (two bulbs, off)
+     All three reuse the same .cb-bulb markup + the shared gradients
+     + clip-path defined once in #cb-bulb-defs (inline SVG per bulb so
+     CSS reaches into the paths — not <use>, to match the reference's
+     fill/stroke swap behaviour). */
+  .cb-bulb { display: inline-block; width: 22px; height: 32px; }
+  .cb-bulb svg { width: 100%; height: 100%; overflow: visible; }
+  .cb-bulb .glow, .cb-bulb .light, .cb-bulb .halo { transform-box: view-box; }
+  .cb-bulb .glow { transform-origin: 50px 44px; }
+  .cb-bulb.on.idle .glow { animation: cb-breathe 4s ease-in-out infinite; }
+  .cb-bulb:nth-child(2).on.idle .glow { animation-delay: -2s; }
+  @keyframes cb-breathe { 0%,100% { opacity: .8; } 50% { opacity: 1; } }
+  .cb-bulb .outline, .cb-bulb .fil, .cb-bulb .basefill {
+    transition: stroke .9s ease, fill .9s ease;
+  }
+  .cb-bulb.off .glow { opacity: 0; }
+  .cb-bulb { --fon:#FFF6C9; --foff:#B7AACF; }
+  .cb-bulb .bg { fill: #EFEAF8; }
+  .cb-bulb .light { fill: url(#cb-light-grad); }
+  .cb-bulb .outline {
+    fill: none; stroke: #2F2150; stroke-width: 5; stroke-linejoin: round;
+  }
+  .cb-bulb.off .outline { stroke: #A99BC9; }
+  .cb-bulb .shine {
+    fill: none; stroke: #fff; stroke-width: 6;
+    stroke-linecap: round; opacity: .9;
+  }
+  .cb-bulb .fil {
+    fill: none; stroke: var(--fon); stroke-width: 4.5;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .cb-bulb.off .fil { stroke: var(--foff); }
+  .cb-bulb .b1 { fill: #7B4FD4; stroke: #2F2150; stroke-width: 4.5; }
+  .cb-bulb .b2 { fill: #5A35A8; stroke: #2F2150; stroke-width: 4.5; }
+  .cb-bulb.off .b1 { fill: #C2B3EA; stroke: #A99BC9; }
+  .cb-bulb.off .b2 { fill: #AD9BDD; stroke: #A99BC9; }
+  .cb-bulb .tip { fill: #2F2150; }
+  .cb-bulb.off .tip { fill: #A99BC9; }
+  /* Drain — light shrinks to the centre + glow fades. */
+  .cb-bulb .light {
+    transform-origin: 50px 46px;
+    transition: transform 1.3s cubic-bezier(.6,0,.35,1),
+                opacity   1.3s cubic-bezier(.6,0,.35,1);
+  }
+  .cb-bulb.off .light { transform: scale(0); opacity: .2; }
+  .cb-bulb .glow { transition: opacity 1.2s ease, transform 1.2s ease; }
+  .cb-bulb.off .glow { transform: scale(.4); }
+  /* Relight — filament warms, light re-fills in sequence. */
+  .cb-bulb.waking .fil { animation: cb-warm 1.2s ease forwards; }
+  @keyframes cb-warm {
+    0%   { stroke: var(--foff); }
+    45%  { stroke: #F0A35A; }
+    100% { stroke: var(--fon); }
+  }
+  .cb-bulb.waking .glow {
+    animation: cb-bloom 1.3s .3s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes cb-bloom { 0% { opacity: 0; } 100% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .cb-bulb, .cb-bulb .light, .cb-bulb .glow, .cb-bulb .fil {
+      transition-duration: .01s !important;
+      animation: none !important;
+    }
+  }
+
+  /* Home top-bar pill. The three existing stat items in #hv-stats
+     (streak, XP, level) stay at their fixed slots; the bulb pill sits
+     to their inline-end as a single capsule that visually groups the
+     two bulbs. Hidden by default so premium users never see it; the
+     .cb-has-bulbs root class flips visibility. */
+  .cb-bulb-pill {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.55);
+    cursor: pointer;
+    user-select: none;
+    margin-inline-start: 2px;
+    flex-shrink: 0;
+  }
+  html.cb-has-bulbs .cb-bulb-pill { display: inline-flex; }
+  /* Mini pill bulbs — matched to the 30px top-bar stat icons (flame,
+     star, badge). Bulb viewBox is 140×160, so the visible bulb body
+     takes about 26px wide at 30px tall. overflow:hidden clips the
+     SVG's own "overflow: visible" declaration so the glow radius
+     doesn't bleed into the sibling stat. */
+  .cb-bulb-pill .cb-bulb {
+    width: 22px; height: 30px;
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: middle;
+  }
+  .cb-bulb-pill .cb-bulb svg { overflow: hidden; }
+  html.dark .cb-bulb-pill { background: rgba(43,36,70,.55); }
+  /* When bulbs are visible, shrink the top-bar stat gap so streak +
+     XP + level + bulbs all fit the centre grid column without the
+     signin button taking damage. Right-align within the column so
+     any residual slack sits on the sign-in side and the gap we
+     reserve via the wider right column (96px rule below) actually
+     surfaces as visible space. */
+  html.cb-has-bulbs #screen-home.home-v7 .hv-stats {
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  /* Guest state: the sign-in button sits in a 68px right column
+     (grid rule at :18340). "Sign in" fits at ~50px but the HE
+     label "התחברות" is ~70px, and either way the pill needs ~12px
+     of breathing room before the label. Widen the right column to
+     96px when bulbs + visible sign-in coexist (fits HE + leaves a
+     clear gap); trim the chevron column to 48px to keep the centre
+     column width budget. Topbar carries `direction: ltr` so the
+     grid columns resolve chevron-left / stats-centre / signin-right
+     identically in EN and HE — a single rule covers both. */
+  html.cb-has-bulbs #screen-home.home-v7:has(.hv-signin:not([style*="display:none"])) .hv-topbar {
+    grid-template-columns: 48px 1fr 96px;
+  }
+
+  /* Popover anchored under the pill. The backdrop catches taps anywhere
+     outside; the card itself contains the countdown + CTA. */
+  .cb-popover-backdrop {
+    position: fixed; inset: 0; z-index: 1600;
+    background: rgba(0,0,0,.12); opacity: 0; pointer-events: none;
+    transition: opacity .18s ease;
+  }
+  .cb-popover-backdrop.open { opacity: 1; pointer-events: auto; }
+  .cb-popover {
+    position: fixed; z-index: 1601;
+    background: var(--surface, #fff);
+    border-radius: 18px;
+    box-shadow: 0 16px 40px rgba(47,33,80,.22), 0 2px 8px rgba(47,33,80,.08);
+    padding: 16px 18px 14px;
+    width: min(260px, calc(100vw - 32px));
+    text-align: start;
+    font-family: 'Nunito', system-ui, sans-serif;
+    opacity: 0;
+    transform: translateY(-6px) scale(.98);
+    transition: opacity .18s ease, transform .18s ease;
+    pointer-events: none;
+  }
+  html[dir="rtl"] .cb-popover { font-family: 'Rubik', 'Nunito', system-ui, sans-serif; }
+  .cb-popover.open { opacity: 1; transform: none; pointer-events: auto; }
+  .cb-popover-title {
+    font-size: 15px; font-weight: 900; color: var(--ink, #2F2150);
+    margin: 0 0 4px;
+  }
+  .cb-popover-countdown {
+    font-size: 13px; font-weight: 700; color: var(--text-2, #6B5E8A);
+    margin: 0 0 12px;
+  }
+  .cb-popover-cta {
+    display: block; width: 100%;
+    background: var(--accent, #7B4FD4); color: #fff;
+    border: 0; border-radius: 12px;
+    padding: 10px 14px;
+    font: 900 14px/1.1 'Nunito', system-ui, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--accent-dark, #5A35A8);
+  }
+  html[dir="rtl"] .cb-popover-cta { font-family: 'Rubik', 'Nunito', system-ui, sans-serif; }
+  .cb-popover-cta:active { transform: translateY(2px); box-shadow: none; }
+
+  /* Daily_limit paywall header — replaces the pwv7 card fan with two
+     off bulbs + a live countdown line. The "Come back tomorrow" text
+     button sits inside .pwv7-foot and is hidden outside the DC mode. */
+  .pwv7-dc-bulbs {
+    display: none;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    margin: 6px 0 0;
+  }
+  .pwv7-dc-bulbs .cb-bulb { width: 64px; height: 92px; }
+  .pwv7-dc-countdown {
+    display: none;
+    text-align: center;
+    font-size: 14px; font-weight: 800;
+    color: #FFE49A;
+    margin-top: 2px;
+    font-family: 'Nunito', system-ui, sans-serif;
+  }
+  html[dir="rtl"] .pwv7-dc-countdown {
+    font-family: 'Rubik', 'Nunito', system-ui, sans-serif;
+  }
+  #modal-paywall.paywall-dc .pwv7-fan { display: none !important; }
+  #modal-paywall.paywall-dc .pwv7-dc-bulbs,
+  #modal-paywall.paywall-dc .pwv7-dc-countdown { display: flex; }
+  #modal-paywall.paywall-dc .pwv7-dc-countdown { display: block; }
+  /* DC header off bulbs — white outline on the purple paywall
+     background so the bulb silhouette reads cleanly. Base caps (b1 +
+     b2) and tip share the same lavender-on-purple contrast problem;
+     flip them to white too. Filament stays grey (it reads as an
+     internal detail, not a silhouette). */
+  #modal-paywall.paywall-dc .pwv7-dc-bulbs .cb-bulb.off .outline,
+  #modal-paywall.paywall-dc .pwv7-dc-bulbs .cb-bulb.off .b1,
+  #modal-paywall.paywall-dc .pwv7-dc-bulbs .cb-bulb.off .b2 { stroke: #FFFFFF; }
+  #modal-paywall.paywall-dc .pwv7-dc-bulbs .cb-bulb.off .tip { fill: #FFFFFF; }
+  /* DC body layout — reorder so plans sit above the benefits row,
+     and the SUBSCRIBE CTA directly follows the benefits. The
+     default layout has benefits top / plans bottom of the body
+     (space-between pulls them apart). For DC we want: plans → bens
+     → subscribe, so the free vertical space collapses between the
+     bulb header and the plans, not between the plans and the CTA. */
+  #modal-paywall.paywall-dc .pwv7-body {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+  #modal-paywall.paywall-dc .paywall-cards { order: 1; }
+  #modal-paywall.paywall-dc .pwv7-ben      { order: 2; }
+  /* Tighten the DC benefit rows so the three items don't push the
+     body taller than the default layout — they sit under the plans
+     as a compact reinforcement, not a second hero. */
+  #modal-paywall.paywall-dc .pwv7-ben { gap: 8px; margin-top: 4px; }
+  #modal-paywall.paywall-dc .pwv7-ben-row { font-size: 13.5px; }
+  #modal-paywall.paywall-dc .pwv7-ben-ic { width: 24px; height: 24px; }
+  .pwv7-dc-tomorrow {
+    display: none;
+    background: none; border: 0;
+    color: var(--text-2, #6B5E8A);
+    font: 800 13px/1.2 'Nunito', system-ui, sans-serif;
+    padding: 8px 12px;
+    margin: 4px auto 0;
+    cursor: pointer;
+  }
+  html[dir="rtl"] .pwv7-dc-tomorrow {
+    font-family: 'Rubik', 'Nunito', system-ui, sans-serif;
+  }
+  #modal-paywall.paywall-dc .pwv7-dc-tomorrow { display: block; }
+  @media (max-height: 700px) {
+    #modal-paywall.paywall-dc .pwv7-dc-bulbs .cb-bulb { width: 54px; height: 78px; }
+  }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js"></script>
 </head>
@@ -26543,6 +26781,26 @@
   <a class="update-banner-link" id="update-banner-link" href="https://apps.apple.com/app/id6781227385" target="_blank" rel="noopener"></a>
   <button class="update-banner-dismiss" id="update-banner-dismiss" aria-label="Dismiss">×</button>
 </div>
+<!-- Shared bulb defs (2026-11-29). One <defs> in the document so every
+     inline bulb SVG (home pill, popover, daily_limit paywall header)
+     can reuse the same clip + radial gradients without duplicating. -->
+<svg id="cb-bulb-defs" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="cb-light-grad" cx="42%" cy="34%" r="70%">
+      <stop offset="0"  stop-color="#FFF8DC"/>
+      <stop offset=".5" stop-color="#FFE071"/>
+      <stop offset="1"  stop-color="#FFC93C"/>
+    </radialGradient>
+    <radialGradient id="cb-glow-grad" cx="50%" cy="50%" r="50%">
+      <stop offset="0"  stop-color="#FFD84D" stop-opacity=".7"/>
+      <stop offset=".6" stop-color="#FFC93C" stop-opacity=".2"/>
+      <stop offset="1"  stop-color="#FFC93C" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="cb-clipA">
+      <path d="M50 4 C25 4 8 22 8 45 C8 60 16 70 25 78 C30 83 32 88 32 94 L68 94 C68 88 70 83 75 78 C84 70 92 60 92 45 C92 22 75 4 50 4 Z"/>
+    </clipPath>
+  </defs>
+</svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <!-- Level + XP icons: 3D-shaded per subject. Fills use theme-derived
@@ -27559,10 +27817,27 @@
           <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-level"/></svg>
           <span id="stat-level">1</span>
         </span>
+        <!-- Daily idea bulbs (free users only; .cb-has-bulbs on <html>
+             drives visibility). Two bulb slots populated by
+             _cbRenderBulbPill — each slot gets its own inline SVG so
+             CSS can flip on/off/waking per slot. -->
+        <span class="cb-bulb-pill" id="cb-bulb-pill" role="button"
+              tabindex="0" aria-label="Daily ideas remaining"
+              onclick="_cbOpenPopover()"></span>
       </div>
       <button class="hv-signin" id="topbar-signin-btn" onclick="_openAuthFromTopbar();" style="display:none">Sign in</button>
       <div class="hv-spacer" aria-hidden="true"></div>
     </header>
+    <!-- Bulb-pill popover (opens on tap, anchored under the pill).
+         Lives inside #screen-home so switching screens hides it
+         naturally; the backdrop catches outside taps to close. -->
+    <div class="cb-popover-backdrop" id="cb-popover-backdrop" onclick="_cbClosePopover()"></div>
+    <div class="cb-popover" id="cb-popover" role="dialog" aria-hidden="true">
+      <div class="cb-popover-title" id="cb-popover-title"></div>
+      <div class="cb-popover-countdown" id="cb-popover-countdown"></div>
+      <button type="button" class="cb-popover-cta" id="cb-popover-cta"
+              onclick="_cbPopoverGoUnlimited()"></button>
+    </div>
     <!-- v7 subject sheet (drops down from under #hv-topbar when the
          drawer chevron is tapped). Populated by _hvRenderSubjectSheet
          on open. The legacy full-page #screen-subject remains for the
@@ -30948,9 +31223,18 @@ function _pwV7PopulateExtras() {
   const b1 = root.querySelector('#pwv7-ben-1');
   const b2 = root.querySelector('#pwv7-ben-2');
   const b3 = root.querySelector('#pwv7-ben-3');
-  if (b1) b1.textContent = isEn ? 'Every chapter, every dialogue' : 'כל פרק, כל דיאלוג';
-  if (b2) b2.textContent = isEn ? 'Collect every thinker card and frame' : 'אספו את כל קלפי ההוגים והמסגרות';
-  if (b3) b3.textContent = isEn ? 'Philosophy, psychology and economics' : 'פילוסופיה, פסיכולוגיה וכלכלה';
+  // DC mode overrides the three default benefits with copy tuned to
+  // the daily-cap context — the generic "Every chapter, every
+  // dialogue" doesn't land when the user just hit a daily cap.
+  if (root.classList.contains('paywall-dc')) {
+    if (b1) b1.textContent = isEn ? 'Unlimited dialogues, every day' : 'דיאלוגים ללא הגבלה, כל יום';
+    if (b2) b2.textContent = isEn ? 'Every bonus chapter' : 'כל פרקי הבונוס';
+    if (b3) b3.textContent = isEn ? 'All three subjects' : 'כל שלושת התחומים';
+  } else {
+    if (b1) b1.textContent = isEn ? 'Every chapter, every dialogue' : 'כל פרק, כל דיאלוג';
+    if (b2) b2.textContent = isEn ? 'Collect every thinker card and frame' : 'אספו את כל קלפי ההוגים והמסגרות';
+    if (b3) b3.textContent = isEn ? 'Philosophy, psychology and economics' : 'פילוסופיה, פסיכולוגיה וכלכלה';
+  }
 }
 
 function showPaywall(opts) {
@@ -30977,6 +31261,10 @@ function showPaywall(opts) {
   _paywallOnClose = typeof opts.onClose === 'function' ? opts.onClose : null;
   _paywallSelectedPkg = 'yearly';   // reset default on every open
   _paywallPurchasing = false;
+  // Latch source BEFORE _renderPaywall so the dc-header branch (which
+  // reads _activePaywallSource === 'daily_limit') resolves correctly on
+  // the first paint. Analytics capture below re-stamps the same value.
+  _activePaywallSource = opts.source || 'unknown';
   _renderPaywall();
   // v7 scope (round 9) — paywall uses the pop-v7 layout. Removing the
   // class reverts to the legacy chrome. Only applied to the modal
@@ -31045,8 +31333,10 @@ function _exitPaywall(reason) {
   if (_paywallMode === 'modal' && _paywallActiveRoot) {
     _paywallActiveRoot.classList.remove('active');
     _paywallActiveRoot.classList.remove('pop-v7');
+    _paywallActiveRoot.classList.remove('paywall-dc');
     document.body.style.overflow = '';
   }
+  try { _cbUnmountDcHeader(); } catch (_) {}
   // R41 C' Finding 1 — paywall-X leaves the app in a torn state.
   // Context: showPaywall is called from `goToNextLesson`'s continuation
   // and `finishDay`'s chapter-complete branch AFTER closeCompleteModal
@@ -31849,6 +32139,19 @@ function _renderPaywall() {
   // active. See _renderPaywallTrial for the trial-mode paint logic.
   const root = _paywallActiveRoot;
   if (root) root.classList.toggle('paywall-bf', _isBlackFridayActive());
+  // Daily_limit header toggle. BF theme stacks on top as usual — the
+  // dc-bulbs + countdown render inside .pwv7-band, which the BF
+  // renderer also owns via its own layer; dc-bulbs is visible only
+  // when the plain (non-BF) default renderer paints, which is fine
+  // because BF has its own hero. If BF is active, we keep the plain
+  // BF illustration and skip the DC header (one eye-catch per
+  // paywall, not two).
+  if (root) {
+    const isDc = _activePaywallSource === 'daily_limit' && !_isBlackFridayActive();
+    root.classList.toggle('paywall-dc', isDc);
+    if (isDc) { try { _cbMountDcHeader(); } catch (_) {} }
+    else      { try { _cbUnmountDcHeader(); } catch (_) {} }
+  }
 
   // Trial-mode routing. Only applies to the onboarding shell — every
   // modal placement charges immediately (no trial). On first render
@@ -42738,6 +43041,9 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
   // a no-op for premium (defensive).
   if (dayId !== 0 && !chapter.isBonus) {
     try { _dailyCapBump(); } catch (_) {}
+    // Defer the bulb drain animation until the user lands back on
+    // home — _cbFlushPendingDrainOnHome fires inside renderHome.
+    try { _cbMarkPendingDrain(); } catch (_) {}
   }
   const todayIndex = new Date().getDay();
   state.activeDays = state.activeDays || {};
@@ -46292,6 +46598,243 @@ function canAccessChapter(weekId) {
   return canAccessWeek(state.subject, weekId);
 }
 
+// ─── Daily idea bulbs (2026-11-29) ───────────────────────────────────
+// UI layer on top of the daily-cap gate. Three surfaces share the same
+// SVG template and the same reactive state (_dailyCapRemaining):
+//   - .cb-bulb-pill in the home top bar (two slots, free users only)
+//   - .cb-popover tapped from the pill (countdown + "Go unlimited")
+//   - .pwv7-dc-bulbs inside the daily_limit paywall header
+// The pill reflects state at render time; animations (drain / relight)
+// are triggered by state transitions tracked in _cbLastRendered.
+const CB_BULB_SVG = '<svg viewBox="-20 -24 140 160">'
+  + '<circle class="glow" cx="50" cy="44" r="60" fill="url(#cb-glow-grad)"/>'
+  + '<g class="body">'
+  + '<path class="bg" d="M50 4 C25 4 8 22 8 45 C8 60 16 70 25 78 C30 83 32 88 32 94 L68 94 C68 88 70 83 75 78 C84 70 92 60 92 45 C92 22 75 4 50 4 Z"/>'
+  + '<g clip-path="url(#cb-clipA)"><circle class="light" cx="50" cy="46" r="58"/></g>'
+  + '<path class="shine" d="M27 30 C31 21 39 16 47 15"/>'
+  + '<path class="fil" d="M38 94 L38 66 C38 56 44 52 50 52 C56 52 62 56 62 62 C62 68 57 71 52 70 C48 69 46 66 47 63 M62 94 L62 74"/>'
+  + '<path class="outline" d="M50 4 C25 4 8 22 8 45 C8 60 16 70 25 78 C30 83 32 88 32 94 L68 94 C68 88 70 83 75 78 C84 70 92 60 92 45 C92 22 75 4 50 4 Z"/>'
+  + '<rect class="b1 basefill" x="30" y="94" width="40" height="11" rx="4"/>'
+  + '<rect class="b2 basefill" x="32" y="105" width="36" height="10" rx="4"/>'
+  + '<path class="tip basefill" d="M40 115 L60 115 L56 123 L44 123 Z"/>'
+  + '</g></svg>';
+// Last rendered state. Used by _cbRenderBulbPill to decide whether to
+// animate a drain (prev remaining > new remaining) or a relight
+// (yesterday → today crossing). Shape: { date, remaining } | null.
+let _cbLastRendered = null;
+function _cbShouldShow() {
+  // Mirror the daily-cap gate: premium / trial / grandfathered / dev
+  // return Infinity from _dailyCapRemaining, so Number.isFinite is the
+  // single source of truth for "show the pill".
+  return Number.isFinite(_dailyCapRemaining());
+}
+function _cbMountSlot(slotEl, on) {
+  slotEl.innerHTML = CB_BULB_SVG;
+  slotEl.classList.remove('off', 'waking');
+  slotEl.classList.add('cb-bulb');
+  if (on) { slotEl.classList.add('on', 'idle'); }
+  else    { slotEl.classList.add('off'); }
+}
+function _cbFlipSlot(slotEl, on) {
+  slotEl.classList.remove('waking');
+  slotEl.classList.toggle('on', on);
+  slotEl.classList.toggle('idle', on);
+  slotEl.classList.toggle('off', !on);
+}
+function _cbPlayDrain(slotEl) {
+  // The transition on .light handles the shrink; we just flip the on
+  // class to off. Force a reflow to make sure any prior .waking class
+  // is cleared cleanly first (same technique the reference uses).
+  slotEl.classList.remove('waking');
+  void slotEl.offsetWidth;
+  _cbFlipSlot(slotEl, false);
+}
+function _cbPlayRelight(slotEl, delayMs) {
+  setTimeout(() => {
+    slotEl.classList.add('waking');
+    _cbFlipSlot(slotEl, true);
+    setTimeout(() => slotEl.classList.remove('waking'), 1600);
+  }, delayMs);
+}
+function _cbRenderBulbPill() {
+  if (typeof document === 'undefined') return;
+  const html = document.documentElement;
+  const show = _cbShouldShow();
+  html.classList.toggle('cb-has-bulbs', show);
+  const pill = document.getElementById('cb-bulb-pill');
+  if (!pill) return;
+  if (!show) { pill.innerHTML = ''; _cbLastRendered = null; return; }
+  const today = _todayLocalDate();
+  const remaining = _dailyCapRemaining();
+  // If the pill is empty (first mount this session), build it.
+  let slots = pill.querySelectorAll('.cb-bulb');
+  if (slots.length !== DAILY_FREE_CAP) {
+    pill.innerHTML = '';
+    for (let i = 0; i < DAILY_FREE_CAP; i++) {
+      const s = document.createElement('span');
+      pill.appendChild(s);
+      _cbMountSlot(s, i < remaining);
+    }
+    _cbLastRendered = { date: today, remaining };
+    return;
+  }
+  // Already mounted — figure out whether this call represents a drain
+  // (remaining went down) or a relight (date changed). Any other
+  // transition (idle re-render, remaining unchanged) is a pure resync.
+  // When the ledger is null (first call this session, or after a state
+  // wipe), fully remount each slot so the pill matches live state
+  // without any trailing transition from the prior render.
+  if (_cbLastRendered === null) {
+    slots.forEach((s, i) => _cbMountSlot(s, i < remaining));
+    _cbLastRendered = { date: today, remaining };
+    return;
+  }
+  const prev = _cbLastRendered;
+  const dateChanged = prev.date !== today;
+  if (dateChanged && remaining > prev.remaining) {
+    // New day — relight bulbs that were previously off, staggered.
+    let delay = 0;
+    slots.forEach((s, i) => {
+      const shouldBeOn = i < remaining;
+      const isOn = s.classList.contains('on');
+      if (shouldBeOn && !isOn) {
+        _cbPlayRelight(s, delay);
+        delay += 450;
+      } else if (!shouldBeOn && isOn) {
+        _cbPlayDrain(s);
+      }
+    });
+  } else if (remaining < prev.remaining) {
+    // One or more drains. Animate the rightmost "on" bulb(s) off.
+    let turnOff = prev.remaining - remaining;
+    for (let i = slots.length - 1; i >= 0 && turnOff > 0; i--) {
+      const s = slots[i];
+      if (s.classList.contains('on')) {
+        _cbPlayDrain(s);
+        turnOff--;
+      }
+    }
+  } else if (remaining > prev.remaining) {
+    // Server-merge recovery (rare): more bulbs than before without a
+    // date change. Relight the delta slots, no stagger — this isn't a
+    // "new day" moment, just a resync.
+    for (let i = 0; i < slots.length; i++) {
+      const shouldBeOn = i < remaining;
+      const isOn = slots[i].classList.contains('on');
+      if (shouldBeOn && !isOn) _cbFlipSlot(slots[i], true);
+    }
+  }
+  _cbLastRendered = { date: today, remaining };
+}
+// Deferred drain — set by _commitDialogueCompletion when a ch1+ commit
+// bumps the cap. Consumed by the next home render so the drain plays
+// after the user lands on home (not while the stats screen is up).
+let _cbPendingDrain = false;
+function _cbMarkPendingDrain() { _cbPendingDrain = true; }
+function _cbFlushPendingDrainOnHome() {
+  if (!_cbPendingDrain) return;
+  _cbPendingDrain = false;
+  _cbRenderBulbPill();
+}
+// Countdown helpers. The "day" boundary mirrors _todayLocalDate so the
+// pill, popover, and paywall all reset together at local midnight.
+function _cbMsUntilLocalMidnight() {
+  const now = new Date();
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+  return Math.max(0, tomorrow.getTime() - now.getTime());
+}
+function _cbFmtCountdown(ms, isEn) {
+  const totalMin = Math.max(0, Math.ceil(ms / 60000));
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (isEn) {
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m`;
+  }
+  // HE: ש׳ (hours) ד׳ (minutes), joined with " ו-" ("and") per spec.
+  if (h > 0) return `${h} ש׳ ו-${m} ד׳`;
+  return `${m} ד׳`;
+}
+// Popover open/close. Anchored under the pill via dynamic positioning
+// (inline-start aligned with the pill, below with a small gap).
+let _cbPopoverInterval = null;
+function _cbOpenPopover() {
+  const pill = document.getElementById('cb-bulb-pill');
+  const pop  = document.getElementById('cb-popover');
+  const back = document.getElementById('cb-popover-backdrop');
+  if (!pill || !pop || !back) return;
+  const isEn = state && state.lang === 'en';
+  const title = isEn
+    ? `${DAILY_FREE_CAP} free ideas a day`
+    : `${DAILY_FREE_CAP} רעיונות חינם ביום`;
+  const tomorrow = isEn ? 'Next ideas in ' : 'רעיונות חדשים בעוד ';
+  const cta = isEn ? 'Go unlimited' : 'לפתוח גישה בלי הגבלה';
+  document.getElementById('cb-popover-title').textContent = title;
+  const cdEl = document.getElementById('cb-popover-countdown');
+  const paintCountdown = () => {
+    cdEl.textContent = tomorrow + _cbFmtCountdown(_cbMsUntilLocalMidnight(), isEn);
+  };
+  paintCountdown();
+  document.getElementById('cb-popover-cta').textContent = cta;
+  // Position below the pill. Use getBoundingClientRect so RTL works —
+  // prefer right-anchor in RTL, left-anchor in LTR.
+  const r = pill.getBoundingClientRect();
+  const popW = Math.min(260, window.innerWidth - 32);
+  const isRtl = document.documentElement.getAttribute('dir') === 'rtl';
+  let left;
+  if (isRtl) {
+    left = Math.max(16, r.right - popW);
+  } else {
+    left = Math.min(window.innerWidth - popW - 16, Math.max(16, r.left));
+  }
+  pop.style.left = left + 'px';
+  pop.style.top  = (r.bottom + 8) + 'px';
+  back.classList.add('open');
+  pop.classList.add('open');
+  pop.setAttribute('aria-hidden', 'false');
+  if (_cbPopoverInterval) clearInterval(_cbPopoverInterval);
+  _cbPopoverInterval = setInterval(paintCountdown, 30000);
+  try { _phCapture('bulbs_popover_opened', { remaining: _dailyCapRemaining() }); } catch (_) {}
+}
+function _cbClosePopover() {
+  const pop  = document.getElementById('cb-popover');
+  const back = document.getElementById('cb-popover-backdrop');
+  if (pop)  { pop.classList.remove('open'); pop.setAttribute('aria-hidden', 'true'); }
+  if (back) back.classList.remove('open');
+  if (_cbPopoverInterval) { clearInterval(_cbPopoverInterval); _cbPopoverInterval = null; }
+}
+function _cbPopoverGoUnlimited() {
+  _cbClosePopover();
+  try { showPaywall({ source: 'bulbs_popover', subject: state.subject || 'philosophy' }); } catch (_) {}
+}
+// Daily_limit paywall header — mount two off bulbs + the live
+// countdown line, bind a 30s interval to keep the line fresh.
+let _cbDcInterval = null;
+function _cbMountDcHeader() {
+  const bulbs = document.getElementById('pwv7-dc-bulbs');
+  const cd    = document.getElementById('pwv7-dc-countdown');
+  const tom   = document.getElementById('pwv7-dc-tomorrow');
+  if (!bulbs || !cd) return;
+  bulbs.innerHTML = '';
+  for (let i = 0; i < DAILY_FREE_CAP; i++) {
+    const s = document.createElement('span');
+    bulbs.appendChild(s);
+    _cbMountSlot(s, false);
+  }
+  const isEn = state && state.lang === 'en';
+  const prefix = isEn ? 'New ideas in ' : 'רעיונות חדשים בעוד ';
+  const paint = () => {
+    cd.textContent = prefix + _cbFmtCountdown(_cbMsUntilLocalMidnight(), isEn);
+  };
+  paint();
+  if (_cbDcInterval) clearInterval(_cbDcInterval);
+  _cbDcInterval = setInterval(paint, 30000);
+  if (tom) tom.textContent = isEn ? 'Come back tomorrow' : 'חזרו מחר';
+}
+function _cbUnmountDcHeader() {
+  if (_cbDcInterval) { clearInterval(_cbDcInterval); _cbDcInterval = null; }
+}
+
 function getWeekProgress(weekId) {
   const chapter = getW().find(w => w.id === weekId);
   if (!chapter) return 0;
@@ -46581,6 +47124,13 @@ function _maybeShowBfLaunchPaywall() {
 }
 
 function _maybeFlagMidChapterPaywall(weekId, dayId) {
+  // 2026-11-29 — mid-chapter paywall triggers (ch1-d3, ch1-d6) retired
+  // in favour of the daily-cap bulb model. The function is kept as a
+  // no-op so _commitDialogueCompletion, the reveal path, and
+  // closeCompleteModal can keep calling it without a guard; the cloud-
+  // synced state.midChapterPaywallShown field stays intact for any user
+  // that already carries a flag (no need to clear on-device).
+  return;
   if (_isUserPaidOrTrialNow()) return;
   // R38 — never arm the mid-chapter paywall inside a FREE_CHAPTERS
   // chapter. Today this is weekId-1-only below, so this guard is
@@ -49054,6 +49604,11 @@ function renderHome() {
   _hvMeasureTopbar();
   try { _maybeExpireBonusNewBadges(); } catch (e) {}
   _hvBindTopbarResize();
+  // Bulb pill — flush any pending drain (from a completion that landed
+  // on the end-of-reader screen), then paint current state. Also
+  // handles the midnight relight if the stored date doesn't match
+  // today's local date and remaining went up.
+  try { _cbRenderBulbPill(); _cbFlushPendingDrainOnHome(); } catch (_) {}
   // Round 23 — replay any first-meeting reveal that was missed because
   // the user exited on the quiz_summary (via X / background / pagehide)
   // instead of tapping "Complete dialogue". Fires BEFORE any other home
@@ -66954,8 +67509,14 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
         <div class="pwv7-centre"><img id="pwv7-centre-img" alt="" aria-hidden="true"></div>
         <div class="pwv7-mys pwv7-mys-r"><span>?</span><em class="pwv7-shine"></em></div>
       </div>
+      <!-- Daily_limit header — two off bulbs + live countdown. Hidden
+           unless #modal-paywall carries .paywall-dc (added by
+           _renderPaywall when source === 'daily_limit'). Populated
+           on open by _cbMountDcHeader. -->
+      <div class="pwv7-dc-bulbs" id="pwv7-dc-bulbs" aria-hidden="true"></div>
       <h1 class="pwv7-h" id="pwv7-h"></h1>
       <p class="pwv7-s" id="pwv7-s"></p>
+      <div class="pwv7-dc-countdown" id="pwv7-dc-countdown" aria-live="polite"></div>
     </div>
     <!-- Legacy top chrome. Hidden under .pop-v7; still rendered so the
          paywall remains functional if .pop-v7 is removed for debug. -->
@@ -67007,6 +67568,10 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
          them into a single legal row under the CTA. -->
     <div class="pwv7-foot">
       <button type="button" class="nav-btn paywall-cta" onclick="startPurchase()"></button>
+      <!-- "Come back tomorrow" — only shown when .paywall-dc is active.
+           Closes the paywall; no other effect. -->
+      <button type="button" class="pwv7-dc-tomorrow" id="pwv7-dc-tomorrow"
+              onclick="_exitPaywall('come_back_tomorrow')"></button>
       <p class="paywall-legal"></p>
       <div class="pwv7-legal-row" aria-hidden="true">
         <button type="button" class="pwv7-restore paywall-restore" onclick="restorePurchases()"></button>
