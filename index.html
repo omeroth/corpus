@@ -28874,6 +28874,13 @@ const PAYWALL_ENABLED = true;
 // 2026-11-14 — philosophy:6 closed; the ch6 free offer has ended and
 // the bonus-button sheet is the new on-home affordance.
 const FREE_CHAPTERS = {};
+// Daily rate-limit cap for non-premium users on chapter-2+ dialogues
+// (2026-11-28 pivot). Chapter 1 is uncapped activation. Bonus chapters
+// stay premium-only. Premium / trial / grandfathered / dev-premium users
+// are never capped. Counter mutates inside _commitDialogueCompletion;
+// _dailyCapRemaining reads it; openReader's gate consults it before
+// showing the daily_limit paywall. See _dailyCap* helpers below.
+const DAILY_FREE_CAP = 2;
 // Grandfather map — chapters that WERE free but no longer are. Users
 // with any completed day in these chapters keep chapter-level access
 // forever, so nobody loses content they already started. The lock
@@ -29474,6 +29481,16 @@ async function syncProgressToSupabase() {
     if (error) _reportSyncFailure('mid_chapter_paywall_shown', error);
   } catch(e) { _reportSyncFailure('mid_chapter_paywall_shown', e); }
   try {
+    // daily_cap — jsonb {date, count}. Separate upsert; fails silently
+    // when the column is missing (migration 20261128120000_user_progress_
+    // daily_cap.sql) via _reportSyncFailure so the base sync still lands.
+    const { error } = await sb.from('user_progress').upsert({
+      user_id: currentUser.id,
+      daily_cap: state.dailyCap || { date: null, count: 0 },
+    }, { onConflict: 'user_id' });
+    if (error) _reportSyncFailure('daily_cap', error);
+  } catch(e) { _reportSyncFailure('daily_cap', e); }
+  try {
     // Separate upsert so a missing `onboarding_done` column doesn't break the main sync.
     // Requires Supabase column: onboarding_done boolean on user_progress.
     const { error } = await sb.from('user_progress').upsert({
@@ -29799,6 +29816,14 @@ async function loadProgressFromSupabase() {
     // keys, local materializes to a bool map.
     state.midChapterPaywallShown = state.midChapterPaywallShown || {};
     (data.mid_chapter_paywall_shown || []).forEach(k => { state.midChapterPaywallShown[k] = true; });
+    // 2026-11-28 pivot — daily rate-limit counter merge. Rules (see
+    // _mergeDailyCap docblock): same date → max(count); different dates
+    // → whichever side has today's local date, else keep local. Server
+    // column may be absent on older deploys; .daily_cap === undefined
+    // falls through _mergeDailyCap as null-server → returns local.
+    try {
+      state.dailyCap = _mergeDailyCap(state.dailyCap, data.daily_cap);
+    } catch (_) {}
     if (data.onboarding_done === true) {
       try { localStorage.setItem('corpus_onboarding_done', '1'); } catch(e) {}
     }
@@ -42025,6 +42050,13 @@ function defaultState() {
     // next completion. Union-dedup synced to Supabase (migration
     // 20261009000000_mid_chapter_paywall_shown.sql).
     midChapterPaywallShown: {},
+    // 2026-11-28 pivot — daily rate-limit cap state. `date` is the
+    // user's local ISO day (YYYY-MM-DD) and `count` is the number of
+    // first-time chapter-2+ completions today. Reset on read AND write
+    // when date drifts. See _dailyCap* helpers near _isUserPaidOrTrialNow.
+    // Synced via the single corpus_state JSONB blob (no standalone key)
+    // AND mirrored to user_progress.daily_cap for multi-device merge.
+    dailyCap: { date: null, count: 0 },
     chapterXPByWeek: {},      // XP tallied per chapter for chapter-complete metrics
     guestSignupPromptShown: false,  // legacy single-shot flag — kept for back-compat; migrated into guestPrompt below on load
     // Guest sign-in prompt cadence. Local-only (never uploaded to Supabase — gated by guest mode).
@@ -42695,6 +42727,15 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
   state.xp = (state.xp || 0) + state.readerXP;
   state.completedDays[key] = true;
   state.todayCompleted = (state.todayCompleted || 0) + 1;
+  // 2026-11-28 pivot — daily rate-limit counter. First-time completion
+  // of a chapter-2+ regular-chapter dialogue bumps the counter. The
+  // `already-completed` guard above (:42672) short-circuits re-reads so
+  // this line is unreachable for re-completions. Chapter 1 is activation
+  // and never counts. Bonus chapters are premium-only and never count
+  // either. _dailyCapBump itself is a no-op for premium (defensive).
+  if (weekId !== 1 && !chapter.isBonus) {
+    try { _dailyCapBump(); } catch (_) {}
+  }
   const todayIndex = new Date().getDay();
   state.activeDays = state.activeDays || {};
   state.activeDays[todayIndex] = true;
@@ -46160,7 +46201,23 @@ function canAccessWeek(subject, weekId) {
   // cloud. Gated like __corpusShowPopup via localStorage flags that
   // production builds never carry. See __corpusDevPremium.
   if (_isDevPremium()) return true;
-  if (weekId === 1) return true;                              // free tier
+
+  // 2026-11-28 pivot: regular chapters are free for everyone. Entry
+  // into a chapter-2+ dialogue is gated by openReader's daily-cap
+  // check, NOT by chapter-level entitlement — so canAccessWeek
+  // returns true for every non-bonus chapter here.
+  // Bonus chapters stay premium-only (see the dedicated branch
+  // below). FREE_CHAPTERS / _GRANDFATHERED_FREE / optimistic-window
+  // branches become belt-and-braces for the non-bonus case but
+  // continue to fire for bonus consumers that reuse this helper.
+  let chapter = null;
+  try { chapter = getW(subject).find(w => w && w.id === weekId); } catch (_) {}
+  if (chapter && !chapter.isBonus) return true;
+
+  // ─── Bonus-chapter gating (pre-pivot behaviour, unchanged) ───
+  // Bonus chapters remain premium-only. Everything below runs only
+  // when weekId is a bonus chapter.
+  if (weekId === 1) return true;                              // defensive — non-bonus id=1 already handled above
   // R38 — permanently-free chapters (announced via the gift sheet).
   // Keeps the chapter-order lock intact (it's enforced in
   // _buildWeekLockMap, not here).
@@ -46171,9 +46228,9 @@ function canAccessWeek(subject, weekId) {
   // Protects the "I was reading this when the offer ended" cohort.
   if ((_GRANDFATHERED_FREE[subject] || []).includes(weekId)) {
     try {
-      const chapter = getW(subject).find(w => w.id === weekId);
-      if (chapter && chapter.days
-          && chapter.days.some(d =>
+      const ch = getW(subject).find(w => w.id === weekId);
+      if (ch && ch.days
+          && ch.days.some(d =>
                state.completedDays && state.completedDays[dayKey(weekId, d.id, subject)])) {
         return true;
       }
@@ -46379,6 +46436,76 @@ function _isUserPaidOrTrialNow() {
   const opt = state && state.subscriptionOptimistic;
   if (opt && opt.until && Date.parse(opt.until) > Date.now()) return true;
   return false;
+}
+
+// ─── Daily free-cap (2026-11-28 pivot) ───────────────────────────────
+// Free (non-premium) users may COMPLETE at most DAILY_FREE_CAP
+// chapter-2+ dialogues per local calendar day across all subjects.
+// Chapter 1 completions never count. Bonus completions never count
+// (bonus is premium-only). Re-completing an already-completed dialogue
+// never counts (the _commitDialogueCompletion guard at :42672 short-
+// circuits before we reach the bump). State shape:
+//
+//   state.dailyCap = { date: 'YYYY-MM-DD' | null, count: integer >= 0 }
+//
+// Date is the user's local day (toLocaleDateString('en-CA') → ISO
+// "YYYY-MM-DD"). When stored date !== today, the counter resets to 0
+// on read AND write — read-side reset keeps the gate honest the moment
+// midnight rolls over; write-side reset covers the "haven't opened
+// since yesterday" boot.
+function _todayLocalDate() {
+  try { return new Date().toLocaleDateString('en-CA'); }
+  catch (_) {
+    // Defensive: build YYYY-MM-DD ourselves if locale formatting fails.
+    const d = new Date();
+    const pad = n => (n < 10 ? '0' + n : String(n));
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+}
+// How many more chapter-2+ dialogues the current user may complete
+// today. Infinity for premium (the caller treats > 0 the same regardless
+// of the exact value, but returning Infinity avoids accidental
+// dec-on-paid-tier if anyone ever subtracts from this).
+function _dailyCapRemaining() {
+  if (_isUserPaidOrTrialNow()) return Infinity;
+  const today = _todayLocalDate();
+  const cap = (state && state.dailyCap) || { date: null, count: 0 };
+  const count = (cap.date === today) ? (cap.count | 0) : 0;
+  return Math.max(0, DAILY_FREE_CAP - count);
+}
+// Bump the daily counter. Called inside _commitDialogueCompletion for
+// first-time chapter-2+ regular-chapter completions only — the caller
+// enforces the chapter/bonus filter. Includes its own resilient
+// reset so mid-day boots whose cached state is stale don't over-count.
+// No-op for premium (defensive: the gate above already stopped the
+// completion from being credited to the quota, but belt-and-braces).
+function _dailyCapBump() {
+  if (_isUserPaidOrTrialNow()) return;
+  const today = _todayLocalDate();
+  state.dailyCap = state.dailyCap || { date: null, count: 0 };
+  if (state.dailyCap.date !== today) {
+    state.dailyCap.date = today;
+    state.dailyCap.count = 0;
+  }
+  state.dailyCap.count = (state.dailyCap.count | 0) + 1;
+}
+// Multi-device merge rule, called from loadProgressFromSupabase:
+//   same date → take max(count)
+//   different dates → keep whichever side carries today's local date;
+//                     if neither does, keep local (local is the
+//                     authoritative on-device source — sticky value
+//                     survives a transient cloud-gone-stale window)
+function _mergeDailyCap(local, server) {
+  const today = _todayLocalDate();
+  const L = (local  && typeof local  === 'object') ? local  : { date: null, count: 0 };
+  const S = (server && typeof server === 'object') ? server : null;
+  if (!S) return L;
+  if (L.date === S.date) {
+    return { date: L.date, count: Math.max(L.count | 0, S.count | 0) };
+  }
+  if (L.date === today) return L;
+  if (S.date === today) return { date: S.date, count: S.count | 0 };
+  return L;
 }
 // Black Friday launch paywall. Called from enterAppUi after home
 // renders. Gates:
@@ -50094,6 +50221,61 @@ function openReader(weekId, dayId, opts) {
       });
     } catch(_){}
   }
+
+  // 2026-11-28 pivot — daily rate-limit gate for free users. Chapter 1
+  // stays uncapped (activation). Bonus chapters already refused by
+  // the canAccessWeek branch above. Re-opens of completed dialogues
+  // fall through this check (they're never gated AND never counted).
+  // _afterPurchase bypasses (post-purchase handler is re-opening a
+  // reader the user just paid for). Premium / trial / grandfathered
+  // / dev-premium short-circuit via _dailyCapRemaining returning
+  // Infinity.
+  if (!opts._afterPurchase) {
+    const _chap = (typeof getW === 'function') ? getW(state.subject).find(w => w && w.id === weekId) : null;
+    const _isBonusCh = !!(_chap && _chap.isBonus);
+    const _completedKey = dayKey(weekId, dayId);
+    const _alreadyCompleted = !!(state.completedDays && state.completedDays[_completedKey]);
+    if (weekId !== 1 && !_isBonusCh && !_alreadyCompleted && _dailyCapRemaining() <= 0) {
+      try {
+        if (_r39cShouldFireBlocked(state.subject + ':' + weekId + ':daily_limit')) {
+          _phCapture('chapter_blocked', {
+            reason: 'daily_limit',
+            subject: state.subject || null,
+            chapter: weekId, day: dayId,
+            entry_point: _entryPoint,
+            missing_chapters: null,
+            is_paid: _r39cIsPaid(), is_guest: _r39cIsGuest(),
+          });
+        }
+      } catch(_){}
+      if (Date.now() - _lastPaywallDismissedAt < _MID_CHAPTER_PAYWALL_DEDUPE_MS) {
+        try { goHome(); } catch (e) {}
+        return;
+      }
+      // Split the copy at the sentence boundary so the headline fits
+      // within the light-paywall band's 2-line clamp (.pwv7-h at
+      // :10118). The BF renderer concatenates the two back into its
+      // unclamped single headline slot via _paywallContext.sub.
+      const _isEnDc = state.lang === 'en';
+      const _dcHeadline = _isEnDc
+        ? "You've reached today's 2 free ideas."
+        : "הגעת ל2 הרעיונות החינמיים של היום.";
+      const _dcSub = _isEnDc
+        ? "Come back tomorrow, or go unlimited to keep going."
+        : "אפשר לחזור מחר, או לפתוח גישה בלי הגבלה ולהמשיך.";
+      showPaywall({
+        subject: state.subject,
+        weekId,
+        dayId,
+        source: 'daily_limit',
+        entry_point: _entryPoint,
+        contextHeadline: _dcHeadline,
+        contextSub:      _dcSub,
+      });
+      return;
+    }
+  }
+
   // Order-lock gate (R39b Finding 1). The paywall above gates on
   // entitlement; this gates on chapter ORDER (via _buildWeekLockMap).
   // Together they close two bypasses that previously existed:
