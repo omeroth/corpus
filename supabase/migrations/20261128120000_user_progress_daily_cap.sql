@@ -1,0 +1,33 @@
+-- user_progress.daily_cap — jsonb {date, count} for the daily
+-- rate-limit counter introduced by the 2026-11-28 monetization pivot
+-- (free users may complete at most DAILY_FREE_CAP chapter-2+ dialogues
+-- per local calendar day, total across all subjects).
+--
+-- Shape: { "date": "YYYY-MM-DD" | null, "count": integer >= 0 }.
+--   date  — the local calendar day the count applies to. The client
+--           writes local-time YYYY-MM-DD (en-CA locale) so comparison
+--           is string-equal; the server never interprets the timezone.
+--           NULL means "no count persisted yet" (fresh install / never
+--           completed a chapter-2+ dialogue).
+--   count — number of first-time chapter-2+ regular-chapter completions
+--           that landed on `date`. Chapter 1 completions never count.
+--           Bonus completions never count (bonus is premium-only).
+--           Re-completions of already-completed dialogues never count
+--           (the client-side _commitDialogueCompletion guard refuses
+--           to credit a key already in completed_days).
+--
+-- Merge policy on multi-device sync — lives in client code
+-- (_mergeDailyCap in index.html):
+--   same date → max(local.count, server.count)
+--   different dates → whichever side carries today's local date wins;
+--                     if neither does, keep local
+--
+-- Column is nullable. Pre-pivot clients never write this field; a
+-- missing column is tolerated by the client's separate-upsert pattern
+-- (syncProgressToSupabase reports and continues).
+--
+-- Not backfilled. Existing users' counters stay null until their next
+-- chapter-2+ completion lands.
+
+ALTER TABLE public.user_progress
+  ADD COLUMN IF NOT EXISTS daily_cap jsonb;
