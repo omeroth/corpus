@@ -42728,12 +42728,15 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
   state.completedDays[key] = true;
   state.todayCompleted = (state.todayCompleted || 0) + 1;
   // 2026-11-28 pivot — daily rate-limit counter. First-time completion
-  // of a chapter-2+ regular-chapter dialogue bumps the counter. The
-  // `already-completed` guard above (:42672) short-circuits re-reads so
-  // this line is unreachable for re-completions. Chapter 1 is activation
-  // and never counts. Bonus chapters are premium-only and never count
-  // either. _dailyCapBump itself is a no-op for premium (defensive).
-  if (weekId !== 1 && !chapter.isBonus) {
+  // of any regular-chapter dialogue bumps the counter (including ch1).
+  // The `already-completed` guard above (:42672) short-circuits re-reads
+  // so this line is unreachable for re-completions. Day 0 (chapter
+  // preamble) is auto-completed via finishDay's day-0 branch and never
+  // reaches this function; the dayId !== 0 guard here is belt-and-braces
+  // for any other path that might call us with a day-0 id. Bonus
+  // chapters are premium-only and never count. _dailyCapBump itself is
+  // a no-op for premium (defensive).
+  if (dayId !== 0 && !chapter.isBonus) {
     try { _dailyCapBump(); } catch (_) {}
   }
   const todayIndex = new Date().getDay();
@@ -46440,9 +46443,13 @@ function _isUserPaidOrTrialNow() {
 
 // ─── Daily free-cap (2026-11-28 pivot) ───────────────────────────────
 // Free (non-premium) users may COMPLETE at most DAILY_FREE_CAP
-// chapter-2+ dialogues per local calendar day across all subjects.
-// Chapter 1 completions never count. Bonus completions never count
-// (bonus is premium-only). Re-completing an already-completed dialogue
+// regular-chapter dialogues per local calendar day across all subjects.
+// Chapter 1 counts (ch1-uncapped carve-out dropped 2026-11-29). Day 0
+// preambles are auto-completed outside _commitDialogueCompletion and
+// never count. Bonus completions never count (bonus is premium-only).
+// The onboarding "taste" (screens 19-22) is standalone UI that never
+// routes through openReader/_commitDialogueCompletion and therefore
+// cannot count either. Re-completing an already-completed dialogue
 // never counts (the _commitDialogueCompletion guard at :42672 short-
 // circuits before we reach the bump). State shape:
 //
@@ -46474,8 +46481,8 @@ function _dailyCapRemaining() {
   return Math.max(0, DAILY_FREE_CAP - count);
 }
 // Bump the daily counter. Called inside _commitDialogueCompletion for
-// first-time chapter-2+ regular-chapter completions only — the caller
-// enforces the chapter/bonus filter. Includes its own resilient
+// first-time regular-chapter completions only — the caller enforces
+// the bonus / day-0 filter. Includes its own resilient
 // reset so mid-day boots whose cached state is stale don't over-count.
 // No-op for premium (defensive: the gate above already stopped the
 // completion from being credited to the quota, but belt-and-braces).
@@ -50222,20 +50229,22 @@ function openReader(weekId, dayId, opts) {
     } catch(_){}
   }
 
-  // 2026-11-28 pivot — daily rate-limit gate for free users. Chapter 1
-  // stays uncapped (activation). Bonus chapters already refused by
-  // the canAccessWeek branch above. Re-opens of completed dialogues
-  // fall through this check (they're never gated AND never counted).
-  // _afterPurchase bypasses (post-purchase handler is re-opening a
-  // reader the user just paid for). Premium / trial / grandfathered
-  // / dev-premium short-circuit via _dailyCapRemaining returning
-  // Infinity.
+  // 2026-11-28 pivot — daily rate-limit gate for free users. Caps every
+  // regular chapter including chapter 1 (the prior ch1-uncapped carve-
+  // out was dropped the same day). Bonus chapters already refused by
+  // the canAccessWeek branch above. Day 0 intros are preamble pages
+  // that auto-complete without crediting the quota and must never be
+  // blocked either. Re-opens of completed dialogues fall through this
+  // check (they're never gated AND never counted). _afterPurchase
+  // bypasses (post-purchase handler is re-opening a reader the user
+  // just paid for). Premium / trial / grandfathered / dev-premium
+  // short-circuit via _dailyCapRemaining returning Infinity.
   if (!opts._afterPurchase) {
     const _chap = (typeof getW === 'function') ? getW(state.subject).find(w => w && w.id === weekId) : null;
     const _isBonusCh = !!(_chap && _chap.isBonus);
     const _completedKey = dayKey(weekId, dayId);
     const _alreadyCompleted = !!(state.completedDays && state.completedDays[_completedKey]);
-    if (weekId !== 1 && !_isBonusCh && !_alreadyCompleted && _dailyCapRemaining() <= 0) {
+    if (dayId !== 0 && !_isBonusCh && !_alreadyCompleted && _dailyCapRemaining() <= 0) {
       try {
         if (_r39cShouldFireBlocked(state.subject + ':' + weekId + ':daily_limit')) {
           _phCapture('chapter_blocked', {
