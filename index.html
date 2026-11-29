@@ -26593,27 +26593,45 @@
      bulb-shaped end-cap; PLUS gradient card (subject color → pink);
      "Wait for refill" card; footnote. Backdrop catches outside taps.
      Z-index sits below the paywall (1700) but above the reader (<100). */
+  /* Z-indexes above the bottom tab bar (200), top bar (100), drawer
+     toggle (201), and every chrome layer short of the paywall band
+     (1700). Backdrop dims the tab bar + everything else; sheet sits
+     above the backdrop. Bumped from 1600/1601 on 2026-11-29 after
+     device testing showed the tab bar visually occluding the sheet
+     footnote on iPhone (parent stacking-context collision that the
+     base z-index couldn't out-rank). */
   .cb-sheet-backdrop {
-    position: fixed; inset: 0; z-index: 1600;
+    position: fixed; inset: 0; z-index: 2600;
     background: rgba(30, 20, 60, .45);
     opacity: 0; pointer-events: none;
     transition: opacity .25s ease;
+    /* Rubber-band suppression — touchmove is cancelled in JS, but
+     * giving the backdrop its own overscroll-behavior stops the page
+     * behind from scrolling via momentum. */
+    overscroll-behavior: contain;
+    touch-action: none;
   }
   .cb-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
   .cb-sheet {
-    position: fixed; z-index: 1601;
+    position: fixed; z-index: 2601;
     inset-inline: 0;
     bottom: 0;
     background: #fff;
     border-radius: 26px 26px 0 0;
-    padding: 18px 20px calc(env(safe-area-inset-bottom, 0px) + 22px);
+    padding: 14px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
     box-shadow: 0 -12px 30px rgba(47, 33, 80, .18);
     font-family: 'Nunito', system-ui, sans-serif;
     color: #2F2150;
     transform: translateY(100%);
     transition: transform .35s cubic-bezier(.2, .8, .2, 1);
-    max-height: 85vh;
+    /* Content-sized by default; cap at 90vh and scroll internally only
+       if the content is taller (small phones + large text). The
+       footnote's bottom thus sits safely above the viewport bottom
+       minus the safe-area padding. */
+    max-height: 90vh;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    will-change: transform;
   }
   html[dir="rtl"] .cb-sheet { font-family: 'Rubik', 'Nunito', system-ui, sans-serif; }
   .cb-sheet.open { transform: none; }
@@ -26772,30 +26790,361 @@
   @media (prefers-reduced-motion: reduce) {
     .cb-bulb.cb-low svg { animation: none; }
   }
-  /* "Your bulb is almost out" bar — soft gold pill above Continue.
-     Rendered by _cbRenderReaderBulb only when level in (0, low).
-     Positioned fixed at the viewport bottom so it docks above the
-     reader CTA regardless of which chrome (v7 editorial / legacy)
-     is painting the Continue button. Z-index below the paywall
-     (1700) and the toasts (500) so it never overlaps a modal. */
+  /* "Your bulb is almost out" pill — small white pill above the
+     Back/Continue bar, reader-only, auto-hides after 4s (once per
+     dialogue). Shown only when strictly in the low range
+     (0 < level < 15%) AND the reader is open AND no overlay is
+     active. Fades in softly; the display + .cb-aout-show class is
+     toggled from _cbRenderReaderBulb. Mini bulb icon leads. */
   .cb-reader-almost-out {
     display: none;
     position: fixed;
-    inset-inline: 16px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+    inset-inline: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
     z-index: 450;
-    padding: 10px 14px;
-    background: #FFF8E1;
-    border: 2px solid #FFE6A3;
-    border-radius: 14px;
-    color: #4B3700;
-    font: 800 14px/1.25 'Nunito', system-ui, sans-serif;
-    text-align: center;
-    box-shadow: 0 6px 20px rgba(75, 55, 0, .08);
+    padding: 8px 14px;
+    background: #FFFFFF;
+    border: 2px solid #E6E0F5;
+    border-radius: 999px;
+    color: #2F2150;
+    font: 800 14px/1.2 'Nunito', system-ui, sans-serif;
+    box-shadow: 0 3px 0 #E6E0F5;
+    opacity: 0;
+    transition: opacity .35s ease;
+    pointer-events: none;
   }
   html[dir="rtl"] .cb-reader-almost-out {
     font-family: 'Rubik', 'Nunito', system-ui, sans-serif;
   }
+  .cb-reader-almost-out.cb-aout-show { display: inline-flex; align-items: center; gap: 8px; opacity: 1; }
+  .cb-reader-almost-out .cb-aout-bulb {
+    width: 20px; height: 24px; display: inline-block; overflow: hidden;
+    flex-shrink: 0;
+  }
+  .cb-reader-almost-out .cb-aout-bulb .cb-bulb { width: 20px; height: 24px; display: block; }
+  /* Hide under any overlay or when the reader isn't open. */
+  body:not(.on-reader-v7) .cb-reader-almost-out { display: none !important; }
+  body.cb-overlay-active .cb-reader-almost-out { display: none !important; }
+
+  /* ─── Bulb paywall (lilac shell, 2026-11-29) ─────────────────────────
+     Per-subject gradient header, worried thinker with empty bulb,
+     headline + optional pill, 3-row checklist, yearly/monthly plan
+     cards, dark CTA pill + outlined "Finish later" + legal + restore.
+     Fits a 375×667 viewport without scroll — thinker shrinks first
+     in the SE media query. Hidden when #modal-paywall doesn't carry
+     the .paywall-bulb class. */
+  .paywall-bulb-shell { display: none; }
+  /* Force a white paywall body across every theme AND dark mode so
+     the headline + checklist read as dark on light. The pwv7 shell
+     this modal reuses can inherit a dark surface; scoped !important
+     keeps every other paywall (default, BF, trial) untouched. */
+  #modal-paywall.paywall-bulb,
+  #modal-paywall.paywall-bulb .modal-box,
+  #modal-paywall.paywall-bulb .paywall-box,
+  #modal-paywall.paywall-bulb .paywall-bulb-shell {
+    background: #FFFFFF !important;
+    color: #2F2150 !important;
+  }
+  #modal-paywall.paywall-bulb .paywall-bulb-shell .pb-h,
+  #modal-paywall.paywall-bulb .paywall-bulb-shell .pb-pill,
+  #modal-paywall.paywall-bulb .paywall-bulb-shell .pb-chk,
+  #modal-paywall.paywall-bulb .paywall-bulb-shell .pb-plan,
+  #modal-paywall.paywall-bulb .paywall-bulb-shell .pb-plan-main b,
+  #modal-paywall.paywall-bulb .paywall-bulb-shell .pb-plan-price,
+  #modal-paywall.paywall-bulb .paywall-bulb-shell .pb-later { color: #2F2150 !important; }
+  #modal-paywall.paywall-bulb .pwv7-band,
+  #modal-paywall.paywall-bulb .pwv7-body,
+  #modal-paywall.paywall-bulb .pwv7-foot,
+  #modal-paywall.paywall-bulb .paywall-topbar,
+  #modal-paywall.paywall-bulb .paywall-brand,
+  #modal-paywall.paywall-bulb .paywall-eyebrow,
+  #modal-paywall.paywall-bulb .paywall-headline,
+  #modal-paywall.paywall-bulb .paywall-sub,
+  #modal-paywall.paywall-bulb .paywall-bf-shell { display: none !important; }
+  #modal-paywall.paywall-bulb .paywall-bulb-shell { display: block; }
+  #modal-paywall.paywall-bulb .modal-box {
+    background: #fff;
+    overflow-y: auto;
+    max-height: 100vh;
+    height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  .paywall-bulb-shell {
+    position: relative;
+    min-height: 100vh;
+    padding: 0 20px calc(env(safe-area-inset-bottom, 0px) + 18px);
+    box-sizing: border-box;
+    font-family: 'Nunito', system-ui, sans-serif;
+    color: #2F2150;
+  }
+  html[dir="rtl"] .paywall-bulb-shell { font-family: 'Rubik', 'Nunito', system-ui, sans-serif; }
+  /* Per-subject hero gradient. Applied by _renderPaywallBulb via
+     .theme-philosophy / .theme-economics / .theme-psychology on the
+     shell. --pb-tick carries the tick color, --pb-sel the selected-
+     plan border/accent. */
+  .paywall-bulb-shell.theme-philosophy {
+    --pb-hero: radial-gradient(110% 80% at 50% 10%, #E9E1FF 0%, #C9B8F7 60%, #A993EE 100%);
+    --pb-tick: #7B4FD4;
+    --pb-sel:  #7B4FD4;
+    --pb-selbg: #F3EFFF;
+  }
+  .paywall-bulb-shell.theme-economics {
+    --pb-hero: radial-gradient(110% 80% at 50% 10%, #E6F0FF 0%, #BDD5FA 60%, #93B8F2 100%);
+    --pb-tick: #4A82D8;
+    --pb-sel:  #4A82D8;
+    --pb-selbg: #ECF3FF;
+  }
+  .paywall-bulb-shell.theme-psychology {
+    --pb-hero: radial-gradient(110% 80% at 50% 10%, #FFEFE3 0%, #F9CFAF 60%, #F2AD7C 100%);
+    --pb-tick: #E07A3A;
+    --pb-sel:  #E07A3A;
+    --pb-selbg: #FFF2E6;
+  }
+  /* Close X on the leading side, over the gradient header. */
+  .paywall-bulb-shell .pb-x {
+    position: absolute;
+    inset-inline-start: 10px;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    background: none; border: 0; cursor: pointer;
+    color: #2F2150;
+    z-index: 2;
+  }
+  .paywall-bulb-shell .pb-x svg { width: 22px; height: 22px; }
+  /* Hero: gradient band containing the thinker + rotated empty bulb.
+     Full-bleed within the shell via negative margins so the gradient
+     touches the shell edges. */
+  .paywall-bulb-shell .pb-hero {
+    position: relative;
+    margin: 0 -20px;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 0 18px;
+    background: var(--pb-hero);
+    display: flex; justify-content: center; align-items: flex-end;
+  }
+  /* Positioned wrap so .pb-bulb's inset-inline-end anchors to the
+     thinker's own box, never the screen edge. Height matches the
+     thinker for predictable layout. */
+  .paywall-bulb-shell .pb-thinker-wrap {
+    position: relative;
+    display: inline-block;
+    height: 165px;
+  }
+  .paywall-bulb-shell .pb-thinker {
+    height: 165px;
+    width: auto;
+    display: block;
+    filter: drop-shadow(0 6px 0 rgba(47, 33, 80, .08));
+  }
+  /* Empty bulb floats at the top-right of the thinker's head. In RTL
+     the rotation mirrors; inset-inline-end swaps sides automatically. */
+  .paywall-bulb-shell .pb-bulb {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: -26px;
+    width: 58px; height: 72px;
+    transform: rotate(12deg);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  html[dir="rtl"] .paywall-bulb-shell .pb-bulb {
+    transform: rotate(-12deg);
+  }
+  .paywall-bulb-shell .pb-bulb .cb-bulb {
+    width: 58px; height: 72px;
+    display: block;
+  }
+  /* Headline below the hero. */
+  .paywall-bulb-shell .pb-h {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.2;
+    margin: 14px 4px 10px;
+    color: #2F2150;
+  }
+  /* White countdown pill. Hidden when empty (popover variant). */
+  .paywall-bulb-shell .pb-pill {
+    display: none;
+    background: #fff;
+    border: 2px solid #EEE9F8;
+    border-radius: 999px;
+    padding: 8px 16px;
+    margin: 0 auto 14px;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: #2F2150;
+    text-align: center;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .paywall-bulb-shell .pb-pill:not(:empty) { display: inline-block; }
+  .paywall-bulb-shell .pb-pill-wrap {
+    text-align: center;
+    margin: 0 0 14px;
+  }
+  /* Checklist — 3 rows, subject-colored ticks on a pale subject bg. */
+  .paywall-bulb-shell .pb-chk {
+    display: flex; flex-direction: column;
+    gap: 10px;
+    margin: 4px 2px 16px;
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+  .paywall-bulb-shell .pb-chk > div {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .paywall-bulb-shell .pb-tick {
+    flex: 0 0 26px; height: 26px; border-radius: 50%;
+    background: var(--pb-selbg);
+    color: var(--pb-tick);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 15px;
+  }
+  /* Plans — yearly on top, selected by default. */
+  .paywall-bulb-shell .pb-plans {
+    display: flex; flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .paywall-bulb-shell .pb-plan {
+    position: relative;
+    display: flex; align-items: center; gap: 12px;
+    border: 2px solid #E6E0F5;
+    background: #fff;
+    border-radius: 18px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 0 #E6E0F5;
+    cursor: pointer;
+    text-align: start;
+    font: inherit; color: inherit;
+  }
+  .paywall-bulb-shell .pb-plan.pb-sel {
+    border-color: var(--pb-sel);
+    background: var(--pb-selbg);
+    box-shadow: 0 4px 0 var(--pb-sel);
+  }
+  .paywall-bulb-shell .pb-plan .pb-rad {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2.5px solid #D9D1EE;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+  }
+  .paywall-bulb-shell .pb-plan.pb-sel .pb-rad {
+    border: 7px solid var(--pb-sel);
+  }
+  .paywall-bulb-shell .pb-plan-main { flex: 1; min-width: 0; }
+  .paywall-bulb-shell .pb-plan-main b {
+    display: block;
+    font-size: 17px; font-weight: 900;
+  }
+  .paywall-bulb-shell .pb-plan-main small {
+    display: block;
+    color: #8F82B8; font-weight: 700;
+    font-size: 12.5px; line-height: 1.3;
+    margin-top: 2px;
+  }
+  .paywall-bulb-shell .pb-plan-main small s { color: #ADA3C9; }
+  .paywall-bulb-shell .pb-plan-price {
+    text-align: end;
+    font-weight: 900; font-size: 20px;
+  }
+  .paywall-bulb-shell .pb-plan-price small {
+    display: block;
+    font-size: 11.5px;
+    color: #8F82B8;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  .paywall-bulb-shell .pb-badge {
+    position: absolute;
+    top: -10px;
+    inset-inline-end: 14px;
+    background: var(--pb-sel);
+    color: #fff;
+    font-weight: 900; font-size: 11px; letter-spacing: 1px;
+    border-radius: 999px;
+    padding: 3px 10px;
+    display: none;
+  }
+  .paywall-bulb-shell .pb-badge:not(:empty) { display: inline-block; }
+  /* CTA — dark pill, Brilliant style. */
+  .paywall-bulb-shell .pb-cta {
+    display: block;
+    width: 100%;
+    background: #2F2150; color: #fff;
+    border: 0; border-radius: 999px;
+    padding: 16px 18px;
+    font: 900 18px/1.1 'Nunito', system-ui, sans-serif;
+    box-shadow: 0 5px 0 #120B26;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  html[dir="rtl"] .paywall-bulb-shell .pb-cta { font-family: 'Rubik', 'Nunito', system-ui, sans-serif; }
+  .paywall-bulb-shell .pb-cta:active {
+    transform: translateY(2px); box-shadow: none;
+  }
+  .paywall-bulb-shell .pb-later {
+    display: block;
+    width: 100%;
+    background: #fff; color: #2F2150;
+    border: 2px solid #E6E0F5;
+    border-radius: 999px;
+    padding: 12px 14px;
+    font: 900 15px/1.1 'Nunito', system-ui, sans-serif;
+    box-shadow: 0 4px 0 #E6E0F5;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  html[dir="rtl"] .paywall-bulb-shell .pb-later { font-family: 'Rubik', 'Nunito', system-ui, sans-serif; }
+  .paywall-bulb-shell .pb-later:active {
+    transform: translateY(2px); box-shadow: none;
+  }
+  .paywall-bulb-shell .pb-legal {
+    text-align: center;
+    color: #ADA3C9;
+    font-size: 12px; font-weight: 700;
+    margin: 0 0 6px;
+  }
+  .paywall-bulb-shell .pb-restore {
+    display: block;
+    width: 100%;
+    background: none; border: 0;
+    color: #8F82B8;
+    font: 800 12.5px 'Nunito', system-ui, sans-serif;
+    text-decoration: underline;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+  html[dir="rtl"] .paywall-bulb-shell .pb-restore { font-family: 'Rubik', 'Nunito', system-ui, sans-serif; }
+  /* 375×667 compact (iPhone SE) — shrink the thinker + tighten paddings
+     so the whole shell fits without scroll. */
+  @media (max-height: 700px) {
+    .paywall-bulb-shell .pb-hero { padding: calc(env(safe-area-inset-top, 0px) + 8px) 0 6px; }
+    .paywall-bulb-shell .pb-thinker { height: 112px; }
+    .paywall-bulb-shell .pb-bulb { width: 42px; height: 52px; top: 6px; inset-inline-end: calc(50% - 60px); }
+    .paywall-bulb-shell .pb-bulb .cb-bulb { width: 42px; height: 52px; }
+    .paywall-bulb-shell .pb-h { font-size: 19px; margin: 6px 4px 6px; }
+    .paywall-bulb-shell .pb-pill { padding: 5px 12px; font-size: 12px; margin-bottom: 8px; }
+    .paywall-bulb-shell .pb-chk { font-size: 13.5px; gap: 5px; margin: 2px 2px 8px; }
+    .paywall-bulb-shell .pb-tick { flex: 0 0 22px; height: 22px; font-size: 13px; }
+    .paywall-bulb-shell .pb-plans { gap: 6px; margin-bottom: 8px; }
+    .paywall-bulb-shell .pb-plan { padding: 8px 12px; }
+    .paywall-bulb-shell .pb-plan-main b { font-size: 15px; }
+    .paywall-bulb-shell .pb-plan-main small { font-size: 11px; }
+    .paywall-bulb-shell .pb-plan-price { font-size: 17px; }
+    .paywall-bulb-shell .pb-plan-price small { font-size: 10.5px; }
+    .paywall-bulb-shell .pb-cta { padding: 11px; font-size: 15px; margin-bottom: 6px; }
+    .paywall-bulb-shell .pb-later { padding: 8px; font-size: 13px; margin-bottom: 4px; }
+    .paywall-bulb-shell .pb-legal { font-size: 10.5px; margin-bottom: 2px; }
+    .paywall-bulb-shell .pb-restore { font-size: 11px; padding: 2px 0; }
+    .paywall-bulb-shell { padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 8px); }
+    .paywall-bulb-shell .pb-hero { margin: 0 -16px; }
+  }
+
   /* Popover bulb — bigger slot so the popover reads as about the
      bulb itself. Sits above title in the popover flow. */
 
@@ -30631,6 +30980,17 @@ function _paywallActiveOffering() {
   // _isBlackFridayActive for the gate.
   if (_isBlackFridayActive()) return _rcOfferingBlackFriday;
   if (_paywallMode === 'onboarding') return _rcOfferingTrial;
+  // Bulb paywall: trial-eligible users route to the onboarding trial
+  // offering (same products the onboarding paywall uses, so the intro
+  // offer applies); ineligible users route to the standard offering
+  // (full price, no trial). _bulbTrialEligible reads _onbTrialEligibility
+  // + the _bulbTrialEligibilityOverride debug hook.
+  if (_paywallMode === 'bulb') {
+    if (typeof _bulbTrialEligible === 'function' && _bulbTrialEligible() && _rcOfferingTrial) {
+      return _rcOfferingTrial;
+    }
+    return _rcOfferingStandard || _rcOfferingTrial;
+  }
   const stdHasPkgs = _rcOfferingStandard
     && _rcOfferingStandard.availablePackages
     && _rcOfferingStandard.availablePackages.length > 0;
@@ -30832,8 +31192,16 @@ async function _probeTrialEligibility(productId, packageIdentifier) {
     try {
       const res = await P.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: [productId] });
       const entry = res && res[productId];
-      return (entry && entry.status === 2) ? 'eligible' : 'ineligible';
-    } catch (_) { return 'ineligible'; }
+      const computed = (entry && entry.status === 2) ? 'eligible' : 'ineligible';
+      // Raw RC response log — helps diagnose sandbox cases where the
+      // account returns an unexpected status. StoreKit intro-offer
+      // status values: 2 eligible, 1 ineligible, 0 unknown, -1 no intro.
+      try { console.log('[RC trial probe iOS]', { productId, raw: res, entry, computed }); } catch (_) {}
+      return computed;
+    } catch (e) {
+      try { console.log('[RC trial probe iOS] threw', { productId, error: e && e.message }); } catch (_) {}
+      return 'ineligible';
+    }
   }
   if (platform === 'android') {
     // Google Play surfaces only offers the signed-in Play account is
@@ -31343,7 +31711,10 @@ function showPaywall(opts) {
   _haptic('locked');
   opts = opts || {};
   _paywallActiveRoot = document.getElementById('modal-paywall');
-  _paywallMode = 'modal';
+  // Caller may override the mode (bulb paywall uses _mode:'bulb' so
+  // the offering + renderer route to the lilac shell + trial-eligible
+  // offering). Default stays 'modal' for every other call site.
+  _paywallMode = (opts && opts._mode === 'bulb') ? 'bulb' : 'modal';
   _paywallShownThisSession = true;
   _paywallReturnTo = (typeof opts.weekId !== 'undefined' && typeof opts.dayId !== 'undefined')
     ? { weekId: opts.weekId, dayId: opts.dayId }
@@ -31367,11 +31738,15 @@ function showPaywall(opts) {
   // bespoke layout.
   if (_paywallActiveRoot) {
     _paywallActiveRoot.classList.add('pop-v7');
+    _paywallActiveRoot.classList.toggle('paywall-bulb', _paywallMode === 'bulb');
     _pwV7PopulateExtras();
   }
   if (_paywallActiveRoot) _paywallActiveRoot.classList.add('active');
   document.body.style.overflow = 'hidden';
   document.body.classList.add('cb-overlay-active');
+  // Hard scroll lock (ref-counted) so the page behind doesn't scroll,
+  // including iOS rubber-band. Paired with _cbUnlockScroll on close.
+  try { _cbLockScroll(); } catch (_) {}
   try {
     // completed_dialogues_at_shown — engagement signal joined to source.
     // Lets the retrospective separate "did the trigger convert?" from
@@ -31426,12 +31801,15 @@ function showPaywall(opts) {
 // to 'unknown' rather than the more-informative 'close_x' so a future
 // caller that forgets the argument is loud in the funnel, not silent.
 function _exitPaywall(reason) {
-  if (_paywallMode === 'modal' && _paywallActiveRoot) {
+  if ((_paywallMode === 'modal' || _paywallMode === 'bulb') && _paywallActiveRoot) {
     _paywallActiveRoot.classList.remove('active');
     _paywallActiveRoot.classList.remove('pop-v7');
+    _paywallActiveRoot.classList.remove('paywall-bulb');
     document.body.style.overflow = '';
   }
   document.body.classList.remove('cb-overlay-active');
+  _bulbPaywallVariant = null;
+  try { _cbUnlockScroll(); } catch (_) {}
   // R41 C' Finding 1 — paywall-X leaves the app in a torn state.
   // Context: showPaywall is called from `goToNextLesson`'s continuation
   // and `finishDay`'s chapter-complete branch AFTER closeCompleteModal
@@ -31756,6 +32134,235 @@ async function _primeOnbTrialEligibility() {
 // theme by default; BF when the shell also carries .paywall-bf. All
 // strings + prices computed up-front and injected via text/innerHTML
 // (<bdi> around prices so HE RTL doesn't flip the currency).
+// Lilac bulb-paywall renderer. Paints the .paywall-bulb-shell subtree
+// using per-subject theming (gradient + thinker + tick / plan-border
+// color), trial-aware plan prices (via _paywallPrices → offering
+// routed through _paywallActiveOffering's 'bulb' branch), and the
+// per-variant headline + pill copy from _bulbPaywallVariant.
+// Thinker config is one place so worried Smith/Freud can land later
+// without re-plumbing.
+// Worried chibi per subject — never the collectible cards. Files are
+// the onb-thinkers PNGs ('smith-worried.png' / 'freud-worried.png')
+// converted to webp alongside the existing socrates-worried.webp.
+const BULB_PW_THINKERS = {
+  philosophy: { img: './images/socrates-worried.webp' },
+  economics:  { img: './images/smith-worried.webp' },
+  psychology: { img: './images/freud-worried.webp' },
+};
+function _renderPaywallBulb() {
+  const root = _paywallActiveRoot;
+  if (!root) return;
+  const shell = root.querySelector('.paywall-bulb-shell');
+  if (!shell) return;
+  const isEn = state && state.lang === 'en';
+  const subject = state && state.subject || 'philosophy';
+  // Theme class — gradient + tick + selected-plan color.
+  shell.classList.remove('theme-philosophy', 'theme-economics', 'theme-psychology');
+  shell.classList.add('theme-' + subject);
+  // Thinker image (per-subject).
+  const thinkerEl = shell.querySelector('#pb-thinker');
+  if (thinkerEl) {
+    const cfg = BULB_PW_THINKERS[subject] || BULB_PW_THINKERS.philosophy;
+    thinkerEl.src = cfg.img;
+  }
+  // Empty bulb at the thinker's top-right. Mount the shared SVG and
+  // force level 0 so it reads as spent.
+  const bulbEl = shell.querySelector('#pb-bulb');
+  if (bulbEl) {
+    let slot = bulbEl.querySelector('.cb-bulb');
+    if (!slot) { slot = document.createElement('span'); bulbEl.appendChild(slot); _cbMountBulbInto(slot); }
+    _cbSetLevel(slot, 0);
+  }
+  // Headline — variant-driven.
+  const variant = _bulbPaywallVariant || 'empty_start';
+  const H = {
+    empty_mid:   { en: 'Your bulb went out halfway through', he: 'הנורה כבתה באמצע' },
+    empty_start: { en: 'Your bulb is out for now',           he: 'הנורה כבויה כרגע' },
+    popover:     { en: 'Unlimited ideas',                    he: 'רעיונות בלי הגבלה' },
+  };
+  const headEl = shell.querySelector('#pb-h');
+  if (headEl) headEl.textContent = (H[variant] || H.empty_start)[isEn ? 'en' : 'he'];
+  // Pill — "✓ Progress saved · more ideas in {t}" (mid),
+  // "More ideas in {t}" (start), empty (popover).
+  const pillEl = shell.querySelector('#pb-pill');
+  if (pillEl) {
+    if (variant === 'popover') {
+      pillEl.textContent = '';
+    } else {
+      const _t = _cbFmtCountdown(_bulbMsUntil(BULB_COST_PER_DIALOGUE), isEn);
+      if (variant === 'empty_mid') {
+        pillEl.textContent = isEn
+          ? '✓ Progress saved · more ideas in ' + _t
+          : '✓ ההתקדמות נשמרה · רעיונות חדשים בעוד ' + _t;
+      } else {
+        pillEl.textContent = isEn
+          ? 'More ideas in ' + _t
+          : 'רעיונות חדשים בעוד ' + _t;
+      }
+    }
+  }
+  // Checklist copy.
+  const chk = [
+    isEn ? 'Unlimited ideas, every day' : 'רעיונות בלי הגבלה, כל יום',
+    isEn ? 'Every bonus chapter, including the new ones' : 'כל פרקי הבונוס, כולל החדשים',
+    isEn ? 'All three subjects' : 'כל שלושת התחומים',
+  ];
+  for (let i = 0; i < 3; i++) {
+    const el = shell.querySelector('#pb-chk-' + (i + 1));
+    if (el) el.textContent = chk[i];
+  }
+  // Plans — pull live prices from the current offering. Yearly's sub
+  // shows the per-year price (with monthly×12 strike) when trial-
+  // eligible yearly package exists. Monthly shows "Cancel anytime".
+  const prices = (typeof _paywallPrices === 'function') ? _paywallPrices() : null;
+  const eligible = (typeof _bulbTrialEligible === 'function') ? _bulbTrialEligible() : false;
+  const yearlyPkg  = prices && prices.yearly;
+  const monthlyPkg = prices && prices.monthly;
+  // Yearly card.
+  const yTitle = shell.querySelector('#pb-yearly-title');
+  const ySub   = shell.querySelector('#pb-yearly-sub');
+  const yPr    = shell.querySelector('#pb-yearly-price');
+  const yPer   = shell.querySelector('#pb-yearly-period');
+  const yBadge = shell.querySelector('#pb-yearly-badge');
+  if (yTitle) yTitle.textContent = isEn ? 'Yearly' : 'שנתי';
+  if (yPr) {
+    // Big number is the YEARLY-PRICE / 12, formatted in the
+    // package's own currency (we preserve the storefront's symbol
+    // placement + decimal separator by swapping the numeric core of
+    // the priceString). Falls back to the raw yearly price only if
+    // we can't format — previous build fell back silently and
+    // surfaced the yearly price as "per month" (sandbox bug).
+    if (yearlyPkg && typeof yearlyPkg.price === 'number' && yearlyPkg.price > 0) {
+      const perMo = _formatPriceLike(yearlyPkg.priceString, yearlyPkg.price / 12);
+      yPr.textContent = perMo || yearlyPkg.priceString;
+    } else if (yearlyPkg) {
+      yPr.textContent = yearlyPkg.priceString;
+    }
+  }
+  if (yPer) yPer.textContent = isEn ? 'per month' : 'לחודש';
+  if (ySub) {
+    // "<strike monthly×12> <yearly> a year" — strike is monthly ×12
+    // when strictly more expensive than yearly (always true for a
+    // real discount). Yearly price comes from pkg, not computed.
+    const yearStr = yearlyPkg ? yearlyPkg.priceString : '';
+    const monthlyTotal = (monthlyPkg && typeof monthlyPkg.price === 'number')
+      ? _formatPriceLike(monthlyPkg.priceString, monthlyPkg.price * 12)
+      : null;
+    const line = isEn ? (yearStr + ' a year') : (yearStr + ' לשנה');
+    if (monthlyTotal && yearlyPkg && monthlyPkg.price * 12 > yearlyPkg.price) {
+      ySub.innerHTML = '<s>' + monthlyTotal + '</s> ' + line;
+    } else {
+      ySub.textContent = line;
+    }
+  }
+  if (yBadge) {
+    yBadge.textContent = eligible ? (isEn ? '7 DAYS FREE' : '7 ימים חינם') : '';
+  }
+  // Monthly card.
+  const mTitle = shell.querySelector('#pb-monthly-title');
+  const mSub   = shell.querySelector('#pb-monthly-sub');
+  const mPr    = shell.querySelector('#pb-monthly-price');
+  const mPer   = shell.querySelector('#pb-monthly-period');
+  const mBadge = shell.querySelector('#pb-monthly-badge');
+  if (mTitle) mTitle.textContent = isEn ? 'Monthly' : 'חודשי';
+  if (mPr) mPr.textContent = monthlyPkg ? monthlyPkg.priceString : '';
+  if (mPer) mPer.textContent = isEn ? 'per month' : 'לחודש';
+  if (mSub) mSub.textContent = isEn ? 'Cancel anytime' : 'אפשר לבטל בכל רגע';
+  // Monthly badge: the onboarding trial offering's annual package
+  // carries the intro; monthly usually doesn't. We render the badge
+  // ONLY on plans whose package actually has a free trial intro
+  // phase in the resolved product's introPrice / freePhase. Keep
+  // monthly badge empty unless the live package says otherwise.
+  if (mBadge) {
+    const monthlyHasFreePhase = _pkgHasFreePhase(monthlyPkg && monthlyPkg.pkg);
+    mBadge.textContent = (eligible && monthlyHasFreePhase)
+      ? (isEn ? '7 DAYS FREE' : '7 ימים חינם')
+      : '';
+  }
+  // Selected plan — default to yearly.
+  const sel = _paywallSelectedPkg === 'monthly' ? 'monthly' : 'yearly';
+  const yEl = shell.querySelector('#pb-plan-yearly');
+  const mEl = shell.querySelector('#pb-plan-monthly');
+  if (yEl) yEl.classList.toggle('pb-sel', sel === 'yearly');
+  if (mEl) mEl.classList.toggle('pb-sel', sel === 'monthly');
+  // CTA + legal — vary by trial eligibility.
+  const ctaEl   = shell.querySelector('#pb-cta');
+  const laterEl = shell.querySelector('#pb-later');
+  const legalEl = shell.querySelector('#pb-legal');
+  const restoreEl = shell.querySelector('.pb-restore');
+  if (ctaEl) {
+    ctaEl.textContent = eligible
+      ? (isEn ? 'Start my free week' : 'להתחיל שבוע חינם')
+      : (isEn ? 'Go unlimited'        : 'לפתוח גישה בלי הגבלה');
+  }
+  if (laterEl) laterEl.textContent = isEn ? 'Finish later' : 'להמשיך אחר כך';
+  if (legalEl) {
+    const yStr = yearlyPkg ? yearlyPkg.priceString : '';
+    const activePriceStr = sel === 'monthly'
+      ? (monthlyPkg ? monthlyPkg.priceString : '')
+      : yStr;
+    // Not-eligible legal: name the period explicitly so "{price}"
+    // isn't ambiguous — yearly reads as "/year" + monthly as
+    // "/month" even for storefronts that elide the period in
+    // priceString.
+    const renewSuffix = sel === 'monthly'
+      ? (isEn ? ' a month' : ' לחודש')
+      : (isEn ? ' a year'  : ' לשנה');
+    legalEl.textContent = eligible
+      ? (isEn
+          ? 'No payment today. Then ' + yStr + ' a year, cancel anytime.'
+          : 'בלי תשלום היום. אחר כך ' + yStr + ' לשנה, אפשר לבטל בכל רגע.')
+      : (isEn
+          ? 'Renews at ' + activePriceStr + renewSuffix + '. Cancel anytime.'
+          : 'מתחדש ב־' + activePriceStr + renewSuffix + '. אפשר לבטל בכל רגע.');
+  }
+  if (restoreEl) restoreEl.textContent = isEn ? 'Restore purchases' : 'שחזור רכישות';
+}
+// Does the resolved RC package carry a free-phase intro offer?
+// iOS: product.introPrice.price === 0 AND billingPeriod exists.
+// Android: product.subscriptionOptions contains an option with a
+// pricingPhases entry whose price is 0. Falls back to false on any
+// shape mismatch so a badge never falsely promises a trial the user
+// won't get.
+function _pkgHasFreePhase(pkg) {
+  if (!pkg || !pkg.product) return false;
+  try {
+    const ip = pkg.product.introPrice;
+    if (ip && (typeof ip.price === 'number' ? ip.price === 0 : ip.price === '0')) return true;
+    const opts = pkg.product.subscriptionOptions || [];
+    for (const o of opts) {
+      const phases = (o && o.pricingPhases) || [];
+      for (const ph of phases) {
+        const pr = ph && ph.price;
+        if (pr && (typeof pr.amountMicros === 'number' ? pr.amountMicros === 0
+                  : typeof pr.price        === 'number' ? pr.price        === 0
+                  :                                       false)) return true;
+      }
+    }
+  } catch (_) {}
+  return false;
+}
+// Format a derived price string LIKE a reference string (preserves
+// currency symbol placement + decimal separator). Reuses the same
+// swap logic as _yearlyPerMonthDisplay but drives a given numeric
+// amount rather than dividing by 12. Used for the "monthly×12" strike.
+function _formatPriceLike(ref, amount) {
+  if (!ref || typeof amount !== 'number') return null;
+  const match = ref.match(/^(\D*)([\d.,]+)(\D*)$/);
+  if (!match) return null;
+  const core = match[2];
+  const hasDot = core.indexOf('.') !== -1;
+  const hasCom = core.indexOf(',') !== -1;
+  const decSep = (hasCom && !hasDot) ? ',' : '.';
+  const intPart = core.split(/[.,]/)[0];
+  const fracPart = core.split(/[.,]/)[1] || '';
+  const fracLen = fracPart.length;
+  const amtStr = fracLen === 0
+    ? String(Math.round(amount))
+    : amount.toFixed(fracLen).replace('.', decSep);
+  return match[1] + amtStr + match[3];
+}
+
 function _renderPaywallTrial() {
   const isEn = state.lang === 'en';
   const root = _paywallActiveRoot;
@@ -32234,9 +32841,15 @@ function _renderPaywall() {
   // active. See _renderPaywallTrial for the trial-mode paint logic.
   const root = _paywallActiveRoot;
   if (root) root.classList.toggle('paywall-bf', _isBlackFridayActive());
-  // Commit 2 will add a bulb-specific shell toggle here. In commit 1
-  // the bulb_* sources render through the default paywall (benefits
-  // row above is swapped for the bulb-appropriate copy).
+  // Bulb paywall: lilac shell with per-subject gradient + worried
+  // thinker + rotated empty bulb + plans + CTA pair. Routes BEFORE
+  // the onbMode / BF branches below since it has its own shell;
+  // _paywallActiveOffering already picked the right trial-or-standard
+  // offering for the plan cards.
+  if (_paywallMode === 'bulb') {
+    try { _renderPaywallBulb(); } catch (_) {}
+    return;
+  }
 
   // Trial-mode routing. Only applies to the onboarding shell — every
   // modal placement charges immediately (no trial). On first render
@@ -32705,7 +33318,14 @@ async function startPurchase() {
     // both platforms uses purchasePackage so RC applies the intro
     // offer to eligible users.
     const _platform = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web';
-    const _useAndroidBasePlan = _platform === 'android' && _paywallMode === 'modal';
+    // Android base-plan override — for the plain modal paywall AND
+    // for the bulb paywall when the user is NOT trial-eligible.
+    // Trial-eligible bulb users must get the trial intro offer via
+    // purchasePackage, same as the onboarding path.
+    const _bulbNoTrial = _paywallMode === 'bulb'
+      && !(typeof _bulbTrialEligible === 'function' && _bulbTrialEligible());
+    const _useAndroidBasePlan = _platform === 'android'
+      && (_paywallMode === 'modal' || _bulbNoTrial);
     let result;
     if (_useAndroidBasePlan) {
       const _opts = (sel.pkg.product && sel.pkg.product.subscriptionOptions) || [];
@@ -32823,7 +33443,10 @@ async function startPurchase() {
       setTimeout(() => loadSubscription().catch(e => console.error('[Sub] loadSubscription @10s failed:', e)), 10000);
 
       const returnTo = _paywallReturnTo;
-      const wasModalMode = _paywallMode === 'modal';
+      // Bulb paywall gets the same post-purchase routing as the plain
+      // modal (welcome toast + openReader with _afterPurchase so the
+      // reader resumes on state.bulbResume if present).
+      const wasModalMode = _paywallMode === 'modal' || _paywallMode === 'bulb';
       _exitPaywall('purchase_success');
       // Modal-mode UX chrome: "Welcome to Corpus" toast + returnTo
       // openReader + post-subscription bonus reveal. All of these
@@ -43471,6 +44094,7 @@ function readerGoBack() {
     // scope; be defensive in case this is reachable from a path that
     // bypasses goHome in the future.
     document.body.classList.remove('on-reader-v7');
+    try { _cbHideAlmostOut(); } catch (_) {}
     goHome();
   }
 }
@@ -46774,9 +47398,20 @@ function _cbSetLevel(slotEl, level) {
   const y = _CB_Y_FULL + (1 - lv) * (_CB_Y_EMPTY - _CB_Y_FULL);
   slotEl.querySelectorAll('.light').forEach(r => r.setAttribute('y', y));
   const isLow = lv > 0 && lv < BULB_LOW_THRESHOLD;
+  const wasLow = slotEl.classList.contains('cb-low');
   slotEl.classList.toggle('cb-full',  lv >= 1);
   slotEl.classList.toggle('cb-empty', lv <= 0);
   slotEl.classList.toggle('cb-low',   isLow);
+  // Prime the trial-eligibility probe whenever the bulb transitions
+  // INTO the low state (spec: "primed before _bulbShowPaywall renders
+  // (e.g. at app start or when the bulb drops below 15%)"). First
+  // prime fires at home render; this is the back-stop so a slow probe
+  // has a second chance to land before the user hits 0 and the paywall
+  // opens. Guarded against the prior-already-low case so we don't
+  // re-fire on every repaint of an already-low bulb.
+  if (isLow && !wasLow && typeof _primeBulbTrialEligibility === 'function') {
+    try { _primeBulbTrialEligibility(); } catch (_) {}
+  }
   // Swap the gradient stops for low-level (red) vs normal (gold).
   // Stops are inline <stop> elements with per-instance ids; targeting
   // them by class keeps every bulb instance in sync with its own
@@ -46817,6 +47452,18 @@ function _cbRenderBulbPill() {
 // bulb span into the host element (passed by caller) or finds the
 // existing one. Reflects _bulbLevel() every call; the 2.2s CSS
 // transition owns the sink.
+// Per-dialogue flag — the "almost out" pill shows once per dialogue
+// open. Cleared by _cbResetAlmostOutForDialogue (called from openReader
+// so a fresh open can re-surface the pill if the drain brings it back
+// into range).
+let _cbAlmostOutShownKey = null;
+let _cbAlmostOutTimer = null;
+function _cbResetAlmostOutForDialogue() { _cbAlmostOutShownKey = null; }
+function _cbHideAlmostOut() {
+  const warn = document.getElementById('cb-reader-almost-out');
+  if (warn) warn.classList.remove('cb-aout-show');
+  if (_cbAlmostOutTimer) { clearTimeout(_cbAlmostOutTimer); _cbAlmostOutTimer = null; }
+}
 function _cbRenderReaderBulb() {
   const host = document.getElementById('cb-reader-bulb');
   if (!host) return;
@@ -46824,19 +47471,39 @@ function _cbRenderReaderBulb() {
   if (!slot) { slot = document.createElement('span'); host.appendChild(slot); _cbMountBulbInto(slot); }
   const lv = _bulbLevel();
   _cbSetLevel(slot, lv);
-  // "Almost out" bar lives next to the Continue button; render-
-  // triggered because the reader doesn't re-render per page tap.
+  // Almost-out pill — reader-only (CSS `body:not(.on-reader-v7)` and
+  // `body.cb-overlay-active` kill switches), only while strictly in
+  // the low range (0 < level < 15%), once per dialogue (keyed by
+  // currentWeek-currentDay), and auto-hides after 4 seconds. Hitting
+  // 0 or closing the reader force-hides it immediately — no dangling
+  // badge on home.
   const warn = document.getElementById('cb-reader-almost-out');
-  if (warn) {
-    const show = !_isUserPaidOrTrialNow() && lv > 0 && lv < BULB_LOW_THRESHOLD;
-    // Explicit 'block' — the CSS default is `display: none`, so setting
-    // style.display='' would just fall back to that (and stay hidden).
-    warn.style.display = show ? 'block' : 'none';
-    if (show) {
-      const isEn = state && state.lang === 'en';
-      warn.textContent = isEn ? 'Your bulb is almost out' : 'הנורה שלכם כמעט כבויה';
-    }
-  }
+  if (!warn) return;
+  const inRange = !_isUserPaidOrTrialNow() && lv > 0 && lv < BULB_LOW_THRESHOLD;
+  const inReader = document.body.classList.contains('on-reader-v7');
+  const overlayUp = document.body.classList.contains('cb-overlay-active');
+  const dialogueKey = state && state.currentWeek != null && state.currentDay != null
+    ? (state.subject || 'philosophy') + '-' + state.currentWeek + '-' + state.currentDay
+    : null;
+  if (!inRange || !inReader || overlayUp) { _cbHideAlmostOut(); return; }
+  if (!dialogueKey || _cbAlmostOutShownKey === dialogueKey) return;
+  // First surface for this dialogue. Build mini-bulb icon + text.
+  const isEn = state && state.lang === 'en';
+  warn.innerHTML = '';
+  const iconWrap = document.createElement('span');
+  iconWrap.className = 'cb-aout-bulb';
+  warn.appendChild(iconWrap);
+  const iconSlot = document.createElement('span');
+  iconWrap.appendChild(iconSlot);
+  _cbMountBulbInto(iconSlot);
+  _cbSetLevel(iconSlot, lv);
+  const txt = document.createElement('span');
+  txt.textContent = isEn ? 'Your bulb is almost out' : 'הנורה שלכם כמעט כבויה';
+  warn.appendChild(txt);
+  warn.classList.add('cb-aout-show');
+  _cbAlmostOutShownKey = dialogueKey;
+  if (_cbAlmostOutTimer) clearTimeout(_cbAlmostOutTimer);
+  _cbAlmostOutTimer = setTimeout(() => _cbHideAlmostOut(), 4000);
 }
 // Pending-drain flag — set by _commitDialogueCompletion so the next
 // home render paints the current level (state could have changed
@@ -46873,6 +47540,89 @@ function _cbFmtCountdown(ms, isEn) {
 // doesn't lose scroll position — the sheet is an overlay, the reader
 // screen underneath stays mounted.
 let _cbSheetInterval = null;
+// ── Scroll lock ──────────────────────────────────────────────────────
+// Locks the page behind an overlay (sheet or paywall) without losing
+// scroll position. On open, we snapshot window.scrollY and pin the
+// body with position:fixed + top:-{scrollY}. On close, we restore the
+// body style and scroll the window back. iOS rubber-band is additionally
+// suppressed by overscroll-behavior:contain + touch-action:none on the
+// backdrop and by a capture-phase touchmove-preventDefault below.
+// A ref-counter lets paywall-over-sheet or sheet-over-paywall nest
+// safely: only the OUTER open locks, only the OUTER close unlocks.
+let _cbScrollLockRefs = 0;
+let _cbScrollLockedY = 0;
+let _cbScrollLockPrev = null;
+function _cbLockScroll() {
+  if (_cbScrollLockRefs++ > 0) return;
+  _cbScrollLockedY = window.scrollY
+    || document.documentElement.scrollTop
+    || document.body.scrollTop || 0;
+  _cbScrollLockPrev = {
+    position: document.body.style.position,
+    top:      document.body.style.top,
+    left:     document.body.style.left,
+    right:    document.body.style.right,
+    width:    document.body.style.width,
+    overflow: document.body.style.overflow,
+  };
+  document.body.style.position = 'fixed';
+  document.body.style.top      = (-_cbScrollLockedY) + 'px';
+  document.body.style.left     = '0';
+  document.body.style.right    = '0';
+  document.body.style.width    = '100%';
+  document.body.style.overflow = 'hidden';
+}
+function _cbUnlockScroll() {
+  if (_cbScrollLockRefs <= 0) return;
+  if (--_cbScrollLockRefs > 0) return;
+  const prev = _cbScrollLockPrev || {};
+  document.body.style.position = prev.position || '';
+  document.body.style.top      = prev.top      || '';
+  document.body.style.left     = prev.left     || '';
+  document.body.style.right    = prev.right    || '';
+  document.body.style.width    = prev.width    || '';
+  document.body.style.overflow = prev.overflow || '';
+  _cbScrollLockPrev = null;
+  window.scrollTo(0, _cbScrollLockedY);
+}
+// Capture-phase touchmove suppression on the backdrop — some iOS
+// rubber-band paths bypass overscroll-behavior. passive:false so
+// preventDefault works.
+function _cbWireBackdropTouch() {
+  const back = document.getElementById('cb-sheet-backdrop');
+  if (!back || back.__cbWired) return;
+  back.__cbWired = true;
+  back.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+}
+// Swipe-down dismiss on the grab handle. Touch on .cb-sheet-grab
+// starts the drag; touchmove translates the sheet; touchend above the
+// threshold (80px) closes, otherwise snaps back.
+function _cbWireSwipeDismiss() {
+  const sheet = document.getElementById('cb-sheet');
+  const grab = sheet && sheet.querySelector('.cb-sheet-grab');
+  if (!sheet || !grab || grab.__cbWired) return;
+  grab.__cbWired = true;
+  let startY = 0, dy = 0, dragging = false;
+  grab.addEventListener('touchstart', (e) => {
+    startY = e.touches[0].clientY; dy = 0; dragging = true;
+    sheet.style.transition = 'none';
+  }, { passive: true });
+  grab.addEventListener('touchmove', (e) => {
+    if (!dragging) return;
+    dy = Math.max(0, e.touches[0].clientY - startY);
+    sheet.style.transform = 'translateY(' + dy + 'px)';
+  }, { passive: true });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    sheet.style.transition = '';
+    if (dy > 80) { sheet.style.transform = ''; _cbCloseSheet(); }
+    else         { sheet.style.transform = ''; }
+  };
+  grab.addEventListener('touchend', end, { passive: true });
+  grab.addEventListener('touchcancel', end, { passive: true });
+}
+
 function _cbOpenSheet(from) {
   const back = document.getElementById('cb-sheet-backdrop');
   const sheet = document.getElementById('cb-sheet');
@@ -46883,6 +47633,9 @@ function _cbOpenSheet(from) {
   sheet.classList.add('open');
   sheet.setAttribute('aria-hidden', 'false');
   document.body.classList.add('cb-overlay-active');
+  _cbLockScroll();
+  _cbWireBackdropTouch();
+  _cbWireSwipeDismiss();
   if (_cbSheetInterval) clearInterval(_cbSheetInterval);
   _cbSheetInterval = setInterval(_cbRenderSheet, 30000);
   try { _phCapture('bulb_sheet_opened', { from: from || 'topbar', level: _bulbLevel() }); } catch (_) {}
@@ -46890,10 +47643,15 @@ function _cbOpenSheet(from) {
 function _cbCloseSheet() {
   const back = document.getElementById('cb-sheet-backdrop');
   const sheet = document.getElementById('cb-sheet');
-  if (sheet) { sheet.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true'); }
+  if (sheet) {
+    sheet.classList.remove('open');
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.style.transform = '';
+  }
   if (back)  back.classList.remove('open');
   document.body.classList.remove('cb-overlay-active');
   if (_cbSheetInterval) { clearInterval(_cbSheetInterval); _cbSheetInterval = null; }
+  _cbUnlockScroll();
 }
 function _cbSheetCardPlus() {
   _cbCloseSheet();
@@ -47058,36 +47816,48 @@ function _bulbShowPaywall(opts) {
     });
   } catch (_) {}
   _bulbPaywallActive = true;
-  // Reuse the default paywall renderer. The contextHeadline / sub
-  // get overridden by the existing _paywallContext flow so the
-  // headline reflects the trigger; commit 2 will replace the shell
-  // entirely.
-  const isEn = state && state.lang === 'en';
-  const _headlines = {
-    empty_mid:   { en: 'Your bulb went out halfway through', he: 'הנורה כבתה באמצע' },
-    empty_start: { en: 'Your bulb is out for now',           he: 'הנורה כבויה כרגע' },
-    popover:     { en: 'A bulb that never runs out',         he: 'נורה שלא נגמרת' },
-  };
-  const _subs = {
-    empty_mid:   { en: 'Progress saved · more ideas in {t}', he: 'ההתקדמות נשמרה · רעיונות חדשים בעוד {t}' },
-    empty_start: { en: 'More ideas in {t}',                  he: 'רעיונות חדשים בעוד {t}' },
-    popover:     { en: 'Unlimited ideas, every day.',        he: 'רעיונות בלי הגבלה, כל יום.' },
-  };
-  const _tGap = _cbFmtCountdown(_bulbMsUntil(BULB_COST_PER_DIALOGUE), isEn);
-  const _h = _headlines[variant] || _headlines.empty_start;
-  const _s = _subs[variant] || _subs.empty_start;
-  const _sub = (isEn ? _s.en : _s.he).replace('{t}', _tGap);
+  // Stash the variant so _renderPaywallBulb can read it for the
+  // headline + pill variant without re-plumbing through _paywallContext.
+  _bulbPaywallVariant = variant;
+  // Open-time diagnostic log — platform + product id + cached
+  // eligibility stamp + computed value + offering id. Helps diagnose
+  // sandbox cases where eligibility comes back ineligible unexpectedly.
+  try {
+    const _platform = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web';
+    // Compute the product id the probe WOULD / DID use. Mirror the
+    // same package pick _primeOnbTrialEligibility runs on.
+    const _tmpMode = _paywallMode; _paywallMode = 'bulb';
+    const _off = (typeof _paywallActiveOffering === 'function') ? _paywallActiveOffering() : null;
+    _paywallMode = _tmpMode;
+    const _pkg = _off && _off.availablePackages && _off.availablePackages.find(
+      p => p.identifier === '$rc_annual' || p.packageType === 'ANNUAL'
+    );
+    const _prodId = _pkg && _pkg.product && _pkg.product.identifier;
+    console.log('[Bulb paywall] open', {
+      platform:              _platform,
+      productId:             _prodId,
+      offeringId:            _off && _off.identifier,
+      onbTrialEligibility:   _onbTrialEligibility,
+      bulbOverride:          _bulbTrialEligibilityOverride,
+      computedEligible:      _bulbTrialEligible(),
+      lang:                  state && state.lang,
+      subject:               subject,
+      variant:               variant,
+    });
+  } catch (_) {}
   showPaywall({
     subject,
     weekId: opts.weekId,
     dayId:  opts.dayId,
     source: trigger,
     entry_point: opts.entry_point || variant,
-    contextHeadline: isEn ? _h.en : _h.he,
-    contextSub:      _sub,
     onClose: _bulbPaywallOnClose,
+    // Mode override consumed by showPaywall below — flips
+    // _paywallMode = 'bulb' which drives offering + renderer routing.
+    _mode: 'bulb',
   });
 }
+let _bulbPaywallVariant = null;
 function _bulbPaywallOnClose(reason) {
   // Any non-purchase exit from the bulb paywall routes to home (spec
   // §4 "Finish later and X close the paywall and return to home, not
@@ -47110,13 +47880,32 @@ function _bulbTrialEligible() {
   return _onbTrialEligibility === 'eligible';
 }
 // Ensure the eligibility probe has been primed by the time the user
-// could tap through to the bulb paywall. Fires once per session on
-// first home render; later calls are no-ops. Commit 2's lilac shell
-// will read this value to toggle the trial variant.
+// could tap through to the bulb paywall. Fires on first home render +
+// again when the bulb crosses the low threshold (so a slow probe has
+// a second chance to land before the paywall actually opens). A 3s
+// timeout means a hung RC call surfaces as NOT ELIGIBLE to the
+// CALLER — better to under-promise the trial than show a badge that
+// evaporates after the user commits to tap.
+//
+// The timeout MUST NOT stamp _onbTrialEligibility — that cache is
+// shared with the onboarding paywall, and locking it to 'ineligible'
+// on a slow boot would freeze the whole session. We let the real
+// probe keep running; _primeOnbTrialEligibility will cache the real
+// result if/when it lands. That means:
+//   - this call returns 'ineligible' after 3s on a hang
+//   - the paywall opens and renders ineligible (no re-render listener,
+//     so a late probe win does NOT flip the open paywall)
+//   - IF the probe later resolves 'eligible', the cache stamps
+//     'eligible' and the NEXT paywall open sees the correct value
 async function _primeBulbTrialEligibility() {
   if (_onbTrialEligibility != null) return _onbTrialEligibility;
-  try { return await _primeOnbTrialEligibility(); }
-  catch (_) { return 'ineligible'; }
+  const TIMEOUT_MS = 3000;
+  const probe = _primeOnbTrialEligibility().catch(() => 'ineligible');
+  const timeout = new Promise(resolve => setTimeout(() => resolve('ineligible'), TIMEOUT_MS));
+  // Race without mutating the shared cache. The probe's .catch above
+  // keeps rejections from leaking; the real _primeOnbTrialEligibility
+  // owns the cache write.
+  return Promise.race([probe, timeout]);
 }
 
 function getWeekProgress(weekId) {
@@ -51243,6 +52032,9 @@ function openReader(weekId, dayId, opts) {
   state.currentWeek = weekId;
   state.currentDay = dayId;
   state.currentSection = 0;
+  // Fresh dialogue open — allow the almost-out pill to resurface once
+  // more if the drain brings the bulb back into the low range.
+  try { _cbResetAlmostOutForDialogue(); _cbHideAlmostOut(); } catch (_) {}
   // Bulb resume — if the user was in the middle of this exact dialogue
   // when the bulb paywall interrupted, seed currentSection with the
   // stored next-page index so they land where they left off. One-shot;
@@ -60842,6 +61634,7 @@ function enterAppUi() {
   // scroll (both reproduce as "launch no longer scrolls to next-up").
   try {
     document.body.classList.remove('on-reader-v7');
+    try { _cbHideAlmostOut(); } catch (_) {}
     if (document.body.style.overflow === 'hidden') document.body.style.overflow = '';
   } catch (_) {}
   _homeExpandedWeekId = undefined;
@@ -67938,6 +68731,66 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
         <span class="paywall-links-sep" aria-hidden="true">·</span>
         <a href="#" class="paywall-privacy-legacy" aria-hidden="true" onclick="event.preventDefault(); _openLegalUrl('privacy');"></a>
       </div>
+    </div>
+    <!-- Lilac bulb-paywall shell (2026-11-29). Renders ONLY when
+         #modal-paywall carries .paywall-bulb (added by _bulbShowPaywall).
+         Hides the pwv7 band + body + foot via CSS. Per-subject gradient
+         + thinker + checklist tick color via .theme-philosophy /
+         .theme-economics / .theme-psychology. Populated by
+         _renderPaywallBulb. -->
+    <div class="paywall-bulb-shell" aria-hidden="true">
+      <button type="button" class="pb-x" onclick="_exitPaywall('close_x')" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="pb-hero">
+        <!-- Thinker + bulb share a position:relative wrapper so the
+             bulb positions against the thinker's bounding box (top
+             right of the head), never the screen edge. Padding-top
+             on .pb-hero clears the iOS status bar. -->
+        <div class="pb-thinker-wrap">
+          <img class="pb-thinker" id="pb-thinker" alt="" aria-hidden="true">
+          <span class="pb-bulb" id="pb-bulb" aria-hidden="true"></span>
+        </div>
+      </div>
+      <h1 class="pb-h" id="pb-h"></h1>
+      <div class="pb-pill" id="pb-pill" aria-live="polite"></div>
+      <div class="pb-chk" id="pb-chk" aria-hidden="true">
+        <div><span class="pb-tick">✓</span><span id="pb-chk-1"></span></div>
+        <div><span class="pb-tick">✓</span><span id="pb-chk-2"></span></div>
+        <div><span class="pb-tick">✓</span><span id="pb-chk-3"></span></div>
+      </div>
+      <div class="pb-plans">
+        <button type="button" class="pb-plan pb-plan-yearly pb-sel" id="pb-plan-yearly"
+                onclick="_selectPaywallPackage('yearly')">
+          <span class="pb-rad"></span>
+          <div class="pb-plan-main">
+            <b id="pb-yearly-title"></b>
+            <small id="pb-yearly-sub"></small>
+          </div>
+          <div class="pb-plan-price">
+            <div id="pb-yearly-price"></div>
+            <small id="pb-yearly-period"></small>
+          </div>
+          <span class="pb-badge" id="pb-yearly-badge"></span>
+        </button>
+        <button type="button" class="pb-plan pb-plan-monthly" id="pb-plan-monthly"
+                onclick="_selectPaywallPackage('monthly')">
+          <span class="pb-rad"></span>
+          <div class="pb-plan-main">
+            <b id="pb-monthly-title"></b>
+            <small id="pb-monthly-sub"></small>
+          </div>
+          <div class="pb-plan-price">
+            <div id="pb-monthly-price"></div>
+            <small id="pb-monthly-period"></small>
+          </div>
+          <span class="pb-badge" id="pb-monthly-badge"></span>
+        </button>
+      </div>
+      <button type="button" class="pb-cta" id="pb-cta" onclick="startPurchase()"></button>
+      <button type="button" class="pb-later" id="pb-later" onclick="_exitPaywall('finish_later')"></button>
+      <p class="pb-legal" id="pb-legal"></p>
+      <button type="button" class="pb-restore" onclick="restorePurchases()"></button>
     </div>
     <!-- Black Friday theme subtree (sibling of .pwv7-foot). Only one close
          X stays wired: the existing .pwv7-x above the band — reused in BF

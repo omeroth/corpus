@@ -543,6 +543,507 @@ for (const lang of ['en', 'he']) {
   await h.ctx.close();
 }
 
+// ─── Lilac paywall shell ────────────────────────────────────────────
+// Helper: open the bulb paywall with mocked offerings / eligibility.
+async function openBulbPaywall(h, { subject, lang, eligible, pkgs }) {
+  await h.page.evaluate((args) => {
+    state.isPaid = false; state.grandfathered = false;
+    state.subscription = null; state.subscriptionOptimistic = null;
+    try { localStorage.removeItem('_corpus_dev_premium'); } catch(_){}
+    state.bulb = { level: 0, updatedAt: new Date().toISOString() };
+    state.completedDays = {};
+    if (typeof setSubject === 'function') setSubject(args.subject);
+    setAppLang(args.lang);
+    // Force eligibility (debug override reads _bulbTrialEligibility
+    // regardless of real _onbTrialEligibility).
+    _debugBulbEligible(args.eligible);
+    // Inject mocked RC offerings so _paywallPrices has real packages.
+    const mkPkg = (id, type, priceStr, priceNum, hasFree) => ({
+      identifier: id, packageType: type,
+      product: {
+        identifier: id, priceString: priceStr, price: priceNum, currencyCode: 'USD',
+        introPrice: hasFree ? { price: 0 } : null,
+      },
+    });
+    _rcOfferingTrial = { identifier: 'trial', availablePackages: [
+      mkPkg('$rc_annual',  'ANNUAL',  args.pkgs.yearlyStr,  args.pkgs.yearlyNum,  true),
+      mkPkg('$rc_monthly', 'MONTHLY', args.pkgs.monthlyStr, args.pkgs.monthlyNum, false),
+    ] };
+    _rcOfferingStandard = { identifier: 'standard', availablePackages: [
+      mkPkg('$rc_annual',  'ANNUAL',  args.pkgs.yearlyStr,  args.pkgs.yearlyNum,  false),
+      mkPkg('$rc_monthly', 'MONTHLY', args.pkgs.monthlyStr, args.pkgs.monthlyNum, false),
+    ] };
+    renderHome(); showScreen('home');
+    _bulbShowPaywall({ variant: 'empty_mid', subject: args.subject, weekId: 1, dayId: 2 });
+  }, { subject, lang, eligible, pkgs });
+  await h.page.waitForTimeout(300);
+}
+const MOCK_PKGS = { yearlyStr: '$89.99', yearlyNum: 89.99, monthlyStr: '$12.99', monthlyNum: 12.99 };
+
+// (O) Paywall renders in all 3 subjects × eligible/not × EN/HE.
+// Spot-check the gradient-theme class is applied + CTA text matches.
+for (const subject of ['philosophy', 'economics', 'psychology']) {
+  for (const eligible of [true, false]) {
+    for (const lang of ['en', 'he']) {
+      const h = await newPage({ premium: false, lang });
+      await openBulbPaywall(h, { subject, lang, eligible, pkgs: MOCK_PKGS });
+      const r = await h.page.evaluate(() => {
+        const shell = document.querySelector('.paywall-bulb-shell');
+        const modal = document.getElementById('modal-paywall');
+        return {
+          modalHasBulbCls: modal && modal.classList.contains('paywall-bulb'),
+          shellVisible: shell && getComputedStyle(shell).display !== 'none',
+          themeCls: shell ? Array.from(shell.classList).find(c => c.indexOf('theme-') === 0) : null,
+          ctaText: document.getElementById('pb-cta').textContent,
+          badge: document.getElementById('pb-yearly-badge').textContent,
+          laterText: document.getElementById('pb-later').textContent,
+          headlineText: document.getElementById('pb-h').textContent,
+        };
+      });
+      tag(`(O) paywall renders ${subject}/${eligible?'elig':'inel'}/${lang} (shell + theme)`,
+          r.modalHasBulbCls && r.shellVisible && r.themeCls === 'theme-' + subject,
+          JSON.stringify(r));
+      const expectedCta = eligible
+        ? (lang === 'en' ? 'Start my free week' : 'להתחיל שבוע חינם')
+        : (lang === 'en' ? 'Go unlimited'       : 'לפתוח גישה בלי הגבלה');
+      tag(`(O) CTA follows eligibility ${subject}/${eligible?'elig':'inel'}/${lang}`,
+          r.ctaText === expectedCta, JSON.stringify(r));
+      const expectedBadge = eligible
+        ? (lang === 'en' ? '7 DAYS FREE' : '7 ימים חינם')
+        : '';
+      tag(`(O) Yearly badge follows eligibility ${subject}/${eligible?'elig':'inel'}/${lang}`,
+          r.badge === expectedBadge, JSON.stringify(r));
+      await h.ctx.close();
+    }
+  }
+}
+
+// (P) Prices come from the mocked packages.
+{
+  const h = await newPage({ premium: false, lang: 'en' });
+  await openBulbPaywall(h, { subject: 'philosophy', lang: 'en', eligible: true, pkgs: MOCK_PKGS });
+  const r = await h.page.evaluate(() => ({
+    monthlyPrice: document.getElementById('pb-monthly-price').textContent,
+    yearlyPerMo:  document.getElementById('pb-yearly-price').textContent,
+    yearlySub:    document.getElementById('pb-yearly-sub').innerHTML,
+    legal:        document.getElementById('pb-legal').textContent,
+  }));
+  tag('(P) monthly price pulled from mocked package',
+      r.monthlyPrice === '$12.99', JSON.stringify(r));
+  tag('(P) yearly per-month price pulled + computed',
+      r.yearlyPerMo.length > 0 && r.yearlyPerMo.indexOf('$') === 0, JSON.stringify(r));
+  tag('(P) yearly sub contains monthly×12 strike + yearly line',
+      r.yearlySub.indexOf('<s>') === 0 && r.yearlySub.indexOf('$89.99') > 0, JSON.stringify(r));
+  tag('(P) eligible legal names the yearly price',
+      r.legal.indexOf('$89.99') > 0, JSON.stringify(r));
+  await h.ctx.close();
+}
+
+// (Q) Fits 375×667 without scroll — paywall body height ≤ viewport.
+{
+  const h = await newPage({ premium: false, lang: 'en', width: 375 });
+  await h.page.setViewportSize({ width: 375, height: 667 });
+  await openBulbPaywall(h, { subject: 'philosophy', lang: 'en', eligible: true, pkgs: MOCK_PKGS });
+  const r = await h.page.evaluate(() => {
+    const shell = document.querySelector('.paywall-bulb-shell');
+    return {
+      vh: window.innerHeight,
+      shellH: shell ? Math.round(shell.getBoundingClientRect().height) : 0,
+      shellScrollH: shell ? shell.scrollHeight : 0,
+    };
+  });
+  tag('(Q) fits 375×667 without scroll',
+      r.shellScrollH <= r.vh + 2, JSON.stringify(r));
+  await h.ctx.close();
+}
+
+// (R) Finish later / close X go home + fire bulb_finish_later.
+{
+  const h = await newPage({ premium: false, lang: 'en' });
+  await openBulbPaywall(h, { subject: 'philosophy', lang: 'en', eligible: true, pkgs: MOCK_PKGS });
+  const r = await h.page.evaluate(async () => {
+    let wentHome = false;
+    window.goHome = () => { wentHome = true; };
+    window.__corpusPhLog = [];
+    document.getElementById('pb-later').click();
+    await new Promise(r => setTimeout(r, 100));
+    const ev = (window.__corpusPhLog || []).find(e => e.event === 'bulb_finish_later');
+    return { wentHome, hasEvent: !!ev };
+  });
+  tag('(R) Finish later goes home + fires bulb_finish_later',
+      r.wentHome === true && r.hasEvent === true, JSON.stringify(r));
+  await h.ctx.close();
+}
+
+// (S) Mocked purchase success resumes on the saved page
+// (openReader honors state.bulbResume). Drive startPurchase with a
+// stubbed Purchases plugin that returns a successful entitlement.
+{
+  const h = await newPage({ premium: false, lang: 'en' });
+  await openBulbPaywall(h, { subject: 'philosophy', lang: 'en', eligible: true, pkgs: MOCK_PKGS });
+  const r = await h.page.evaluate(async () => {
+    // Seed a bulbResume ledger — simulates the mid-dialogue paywall
+    // having just saved the next page before firing. Chapter 1 day 1
+    // is guaranteed to exist with sections; day 2 is the saved resume
+    // target (sectionIndex 3).
+    state.bulbResume = { subject: 'philosophy', weekId: 1, dayId: 2, sectionIndex: 3 };
+    // Mock Purchases plugin: resolves with active entitlement.
+    window.Capacitor.Plugins.Purchases = {
+      purchasePackage: async () => ({
+        customerInfo: { entitlements: { active: { 'corpus_ideas_worth_knowing_premium': { periodType: 'NORMAL' } } } },
+      }),
+    };
+    currentUser = { id: 'fake-user', email: 't@example.com' };
+    // Capture the resume openReader call.
+    // Suppress noisy side effects inside the setTimeout chain.
+    window._showToast = () => {};
+    _maybePostSubscriptionBonusReveal = () => false;
+    loadSubscription = async () => ({});
+    await startPurchase();
+    // Wait past the setTimeout(500) that opens the returnTo reader.
+    await new Promise(r => setTimeout(r, 1200));
+    // openReader was called by the post-purchase handler with
+    // _afterPurchase:true; its bulbResume branch should have seeded
+    // currentSection to 4 and cleared state.bulbResume. We assert
+    // on the final state directly (no function-override needed).
+    return {
+      isPaid: !!state.isPaid,
+      bulbResume: state.bulbResume,
+      finalSection: state.currentSection,
+      finalWeek: state.currentWeek,
+      finalDay: state.currentDay,
+      modalActive: document.getElementById('modal-paywall').classList.contains('active'),
+    };
+  });
+  tag('(S) purchase success marks premium', r.isPaid === true, JSON.stringify(r));
+  tag('(S) purchase success closes the paywall', r.modalActive === false, JSON.stringify(r));
+  tag('(S) purchase success resumes on the saved page',
+      r.finalSection === 3 && r.finalWeek === 1 && r.finalDay === 2 && r.bulbResume === null,
+      JSON.stringify(r));
+  await h.ctx.close();
+}
+
+// (T) 3s timeout path — if the probe hasn't resolved in 3s, the
+// caller gets 'ineligible' but _onbTrialEligibility (shared with the
+// onboarding paywall) STAYS null, so the probe can still land and
+// the next paywall open sees eligible. Simulate a slow probe that
+// eventually resolves 'eligible'; prime with timeout; render once
+// (ineligible); let the slow probe finish; prime + render again
+// (now eligible).
+{
+  const h = await newPage({ premium: false, lang: 'en' });
+  const r = await h.page.evaluate(async () => {
+    _onbTrialEligibility = null;
+    _bulbTrialEligibilityOverride = null;
+    // Slow probe: resolves 'eligible' after 5s (past the 3s timeout).
+    // _primeOnbTrialEligibility awaits _probeTrialEligibility, then
+    // stamps _onbTrialEligibility with its return value — so the
+    // delayed resolve populates the shared cache.
+    let probeDoneAt = 0;
+    window._probeTrialEligibility = async () => {
+      await new Promise(r => setTimeout(r, 5000));
+      probeDoneAt = Date.now();
+      return 'eligible';
+    };
+    _probeTrialEligibility = window._probeTrialEligibility;
+
+    // First prime: timeout wins after ~3s. Cache MUST stay null.
+    const t0 = Date.now();
+    const firstResult = await _primeBulbTrialEligibility();
+    const dt1 = Date.now() - t0;
+    const cacheAfterTimeout = _onbTrialEligibility;
+
+    // Now wait for the slow probe to actually resolve. It should stamp
+    // _onbTrialEligibility = 'eligible' via _primeOnbTrialEligibility.
+    await new Promise(r => setTimeout(r, 2500));  // 3s + 2.5s = 5.5s > 5s
+    const cacheAfterProbe = _onbTrialEligibility;
+
+    // Second prime: cache is now populated, returns the cached value
+    // immediately.
+    const t1 = Date.now();
+    const secondResult = await _primeBulbTrialEligibility();
+    const dt2 = Date.now() - t1;
+
+    return {
+      firstResult, dt1, cacheAfterTimeout,
+      probeDoneAt, cacheAfterProbe,
+      secondResult, dt2,
+    };
+  });
+  tag('(T) first prime times out → returns ineligible within ~3s',
+      r.firstResult === 'ineligible' && r.dt1 >= 2800 && r.dt1 <= 4000,
+      JSON.stringify(r));
+  tag('(T) timeout does NOT stamp the shared _onbTrialEligibility cache',
+      r.cacheAfterTimeout === null, JSON.stringify(r));
+  tag('(T) real probe later populates the cache with its real result',
+      r.cacheAfterProbe === 'eligible' && r.probeDoneAt > 0, JSON.stringify(r));
+  tag('(T) NEXT paywall open sees the cached eligible value',
+      r.secondResult === 'eligible' && r.dt2 < 100, JSON.stringify(r));
+  await h.ctx.close();
+}
+
+// (U) If eligibility is unknown when the paywall opens, the paywall
+// renders as NOT eligible AND does NOT flip to eligible if the probe
+// later resolves 'eligible' while the paywall is still open. The
+// bulb paywall is a one-shot render — it doesn't listen for probe
+// resolution — so the stamp set at open time wins.
+{
+  const h = await newPage({ premium: false, lang: 'en' });
+  const r = await h.page.evaluate(async () => {
+    // Freeze probe + clear cache, so eligibility is "unknown" at open.
+    _onbTrialEligibility = null;
+    _bulbTrialEligibilityOverride = null;
+    window._probeTrialEligibility = () => new Promise(() => {});
+    _probeTrialEligibility = window._probeTrialEligibility;
+    if (typeof setSubject === 'function') setSubject('philosophy');
+    renderHome(); showScreen('home');
+    // Open the paywall while eligibility is still unresolved (null).
+    const mkPkg = (id, type, priceStr, priceNum) => ({
+      identifier: id, packageType: type,
+      product: { identifier: id, priceString: priceStr, price: priceNum, currencyCode: 'USD', introPrice: null },
+    });
+    _rcOfferingTrial = { identifier: 'trial', availablePackages: [
+      mkPkg('$rc_annual','ANNUAL','$89.99',89.99),
+      mkPkg('$rc_monthly','MONTHLY','$12.99',12.99),
+    ]};
+    _rcOfferingStandard = { identifier: 'standard', availablePackages: [
+      mkPkg('$rc_annual','ANNUAL','$89.99',89.99),
+      mkPkg('$rc_monthly','MONTHLY','$12.99',12.99),
+    ]};
+    _bulbShowPaywall({ variant: 'empty_mid', subject: 'philosophy', weekId: 1, dayId: 2 });
+    await new Promise(r => setTimeout(r, 200));
+    const ctaAtOpen = document.getElementById('pb-cta').textContent;
+    const badgeAtOpen = document.getElementById('pb-yearly-badge').textContent;
+    // Now simulate the probe resolving AFTER the paywall is already
+    // open: force-flip eligibility to 'eligible' and wait. The shell
+    // must NOT auto-flip: no re-render listener is wired.
+    _onbTrialEligibility = 'eligible';
+    await new Promise(r => setTimeout(r, 400));
+    const ctaLater = document.getElementById('pb-cta').textContent;
+    const badgeLater = document.getElementById('pb-yearly-badge').textContent;
+    return { ctaAtOpen, badgeAtOpen, ctaLater, badgeLater };
+  });
+  tag('(U) unknown-at-open renders ineligible CTA',
+      r.ctaAtOpen === 'Go unlimited', JSON.stringify(r));
+  tag('(U) unknown-at-open renders no trial badge',
+      r.badgeAtOpen === '', JSON.stringify(r));
+  tag('(U) does NOT flip to eligible after probe resolves while open',
+      r.ctaLater === 'Go unlimited' && r.badgeLater === '', JSON.stringify(r));
+  await h.ctx.close();
+}
+
+// (V) Paywall body is white and text is dark in every theme — guards
+// against the pwv7 dark-navy surface leaking into the bulb paywall.
+for (const subject of ['philosophy', 'economics', 'psychology']) {
+  const h = await newPage({ premium: false, lang: 'en' });
+  await openBulbPaywall(h, { subject, lang: 'en', eligible: true, pkgs: MOCK_PKGS });
+  const r = await h.page.evaluate(() => {
+    const shell = document.querySelector('.paywall-bulb-shell');
+    const box = document.querySelector('#modal-paywall .modal-box');
+    const head = document.getElementById('pb-h');
+    return {
+      shellBg: getComputedStyle(shell).backgroundColor,
+      boxBg:   getComputedStyle(box).backgroundColor,
+      headColor: getComputedStyle(head).color,
+    };
+  });
+  const isWhite = (c) => c === 'rgb(255, 255, 255)' || c === 'rgba(255, 255, 255, 1)';
+  const isDarkInk = (c) => c === 'rgb(47, 33, 80)' || c === 'rgba(47, 33, 80, 1)';
+  tag(`(V) paywall body is white (${subject})`,
+      isWhite(r.boxBg) || isWhite(r.shellBg), JSON.stringify(r));
+  tag(`(V) headline text is dark (${subject})`,
+      isDarkInk(r.headColor), JSON.stringify(r));
+  await h.ctx.close();
+}
+
+// (W) Every subject's paywall image is the worried chibi (not a
+// collectible card). Worried chibi filenames all end in '-worried';
+// collectible cards are images/{thinker}.webp (no suffix).
+for (const subject of ['philosophy', 'economics', 'psychology']) {
+  const h = await newPage({ premium: false, lang: 'en' });
+  await openBulbPaywall(h, { subject, lang: 'en', eligible: false, pkgs: MOCK_PKGS });
+  const r = await h.page.evaluate(() => {
+    const img = document.getElementById('pb-thinker');
+    return { src: img ? img.getAttribute('src') : null };
+  });
+  tag(`(W) ${subject} paywall uses worried chibi`,
+      r.src && /-worried\.(webp|png)$/.test(r.src), JSON.stringify(r));
+  await h.ctx.close();
+}
+
+// (X) The empty bulb's top is BELOW the safe-area inset. The bulb is
+// positioned inside .pb-thinker-wrap (relative to the thinker), so
+// its rect.top should sit inside the gradient hero below the status
+// bar padding — never at y=0.
+{
+  const h = await newPage({ premium: false, lang: 'en' });
+  await openBulbPaywall(h, { subject: 'philosophy', lang: 'en', eligible: true, pkgs: MOCK_PKGS });
+  await h.page.waitForTimeout(400);
+  const r = await h.page.evaluate(() => {
+    const bulb = document.getElementById('pb-bulb');
+    const thinker = document.getElementById('pb-thinker');
+    const hero = document.querySelector('.pb-hero');
+    const bR = bulb.getBoundingClientRect();
+    const tR = thinker.getBoundingClientRect();
+    const hR = hero.getBoundingClientRect();
+    return {
+      bulbTop: Math.round(bR.top),
+      thinkerTop: Math.round(tR.top),
+      heroTop: Math.round(hR.top),
+      heroPadTop: getComputedStyle(hero).paddingTop,
+    };
+  });
+  // Bulb top should be at least heroTop + some padding (safe-area + 12).
+  // Headless webkit reports safe-area as 0, so expect heroPadTop >= 12.
+  tag('(X) paywall hero has status-bar padding',
+      parseInt(r.heroPadTop, 10) >= 12, JSON.stringify(r));
+  tag('(X) bulb top is below the hero top (not in the status bar)',
+      r.bulbTop >= r.heroTop, JSON.stringify(r));
+  await h.ctx.close();
+}
+
+// (Y) Yearly big number is YEARLY/12 in the package's currency.
+// Mocked packages: monthly $12.99, yearly $89.99 → per-month $7.49.
+{
+  const h = await newPage({ premium: false, lang: 'en' });
+  await openBulbPaywall(h, { subject: 'philosophy', lang: 'en', eligible: true, pkgs: MOCK_PKGS });
+  const r = await h.page.evaluate(() => ({
+    yearlyPrice: document.getElementById('pb-yearly-price').textContent,
+    yearlySub:   document.getElementById('pb-yearly-sub').textContent,
+  }));
+  // 89.99 / 12 = 7.4991666... → formatted to same fracLen (2) → "7.50".
+  tag('(Y) Yearly big number is yearly / 12 in package currency',
+      r.yearlyPrice === '$7.50', JSON.stringify(r));
+  tag('(Y) Yearly sub includes the FULL yearly price',
+      r.yearlySub.indexOf('$89.99') >= 0, JSON.stringify(r));
+  await h.ctx.close();
+}
+
+// (Z) Almost-out element is NOT visible on home and NOT visible at
+// level 0 even inside the reader.
+{
+  // Z1 — on home at low level: the pill is scoped to reader-only, so
+  // not visible.
+  const h = await newPage({ premium: false, lang: 'en' });
+  const r = await h.page.evaluate(async () => {
+    state.isPaid = false; state.bulb = { level: 0.1, updatedAt: new Date().toISOString() };
+    renderHome(); showScreen('home');
+    // Explicitly ensure we're NOT in reader scope.
+    document.body.classList.remove('on-reader-v7');
+    _cbRenderReaderBulb();
+    await new Promise(r => setTimeout(r, 100));
+    const warn = document.getElementById('cb-reader-almost-out');
+    return {
+      displayed: warn && getComputedStyle(warn).display !== 'none',
+      visible: warn && getComputedStyle(warn).opacity !== '0' && getComputedStyle(warn).display !== 'none',
+    };
+  });
+  tag('(Z) almost-out is not visible on home', r.visible === false, JSON.stringify(r));
+  await h.ctx.close();
+}
+{
+  // Z2 — in reader at level 0: pill hides (strict range 0 < level < low).
+  const h = await newPage({ premium: false, lang: 'en' });
+  const r = await h.page.evaluate(async () => {
+    state.isPaid = false; state.bulb = { level: 0.1, updatedAt: new Date().toISOString() };
+    state.completedDays = {};
+    window.showPaywall = () => {}; window.goHome = () => {};
+    openReader(1, 1, { entry: 'test' });
+    try { _closeThinkerIntro(); } catch(_){}
+    state.currentSection = 1; renderReader();
+    await new Promise(r => setTimeout(r, 300));
+    // Now zero the bulb: pill must drop.
+    state.bulb = { level: 0, updatedAt: new Date().toISOString() };
+    _cbRenderReaderBulb();
+    await new Promise(r => setTimeout(r, 100));
+    const warn = document.getElementById('cb-reader-almost-out');
+    return { visible: warn && warn.classList.contains('cb-aout-show') };
+  });
+  tag('(Z) almost-out hides as soon as level hits 0', r.visible === false, JSON.stringify(r));
+  await h.ctx.close();
+}
+
+// (SB) Sheet stacking + content-sized + scroll-lock + swipe-dismiss.
+// Verified on 375×667 and 393×852, EN + HE.
+for (const width of [375, 393]) {
+  for (const lang of ['en', 'he']) {
+    const h = await newPage({ premium: false, lang, width });
+    await h.page.setViewportSize({ width, height: width === 375 ? 667 : 852 });
+    const r = await h.page.evaluate(async () => {
+      state.isPaid = false;
+      try { localStorage.removeItem('_corpus_dev_premium'); } catch(_){}
+      state.bulb = { level: 0.42, updatedAt: new Date().toISOString() };
+      if (typeof setSubject === 'function') setSubject('philosophy');
+      renderHome(); showScreen('home');
+      // Prime a scroll offset so the lock has something to preserve.
+      window.scrollTo(0, 120);
+      const preY = window.scrollY;
+      _cbOpenSheet('topbar');
+      await new Promise(r => setTimeout(r, 400));
+      // Measure the sheet geometry + z-indexes vs the tab bar.
+      const sheet = document.getElementById('cb-sheet');
+      const back  = document.getElementById('cb-sheet-backdrop');
+      const foot  = document.getElementById('cb-sheet-note');
+      const nav   = document.querySelector('.bottom-nav');
+      const vh    = window.innerHeight;
+      const safeBottom = parseFloat(getComputedStyle(document.documentElement)
+                          .getPropertyValue('--safe-bottom') || '0') || 0;
+      const sheetRect = sheet.getBoundingClientRect();
+      const footRect  = foot ? foot.getBoundingClientRect() : null;
+      const navRect   = nav ? nav.getBoundingClientRect() : null;
+      const sheetZ = parseInt(getComputedStyle(sheet).zIndex, 10) || 0;
+      const backZ  = parseInt(getComputedStyle(back).zIndex, 10) || 0;
+      const navZ   = nav ? (parseInt(getComputedStyle(nav).zIndex, 10) || 0) : -1;
+      // elementFromPoint at the footnote should return the footnote
+      // itself (or an ancestor inside the sheet), NOT the tab bar.
+      const probeX = Math.round((footRect.left + footRect.right) / 2);
+      const probeY = Math.round((footRect.top + footRect.bottom) / 2);
+      const hit = document.elementFromPoint(probeX, probeY);
+      const hitInSheet = !!(hit && sheet.contains(hit));
+      // Simulate a scroll while the sheet is open — the body is pinned
+      // via position:fixed; scrollTo should NOT change the saved Y.
+      // We measure via the document element's scrollTop (which isn't
+      // the live source of truth when body is fixed, but the LOCKED
+      // scroll Y is what matters for restore).
+      window.scrollTo(0, 400);
+      const duringY = window.scrollY;
+      const lockedY = _cbScrollLockedY;
+      _cbCloseSheet();
+      await new Promise(r => setTimeout(r, 200));
+      const postY = window.scrollY;
+      return {
+        vh, safeBottom,
+        sheetRect: { top: Math.round(sheetRect.top), bottom: Math.round(sheetRect.bottom),
+                     height: Math.round(sheetRect.height) },
+        footRect: { bottom: Math.round(footRect.bottom), top: Math.round(footRect.top) },
+        navRect: navRect ? { top: Math.round(navRect.top), bottom: Math.round(navRect.bottom) } : null,
+        sheetZ, backZ, navZ,
+        probeHitTag: hit ? hit.tagName : null,
+        probeHitId: hit ? hit.id : null,
+        hitInSheet,
+        preY, duringY, postY, lockedY,
+      };
+    });
+    // (SB-1) Stacking — sheet + backdrop above tab bar.
+    tag(`(SB) sheet z-index > tab bar z-index @ ${width} (${lang})`,
+        r.sheetZ > r.navZ && r.backZ > r.navZ, JSON.stringify(r));
+    // (SB-2) Footnote bottom is above the viewport bottom minus safe-area.
+    tag(`(SB) footnote bottom above viewport minus safe-area @ ${width} (${lang})`,
+        r.footRect.bottom <= r.vh - r.safeBottom + 2, JSON.stringify(r));
+    // (SB-3) elementFromPoint at the footnote returns something inside
+    // the sheet (not the tab bar).
+    tag(`(SB) elementFromPoint at footnote is INSIDE the sheet @ ${width} (${lang})`,
+        r.hitInSheet === true, JSON.stringify(r));
+    // (SB-4) Simulated scroll while open doesn't move the page; close
+    // restores the original scrollY.
+    tag(`(SB) simulated scroll while open doesn't change locked Y @ ${width} (${lang})`,
+        r.lockedY === r.preY, JSON.stringify(r));
+    tag(`(SB) close restores the saved scrollY @ ${width} (${lang})`,
+        r.postY === r.preY, JSON.stringify(r));
+    await h.ctx.close();
+  }
+}
+
 console.log('\n=== Results ===');
 let allPass = true;
 for (const r of results) {

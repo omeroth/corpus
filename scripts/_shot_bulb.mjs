@@ -133,5 +133,50 @@ for (const stateName of ['active', 'faded']) {
   }
 }
 
+// Lilac paywall — 3 subjects × eligible/not × EN/HE = 12 shots.
+for (const subject of ['philosophy', 'economics', 'psychology']) {
+  for (const eligible of [true, false]) {
+    for (const lang of ['en', 'he']) {
+      const ctx = await browser.newContext({ viewport:{width:393,height:852}, deviceScaleFactor:2, isMobile:true, hasTouch:true });
+      await ctx.addInitScript(({lang}) => {
+        window.__CORPUS_DEBUG_BUILD = true;
+        window.posthog = { capture:()=>{}, identify:()=>{}, reset:()=>{}, register:()=>{}, people:{set:()=>{}}, onFeatureFlags:()=>{}, isFeatureEnabled:()=>false, getFeatureFlag:()=>undefined };
+        window.Capacitor = { isNativePlatform:()=>true, getPlatform:()=>'ios', Plugins:{ Haptics:{impact:async()=>({})}, SplashScreen:{hide:async()=>({})}, App:{addListener:()=>({remove:()=>{}})}, Preferences:{get:async()=>({})}, StatusBar:{setStyle:async()=>({})}, CorpusWidgetBridge:{isWidgetInstalled:async()=>({installed:false,supported:true})}, LocalNotifications:{checkPermissions:async()=>({display:'granted'}),requestPermissions:async()=>({display:'granted'}),schedule:async()=>({notifications:[]}),cancel:async()=>({}),getPending:async()=>({notifications:[]})}}};
+        try{localStorage.setItem('corpus_onboarding_done','1');localStorage.setItem('corpus_lang',lang);}catch(_){}
+      }, {lang});
+      const page = await ctx.newPage();
+      await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil:'load' });
+      await page.waitForFunction(() => typeof _bulbShowPaywall === 'function');
+      await page.evaluate((args) => {
+        state.isPaid = false; state.bulb = { level: 0, updatedAt: new Date().toISOString() };
+        state.completedDays = {};
+        if (typeof setSubject === 'function') setSubject(args.subject);
+        setAppLang(args.lang);
+        _debugBulbEligible(args.eligible);
+        const mkPkg = (id, type, priceStr, priceNum, hasFree) => ({
+          identifier: id, packageType: type,
+          product: { identifier: id, priceString: priceStr, price: priceNum, currencyCode: 'USD',
+                     introPrice: hasFree ? { price: 0 } : null },
+        });
+        _rcOfferingTrial = { identifier: 'trial', availablePackages: [
+          mkPkg('$rc_annual','ANNUAL','$89.99',89.99,true),
+          mkPkg('$rc_monthly','MONTHLY','$12.99',12.99,false),
+        ]};
+        _rcOfferingStandard = { identifier: 'standard', availablePackages: [
+          mkPkg('$rc_annual','ANNUAL','$89.99',89.99,false),
+          mkPkg('$rc_monthly','MONTHLY','$12.99',12.99,false),
+        ]};
+        renderHome(); showScreen('home');
+        _bulbShowPaywall({ variant: 'empty_mid', subject: args.subject, weekId: 1, dayId: 2 });
+      }, { subject, lang, eligible });
+      await page.waitForTimeout(700);
+      const out = `/tmp/shot_paywall_${subject}_${eligible?'elig':'inel'}_${lang}.png`;
+      await page.screenshot({ path: out, fullPage: false });
+      console.log(`paywall ${subject} ${eligible?'elig':'inel'} ${lang} → ${out}`);
+      await ctx.close();
+    }
+  }
+}
+
 await browser.close();
 s.close();
