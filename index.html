@@ -6028,9 +6028,14 @@
   .bl-ft-art { height: 130px; align-self: flex-end;
     object-fit: contain; background: transparent; }
 
-  .bl-sub-philosophy { background: #7B4FD4; }
-  .bl-sub-economics  { background: #2563EB; }
-  .bl-sub-psychology { background: #E4762E; }
+  /* Subject-tinted backgrounds — scoped to the FEATURED Newest card
+     only. Previously the bare .bl-sub-X selector leaked onto any
+     element carrying the subject class (including the expanded
+     bonus-card wrapper), repainting the whole open bonus in solid
+     subject accent. */
+  .bl-featured.bl-sub-philosophy { background: #7B4FD4; }
+  .bl-featured.bl-sub-economics  { background: #2563EB; }
+  .bl-featured.bl-sub-psychology { background: #E4762E; }
 
   /* Filter chips — horizontally scrollable so all four fit at 375px
      even when a long translation (e.g. "פסיכולוגיה") would otherwise
@@ -6175,38 +6180,42 @@
   .bl-card.bl-locked { opacity: 0.68; }
   .bl-card.bl-locked .bl-card-art { filter: grayscale(0.45); }
 
-  /* ── Bonus library card expansion (target: bonus-expand-like-chapter.html) ──
-     The card itself (.bl-card-wrap.bl-card) is a bordered container.
-     The .bl-card-top is the header (chibi + title + progress + chevron).
-     The .bl-exp is the expandable path body with a light gradient bg,
-     living inside the same card. .bl-path-scope on .bl-exp is what
-     lets the Home .hv-* path CSS rules match inside the library — see
-     the .bl-path-scope selector block right below this one. */
+  /* ── Bonus library card expansion ──
+     The COLLAPSED card (.bl-card-top) owns the visual card chrome —
+     border, background, shadow, rounded radius. When the card opens,
+     its path (.bl-exp) drops out of the card and renders on the
+     screen's page background (no border, no card surface, no box
+     gradient), so it looks like a chapter's path on Home, not a
+     container-within-a-container.
+
+     .bl-card-wrap is a layout-only wrapper so .bl-card-top and
+     .bl-exp can stack as siblings without any wrapper chrome. */
   .bl-card-wrap {
     display: block;
-    background: var(--surface, #fff);
-    border: 2px solid rgba(123, 79, 212, 0.14);
-    border-radius: 20px;
     margin-bottom: 10px;
-    overflow: hidden;
-    transition: border-color 200ms ease;
+    /* No border, background, overflow or radius here — those live on
+       .bl-card-top. Keeping the wrapper transparent is what lets the
+       expansion read as "on the page", not inside a card. */
   }
-  .bl-card-wrap.bl-sub-economics  { border-color: rgba(37, 99, 235, 0.18); }
-  .bl-card-wrap.bl-sub-psychology { border-color: rgba(228, 118, 46, 0.22); }
-  .bl-card-wrap.open              { border-color: var(--accent, #7B4FD4); }
-  .bl-card-wrap.bl-sub-economics.open  { border-color: #4A89DC; }
-  .bl-card-wrap.bl-sub-psychology.open { border-color: #E4762E; }
   .bl-card-wrap.bl-locked { opacity: 0.68; }
 
-  /* Header row. display:flex replaces the parent .bl-card flex so
-     spacing stays identical between the collapsed-card and open-card
-     view. */
+  /* The collapsed card itself — background, border and radius live
+     here so the path can sit outside this chrome when open. */
   .bl-card-top {
     display: flex; gap: 12px; align-items: center;
     padding: 10px 12px;
     position: relative;
     cursor: pointer;
+    background: var(--surface, #fff);
+    border: 2px solid rgba(123, 79, 212, 0.14);
+    border-radius: 20px;
+    transition: border-color 200ms ease;
   }
+  .bl-card-wrap.bl-sub-economics  > .bl-card-top { border-color: rgba(37, 99, 235, 0.18); }
+  .bl-card-wrap.bl-sub-psychology > .bl-card-top { border-color: rgba(228, 118, 46, 0.22); }
+  .bl-card-wrap.open              > .bl-card-top { border-color: var(--accent, #7B4FD4); }
+  .bl-card-wrap.bl-sub-economics.open  > .bl-card-top { border-color: #4A89DC; }
+  .bl-card-wrap.bl-sub-psychology.open > .bl-card-top { border-color: #E4762E; }
   /* Chevron pip on the right of the header. Rotates 180° when open. */
   .bl-chev {
     position: absolute; top: 50%; inset-inline-end: 14px;
@@ -6219,17 +6228,16 @@
   /* Keep the chevron from colliding with the progress "N/M" text. */
   .bl-card-top .bl-card-body { padding-inline-end: 24px; }
 
-  /* Expansion body — slides open via max-height with a light gradient
-     background, matching the mockup's cream/white gradient. */
+  /* Expansion body — the path lives on the page background, no card
+     chrome. max-height transition still handles open/close. */
   .bl-exp {
     position: relative;
     max-height: 0;
     overflow: hidden;
     transition: max-height 500ms ease;
-    background: linear-gradient(#F4F0FE 0%, #FFFFFF 100%);
+    background: transparent;
+    border: none;
   }
-  .bl-card-wrap.bl-sub-economics .bl-exp  { background: linear-gradient(#EEF3FE, #FFF); }
-  .bl-card-wrap.bl-sub-psychology .bl-exp { background: linear-gradient(#FDF2E8, #FFF); }
   .bl-exp[hidden] { display: none; }
   .bl-card-wrap.open .bl-exp { max-height: 1200px; }
 
@@ -64944,20 +64952,27 @@ function renderBonusLibrary() {
       renderBonusLibrary();
     });
   });
-  // Wire card taps — bonus cards (list rows + featured Newest) toggle
-  // expand / collapse in place; only the featured card still routes
-  // directly if it's the featured "Newest" CTA button (which already
-  // participates via data-bl-open). The featured card and the list
-  // cards share the toggle behaviour so a tap anywhere on either lands
-  // in the same open-in-place state.
+  // Wire card taps — bonus list cards toggle expand/collapse in place.
+  // The featured "Newest" card's START button opens the reader
+  // directly at the next unfinished dialogue; tapping anywhere else
+  // on the featured card still routes through the toggle. Taps inside
+  // the expansion (nodes, popover) are ignored at this level — those
+  // have their own handlers.
   root.querySelectorAll('[data-bl-open]').forEach(el => {
     el.addEventListener('click', (ev) => {
       const subject = el.getAttribute('data-bl-subject');
       const weekId  = el.getAttribute('data-bl-week');
       if (!subject || !weekId) return;
-      // Avoid double-firing when the click lands on a popover / child
-      // control inside the expansion.
       if (ev.target && ev.target.closest && ev.target.closest('.bl-exp')) return;
+      // Featured START button: direct reader, not an expand.
+      const startBtn = ev.target && ev.target.closest && ev.target.closest('[data-bl-ft-start]');
+      if (startBtn) {
+        ev.stopPropagation();
+        const sSubject = startBtn.getAttribute('data-bl-subject') || subject;
+        const sWeekId  = startBtn.getAttribute('data-bl-week')    || weekId;
+        try { _blcStartBonusReader(sSubject, sWeekId); } catch(_){}
+        return;
+      }
       _blcToggleCard(subject, weekId);
     });
   });
@@ -64996,12 +65011,19 @@ function _bonusLibRenderFeatured(subject, week, isEn) {
         : (isEn ? 'Start' : 'התחל'));
   return (
     '<div class="bl-featured bl-sub-' + subject + '"' +
-    ' data-bl-open data-bl-subject="' + subject + '" data-bl-week="' + week.id + '" role="button" tabindex="0">' +
+    ' data-bl-open data-bl-subject="' + _esc(subject) + '" data-bl-week="' + week.id + '" role="button" tabindex="0">' +
     '<div class="bl-ft-text">' +
       '<span class="bl-ft-pill">' + (isEn ? 'NEWEST' : 'החדש ביותר') + '</span>' +
       '<b class="bl-ft-title">' + _esc(title) + '</b>' +
       (sub ? '<span class="bl-ft-sub">' + _esc(sub) + '</span>' : '') +
-      '<span class="bl-ft-btn">' + ctaLabel + ' →</span>' +
+      // Featured START button — opens the reader directly at the next
+      // unfinished dialogue. Carries data-bl-ft-start so the shared
+      // click handler can detect "tap on the CTA" vs "tap on the card
+      // body" and route accordingly.
+      '<button type="button" class="bl-ft-btn" data-bl-ft-start ' +
+        'data-bl-subject="' + _esc(subject) + '" data-bl-week="' + week.id + '">' +
+        ctaLabel + ' →' +
+      '</button>' +
     '</div>' +
     (img ? '<img class="bl-ft-art" src="' + img + '" alt="" loading="lazy">' : '') +
     '</div>'
@@ -65072,11 +65094,17 @@ function _blcToggleCard(subject, weekId, opts) {
   opts = opts || {};
   if (!subject || !weekId) return;
   weekId = String(weekId);
-  // Theme / content sync — getW + the per-bonus thinker lookup read
-  // state.subject. Switching stays persistent so Home reflects the
-  // most recent interaction, matching every other bonus surface.
+  // Theme / content sync — but AVOID calling setSubject because it
+  // re-renders the library synchronously, and its RAF-scheduled
+  // auto-open then races with our own _blcOpenCard below (last writer
+  // wins, which was the bug where opening a non-current-subject bonus
+  // left the card closed). Flip state.subject + apply the theme here,
+  // let the Home save happen on next persist, and run the renders
+  // we actually need.
   if (state.subject !== subject) {
-    try { if (typeof setSubject === 'function') setSubject(subject); else state.subject = subject; } catch(_){}
+    state.subject = subject;
+    try { localStorage.setItem('corpus_subject', subject); } catch(_){}
+    try { if (typeof applyTheme === 'function') applyTheme(subject); } catch(_){}
   }
   try { if (typeof _dismissBonusNewBadge === 'function') _dismissBonusNewBadge(weekId, 'tap'); _syncBonusTabDot(); } catch(_){}
   // Resolve "force" into a concrete action; default is toggle.
@@ -65277,6 +65305,18 @@ function _blcOpenPopover(w, d, di, meta) {
       if (isPaywallLocked) {
         try { showPaywall({ subject, weekId: w.id, dayId: d.id, source: 'bonus_library_popover' }); } catch(_){}
       } else {
+        // Force state.subject = the bonus's own subject before
+        // openReader so canAccessWeek, getW, dayKey and completedDays
+        // all resolve against the correct content file. Without this,
+        // a philosophy bonus opened from an economics expansion would
+        // look up getW('economics').find(bonus3) and silently paywall
+        // or bounce to home (the bug behind "only economics bonuses
+        // open").
+        if (subject && state.subject !== subject) {
+          state.subject = subject;
+          try { localStorage.setItem('corpus_subject', subject); } catch(_){}
+          try { if (typeof applyTheme === 'function') applyTheme(subject); } catch(_){}
+        }
         try { openReader(w.id, d.id, { entry: 'bonus_library', returnTo: 'bonus-library' }); } catch(_){}
       }
     };
@@ -65340,6 +65380,34 @@ function _bonusLibCurrentExpansionSubject() {
   if (!_blcOpenWeekId) return state.subject;
   const wrap = document.querySelector('.bl-card-wrap[data-bl-week="' + _blcOpenWeekId + '"]');
   return (wrap && wrap.getAttribute('data-bl-subject')) || state.subject;
+}
+
+// Featured "Newest" START path: skip the expand/collapse step, open
+// the reader directly at the next unfinished dialogue (or day 0). The
+// bonus's OWN subject is forced into state.subject before openReader
+// so canAccessWeek, getW, dayKey and completedDays all look up the
+// right content file — otherwise a philosophy bonus opened while the
+// user is on economics resolves getW('economics').find(bonus3) to
+// undefined and the open silently no-ops / paywalls.
+function _blcStartBonusReader(subject, weekId) {
+  if (!subject || !weekId) return;
+  weekId = String(weekId);
+  if (state.subject !== subject) {
+    state.subject = subject;
+    try { localStorage.setItem('corpus_subject', subject); } catch(_){}
+    try { if (typeof applyTheme === 'function') applyTheme(subject); } catch(_){}
+  }
+  try { if (typeof _dismissBonusNewBadge === 'function') _dismissBonusNewBadge(weekId, 'tap'); _syncBonusTabDot(); } catch(_){}
+  let week = null;
+  try { week = getW(subject).find(w => w && w.id === weekId); } catch(_){}
+  if (!week || !Array.isArray(week.days) || !week.days.length) return;
+  if (typeof canAccessWeek === 'function' && !canAccessWeek(subject, weekId)) {
+    try { if (typeof showPaywall === 'function') showPaywall({ reason: 'bonus_lock', chapter: weekId, source: 'bonus_library_featured' }); } catch(_){}
+    return;
+  }
+  const firstOpen = week.days.find(d => d && !state.completedDays[dayKey(weekId, d.id, subject)]);
+  const targetDay = (firstOpen || week.days[0]).id;
+  try { openReader(weekId, targetDay, { entry: 'bonus_library_featured', returnTo: 'bonus-library' }); } catch(_){}
 }
 
 // Public entry point kept for callers that still want "open the reader
