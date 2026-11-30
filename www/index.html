@@ -3760,12 +3760,116 @@
     display: none;
   }
   #bnav-bonus.bn-tab-dot .corpus-nav-round-dot { display: block; }
+  /* Orange "bonus in progress" dot — shown while state.lastBonus is
+     set. Lives under the red NEW dot (which uses the same slot via
+     .corpus-nav-round-dot). When both apply, the red NEW pip wins
+     because it conveys the more urgent signal. */
+  .corpus-nav-round .corpus-nav-round-dot-continue {
+    position: absolute;
+    top: 6px; inset-inline-end: 8px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #FFC93C;                      /* same amber the bonus card uses */
+    border: 2px solid var(--surface, #fff);
+    display: none;
+  }
+  #bnav-bonus.bn-continue-dot:not(.bn-tab-dot) .corpus-nav-round-dot-continue { display: block; }
+
+  /* ── Home "Continue bonus" card ───────────────────────────────── */
+  /* Container margins match .hv-chapter > .level-card: 0 side (inherits
+     screen-home padding of 16px side) + 20px below so the next banner
+     sits 20px down. The card itself matches .level-card shape — same
+     border-radius, same box-shadow weight, same padding, same gap so
+     stacked visually with the regular chapter banner it replaces. */
+  #continue-bonus-card { margin: 0 0 20px; }
+  .cb-continue {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 64px 12px 16px;
+    background: var(--surface, #fff);
+    border: 1.5px solid #FFC93C;
+    border-radius: 16px;
+    box-shadow: 0 4px 0 #D9690B;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    overflow: hidden;
+  }
+  html[dir="rtl"] .cb-continue { padding: 12px 16px 12px 64px; }
+  .cb-continue-art-wrap {
+    flex: 0 0 44px;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cb-continue-art {
+    width: 44px; height: 44px;
+    object-fit: contain;
+  }
+  .cb-continue-art-none { background: var(--surface-2); border-radius: 10px; }
+  .cb-continue-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .cb-continue-kicker {
+    font-size: 10px; font-weight: 900; letter-spacing: 1.2px;
+    color: #B88A00;
+  }
+  .cb-continue-title {
+    font-size: 15px; font-weight: 900; color: var(--ink);
+    line-height: 1.2;
+  }
+  .cb-continue-sub {
+    font-size: 11.5px; font-weight: 700;
+    color: var(--text-2);
+  }
+  .cb-continue-prog {
+    width: 100%; height: 6px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .cb-continue-prog-fill {
+    height: 100%; width: 0;
+    background: #FFC93C;
+    border-radius: 999px;
+    transition: width 320ms ease;
+  }
+  .cb-continue-play {
+    position: absolute;
+    inset-inline-end: 10px;
+    top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: #FF8A1F;
+    color: #FFFFFF;
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #D9690B;
+  }
+  .cb-continue-play:active { transform: translateY(calc(-50% + 2px)); box-shadow: 0 1px 0 #D9690B; }
+  .cb-continue-x {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: 60px;
+    width: 24px; height: 24px;
+    background: none; border: none; padding: 0;
+    color: var(--text-2);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
 
   /* Retired home bonus button — the dedicated brain button now lives
      in the floating bottom nav (.corpus-nav-round), so the old
      home-mounted tile and its caption are hidden. Mount code is
      left untouched so analytics + state writes keep working. */
   #bonus-btn, #bonus-btn-caption { display: none !important; }
+
+  /* Home: when the Continue bonus card is active, hide the orange
+     bonus chapter banner. Two bonus surfaces at the top of the same
+     screen is redundant — the Continue card is the richer one and it
+     already names the week. body.has-continue-bonus is toggled by
+     renderContinueBonusCard. */
+  body.has-continue-bonus #screen-home.home-v7 .hv-chapter-bonus { display: none !important; }
 
   /* Content clearance for the fixed global top bar + floating bottom
      pill. Top space = chev row + safe-area + 2px border; bottom space
@@ -5967,12 +6071,25 @@
   }
   #screen-bonus-library.bonus-lib-v1 .pth-banner-sb {
     position: sticky;
-    top: var(--corpus-tb-space, 64px);
-    z-index: 20;
-    margin: 0 -2px;
-    padding-top: 12px;
-    background: linear-gradient(var(--bg) 75%, transparent);
+    /* Dock flush under the global top bar. Prefer the measured height
+       (set by _hvMeasureTopbar from the real #corpus-topbar bounding
+       rect); fall back to the --corpus-tb-space calc + a raw 64 as a
+       final safety net. The measured path matters on iOS where the
+       computed calc overshoots by ~18px — without it a card above
+       scrolls visible in the gap. */
+    top: var(--corpus-tb-measured, var(--corpus-tb-space, 64px));
+    /* Cards sit at z:0 inside .bl-cards; the banner must paint above
+       them so a scrolling card never shows through or over the header. */
+    z-index: 30;
+    /* Solid screen background on the strip above the pill so nothing
+       shows through between the top bar and the banner. The extended
+       inset-inline margin + padding gives the strip full-width coverage
+       even though the section's own padding is 0. */
+    margin: 0 -18px;
+    padding: 12px 18px 4px;
+    background: var(--bg);
   }
+  #screen-bonus-library.bonus-lib-v1 .bl-cards { position: relative; z-index: 1; }
   #screen-bonus-library.bonus-lib-v1 .pth-banner {
     display: flex;
     align-items: center;
@@ -22575,6 +22692,39 @@
      immediately (denom <= 0 → width 100%). */
   #screen-reader.reader-v7 .rd-prog > i.rd-prog-current > b { width: 0%; }
   #screen-reader.reader-v7 .rd-prog.rd-prog-q > i > b { background: #FF9600; }
+
+  /* 2026-11-30 — continuous single bar (.rd-prog.rd-prog-cont). Replaces
+     the per-page segmented bar; width tracks pages-done / total-pages
+     across the whole dialogue and animates smoothly on each page
+     advance. Keep the gap-less track + a single transitioned fill. */
+  #screen-reader.reader-v7 .rd-prog.rd-prog-cont { flex: 1; gap: 0; }
+  #screen-reader.reader-v7 .rd-prog.rd-prog-cont .rd-prog-track {
+    flex: 1; height: 12px;
+    border-radius: 7px;
+    background: #ECEAF7;
+    overflow: hidden;
+    position: relative;
+  }
+  html.dark #screen-reader.reader-v7 .rd-prog.rd-prog-cont .rd-prog-track {
+    background: #2E2A40;
+  }
+  #screen-reader.reader-v7 .rd-prog.rd-prog-cont .rd-prog-fill {
+    height: 100%;
+    width: 0;
+    background: var(--accent, #7C4DFF);
+    border-radius: 7px;
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+    transition: width 420ms cubic-bezier(0.34, 1.2, 0.64, 1);
+  }
+  #screen-reader.reader-v7 .rd-prog.rd-prog-cont.rd-prog-q .rd-prog-fill {
+    background: #FF9600;
+  }
+
+  /* Hide the global top bar entirely while the reader is open; the
+     reader's own X / progress / bulb row replaces it. The floating
+     bottom nav stays hidden too (same body.sheet-open rule already
+     applies via the celebration-stack push on openReader). */
+  body.on-reader-v7 #corpus-topbar { display: none !important; }
   #screen-reader.reader-v7 .rd-phase {
     position: absolute;
     top: calc(var(--safe-top, 0px) + 30px);
@@ -28358,6 +28508,10 @@
 
       <!-- Streak repair card — filled by renderStreakRepairCard when eligible. -->
       <div id="streak-repair-card-holder" style="display:none"></div>
+
+      <!-- "Continue bonus" card — filled by renderContinueBonusCard
+           when state.lastBonus is set + unfinished + not dismissed. -->
+      <div id="continue-bonus-card" style="display:none"></div>
 
       <!-- Legacy hero card (kept for compat; never rendered) -->
       <div id="hero-continue-card-wrap" style="display:none"></div>
@@ -43786,6 +43940,7 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
   state.readerXP += Math.min((state.dailyStreak || 0) * 2, 10);
   state.xp = (state.xp || 0) + state.readerXP;
   state.completedDays[key] = true;
+  _maybeClearLastBonus(chapter);
   state.todayCompleted = (state.todayCompleted || 0) + 1;
   // 2026-11-29 — bulb drain. The per-page drain in nextSection fires
   // on every page BEFORE the last; the final-page's Continue tap
@@ -50748,9 +50903,29 @@ function _hvMeasureTopbar() {
     .map(id => document.getElementById(id))
     .filter(Boolean);
   const tb = candidates.find(el => el.offsetHeight > 0) || candidates[0];
-  if (!tb) return;
-  const h = tb.offsetHeight;
-  if (h > 0) document.documentElement.style.setProperty('--home-topbar-h', h + 'px');
+  // Legacy per-screen top bars are gone after the global top-bar
+  // refactor — tb may be null now. Fall through to the global
+  // measurement below either way.
+  if (tb) {
+    const h = tb.offsetHeight;
+    if (h > 0) document.documentElement.style.setProperty('--home-topbar-h', h + 'px');
+  }
+  // Also measure the unified global top bar so sticky chapter banners
+  // (home + bonus library) dock flush under it. The CSS fallback for
+  // --corpus-tb-space is calculated from --corpus-tb-height which is
+  // taller than the real rendered height; without this real measurement
+  // the sticky banner sits ~18px below the top bar and cards above
+  // scroll visible in the gap. Use getBoundingClientRect().bottom — on
+  // iOS / WebKit it returns the real painted bottom edge, which can
+  // differ from offsetHeight when the fixed top bar's padding is
+  // collapsed above the viewport (notch area).
+  const gtb = document.getElementById('corpus-topbar');
+  if (gtb) {
+    const r = gtb.getBoundingClientRect();
+    if (r.bottom > 0) {
+      document.documentElement.style.setProperty('--corpus-tb-measured', r.bottom + 'px');
+    }
+  }
 }
 // Keep --home-topbar-h in sync with the real top-bar height across the
 // whole session so the sticky chapter banner always docks at the exact
@@ -50884,6 +51059,12 @@ function renderHome() {
   _hvMeasureTopbar();
   try { _maybeExpireBonusNewBadges(); } catch (e) {}
   _hvBindTopbarResize();
+  // Continue bonus card — above the chapter banner, mounted at the top
+  // of the scroll-content. See renderContinueBonusCard for the show/
+  // hide rules (lastBonus unset / lastBonusDismissed / week finished
+  // all hide the card).
+  try { renderContinueBonusCard(); } catch (_) {}
+  try { _syncBonusContinueDot(); } catch (_) {}
   // Bulb pill — flush any pending drain (from a completion that landed
   // on the end-of-reader screen), then paint current state. Prime the
   // trial-eligibility probe on first home render this session so the
@@ -51359,12 +51540,16 @@ function renderHome() {
       // structure: [ic][text col: eyebrow, title, bar, countdown].
       // Regular chapter card keeps the legacy left-icon + title structure.
       if (isBonus) {
-        const ch1 = chapters.find(x => x && x.id === 1);
-        const total = (ch1 && ch1.days) ? ch1.days.length : 7;
+        // Dialogue count reflects the BONUS week itself (not chapter 1).
+        // Previously this counted ch1 progress because the banner was
+        // used as an unlock countdown; now bonuses can be opened any
+        // time (the paywall gates reader entry), so the honest number
+        // is "how many dialogues of this bonus are left".
+        const total = (w.days && w.days.length) ? w.days.length : 0;
         let done = 0;
-        if (ch1 && ch1.days) {
-          ch1.days.forEach(d => {
-            if (state.completedDays[dayKey(1, d.id)]) done++;
+        if (w.days) {
+          w.days.forEach(d => {
+            if (state.completedDays[dayKey(w.id, d.id)]) done++;
           });
         }
         const remaining = Math.max(0, total - done);
@@ -52029,6 +52214,36 @@ function closeLibraryModal() {
   document.getElementById('modal-library').classList.remove('active');
 }
 
+// Resolve which content-file subject owns a bonus week id so the bonus
+// surfaces (Continue card, brain button, _currentBonusWeek callers,
+// canAccessWeek inside the bonus branch) don't pin to whichever subject
+// the user is currently browsing. Bonus id prefixes map one-to-one to
+// subjects: bonusEcon* → economics, bonusPsy* → psychology, bonus* →
+// philosophy. Returns '' if weekId isn't a bonus.
+function _subjectOfBonus(weekId) {
+  const s = String(weekId || '');
+  if (s.startsWith('bonusEcon')) return 'economics';
+  if (s.startsWith('bonusPsy'))  return 'psychology';
+  if (s.startsWith('bonus'))     return 'philosophy';
+  return '';
+}
+// Clear state.lastBonus when every day in the bonus week has been
+// completed, so the Home "Continue bonus" card and the brain-button
+// orange dot vanish the moment the user finishes it. Called from both
+// the day-0 and the normal finishDay commit paths.
+function _maybeClearLastBonus(week) {
+  try {
+    if (!state.lastBonus || !week || state.lastBonus.weekId !== week.id) return;
+    const sub = state.lastBonus.subject;
+    const allDone = week.days && week.days.every(d =>
+      state.completedDays && state.completedDays[dayKey(week.id, d.id, sub)]);
+    if (allDone) {
+      state.lastBonus = null;
+      state.lastBonusDismissed = null;
+    }
+  } catch (_) {}
+}
+
 function openReader(weekId, dayId, opts) {
   opts = opts || {};
   // R39c — classify the entry point so analytics can tell a chapter-
@@ -52036,6 +52251,30 @@ function openReader(weekId, dayId, opts) {
   // Callers pass opts.entry explicitly; missing / unrecognised values
   // fall through to 'other' so the funnel never silently miscategorises.
   const _entryPoint = (typeof opts.entry === 'string' && opts.entry) || 'other';
+  // state.lastBonus — remember the most recent bonus dialogue the user
+  // opened, so the Home "Continue bonus" card and the brain button can
+  // jump them back there. Cleared in finishDay when the week finishes
+  // (or when the user taps ✕ on the card).
+  try {
+    const bonusSubject = _subjectOfBonus(weekId);
+    if (bonusSubject) {
+      state.lastBonus = {
+        // Use the bonus week's OWN subject (resolved from the week id
+        // prefix) so switching subjects between the library tap and the
+        // reader open doesn't pin the wrong theme / week set.
+        subject: bonusSubject,
+        weekId: weekId,
+        dayId: dayId,
+        sectionIndex: (typeof state.currentSectionIndex === 'number') ? state.currentSectionIndex : 0,
+        at: Date.now(),
+      };
+      // Any explicit tap into a bonus re-opens the Continue card for it.
+      if (state.lastBonusDismissed && state.lastBonusDismissed.weekId === weekId) {
+        state.lastBonusDismissed = null;
+      }
+      try { saveStateLocal(); } catch (_) {}
+    }
+  } catch (_) {}
   // Paywall gate. Free tier = chapter 1 of each subject; everything else
   // requires paid entitlement. A lapsed user keeps access to dialogues
   // they've already completed — the moment stays theirs even after the
@@ -52529,17 +52768,14 @@ function _renderReaderV7Chrome(sections, currentIndex) {
   const isReading = (curType === 'idea' || curType === 'source' || curType === 'explanation' || curType === 'depth');
   if (scrollArea) scrollArea.classList.toggle('rd-ns', !isReading);
 
-  // Phase + segment math — reading or questions phase.
+  // 2026-11-30 — one continuous bar across the WHOLE dialogue (pages
+  // done / total pages). Replaces the earlier phase-filtered segmented
+  // bar. Width is a percentage so the CSS transition on .rd-prog-fill
+  // animates smoothly between sections.
+  const totalPages = Math.max(1, sections.length);
+  const pagesDone = Math.max(0, Math.min(currentIndex, totalPages));
+  const pct = Math.round((pagesDone / totalPages) * 100);
   const isQuestionPhase = (curType === 'quiz' || curType === 'quiz_summary');
-  const phaseFilter = isQuestionPhase
-    ? (s) => s && (s.type === 'quiz' || s.type === 'quiz_summary')
-    : (s) => s && (s.type === 'idea' || s.type === 'source' || s.type === 'explanation' || s.type === 'depth');
-  const phaseSections = sections.filter(phaseFilter);
-  const phaseIdx = phaseSections.indexOf(sections[currentIndex]);
-  const segs = phaseSections.map((_, i) => {
-    const cls = i < phaseIdx ? 'rd-prog-done' : i === phaseIdx ? 'rd-prog-current' : '';
-    return `<i class="${cls}"><b></b></i>`;
-  }).join('');
   const phaseLabel = isQuestionPhase ? T('Questions', 'שאלות') : T('Reading', 'קריאה');
   const closeX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   // Round 20 — back control moved from the topbar to the footer (next
@@ -52559,7 +52795,9 @@ function _renderReaderV7Chrome(sections, currentIndex) {
   top.className = 'rd-top';
   top.innerHTML = `
     <button type="button" class="rd-ib" id="rd-close" aria-label="${T('Close', 'סגירה')}">${closeX}</button>
-    <div class="rd-prog ${isQuestionPhase ? 'rd-prog-q' : ''}">${segs}</div>
+    <div class="rd-prog rd-prog-cont ${isQuestionPhase ? 'rd-prog-q' : ''}">
+      <div class="rd-prog-track"><div class="rd-prog-fill" style="width:${pct}%"></div></div>
+    </div>
     <span class="cb-reader-bulb" id="cb-reader-bulb" role="button" tabindex="0" aria-label="${T('Your bulb', 'הנורה שלכם')}"></span>
   `;
   headerUnit.appendChild(phaseEl);
@@ -52836,17 +53074,44 @@ function _readerScrollTarget() {
 // can't scroll (denom <= 0), fills the segment immediately so quiz
 // pages don't sit at 0%.
 function _updateReaderProgressScroll() {
-  // Legacy progress bar fill (if present) + v7 chrome fill (rd-prog-current b).
-  const fillLegacy = document.querySelector('#reader-progress .reader-progress-seg.current .reader-progress-fill');
-  const fillV7 = document.querySelector('.rd-prog i.rd-prog-current > b');
-  if (!fillLegacy && !fillV7) return;
+  // Legacy progress bar fill + v7 segmented chrome fill + v7 continuous
+  // bar fill. The continuous bar's base width is (currentIndex / total)
+  // set by _renderReaderV7Chrome; this handler grows it towards
+  // ((currentIndex+1) / total) as the user scrolls through the page
+  // for smooth intra-page feedback.
+  const fillLegacy  = document.querySelector('#reader-progress .reader-progress-seg.current .reader-progress-fill');
+  const fillV7Seg   = document.querySelector('.rd-prog:not(.rd-prog-cont) i.rd-prog-current > b');
+  const fillV7Cont  = document.querySelector('.rd-prog.rd-prog-cont .rd-prog-fill');
+  if (!fillLegacy && !fillV7Seg && !fillV7Cont) return;
   const { el: target } = _readerScrollTarget();
   if (!target) return;
   const denom = target.scrollHeight - target.clientHeight;
   const pct = denom > 0 ? Math.max(0, Math.min(1, target.scrollTop / denom)) : 1;
-  const w = (pct * 100) + '%';
-  if (fillLegacy) fillLegacy.style.width = w;
-  if (fillV7) fillV7.style.width = w;
+  const wSeg = (pct * 100) + '%';
+  if (fillLegacy) fillLegacy.style.width = wSeg;
+  if (fillV7Seg)  fillV7Seg.style.width  = wSeg;
+  if (fillV7Cont) {
+    const sections = _readerCurrentSections && _readerCurrentSections();
+    const cur = (typeof _readerCurrentIndex === 'function') ? _readerCurrentIndex() : 0;
+    const total = (sections && sections.length) || 1;
+    const base = cur / total;
+    const slice = 1 / total;
+    const blended = Math.max(0, Math.min(1, base + slice * pct));
+    fillV7Cont.style.width = (blended * 100) + '%';
+  }
+}
+// Helpers the continuous bar needs to compute its width on scroll.
+function _readerCurrentSections() {
+  try {
+    const w = state.currentWeek;
+    const d = state.currentDay;
+    const week = (typeof getW === 'function' ? getW() : []).find(ww => ww && ww.id === w);
+    const day  = week && week.days && week.days.find(dd => dd && dd.id === d);
+    return (day && day.sections) || [];
+  } catch (_) { return []; }
+}
+function _readerCurrentIndex() {
+  try { return typeof state.currentSectionIndex === 'number' ? state.currentSectionIndex : 0; } catch(_) { return 0; }
 }
 
 // Window scroll listener — attached on reader entry and detached
@@ -56405,6 +56670,7 @@ function finishDay() {
   // screen too.
   if (day.id === 0) {
     state.completedDays[key] = true;
+    _maybeClearLastBonus(chapter);
     try { saveState(); } catch(e) { saveStateLocal(); }
     const _next = getNextLessonInfo();
     closeCompleteModal({
@@ -63203,6 +63469,8 @@ function updateBottomNav(active) {
   // Streak-tab "new section" dot. Shown until the user visits the tab
   // once; set state.streakTabOpened = true on first visit and remove.
   _syncStreakTabDot();
+  // Orange "bonus in progress" pip on the brain button.
+  try { _syncBonusContinueDot(); } catch(_) {}
   // Bonus-tab NEW dot — red pip whenever any bonus chapter has an
   // undismissed NEW badge. Cleared when the library opens (see
   // showBonusLibraryScreen → _dismissAllBonusNewBadges).
@@ -64080,6 +64348,145 @@ function _bonusLibCardArtPath(subject, week) {
   // Last resort: first dialogue's thinker.
   const ids = (typeof _bonusLibThinkerIds === 'function') ? _bonusLibThinkerIds(week) : [];
   return ids[0] ? ('./images/' + ids[0] + '.webp') : '';
+}
+
+// Brain-button action. Until the bonus chapter page exists, a brain
+// tap with a lastBonus set opens the reader directly at the next
+// unfinished dialogue (same behaviour as the Home Continue card). No
+// lastBonus → library, same as before.
+// TODO: when the bonus chapter page lands, swap the "open reader
+// directly" branch for `showBonusChapterScreen(subject, weekId)` and
+// let the chapter page's path handle the dialogue pick.
+function _brainButtonAction() {
+  try {
+    if (state.lastBonus && state.lastBonus.weekId) {
+      _openLastBonusReader('brain');
+      return;
+    }
+  } catch (_) {}
+  showBonusLibraryScreen();
+}
+// Shared "jump to the next unfinished dialogue in lastBonus" opener.
+// Used by both the brain button and the Home Continue card. Routes
+// through canAccessWeek so free users without progress on a locked
+// bonus still hit the paywall rather than the reader.
+function _openLastBonusReader(source) {
+  const lb = state && state.lastBonus;
+  if (!lb || !lb.weekId) return;
+  const subject = lb.subject || _subjectOfBonus(lb.weekId) || state.subject;
+  try { if (subject && state.subject !== subject && typeof setSubject === 'function') setSubject(subject); } catch (_) {}
+  let week = null;
+  try { week = getW(subject).find(w => w && w.id === lb.weekId); } catch (_) {}
+  if (!week || !Array.isArray(week.days) || !week.days.length) return;
+  if (typeof canAccessWeek === 'function' && !canAccessWeek(subject, lb.weekId)) {
+    try { if (typeof showPaywall === 'function') showPaywall({ reason: 'bonus_lock', chapter: lb.weekId, source: 'continue_bonus:' + (source || 'unknown') }); } catch (_) {}
+    return;
+  }
+  const firstOpen = week.days.find(d => d && !state.completedDays[dayKey(lb.weekId, d.id, subject)]);
+  const targetDay = (firstOpen || week.days[0]).id;
+  // If the saved sectionIndex still matches the tracked day, pass it
+  // through so the reader resumes mid-dialogue.
+  const resumeSection = (targetDay === lb.dayId && typeof lb.sectionIndex === 'number') ? lb.sectionIndex : 0;
+  try {
+    if (typeof openReader === 'function') {
+      openReader(lb.weekId, targetDay, { entry: 'continue_bonus:' + (source || 'unknown'), resumeSectionIndex: resumeSection });
+    }
+  } catch (_) {}
+}
+// Toggle the orange dot on the brain button while a bonus is in
+// progress. Matches the sheet-open convention (toggle a class on the
+// button and let CSS do the paint).
+function _syncBonusContinueDot() {
+  const btn = document.getElementById('bnav-bonus');
+  if (!btn) return;
+  const show = !!(state && state.lastBonus && state.lastBonus.weekId);
+  btn.classList.toggle('bn-continue-dot', show);
+}
+
+// "Continue bonus" card for Home. Painted above the chapter banner
+// whenever state.lastBonus exists and the user hasn't dismissed it or
+// finished the week. The card carries the bonus chibi, a localized
+// kicker, the chapter title, a "Dialogue N · Thinker" ("Intro" for
+// Dialogue 0) line, a small progress bar and a round ▶ button. Tapping
+// anywhere on the card except the ✕ routes through
+// _openLastBonusReader. Reuses the thinker-card fallback the library
+// row uses via _bonusLibCardArtPath.
+function renderContinueBonusCard() {
+  const mount = document.getElementById('continue-bonus-card');
+  if (!mount) return;
+  const hide = () => {
+    mount.style.display = 'none';
+    mount.innerHTML = '';
+    document.body.classList.remove('has-continue-bonus');
+  };
+  const lb = state && state.lastBonus;
+  if (!lb || !lb.weekId) { hide(); return; }
+  if (state.lastBonusDismissed && state.lastBonusDismissed.weekId === lb.weekId) {
+    hide(); return;
+  }
+  const subject = lb.subject || _subjectOfBonus(lb.weekId) || state.subject;
+  let week = null;
+  try { week = getW(subject).find(w => w && w.id === lb.weekId); } catch(_) {}
+  if (!week || !Array.isArray(week.days) || !week.days.length) { hide(); return; }
+  // Hide if the week is already fully done (defensive — finishDay
+  // normally clears state.lastBonus, but a cloud-merge race could leave
+  // it stale).
+  const done = week.days.filter(d => state.completedDays[dayKey(week.id, d.id, subject)]).length;
+  const total = week.days.length;
+  if (done >= total) { hide(); return; }
+  document.body.classList.add('has-continue-bonus');
+  const isEn = state.lang === 'en';
+  const title = isEn ? (week.titleEn || week.title) : week.title;
+  // Next unfinished day — matches _openLastBonusReader's pick.
+  const nextDay = week.days.find(d => d && !state.completedDays[dayKey(week.id, d.id, subject)]) || week.days[0];
+  const nextIdx = week.days.indexOf(nextDay);
+  const thinkerName = (() => {
+    if (!nextDay || !nextDay.thinkerId) return '';
+    const tbl = isEn ? (typeof THINKERS_EN !== 'undefined' ? THINKERS_EN : null)
+                     : (typeof THINKERS    !== 'undefined' ? THINKERS    : null);
+    const row = tbl && tbl.find(t => t && t.id === nextDay.thinkerId);
+    return (row && row.name) || '';
+  })();
+  const nextLabel = nextDay && nextDay.id === 0
+    ? (isEn ? 'Intro' : 'פתיחה')
+    : (isEn ? ('Dialogue ' + nextIdx + (thinkerName ? ' · ' + thinkerName : ''))
+            : ('דיאלוג ' + nextIdx + (thinkerName ? ' · ' + thinkerName : '')));
+  const kicker = isEn ? 'CONTINUE BONUS' : 'ממשיכים בבונוס';
+  const img = _bonusLibCardArtPath(subject, week);
+  const pct = Math.round((done / total) * 100);
+  const playSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const xSvg    = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  mount.style.display = 'block';
+  mount.innerHTML = (
+    '<div class="cb-continue" data-bl-subject="' + _esc(subject) + '" data-bl-week="' + _esc(week.id) + '" role="button" tabindex="0">' +
+      '<button type="button" class="cb-continue-x" aria-label="' + (isEn ? 'Hide' : 'הסתרה') + '">' + xSvg + '</button>' +
+      '<div class="cb-continue-art-wrap">' +
+        (img ? '<img class="cb-continue-art" src="' + img + '" alt="" loading="lazy">' : '<div class="cb-continue-art cb-continue-art-none"></div>') +
+      '</div>' +
+      '<div class="cb-continue-body">' +
+        '<span class="cb-continue-kicker">' + _esc(kicker) + '</span>' +
+        '<b class="cb-continue-title">' + _esc(title) + '</b>' +
+        '<span class="cb-continue-sub">' + _esc(nextLabel) + '</span>' +
+        '<div class="cb-continue-prog"><div class="cb-continue-prog-fill" style="width:' + pct + '%"></div></div>' +
+      '</div>' +
+      '<button type="button" class="cb-continue-play" aria-label="' + (isEn ? 'Continue' : 'המשך') + '">' + playSvg + '</button>' +
+    '</div>'
+  );
+  const card = mount.querySelector('.cb-continue');
+  const xBtn = mount.querySelector('.cb-continue-x');
+  const play = mount.querySelector('.cb-continue-play');
+  const openIt = () => _openLastBonusReader('continue_card');
+  if (card) card.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('.cb-continue-x')) return;
+    openIt();
+  });
+  if (play) play.addEventListener('click', (e) => { e.stopPropagation(); openIt(); });
+  if (xBtn) xBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.lastBonusDismissed = { weekId: lb.weekId, at: Date.now() };
+    try { saveStateLocal(); } catch(_){}
+    renderContinueBonusCard();
+  });
 }
 
 function showBonusLibraryScreen() {
@@ -68020,11 +68427,12 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
       <b class="corpus-nav-lbl" data-en="You" data-he="אני">You</b>
     </button>
   </div>
-  <button class="corpus-nav-round" id="bnav-bonus" data-screen="bonus-library" onclick="showBonusLibraryScreen()" aria-label="Bonus library">
+  <button class="corpus-nav-round" id="bnav-bonus" data-screen="bonus-library" onclick="_brainButtonAction()" aria-label="Bonus library">
     <img class="corpus-nav-round-art" src="./images/bonus-brain.svg"
          onerror="this.onerror=null;this.src='./images/bonus-brain.png';"
          alt="" aria-hidden="true">
     <i class="corpus-nav-round-dot" aria-hidden="true"></i>
+    <i class="corpus-nav-round-dot-continue" aria-hidden="true"></i>
   </button>
 </div>
 
