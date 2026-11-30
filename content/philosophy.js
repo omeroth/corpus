@@ -4278,8 +4278,8 @@ const corpusData = {
   },
   {
     id: 'bonus3',
-    title: 'האם זה רק משחק?',
-    titleEn: 'Is It Just a Game?',
+    title: 'הפילוסופיה של GTA',
+    titleEn: 'The Philosophy of GTA',
     subtitle: 'מוסר, אופי ואחריות בעולם וירטואלי',
     subtitleEn: 'Morality, character, and responsibility in a virtual world',
     isBonus: true,
@@ -4287,8 +4287,8 @@ const corpusData = {
     days: [
       {
         id: 0,
-        title: 'פתיחה: האם זה רק משחק?',
-        titleEn: 'Opening: Is It Just a Game?',
+        title: 'פתיחה: הפילוסופיה של GTA',
+        titleEn: 'Opening: The Philosophy of GTA',
         thinker: '',
         thinkerEn: '',
         thinkerId: null,
@@ -4752,8 +4752,8 @@ const corpusData = {
       },
       {
         id: 7,
-        title: 'סיכום: האם זה רק משחק?',
-        titleEn: 'Summary: Is It Just a Game?',
+        title: 'סיכום: הפילוסופיה של GTA',
+        titleEn: 'Summary: The Philosophy of GTA',
         thinker: '',
         thinkerEn: '',
         thinkerId: null,

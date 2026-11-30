@@ -1086,7 +1086,7 @@ const THINKERS = [
     bio: 'פסיכולוג חברתי אמריקאי, מנסח תיאוריית הדיסוננס הקוגניטיבי. ב-1954 חדר עם עמיתיו לקבוצת מאמיני "מבול" ותיעד כיצד חברי הקבוצה הגיבו לכישלון הנבואה. ב-1957 פרסם את "A Theory of Cognitive Dissonance", שהציב את הדיסוננס כאחד המושגים המרכזיים של הפסיכולוגיה החברתית במחצית השנייה של המאה ה-20.',
     quote: '"אדם בעל שכנוע עמוק הוא אדם שקשה לשנות את דעתו."',
   },
-  // Philosophy bonus3 ("Is It Just a Game?") — two new thinkers.
+  // Philosophy bonus3 ("The Philosophy of GTA") — two new thinkers.
   // Nguyen (D3) + Morgan Luck (D6). Nietzsche (D4) is reused from the
   // existing entry above.
   {
@@ -1275,7 +1275,7 @@ const THINKERS_EN = [
   { id:'galton',    name:'Francis Galton',  era:'1822–1911', emoji:'🐂', image:'./images/galton.webp',    subject:'psychology', bio:'A British scientist and statistician, one of the founders of modern statistics. In 1907 he published in Nature his analysis of 787 guesses at a country fair of an ox\'s weight, and showed that the median of the guesses came within a percent of the true weight. That demonstration, known as "Vox Populi," sits at the root of the modern idea of the wisdom of crowds.', quote:'"According to the democratic principle of \'one vote one value,\' the middlemost estimate expresses the vox populi."' },
   { id:'asch',      name:'Solomon Asch',    era:'1907–1996', emoji:'📏', image:'./images/asch.webp',      subject:'psychology', bio:'A Polish-American social psychologist. In the 1950s he conducted his famous line-comparison experiments, showing that people will agree with a wrong group answer even when the perceptual evidence is clear. The experiments became one of the classic illustrations of the power of social influence and the fragility of independent judgment inside a group.', quote:'"That reasonably intelligent and well-meaning young people are willing to call white black is a matter of concern."' },
   { id:'festinger', name:'Leon Festinger',  era:'1919–1989', emoji:'🌀', image:'./images/festinger.webp', subject:'psychology', bio:'An American social psychologist, author of the theory of cognitive dissonance. In 1954 he infiltrated with colleagues a doomsday group and documented how its members reacted when the prophecy failed. In 1957 he published "A Theory of Cognitive Dissonance," which placed dissonance among the central concepts of social psychology in the second half of the 20th century.', quote:'"A man with a conviction is a hard man to change."' },
-  // Philosophy bonus3 ("Is It Just a Game?") — two new thinkers.
+  // Philosophy bonus3 ("The Philosophy of GTA") — two new thinkers.
   // Nguyen (D3) + Morgan Luck (D6). Nietzsche (D4) is reused from the
   // existing entry above.
   { id:'nguyen',      name:'C. Thi Nguyen', era:'1973–',     emoji:'🎮', image:'./images/nguyen.webp',      subject:'philosophy', bio:'An American-Vietnamese philosopher, professor at the University of Utah. Works on games, trust, and communities, and proposes that games are a distinct art form: an art of agency. His book "Games: Agency as Art" (2020) argues that in games we take on temporary identities and goals for the sake of the struggle itself, a gift with no parallel in the other arts.', quote:'"In many games, we do not play in order to win. Instead, we take on a temporary interest in winning for the sake of the struggle itself."' },
