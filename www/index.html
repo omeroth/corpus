@@ -51854,6 +51854,10 @@ const CAROUSEL_ORDER = {
     // card on the Rogoff portrait until a joint illustration lands).
     // D6 is the chapter summary (no card).
     'minsky', 'bagehot', 'fisher', 'reinhart-rogoff',
+    // bonusEcon3: The Economics of Black Friday. Smith (ch1), Thaler
+    // and Simon (ch6) already listed above. New debuts: Veblen (D2),
+    // Galbraith (D3). D0 opening carries no thinker.
+    'veblen', 'galbraith',
   ],
   psychology: [
     // Ch1: What is the mind?
@@ -61012,7 +61016,7 @@ function _hasBonusProgress(bonusChapterId) {
 // reason='auto' for the fresh-install default. The merge rule in
 // _mergeBonusNewBadgeEntry uses provenance so an auto-dismissal from
 // one device never silences an eligible entry from another.
-const _BONUS_NEW_BADGE_IDS = ['bonus2', 'bonusEcon2', 'bonusPsy2', 'bonus3'];
+const _BONUS_NEW_BADGE_IDS = ['bonus2', 'bonusEcon2', 'bonusPsy2', 'bonus3', 'bonusEcon3'];
 const _BONUS_NEW_BADGE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 // Cleared when a NEW cloud pull starts (enterAppState) so the decision
 // re-runs after each sign-in. Kept session-scoped: once decided this
@@ -63989,14 +63993,44 @@ const _BONUS_LIB_CHIBIS = {
   bonus3:      'nietzsche-gta',   // The Philosophy of GTA
   bonus2:      'spinoza-phone',   // Is Our Attention Free?
   bonus1:      'kant-scale',      // Ethics and AI
+  bonusEcon3:  'thaler-sale',     // The Economics of Black Friday
   bonusEcon2:  'keynes-robot',    // Will AI Take Your Job?
   bonusEcon1:  'ricardo-oil',     // The Oil Crisis
   bonusPsy2:   'galton-ox',       // Can You Trust the Crowd?
   bonusPsy1:   'skinner-phone',   // Why It Is Hard to Disconnect
 };
+// Chibi fallback: when the pose file doesn't exist on disk (e.g.
+// thaler-sale.webp shipped 2026-11-30 before the illustration landed),
+// _bonusLibChibiPath returns an empty string and library renderers fall
+// back to the dialogue's thinker card via _bonusLibCardArtPath below.
+// Add missing filenames here so the library stops asking for them.
+const _BONUS_LIB_CHIBIS_MISSING = new Set([
+  'thaler-sale',
+]);
 function _bonusLibChibiPath(weekId) {
   const pose = _BONUS_LIB_CHIBIS[weekId];
-  return pose ? ('./images/chibis-bonus/' + pose + '.webp') : '';
+  if (!pose) return '';
+  if (_BONUS_LIB_CHIBIS_MISSING.has(pose)) return '';
+  return './images/chibis-bonus/' + pose + '.webp';
+}
+// When the chibi file is missing, library cards fall back to the
+// thinker named in the chibi id first ('thaler-sale' → images/thaler.webp).
+// Only when THAT card is missing from the repo too do we fall back to
+// the first dialogue's thinker. Falls back further to '' if neither
+// yields a thinker id the THINKERS table knows.
+function _bonusLibCardArtPath(subject, week) {
+  const chibi = _bonusLibChibiPath(week && week.id);
+  if (chibi) return chibi;
+  // Preferred fallback: thinker named in the chibi id.
+  const pose = _BONUS_LIB_CHIBIS[week && week.id];
+  const posedId = pose ? pose.split('-')[0] : '';
+  const tbl = (typeof THINKERS !== 'undefined' && THINKERS) || [];
+  if (posedId && tbl.some(t => t && t.id === posedId)) {
+    return './images/' + posedId + '.webp';
+  }
+  // Last resort: first dialogue's thinker.
+  const ids = (typeof _bonusLibThinkerIds === 'function') ? _bonusLibThinkerIds(week) : [];
+  return ids[0] ? ('./images/' + ids[0] + '.webp') : '';
 }
 
 function showBonusLibraryScreen() {
@@ -64142,7 +64176,7 @@ function renderBonusLibrary() {
 function _bonusLibRenderFeatured(subject, week, isEn) {
   const title = isEn ? (week.titleEn || week.title) : week.title;
   const sub   = isEn ? (week.subtitleEn || week.subtitle || '') : (week.subtitle || '');
-  const img = _bonusLibChibiPath(week.id);
+  const img = _bonusLibCardArtPath(subject, week);
   const ctaLabel = _bonusLibIsFinished(subject, week)
     ? (isEn ? 'Review' : 'לסקירה')
     : (_bonusLibCompletedCount(subject, week) > 0
@@ -64175,8 +64209,14 @@ function _bonusLibRenderCard(subject, week, isEn) {
   const total = (week.days && week.days.length) || 0;
   const done  = _bonusLibCompletedCount(subject, week);
   const pct   = total > 0 ? Math.round(done / total * 100) : 0;
-  const img   = _bonusLibChibiPath(week.id);
-  const locked = (typeof canAccessWeek === 'function') ? !canAccessWeek(subject, week.id) : false;
+  const img   = _bonusLibCardArtPath(subject, week);
+  // Lock rule: a library-only bonus must look open to premium users
+  // (canAccessWeek true) AND to anyone who has already made progress
+  // on it, regardless of paywall state. Falls back to the original
+  // paywall check only for free users with zero progress.
+  const premium = (typeof canAccessWeek === 'function') ? canAccessWeek(subject, week.id) : true;
+  const started = done > 0;
+  const locked  = !premium && !started;
   const isNew = (typeof _BONUS_NEW_BADGE_IDS !== 'undefined' && _BONUS_NEW_BADGE_IDS.includes(week.id))
     && (typeof _shouldShowBonusNewBadge === 'function') && _shouldShowBonusNewBadge(week.id);
   const progressHtml = (done > 0 && !locked) ? (
@@ -64211,15 +64251,23 @@ function _openBonusLibraryChapter(subject, weekId) {
   if (state.subject !== subject) {
     try { if (typeof setSubject === 'function') setSubject(subject); else state.subject = subject; } catch(_){}
   }
-  // Paywall gate — same canAccessWeek branch every other bonus uses.
-  if (typeof canAccessWeek === 'function' && !canAccessWeek(subject, weekId)) {
+  // Paywall gate — must agree with the card's lock treatment in
+  // _bonusLibRenderCard: a library-only (or any) bonus looks open to
+  // premium users AND to anyone who has already made progress on it,
+  // so tapping it must open the reader without a paywall in those
+  // same cases. Only a free user with zero progress hits the paywall.
+  let week = null;
+  try { week = getW(subject).find(w => w && w.id === weekId); } catch(_){}
+  if (!week || !Array.isArray(week.days) || !week.days.length) return;
+  const premium = (typeof canAccessWeek === 'function') ? canAccessWeek(subject, weekId) : true;
+  const started = (typeof _bonusLibCompletedCount === 'function')
+    ? _bonusLibCompletedCount(subject, week) > 0
+    : false;
+  if (!premium && !started) {
     try { if (typeof showPaywall === 'function') showPaywall({ reason: 'bonus_lock', chapter: weekId, source: 'bonus_library' }); } catch(_){}
     return;
   }
   // First non-done day; fall back to day 0.
-  let week = null;
-  try { week = getW(subject).find(w => w && w.id === weekId); } catch(_){}
-  if (!week || !Array.isArray(week.days) || !week.days.length) return;
   const firstOpen = week.days.find(d => d && !state.completedDays[dayKey(weekId, d.id, subject)]);
   const targetDay = (firstOpen || week.days[0]).id;
   try { if (typeof openReader === 'function') openReader(weekId, targetDay); } catch(_){}

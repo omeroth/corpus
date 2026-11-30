@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T11:19:01.866Z",
+  "generatedAt": "2026-11-30T14:20:03.950Z",
   "items": [
     {
       "weekId": 1,
@@ -2000,6 +2000,106 @@
       "isSummary": true,
       "card": "share/cards/en/econ-3-6.png",
       "page": "d/econ-3-6-en.html"
+    },
+    {
+      "weekId": "bonusEcon3",
+      "dayId": 1,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "smith",
+      "title": "אדם סמית': למה בכלל יש מבצעים?",
+      "card": "share/cards/he/econ-bonusEcon3-1.png",
+      "page": "d/econ-bonusEcon3-1-he.html"
+    },
+    {
+      "weekId": "bonusEcon3",
+      "dayId": 1,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "smith",
+      "title": "Adam Smith: Why Are There Sales at All?",
+      "card": "share/cards/en/econ-bonusEcon3-1.png",
+      "page": "d/econ-bonusEcon3-1-en.html"
+    },
+    {
+      "weekId": "bonusEcon3",
+      "dayId": 2,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "veblen",
+      "title": "וובלן: האם אנחנו קונים כדי להשתמש או כדי להראות?",
+      "card": "share/cards/he/econ-bonusEcon3-2.png",
+      "page": "d/econ-bonusEcon3-2-he.html"
+    },
+    {
+      "weekId": "bonusEcon3",
+      "dayId": 2,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "veblen",
+      "title": "Veblen: Do We Buy to Use or to Show?",
+      "card": "share/cards/en/econ-bonusEcon3-2.png",
+      "page": "d/econ-bonusEcon3-2-en.html"
+    },
+    {
+      "weekId": "bonusEcon3",
+      "dayId": 3,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "galbraith",
+      "title": "גלברייט: מי קובע מה אנחנו רוצים?",
+      "card": "share/cards/he/econ-bonusEcon3-3.png",
+      "page": "d/econ-bonusEcon3-3-he.html"
+    },
+    {
+      "weekId": "bonusEcon3",
+      "dayId": 3,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "galbraith",
+      "title": "Galbraith: Who Decides What We Want?",
+      "card": "share/cards/en/econ-bonusEcon3-3.png",
+      "page": "d/econ-bonusEcon3-3-en.html"
+    },
+    {
+      "weekId": "bonusEcon3",
+      "dayId": 4,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "thaler",
+      "title": "ת'יילר: למה \"50% הנחה\" מרגיש כמו ניצחון?",
+      "card": "share/cards/he/econ-bonusEcon3-4.png",
+      "page": "d/econ-bonusEcon3-4-he.html"
+    },
+    {
+      "weekId": "bonusEcon3",
+      "dayId": 4,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "thaler",
+      "title": "Thaler: Why Does \"50% Off\" Feel Like a Victory?",
+      "card": "share/cards/en/econ-bonusEcon3-4.png",
+      "page": "d/econ-bonusEcon3-4-en.html"
+    },
+    {
+      "weekId": "bonusEcon3",
+      "dayId": 5,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "simon",
+      "title": "סיימון: למה אי אפשר באמת להשוות הכול?",
+      "card": "share/cards/he/econ-bonusEcon3-5.png",
+      "page": "d/econ-bonusEcon3-5-he.html"
+    },
+    {
+      "weekId": "bonusEcon3",
+      "dayId": 5,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "simon",
+      "title": "Simon: Why Can't We Really Compare Everything?",
+      "card": "share/cards/en/econ-bonusEcon3-5.png",
+      "page": "d/econ-bonusEcon3-5-en.html"
     },
     {
       "weekId": 4,

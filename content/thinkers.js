@@ -883,6 +883,26 @@ const THINKERS = [
     quote: '"חשבונאות מנטלית היא מכלול הפעולות הקוגניטיביות שבהן אנשים ומשקי בית משתמשים כדי לארגן, להעריך ולעקוב אחר פעילויות פיננסיות."',
   },
   {
+    id: 'veblen',
+    name: 'תורסטיין וובלן',
+    era: '1857–1929',
+    emoji: '💎',
+    image: './images/veblen.webp',
+    subject: 'economics',
+    bio: 'כלכלן וסוציולוג אמריקאי שראה בצריכה סימן חברתי. בספרו "תורת המעמד הפנוי" (1899) טבע את המושג "צריכה ראוותנית": קנייה של דברים יקרים כדי להציג מעמד, ולא רק כדי להשתמש בהם.',
+    quote: '"כדי לזכות בהערכת הזולת ולשמור עליה, אין די בכך שיהיה לאדם עושר או כוח. העושר או הכוח צריכים להיות מוצגים לראווה, שכן הערכה ניתנת רק על סמך ראיות."',
+  },
+  {
+    id: 'galbraith',
+    name: 'ג\'ון קנת\' גלברייט',
+    era: '1908–2006',
+    emoji: '📺',
+    image: './images/galbraith.webp',
+    subject: 'economics',
+    bio: 'כלכלן אמריקאי ממוצא קנדי, פרופסור בהרווארד ויועץ של הנשיא קנדי. בספרו "החברה האמידה" (1958) טען שחברות עשירות מייצרות את הרצונות שהן מספקות, ונעשות עשירות בסחורות פרטיות ועניות בשירותים ציבוריים.',
+    quote: '"ככל שחברה נעשית אמידה יותר, הרצונות נוצרים יותר ויותר על ידי התהליך שבו הם מסופקים."',
+  },
+  {
     id: 'shiller',
     name: 'רוברט שילר',
     era: '1946–',
@@ -1201,6 +1221,8 @@ const THINKERS_EN = [
   // replacing the docx's explicitly-paraphrased "based on" line).
   { id:'simon',      name:'Herbert Simon',    era:'1916–2001', emoji:'🧩', image:'./images/simon.webp',      subject:'economics', bio:'An American economist, psychologist and AI pioneer who overturned the assumption that human beings maximize. Coined the terms "bounded rationality" and "satisficing": we search until we find something good enough, and then we stop, not as a compromise born of weakness but as an efficient procedure. Received the Nobel Prize in Economics in 1978.',                                                                                                                 quote:'"The capacity of the human mind for formulating and solving complex problems is very small compared with the size of the problems whose solution is required for objectively rational behavior in the real world."' },
   { id:'thaler',     name:'Richard Thaler',   era:'1945–',     emoji:'🪙', image:'./images/thaler.webp',     subject:'economics', bio:'The American economist who brought psychology into economics. Studied the "endowment effect", by which people demand more money to give up an object than they will pay to acquire it, and "mental accounting", in which money is divided in the head into separate pots with different rules. Together with Cass Sunstein developed the idea of the "nudge": designing the environment so that the choices that serve us are the easy ones. Received the Nobel Prize in Economics in 2017.', quote:'"Mental accounting is the set of cognitive operations used by individuals and households to organize, evaluate, and keep track of financial activities."' },
+  { id:'veblen',     name:'Thorstein Veblen', era:'1857–1929', emoji:'💎', image:'./images/veblen.webp',    subject:'economics', bio:'American economist and sociologist who looked at consumption as a social signal. In The Theory of the Leisure Class (1899) he coined "conspicuous consumption": buying expensive things to display status, not only to use them.',                                                                                                                      quote:'"In order to gain and to hold the esteem of men it is not sufficient merely to possess wealth or power. The wealth or power must be put in evidence, for esteem is awarded only on evidence."' },
+  { id:'galbraith',  name:'John Kenneth Galbraith', era:'1908–2006', emoji:'📺', image:'./images/galbraith.webp', subject:'economics', bio:'Canadian-born American economist, Harvard professor and adviser to President Kennedy. In The Affluent Society (1958) he argued that rich societies create the very wants they satisfy, and end up rich in private goods but poor in public services.',                                                                                      quote:'"As a society becomes increasingly affluent, wants are increasingly created by the process by which they are satisfied."' },
   { id:'shiller',    name:'Robert Shiller',   era:'1946–',     emoji:'🎢', image:'./images/shiller.webp',    subject:'economics', bio:'The American economist who showed that stock prices move far more than the facts justify, five to thirteen times more. Linked psychology to market economics and published "Irrational Exuberance" in 2000, just before the dot-com bubble burst, and in its 2005 edition warned about the housing market. Received the Nobel Prize in Economics in 2013.',                                                                                                                                                                                                                               quote:'"Measures of stock price volatility over the past century appear to be far too high, five to thirteen times too high, to be attributed to new information about future real dividends."' },
   { id:'gigerenzer', name:'Gerd Gigerenzer',  era:'1947–',     emoji:'🧭', image:'./images/gigerenzer.webp', subject:'economics', bio:'The German psychologist who disputed Kahneman and Tversky\'s approach. Argued that cognitive shortcuts are not flaws but tools: a heuristic that ignores most of the information can be more accurate and more efficient than complex methods, when it is matched to the environment in which it operates. Long-time director at the Max Planck Institute in Berlin and author of "Rationality for Mortals" (2008).',                                                                                                                                               quote:'"A heuristic is a strategy that ignores part of the information, with the goal of making decisions more quickly, frugally, and/or accurately than more complex methods."' },
   // Economics chapter 7 — "Money and Crises". Minsky, Bagehot, Fisher

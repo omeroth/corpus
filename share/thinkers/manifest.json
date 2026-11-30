@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T11:19:12.833Z",
+  "generatedAt": "2026-11-30T14:20:15.296Z",
   "items": [
     {
       "thinkerId": "socrates",
@@ -772,6 +772,26 @@
       "page": "t/thaler-he.html"
     },
     {
+      "thinkerId": "veblen",
+      "subject": "economics",
+      "lang": "he",
+      "name": "תורסטיין וובלן",
+      "era": "1857–1929",
+      "cardLandscape": "share/thinkers/he/veblen.png",
+      "cardPortrait": "share/thinkers/portrait/he/veblen.png",
+      "page": "t/veblen-he.html"
+    },
+    {
+      "thinkerId": "galbraith",
+      "subject": "economics",
+      "lang": "he",
+      "name": "ג'ון קנת' גלברייט",
+      "era": "1908–2006",
+      "cardLandscape": "share/thinkers/he/galbraith.png",
+      "cardPortrait": "share/thinkers/portrait/he/galbraith.png",
+      "page": "t/galbraith-he.html"
+    },
+    {
       "thinkerId": "shiller",
       "subject": "economics",
       "lang": "he",
@@ -1480,6 +1500,26 @@
       "cardLandscape": "share/thinkers/en/thaler.png",
       "cardPortrait": "share/thinkers/portrait/en/thaler.png",
       "page": "t/thaler-en.html"
+    },
+    {
+      "thinkerId": "veblen",
+      "subject": "economics",
+      "lang": "en",
+      "name": "Thorstein Veblen",
+      "era": "1857–1929",
+      "cardLandscape": "share/thinkers/en/veblen.png",
+      "cardPortrait": "share/thinkers/portrait/en/veblen.png",
+      "page": "t/veblen-en.html"
+    },
+    {
+      "thinkerId": "galbraith",
+      "subject": "economics",
+      "lang": "en",
+      "name": "John Kenneth Galbraith",
+      "era": "1908–2006",
+      "cardLandscape": "share/thinkers/en/galbraith.png",
+      "cardPortrait": "share/thinkers/portrait/en/galbraith.png",
+      "page": "t/galbraith-en.html"
     },
     {
       "thinkerId": "shiller",
