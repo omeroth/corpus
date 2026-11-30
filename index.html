@@ -1010,7 +1010,7 @@
     padding-top: 110px; /* overridden per-screen below */
     padding-bottom: 80px;
   }
-  #screen-home .scroll-content { padding-top: 110px; } /* topbar + stats-subheader */
+  #screen-home .scroll-content { padding-top: 0; } /* global #screen-home rule now carries --corpus-tb-space */
   #screen-pantheon .scroll-content,
   #screen-profile .scroll-content { padding-top: 0; } /* topbar is sticky/in-flow, no compensation needed */
   /* Bottom padding matches #screen-home (line 4221) so the last content row
@@ -5967,7 +5967,7 @@
   }
   #screen-bonus-library.bonus-lib-v1 .pth-banner-sb {
     position: sticky;
-    top: var(--home-topbar-h, 64px);
+    top: var(--corpus-tb-space, 64px);
     z-index: 20;
     margin: 0 -2px;
     padding-top: 12px;
@@ -18484,8 +18484,8 @@
      redundant body.on-home-v7 selectors apply the vars to the subject
      sheet + backdrop (which cascade from body regardless). */
   html.theme-philosophy body.on-home-v7,
-  html.theme-philosophy body.on-home-v7 .hv-subject-sheet,
-  html.theme-philosophy body.on-home-v7 .hv-subject-backdrop {
+  html.theme-philosophy body .hv-subject-sheet,
+  html.theme-philosophy body .hv-subject-backdrop {
     --accent:       #7C4DFF;
     --accent-rgb:   124, 77, 255;
     --accent-lo:    #5631C9;
@@ -18504,8 +18504,8 @@
     --border-deep:  #CFCFD6;
   }
   html.theme-psychology body.on-home-v7,
-  html.theme-psychology body.on-home-v7 .hv-subject-sheet,
-  html.theme-psychology body.on-home-v7 .hv-subject-backdrop {
+  html.theme-psychology body .hv-subject-sheet,
+  html.theme-psychology body .hv-subject-backdrop {
     --accent:       #E8792B;
     --accent-rgb:   232, 121, 43;
     --accent-lo:    #B85A17;
@@ -18518,8 +18518,8 @@
     --lilac:        #F6BE8E;
   }
   html.theme-economics body.on-home-v7,
-  html.theme-economics body.on-home-v7 .hv-subject-sheet,
-  html.theme-economics body.on-home-v7 .hv-subject-backdrop {
+  html.theme-economics body .hv-subject-sheet,
+  html.theme-economics body .hv-subject-backdrop {
     --accent:       #2E86DE;
     --accent-rgb:   46, 134, 222;
     --accent-lo:    #1C64AE;
@@ -18533,8 +18533,8 @@
   }
   /* Dark-mode overrides (background + ink + neutrals; accents stay). */
   html.dark body.on-home-v7,
-  html.dark body.on-home-v7 .hv-subject-sheet,
-  html.dark body.on-home-v7 .hv-subject-backdrop {
+  html.dark body .hv-subject-sheet,
+  html.dark body .hv-subject-backdrop {
     --bg:          #15131F;
     --surface:     #211E2E;
     --surface-2:   #211E2E;
@@ -18560,14 +18560,14 @@
      font cascade exactly ('Nunito, system-ui, sans-serif'). */
   #screen-home.home-v7,
   #screen-home.home-v7 *,
-  body.on-home-v7 .hv-subject-sheet,
-  body.on-home-v7 .hv-subject-sheet * {
+  body .hv-subject-sheet,
+  body .hv-subject-sheet * {
     font-family: 'Nunito', system-ui, sans-serif;
   }
   html[dir="rtl"] #screen-home.home-v7,
   html[dir="rtl"] #screen-home.home-v7 *,
-  html[dir="rtl"] body.on-home-v7 .hv-subject-sheet,
-  html[dir="rtl"] body.on-home-v7 .hv-subject-sheet * {
+  html[dir="rtl"] body .hv-subject-sheet,
+  html[dir="rtl"] body .hv-subject-sheet * {
     font-family: 'Rubik', 'Nunito', system-ui, sans-serif;
   }
 
@@ -18682,7 +18682,7 @@
        whether the bonus is expanded (tall wrap, long dock window) or
        collapsed (short wrap, brief dock). */
     position: sticky;
-    top: var(--home-topbar-h, 64px);
+    top: var(--corpus-tb-space, 64px);
     z-index: 10;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -18819,7 +18819,7 @@
      touching margin, so the later block wins. */
   #screen-home.home-v7 .hv-chapter > .level-card {
     position: sticky;
-    top: var(--home-topbar-h, 64px);
+    top: var(--corpus-tb-space, 64px);
     z-index: 10;
     background: var(--accent);
     color: #FFFFFF;
@@ -19214,20 +19214,16 @@
     /* position:absolute so the popover anchors to its node parent and
        scrolls with it. The host-node also gets position:relative at open
        time (see _hvOpenPopover).
-       z-index 15 keeps the popover above path lines (z:0), nodes (z:1)
-       AND every sticky chapter banner (regular .level-card and bonus
-       .hv-bonus-card both at z:10). Under the stats-subheader (z:99)
-       and top bar (z:100), so the chrome still wins over the sheet.
-       Earlier z:5 let a next-chapter's sticky banner paint over the
-       popover's start button when the popover opened on the last-lesson
-       (summary) node of the current chapter — the next chapter's
-       in-flow banner sits directly below that node, and position-side
-       clamping can't avoid the collision at every scroll offset.
-       Raising above the banner z makes the overlap impossible by
-       stacking order, independent of position math. */
+       z-index 5 keeps the popover above path lines (z:0) and nodes
+       (z:1) but BELOW every sticky chapter banner (regular .level-card
+       and bonus .hv-bonus-card both at z:10). The earlier overlap bug
+       where a sticky banner painted over the popover's start button
+       is avoided here via scroll-close: _hvOpenPopover wires a one-
+       shot scroll listener that calls _hvClosePopover, so the user
+       never ends up with the popover docked beneath a sticky header. */
     position: absolute;
     width: 300px;
-    z-index: 15;
+    z-index: 5;
     background: #FFFFFF;
     border: 2px solid #E5E5EA;
     border-radius: 14px;
@@ -19457,9 +19453,9 @@
      position doesn't affect it. max-height = viewport minus the top
      bar + bottom nav + 16px breathing room; the sheet's own list
      scrolls internally when there are more subjects than fit. */
-  #screen-home.home-v7 .hv-subject-sheet {
+  .hv-subject-sheet {
     position: fixed;
-    top: var(--home-topbar-h, 64px);
+    top: var(--corpus-tb-space, 64px);
     inset-inline: 0;
     z-index: 95;
     background: var(--surface);
@@ -19485,17 +19481,17 @@
        for very short viewports where even the 3 subject cards would
        spill past the bottom nav. Internal scroll is OFF — if the 3
        cards fit (they always do at 430×932), no scroll appears. */
-    max-height: calc(100dvh - var(--home-topbar-h, 64px) - var(--bottom-nav-height, 70px) - var(--safe-bottom, 0px) - 16px);
+    max-height: calc(100dvh - var(--corpus-tb-space, 64px) - var(--corpus-nav-space, 90px) - 16px);
   }
-  #screen-home.home-v7 .hv-subject-list {
+  .hv-subject-list {
     /* No overflow-y scroll — content is 3 small cards that fit on
        every real device. If a future subject count breaks that, we'll
        re-enable with a hard max-height. */
     overflow: visible;
     padding-bottom: 4px;
   }
-  #screen-home.home-v7 .hv-subject-header { flex: 0 0 auto; }
-  #screen-home.home-v7 .hv-subject-sheet.hv-subject-open {
+  .hv-subject-header { flex: 0 0 auto; }
+  .hv-subject-sheet.hv-subject-open {
     transform: none;
     opacity: 1;
     pointer-events: auto;
@@ -19504,11 +19500,11 @@
                 opacity   220ms ease,
                 visibility 0s;
   }
-  html.dark #screen-home.home-v7 .hv-subject-sheet {
+  html.dark .hv-subject-sheet {
     background: var(--bg);
     border-bottom-color: var(--border);
   }
-  #screen-home.home-v7 .hv-subject-header {
+  .hv-subject-header {
     font-family: 'Nunito', system-ui, sans-serif;
     font-size: 13px;
     font-weight: 900;
@@ -19517,9 +19513,9 @@
     color: var(--text-2, var(--text-muted));
     margin: 0 0 10px;
   }
-  html[dir="rtl"] #screen-home.home-v7 .hv-subject-header,
-  html[dir="rtl"] #screen-home.home-v7 .hv-subject-list { text-align: right; }
-  #screen-home.home-v7 .hv-subject-card {
+  html[dir="rtl"] .hv-subject-header,
+  html[dir="rtl"] .hv-subject-list { text-align: right; }
+  .hv-subject-card {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -19534,28 +19530,28 @@
     user-select: none;
     transition: transform 100ms ease, box-shadow 100ms ease;
   }
-  #screen-home.home-v7 .hv-subject-card:active {
+  .hv-subject-card:active {
     transform: translateY(2px);
     box-shadow: 0 1px 0 var(--border, #E5E5EA);
   }
-  html.dark #screen-home.home-v7 .hv-subject-card {
+  html.dark .hv-subject-card {
     border-color: var(--border, #34304A);
     box-shadow: 0 3px 0 var(--border, #34304A);
     background: rgba(var(--accent-rgb), 0.16);
   }
-  #screen-home.home-v7 .hv-subject-card img {
+  .hv-subject-card img {
     height: 54px; width: auto;
     object-fit: contain;
     flex: 0 0 auto;
     pointer-events: none;
   }
-  #screen-home.home-v7 .hv-subject-card b {
+  .hv-subject-card b {
     display: block;
     font-family: 'Nunito', 'Rubik', 'Assistant', sans-serif;
     font-size: 16px; font-weight: 900;
     line-height: 1.2;
   }
-  #screen-home.home-v7 .hv-subject-card small {
+  .hv-subject-card small {
     display: block;
     font-family: 'Nunito', 'Rubik', 'Assistant', sans-serif;
     font-size: 12.5px; font-weight: 700;
@@ -19566,24 +19562,24 @@
      Hard-coded per-subject tokens match the mockup's --accBg + --accL
      exactly: #F3EEFF / #B9A3FF for philosophy, #EAF4FD / #9CCBF5 for
      economics, #FEF2E8 / #F6BE8E for psychology. */
-  #screen-home.home-v7 .hv-subject-card.hv-subject-current[data-subject="philosophy"] {
+  .hv-subject-card.hv-subject-current[data-subject="philosophy"] {
     border-color: #B9A3FF; background: #F3EEFF; box-shadow: 0 3px 0 #B9A3FF;
   }
-  #screen-home.home-v7 .hv-subject-card.hv-subject-current[data-subject="economics"] {
+  .hv-subject-card.hv-subject-current[data-subject="economics"] {
     border-color: #9CCBF5; background: #EAF4FD; box-shadow: 0 3px 0 #9CCBF5;
   }
-  #screen-home.home-v7 .hv-subject-card.hv-subject-current[data-subject="psychology"] {
+  .hv-subject-card.hv-subject-current[data-subject="psychology"] {
     border-color: #F6BE8E; background: #FEF2E8; box-shadow: 0 3px 0 #F6BE8E;
   }
-  html.dark #screen-home.home-v7 .hv-subject-card.hv-subject-current {
+  html.dark .hv-subject-card.hv-subject-current {
     background: rgba(var(--accent-rgb), 0.16);
     border-color: var(--accent-rim);
     box-shadow: 0 3px 0 var(--accent-rim);
   }
   /* Locked card — greyscale thinker, muted name, lock icon. */
-  #screen-home.home-v7 .hv-subject-card.hv-subject-locked img { filter: grayscale(0.8) opacity(0.6); }
-  #screen-home.home-v7 .hv-subject-card.hv-subject-locked b { opacity: 0.6; }
-  #screen-home.home-v7 .hv-subject-card .hv-subject-lock {
+  .hv-subject-card.hv-subject-locked img { filter: grayscale(0.8) opacity(0.6); }
+  .hv-subject-card.hv-subject-locked b { opacity: 0.6; }
+  .hv-subject-card .hv-subject-lock {
     margin-inline-start: auto;
     width: 22px; height: 22px;
     color: var(--text-muted);
@@ -19595,7 +19591,7 @@
   #screen-home.home-v7 .hv-subject-backdrop {
     position: fixed;
     inset: 0;
-    top: var(--home-topbar-h, 64px);
+    top: var(--corpus-tb-space, 64px);
     z-index: 94;
     background: rgba(0, 0, 0, 0.18);
     opacity: 0;
@@ -19922,7 +19918,7 @@
      below the top bar once it reaches that y. */
   #screen-pantheon.pantheon-v7 .pth-banner-sb {
     position: sticky;
-    top: var(--home-topbar-h, 64px);
+    top: var(--corpus-tb-space, 64px);
     z-index: 20;
     margin: 0 12px;
     padding-top: 12px;
@@ -26181,7 +26177,7 @@
   }
   #screen-streak.streak-v7 .sk-badges-sb {
     position: sticky;
-    top: var(--home-topbar-h, 64px);
+    top: var(--corpus-tb-space, 64px);
     z-index: 20;
     margin: 16px 12px 0;
     padding-top: 4px;
@@ -28346,15 +28342,10 @@
          just before the bottom-nav). Lives globally so the bulb slot
          on every screen can open it. -->
 
-    <!-- v7 subject sheet (drops down from under #hv-topbar when the
-         drawer chevron is tapped). Populated by _hvRenderSubjectSheet
-         on open. The legacy full-page #screen-subject remains for the
-         onboarding flow (new users) and the deep-link bonus-econ path. -->
-    <div class="hv-subject-sheet" id="hv-subject-sheet" aria-hidden="true">
-      <div class="hv-subject-header" data-en="Choose a subject" data-he="בחירת תחום"></div>
-      <div class="hv-subject-list" id="hv-subject-list"></div>
-    </div>
-    <div class="hv-subject-backdrop" id="hv-subject-backdrop" aria-hidden="true" onclick="_hvToggleSubjectSheet(false)"></div>
+    <!-- v7 subject sheet moved to body level (just before the global
+         top bar) so the chevron works on every screen — not just
+         home. See markup near the corpus-topbar block. -->
+
     <div class="scroll-content">
       <!-- Thinker carousel (kept for library modal; hidden from scroll view) -->
       <div class="thinker-carousel-wrap" id="thinker-carousel-wrap" style="display:none">
@@ -47303,9 +47294,33 @@ function canAccessWeek(subject, weekId) {
   try { chapter = getW(subject).find(w => w && w.id === weekId); } catch (_) {}
   if (chapter && !chapter.isBonus) return true;
 
-  // ─── Bonus-chapter gating (pre-pivot behaviour, unchanged) ───
-  // Bonus chapters remain premium-only. Everything below runs only
-  // when weekId is a bonus chapter.
+  // ─── Bonus-chapter gating (2026-11-30 rule) ───
+  // Shared predicate across every bonus surface: canAccessWeek, the
+  // home bonus banner + tap, the brain button in the floating nav,
+  // the library row's lock icon and _openBonusLibraryChapter. The
+  // open rule:
+  //   • The CURRENT bonus in each subject (whatever _currentBonusWeek
+  //     returns — today bonus3 / bonusEcon3 / bonusPsy2) is free for
+  //     everyone. Bulb energy still gates reader entry.
+  //   • Any bonus the user has already started (any completed day on
+  //     it) stays accessible to them, regardless of paywall state.
+  //     Covers free users who made progress on a bonus that later
+  //     moved to isLibraryOnly.
+  //   • All other bonuses stay premium-only — the FREE_CHAPTERS /
+  //     grandfathered / isPaid / optimistic branches below handle
+  //     that path.
+  if (chapter && chapter.isBonus) {
+    try {
+      const cur = (typeof _currentBonusWeek === 'function') ? _currentBonusWeek(subject) : null;
+      if (cur && cur.id === weekId) return true;
+    } catch (_) {}
+    try {
+      if (chapter.days && chapter.days.some(d =>
+            state.completedDays && state.completedDays[dayKey(weekId, d.id, subject)])) {
+        return true;
+      }
+    } catch (_) {}
+  }
   if (weekId === 1) return true;                              // defensive — non-bonus id=1 already handled above
   // R38 — permanently-free chapters (announced via the gift sheet).
   // Keeps the chapter-order lock intact (it's enforced in
@@ -47702,15 +47717,21 @@ function _cbWireBackdropTouch() {
 // threshold (80px) closes, otherwise snaps back.
 function _cbWireSwipeDismiss() {
   const sheet = document.getElementById('cb-sheet');
-  const grab = sheet && sheet.querySelector('.cb-sheet-grab');
-  if (!sheet || !grab || grab.__cbWired) return;
-  grab.__cbWired = true;
+  if (!sheet || sheet.__cbSwipeWired) return;
+  sheet.__cbSwipeWired = true;
   let startY = 0, dy = 0, dragging = false;
-  grab.addEventListener('touchstart', (e) => {
+  // Attach to the whole sheet so a swipe anywhere on it dismisses,
+  // matching the pattern on the other bottom sheets. Touches that
+  // start inside interactive controls (the X button, the PLUS card)
+  // skip the drag — they're taps, not swipes. Touches on the grab
+  // handle still drag, same as before.
+  const startFromControl = (t) => !!(t && t.closest && t.closest('button, a, [role="button"], .cb-sheet-card, .cb-sheet-x'));
+  sheet.addEventListener('touchstart', (e) => {
+    if (startFromControl(e.target)) return;
     startY = e.touches[0].clientY; dy = 0; dragging = true;
     sheet.style.transition = 'none';
   }, { passive: true });
-  grab.addEventListener('touchmove', (e) => {
+  sheet.addEventListener('touchmove', (e) => {
     if (!dragging) return;
     dy = Math.max(0, e.touches[0].clientY - startY);
     sheet.style.transform = 'translateY(' + dy + 'px)';
@@ -47722,8 +47743,8 @@ function _cbWireSwipeDismiss() {
     if (dy > 80) { sheet.style.transform = ''; _cbCloseSheet(); }
     else         { sheet.style.transform = ''; }
   };
-  grab.addEventListener('touchend', end, { passive: true });
-  grab.addEventListener('touchcancel', end, { passive: true });
+  sheet.addEventListener('touchend', end, { passive: true });
+  sheet.addEventListener('touchcancel', end, { passive: true });
 }
 
 function _cbOpenSheet(from) {
@@ -49665,6 +49686,17 @@ function _hvOpenPopover(w, d, di, meta) {
     };
     document.addEventListener('click', window._hvDocHandler, true);
   }
+  // Scroll-close: the popover z-index now sits BELOW the sticky
+  // chapter banners, so a user who scrolls would see the sticky
+  // dock over the top of the popover. Dismiss on the first scroll
+  // instead — matches the "popover is a point-in-time hint" model.
+  // Capture-phase so iOS WKWebView's momentum scroll triggers it
+  // reliably; torn down in _hvClosePopover.
+  if (!window._hvScrollCloseHandler) {
+    window._hvScrollCloseHandler = () => { _hvClosePopover('render'); };
+    window.addEventListener('scroll', window._hvScrollCloseHandler, true);
+    document.addEventListener('scroll', window._hvScrollCloseHandler, true);
+  }
 }
 
 function _hvPositionPopover(node) {
@@ -49814,6 +49846,13 @@ function _hvClosePopover(source) {
   if (window._hvDocHandler) {
     document.removeEventListener('click', window._hvDocHandler, true);
     window._hvDocHandler = null;
+  }
+  // Scroll-close listener wired at open time: tear it down here so the
+  // next scroll doesn't try to close an already-closed popover.
+  if (window._hvScrollCloseHandler) {
+    window.removeEventListener('scroll', window._hvScrollCloseHandler, true);
+    document.removeEventListener('scroll', window._hvScrollCloseHandler, true);
+    window._hvScrollCloseHandler = null;
   }
 }
 
@@ -61321,6 +61360,14 @@ function setSubject(value) {
   // Widget: thinker + colours change with subject. Native-only via
   // internal guard; web is a no-op.
   try { _writeWidgetData(); } catch (_) {}
+  // Bonus library: current subject's section floats to the top. Re-render
+  // live when the subject changes so the user sees the new order the
+  // instant they pick from the chevron on any tab.
+  try {
+    if (state.currentScreen === 'bonus-library' && typeof renderBonusLibrary === 'function') {
+      renderBonusLibrary();
+    }
+  } catch (_) {}
   // Push the new subject to Supabase immediately. Without this the user
   // can switch subject in the drawer and bounce out of the app before any
   // other saveState()-triggering action — leaving user_progress.last_subject
@@ -64005,7 +64052,9 @@ const _BONUS_LIB_CHIBIS = {
 // back to the dialogue's thinker card via _bonusLibCardArtPath below.
 // Add missing filenames here so the library stops asking for them.
 const _BONUS_LIB_CHIBIS_MISSING = new Set([
-  'thaler-sale',
+  // Empty — list poses whose webp isn't on disk yet. _bonusLibChibiPath
+  // returns '' for them so _bonusLibCardArtPath falls back to the
+  // thinker card named in the chibi id.
 ]);
 function _bonusLibChibiPath(weekId) {
   const pose = _BONUS_LIB_CHIBIS[weekId];
@@ -64118,11 +64167,18 @@ function renderBonusLibrary() {
 
   const featuredHtml = featured ? _bonusLibRenderFeatured(featured.subject, featured.week, isEn) : '';
 
-  // Subject sections (skip subjects filtered out). Each section's cards are
-  // already newest-first (reversed).
-  const subjectsToShow = _bonusLibFilter === 'all'
-    ? _BONUS_LIB_SUBJECTS
-    : [_bonusLibFilter];
+  // Subject sections (skip subjects filtered out). Each section's cards
+  // are already newest-first (reversed). The current subject's section
+  // floats to the top of the "All" list; the other two keep their
+  // _BONUS_LIB_SUBJECTS order beneath it. Re-renders whenever the
+  // subject changes via setSubject (hook below).
+  let subjectsToShow;
+  if (_bonusLibFilter === 'all') {
+    const cur = (state && state.subject) || 'philosophy';
+    subjectsToShow = [cur, ..._BONUS_LIB_SUBJECTS.filter(s => s !== cur)];
+  } else {
+    subjectsToShow = [_bonusLibFilter];
+  }
   // Subject sections reuse the Pantheon's `.pth-section` component so
   // the header style, subject color treatment, sticky-banner behaviour
   // and spacing stay in sync between the two surfaces. Pill shows the
@@ -64210,13 +64266,10 @@ function _bonusLibRenderCard(subject, week, isEn) {
   const done  = _bonusLibCompletedCount(subject, week);
   const pct   = total > 0 ? Math.round(done / total * 100) : 0;
   const img   = _bonusLibCardArtPath(subject, week);
-  // Lock rule: a library-only bonus must look open to premium users
-  // (canAccessWeek true) AND to anyone who has already made progress
-  // on it, regardless of paywall state. Falls back to the original
-  // paywall check only for free users with zero progress.
-  const premium = (typeof canAccessWeek === 'function') ? canAccessWeek(subject, week.id) : true;
-  const started = done > 0;
-  const locked  = !premium && !started;
+  // Lock rule: one call to canAccessWeek carries the whole predicate
+  // (current-bonus free pass, started exception, paid, etc.) so the
+  // card's look and the tap result always agree.
+  const locked = (typeof canAccessWeek === 'function') ? !canAccessWeek(subject, week.id) : false;
   const isNew = (typeof _BONUS_NEW_BADGE_IDS !== 'undefined' && _BONUS_NEW_BADGE_IDS.includes(week.id))
     && (typeof _shouldShowBonusNewBadge === 'function') && _shouldShowBonusNewBadge(week.id);
   const progressHtml = (done > 0 && !locked) ? (
@@ -64251,19 +64304,13 @@ function _openBonusLibraryChapter(subject, weekId) {
   if (state.subject !== subject) {
     try { if (typeof setSubject === 'function') setSubject(subject); else state.subject = subject; } catch(_){}
   }
-  // Paywall gate — must agree with the card's lock treatment in
-  // _bonusLibRenderCard: a library-only (or any) bonus looks open to
-  // premium users AND to anyone who has already made progress on it,
-  // so tapping it must open the reader without a paywall in those
-  // same cases. Only a free user with zero progress hits the paywall.
+  // Paywall gate — exact same predicate as the card's lock treatment
+  // in _bonusLibRenderCard: canAccessWeek now carries the whole rule
+  // (current-bonus free pass, started exception, paid, etc.).
   let week = null;
   try { week = getW(subject).find(w => w && w.id === weekId); } catch(_){}
   if (!week || !Array.isArray(week.days) || !week.days.length) return;
-  const premium = (typeof canAccessWeek === 'function') ? canAccessWeek(subject, weekId) : true;
-  const started = (typeof _bonusLibCompletedCount === 'function')
-    ? _bonusLibCompletedCount(subject, week) > 0
-    : false;
-  if (!premium && !started) {
+  if (typeof canAccessWeek === 'function' && !canAccessWeek(subject, weekId)) {
     try { if (typeof showPaywall === 'function') showPaywall({ reason: 'bonus_lock', chapter: weekId, source: 'bonus_library' }); } catch(_){}
     return;
   }
@@ -67909,6 +67956,16 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
   </button>
   <div class="cb-sheet-note" id="cb-sheet-note"></div>
 </div>
+
+<!-- Subject picker — lives at body level so it can open on every
+     screen that shows the global top bar (Home / Streak / Thinkers /
+     You / Bonus). Positioned under the top bar by CSS using
+     --corpus-tb-space so the first card never hides under it. -->
+<div class="hv-subject-sheet" id="hv-subject-sheet" aria-hidden="true">
+  <div class="hv-subject-header" data-en="Choose a subject" data-he="בחירת תחום"></div>
+  <div class="hv-subject-list" id="hv-subject-list"></div>
+</div>
+<div class="hv-subject-backdrop" id="hv-subject-backdrop" aria-hidden="true" onclick="_hvToggleSubjectSheet(false)"></div>
 
 <!-- ═══════════════════════════════════════════════════════════════
      GLOBAL TOP BAR — one element, outside every screen. 5-column CSS
