@@ -6238,6 +6238,37 @@
     background: transparent;
     border: none;
   }
+  /* The expansion overrides --accent + --accent-lo (and the matching
+     dim tokens) to the BONUS'S OWN subject accent, independent of
+     state.subject. That way a philosophy bonus opened while the user
+     is on economics paints its nodes + START bubble in philosophy
+     purple, not economics blue. .hv-node / .lesson-circle /
+     .hv-startbub all read var(--accent) / var(--accent-lo), so
+     overriding here flows through automatically. */
+  .bl-exp[data-bonus-subject="philosophy"] {
+    --accent:       #7C4DFF;
+    --accent-lo:    #5631C9;
+    --accent-rim:   #B9A3FF;
+    --accent-text:  #4A2BA1;
+    --accent-rgb:   124, 77, 255;
+    --accent-glow:  rgba(124, 77, 255, 0.14);
+  }
+  .bl-exp[data-bonus-subject="economics"] {
+    --accent:       #2E86DE;
+    --accent-lo:    #1C64AE;
+    --accent-rim:   #9CCBF5;
+    --accent-text:  #1C4FA2;
+    --accent-rgb:   46, 134, 222;
+    --accent-glow:  rgba(46, 134, 222, 0.14);
+  }
+  .bl-exp[data-bonus-subject="psychology"] {
+    --accent:       #E8792B;
+    --accent-lo:    #B85A17;
+    --accent-rim:   #F6BE8E;
+    --accent-text:  #B4560F;
+    --accent-rgb:   232, 121, 43;
+    --accent-glow:  rgba(232, 121, 43, 0.14);
+  }
   .bl-exp[hidden] { display: none; }
   .bl-card-wrap.open .bl-exp { max-height: 1200px; }
 
@@ -44558,6 +44589,12 @@ function readerGoBack() {
     // home as before.
     const origin = state && state._readerOpenedFrom;
     state._readerOpenedFrom = null;
+    // Restore the pre-bonus subject (if any) BEFORE the screen
+    // transition so library + home render with the right theme and
+    // content. Inside the reader the bonus's own theme was fine; the
+    // moment the user leaves the bonus flow, Home snaps back to
+    // whichever subject they were on before the bonus tap.
+    try { _restorePreBonusSubject(); } catch (_) {}
     if (origin === 'bonus-library' && typeof showBonusLibraryScreen === 'function') {
       // Mirror goHome's reader-teardown so #screen-reader stops
       // painting its header over the library (the reader-v7 shell is
@@ -52503,6 +52540,36 @@ function _subjectOfBonus(weekId) {
   if (s.startsWith('bonus'))     return 'philosophy';
   return '';
 }
+
+// Pre-bonus subject capture / restore — a user on economics who taps
+// a philosophy bonus sees state.subject flip to philosophy for the
+// duration of the bonus (so getW / theme / completedDays resolve
+// against the right content file). On exit (reader X, finishing a
+// dialogue → library or home), the previous subject is restored so
+// Home stays on what the user was on. Captures only the FIRST switch
+// in a bonus flow; chaining bonuses (open another bonus mid-flow)
+// preserves the original. Explicit setSubject (subject-drawer tap)
+// clears the pending restore — the user's choice overrides the
+// pre-bonus memory.
+function _rememberPreBonusSubject(bonusSubject) {
+  try {
+    if (!bonusSubject) return;
+    if (state._preBonusSubject) return;
+    if (state.subject === bonusSubject) return;
+    state._preBonusSubject = state.subject;
+  } catch (_) {}
+}
+function _restorePreBonusSubject() {
+  try {
+    const prev = state && state._preBonusSubject;
+    state._preBonusSubject = null;
+    if (!prev || prev === state.subject) return;
+    state.subject = prev;
+    try { localStorage.setItem('corpus_subject', prev); } catch (_) {}
+    try { if (typeof applyTheme === 'function') applyTheme(prev); } catch (_) {}
+    try { saveStateLocal(); } catch (_) {}
+  } catch (_) {}
+}
 // Clear state.lastBonus when every day in the bonus week has been
 // completed, so the Home "Continue bonus" card and the brain-button
 // orange dot vanish the moment the user finishes it. Called from both
@@ -57248,8 +57315,13 @@ function closeCompleteModal(opts) {
   // auto-opens the lastBonus on render, so the user lands on the
   // bonus's path with the next node in view.
   const _bonusContinuation = () => {
-    if (state && state._readerOpenedFrom === 'bonus-library' && typeof showBonusLibraryScreen === 'function') {
-      state._readerOpenedFrom = null;
+    const fromLib = state && state._readerOpenedFrom === 'bonus-library';
+    if (state) state._readerOpenedFrom = null;
+    // Finishing a dialogue in a bonus restores the pre-bonus subject
+    // so Home reads the subject the user was on before they tapped
+    // into the bonus. Matches readerGoBack's exit path.
+    try { _restorePreBonusSubject(); } catch (_) {}
+    if (fromLib && typeof showBonusLibraryScreen === 'function') {
       showBonusLibraryScreen();
     } else {
       goHome();
@@ -61928,6 +62000,10 @@ function previewSubjectTheme(subject) {
 }
 
 function setSubject(value) {
+  // Explicit subject change (subject drawer, onboarding, etc.) is the
+  // user overriding the pre-bonus memory — clear it so a later reader
+  // exit doesn't yank them back to the OLD pre-bonus subject.
+  try { if (state) state._preBonusSubject = null; } catch (_) {}
   state.subject = value;
   localStorage.setItem('corpus_subject', value);
   applyTheme(value);
@@ -64682,7 +64758,14 @@ function _openLastBonusReader(source) {
   const lb = state && state.lastBonus;
   if (!lb || !lb.weekId) return;
   const subject = lb.subject || _subjectOfBonus(lb.weekId) || state.subject;
-  try { if (subject && state.subject !== subject && typeof setSubject === 'function') setSubject(subject); } catch (_) {}
+  try {
+    if (subject && state.subject !== subject) {
+      _rememberPreBonusSubject(subject);
+      state.subject = subject;
+      try { localStorage.setItem('corpus_subject', subject); } catch(_){}
+      try { if (typeof applyTheme === 'function') applyTheme(subject); } catch(_){}
+    }
+  } catch (_) {}
   let week = null;
   try { week = getW(subject).find(w => w && w.id === lb.weekId); } catch (_) {}
   if (!week || !Array.isArray(week.days) || !week.days.length) return;
@@ -65094,18 +65177,14 @@ function _blcToggleCard(subject, weekId, opts) {
   opts = opts || {};
   if (!subject || !weekId) return;
   weekId = String(weekId);
-  // Theme / content sync — but AVOID calling setSubject because it
-  // re-renders the library synchronously, and its RAF-scheduled
-  // auto-open then races with our own _blcOpenCard below (last writer
-  // wins, which was the bug where opening a non-current-subject bonus
-  // left the card closed). Flip state.subject + apply the theme here,
-  // let the Home save happen on next persist, and run the renders
-  // we actually need.
-  if (state.subject !== subject) {
-    state.subject = subject;
-    try { localStorage.setItem('corpus_subject', subject); } catch(_){}
-    try { if (typeof applyTheme === 'function') applyTheme(subject); } catch(_){}
-  }
+  // No subject switch on card toggle — the card expansion is just a
+  // preview inside the library. The actual subject flip (and the
+  // pre-bonus memory) happens the moment the user taps START /
+  // REVIEW on a popover or on the featured CTA, i.e. when they
+  // actually enter the reader. Keeping state.subject stable here
+  // means the user's prior subject (e.g. economics) is preserved
+  // when they come back from the reader to the library, and Home
+  // after that stays on their original subject.
   try { if (typeof _dismissBonusNewBadge === 'function') _dismissBonusNewBadge(weekId, 'tap'); _syncBonusTabDot(); } catch(_){}
   // Resolve "force" into a concrete action; default is toggle.
   const isOpen = _blcOpenWeekId === weekId;
@@ -65167,6 +65246,11 @@ function _blcScrollNextIntoView(weekId) {
 
 function _blcPopulateExpansion(exp, subject, weekId) {
   const isEn = state.lang === 'en';
+  // Scope the subject's accent tokens to the expansion, regardless of
+  // state.subject. The CSS block .bl-exp[data-bonus-subject="…"]
+  // picks these up, so nodes + START bubble read in the bonus's own
+  // colour (philosophy purple / economics blue / psychology orange).
+  if (subject) exp.setAttribute('data-bonus-subject', subject);
   let week = null;
   try { week = getW(subject).find(w => w && w.id === weekId); } catch(_){}
   if (!week || !Array.isArray(week.days) || !week.days.length) {
@@ -65311,8 +65395,10 @@ function _blcOpenPopover(w, d, di, meta) {
         // a philosophy bonus opened from an economics expansion would
         // look up getW('economics').find(bonus3) and silently paywall
         // or bounce to home (the bug behind "only economics bonuses
-        // open").
+        // open"). Remember the pre-bonus subject so reader X restores
+        // Home to the subject the user was on.
         if (subject && state.subject !== subject) {
+          _rememberPreBonusSubject(subject);
           state.subject = subject;
           try { localStorage.setItem('corpus_subject', subject); } catch(_){}
           try { if (typeof applyTheme === 'function') applyTheme(subject); } catch(_){}
@@ -65393,6 +65479,7 @@ function _blcStartBonusReader(subject, weekId) {
   if (!subject || !weekId) return;
   weekId = String(weekId);
   if (state.subject !== subject) {
+    _rememberPreBonusSubject(subject);
     state.subject = subject;
     try { localStorage.setItem('corpus_subject', subject); } catch(_){}
     try { if (typeof applyTheme === 'function') applyTheme(subject); } catch(_){}
