@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T07:36:37.995Z",
+  "generatedAt": "2026-11-30T11:16:09.385Z",
   "items": [
     {
       "weekId": 1,
@@ -292,6 +292,106 @@
       "isSummary": true,
       "card": "share/cards/en/phil-2-7.png",
       "page": "d/phil-2-7-en.html"
+    },
+    {
+      "weekId": "bonus1",
+      "dayId": 1,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "kant",
+      "title": "האם מותר ל-AI לשקר",
+      "card": "share/cards/he/phil-bonus1-1.png",
+      "page": "d/phil-bonus1-1-he.html"
+    },
+    {
+      "weekId": "bonus1",
+      "dayId": 1,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "kant",
+      "title": "Can AI Be Allowed to Lie",
+      "card": "share/cards/en/phil-bonus1-1.png",
+      "page": "d/phil-bonus1-1-en.html"
+    },
+    {
+      "weekId": "bonus1",
+      "dayId": 2,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "mill",
+      "title": "הרכב שמחליט מי חי",
+      "card": "share/cards/he/phil-bonus1-2.png",
+      "page": "d/phil-bonus1-2-he.html"
+    },
+    {
+      "weekId": "bonus1",
+      "dayId": 2,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "mill",
+      "title": "The Car That Chooses",
+      "card": "share/cards/en/phil-bonus1-2.png",
+      "page": "d/phil-bonus1-2-en.html"
+    },
+    {
+      "weekId": "bonus1",
+      "dayId": 3,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "aristotle",
+      "title": "מי אשם כשהמכונה טועה",
+      "card": "share/cards/he/phil-bonus1-3.png",
+      "page": "d/phil-bonus1-3-he.html"
+    },
+    {
+      "weekId": "bonus1",
+      "dayId": 3,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "aristotle",
+      "title": "Who's to Blame When AI Errs",
+      "card": "share/cards/en/phil-bonus1-3.png",
+      "page": "d/phil-bonus1-3-en.html"
+    },
+    {
+      "weekId": "bonus1",
+      "dayId": 4,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "nietzsche",
+      "title": "מי קובע את הערכים",
+      "card": "share/cards/he/phil-bonus1-4.png",
+      "page": "d/phil-bonus1-4-he.html"
+    },
+    {
+      "weekId": "bonus1",
+      "dayId": 4,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "nietzsche",
+      "title": "Who Sets the Values",
+      "card": "share/cards/en/phil-bonus1-4.png",
+      "page": "d/phil-bonus1-4-en.html"
+    },
+    {
+      "weekId": "bonus1",
+      "dayId": 5,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "socrates",
+      "title": "מורה או מיילד",
+      "card": "share/cards/he/phil-bonus1-5.png",
+      "page": "d/phil-bonus1-5-he.html"
+    },
+    {
+      "weekId": "bonus1",
+      "dayId": 5,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "socrates",
+      "title": "Teacher or Midwife",
+      "card": "share/cards/en/phil-bonus1-5.png",
+      "page": "d/phil-bonus1-5-en.html"
     },
     {
       "weekId": "bonus2",
@@ -1576,6 +1676,106 @@
       "isSummary": true,
       "card": "share/cards/en/econ-2-7.png",
       "page": "d/econ-2-7-en.html"
+    },
+    {
+      "weekId": "bonusEcon1",
+      "dayId": 1,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "smith",
+      "title": "הפחד שמזיז מחירים",
+      "card": "share/cards/he/econ-bonusEcon1-1.png",
+      "page": "d/econ-bonusEcon1-1-he.html"
+    },
+    {
+      "weekId": "bonusEcon1",
+      "dayId": 1,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "smith",
+      "title": "The Fear That Moves Prices",
+      "card": "share/cards/en/econ-bonusEcon1-1.png",
+      "page": "d/econ-bonusEcon1-1-en.html"
+    },
+    {
+      "weekId": "bonusEcon1",
+      "dayId": 2,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "jevons",
+      "title": "כשהשוליים קובעים הכל",
+      "card": "share/cards/he/econ-bonusEcon1-2.png",
+      "page": "d/econ-bonusEcon1-2-he.html"
+    },
+    {
+      "weekId": "bonusEcon1",
+      "dayId": 2,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "jevons",
+      "title": "When the Margin Rules",
+      "card": "share/cards/en/econ-bonusEcon1-2.png",
+      "page": "d/econ-bonusEcon1-2-en.html"
+    },
+    {
+      "weekId": "bonusEcon1",
+      "dayId": 3,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "aquinas",
+      "title": "מחיר צודק או ניצול",
+      "card": "share/cards/he/econ-bonusEcon1-3.png",
+      "page": "d/econ-bonusEcon1-3-he.html"
+    },
+    {
+      "weekId": "bonusEcon1",
+      "dayId": 3,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "aquinas",
+      "title": "Just Price or Exploitation",
+      "card": "share/cards/en/econ-bonusEcon1-3.png",
+      "page": "d/econ-bonusEcon1-3-en.html"
+    },
+    {
+      "weekId": "bonusEcon1",
+      "dayId": 4,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "ricardo",
+      "title": "מי מתעשר מהמשבר",
+      "card": "share/cards/he/econ-bonusEcon1-4.png",
+      "page": "d/econ-bonusEcon1-4-he.html"
+    },
+    {
+      "weekId": "bonusEcon1",
+      "dayId": 4,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "ricardo",
+      "title": "Who Profits From Crisis",
+      "card": "share/cards/en/econ-bonusEcon1-4.png",
+      "page": "d/econ-bonusEcon1-4-en.html"
+    },
+    {
+      "weekId": "bonusEcon1",
+      "dayId": 5,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "sen",
+      "title": "מי באמת שילם",
+      "card": "share/cards/he/econ-bonusEcon1-5.png",
+      "page": "d/econ-bonusEcon1-5-he.html"
+    },
+    {
+      "weekId": "bonusEcon1",
+      "dayId": 5,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "sen",
+      "title": "Who Really Paid",
+      "card": "share/cards/en/econ-bonusEcon1-5.png",
+      "page": "d/econ-bonusEcon1-5-en.html"
     },
     {
       "weekId": "bonusEcon2",
@@ -2932,6 +3132,106 @@
       "isSummary": true,
       "card": "share/cards/en/psyc-4-7.png",
       "page": "d/psyc-4-7-en.html"
+    },
+    {
+      "weekId": "bonusPsy1",
+      "dayId": 1,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "skinner",
+      "title": "מכונת המזל בכיס",
+      "card": "share/cards/he/psyc-bonusPsy1-1.png",
+      "page": "d/psyc-bonusPsy1-1-he.html"
+    },
+    {
+      "weekId": "bonusPsy1",
+      "dayId": 1,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "skinner",
+      "title": "The Slot Machine in Your Pocket",
+      "card": "share/cards/en/psyc-bonusPsy1-1.png",
+      "page": "d/psyc-bonusPsy1-1-en.html"
+    },
+    {
+      "weekId": "bonusPsy1",
+      "dayId": 2,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "kahneman",
+      "title": "היד זזה קודם",
+      "card": "share/cards/he/psyc-bonusPsy1-2.png",
+      "page": "d/psyc-bonusPsy1-2-he.html"
+    },
+    {
+      "weekId": "bonusPsy1",
+      "dayId": 2,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "kahneman",
+      "title": "The Hand Moves First",
+      "card": "share/cards/en/psyc-bonusPsy1-2.png",
+      "page": "d/psyc-bonusPsy1-2-en.html"
+    },
+    {
+      "weekId": "bonusPsy1",
+      "dayId": 3,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "kohut",
+      "title": "לייק כשיקוף",
+      "card": "share/cards/he/psyc-bonusPsy1-3.png",
+      "page": "d/psyc-bonusPsy1-3-he.html"
+    },
+    {
+      "weekId": "bonusPsy1",
+      "dayId": 3,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "kohut",
+      "title": "A Like as Mirror",
+      "card": "share/cards/en/psyc-bonusPsy1-3.png",
+      "page": "d/psyc-bonusPsy1-3-en.html"
+    },
+    {
+      "weekId": "bonusPsy1",
+      "dayId": 4,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "deci",
+      "title": "כשמתחילים לספור",
+      "card": "share/cards/he/psyc-bonusPsy1-4.png",
+      "page": "d/psyc-bonusPsy1-4-he.html"
+    },
+    {
+      "weekId": "bonusPsy1",
+      "dayId": 4,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "deci",
+      "title": "When You Start Counting",
+      "card": "share/cards/en/psyc-bonusPsy1-4.png",
+      "page": "d/psyc-bonusPsy1-4-en.html"
+    },
+    {
+      "weekId": "bonusPsy1",
+      "dayId": 5,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "fromm",
+      "title": "מנוס מהחלטה",
+      "card": "share/cards/he/psyc-bonusPsy1-5.png",
+      "page": "d/psyc-bonusPsy1-5-he.html"
+    },
+    {
+      "weekId": "bonusPsy1",
+      "dayId": 5,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "fromm",
+      "title": "Escape from Choice",
+      "card": "share/cards/en/psyc-bonusPsy1-5.png",
+      "page": "d/psyc-bonusPsy1-5-en.html"
     },
     {
       "weekId": "bonusPsy2",

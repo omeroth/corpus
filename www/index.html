@@ -5676,6 +5676,173 @@
     box-shadow: 0 0 0 2px var(--surface);
   }
 
+  /* Bonus tab — brain icon mirrors the other nav tabs: ic-brain is a
+     24×24 symbol with .stroke + .fill groups, so the active/inactive
+     swap works through the same color-based fill/stroke rule used by
+     ic-home, ic-streak, ic-pantheon, ic-personal. No per-tab opacity
+     override needed — currentColor picks up the accent tint. */
+  #bnav-bonus { position: relative; }
+  /* Red "NEW bonus" pip on the tab, same geometry as the streak dot. */
+  #bnav-bonus.bn-tab-dot::after {
+    content: ''; position: absolute; top: 8px;
+    inset-inline-end: calc(50% - 18px);
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #E53935;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+
+  /* ── Bonus library screen ─────────────────────────────────────── */
+  #screen-bonus-library.bonus-lib-v1 {
+    padding: calc(54px + var(--safe-top)) 0 calc(28px + var(--bottom-nav-height) + var(--safe-bottom));
+    background: var(--bg);
+    min-height: 100vh;
+  }
+  #screen-bonus-library .bonus-lib-root { padding: 8px 18px 20px; }
+  .bl-title { text-align: center; font-size: 22px; font-weight: 900;
+    color: var(--ink); margin: 6px 0 14px; letter-spacing: -0.3px; }
+
+  /* Featured card — subject-tinted hero. The theme variables already
+     switch per subject on <html>, but a library row can mix subjects so
+     we drop an explicit per-subject surface color for the featured +
+     card elements via .bl-sub-* scoped rules below. */
+  .bl-featured { display: flex; gap: 10px; padding: 16px; border-radius: 20px;
+    color: #fff; position: relative; overflow: hidden; margin-bottom: 14px;
+    box-shadow: 0 6px 18px rgba(42, 18, 102, 0.12);
+    cursor: pointer; }
+  .bl-ft-text { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .bl-ft-pill { align-self: flex-start; background: rgba(0,0,0,0.25);
+    border-radius: 999px; padding: 4px 10px; font-size: 10px;
+    font-weight: 900; letter-spacing: 1px; }
+  .bl-ft-title { font-size: 21px; font-weight: 900; line-height: 1.15; }
+  .bl-ft-sub { font-size: 13.5px; font-weight: 700; opacity: 0.92; }
+  .bl-ft-btn { align-self: flex-start; background: #FFC93C; color: #2A1266;
+    font-weight: 900; border-radius: 12px; padding: 8px 18px; font-size: 14px;
+    box-shadow: 0 3px 0 #B88A00; margin-top: 4px; }
+  /* Chibi art — transparent, no frame or crop. Featured ~130px tall per
+     the mockup; aspect ratio comes from the asset itself. */
+  .bl-ft-art { height: 130px; align-self: flex-end;
+    object-fit: contain; background: transparent; }
+
+  .bl-sub-philosophy { background: #7B4FD4; }
+  .bl-sub-economics  { background: #2563EB; }
+  .bl-sub-psychology { background: #E4762E; }
+
+  /* Filter chips. Uses accent color on the active chip so they recolor
+     with the current subject theme. */
+  .bl-chips { display: flex; gap: 6px; padding: 0 2px 10px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .bl-chip { font-weight: 800; font-size: 13px;
+    border: 2px solid var(--border); border-radius: 999px;
+    background: transparent; color: var(--text);
+    padding: 5px 13px; white-space: nowrap; cursor: pointer; }
+  .bl-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* Library sections — mirror Pantheon's .pth-section component so the
+     header style, subject color treatment, sticky banner and spacing
+     stay consistent between the two surfaces. The Pantheon-scoped
+     selectors (#screen-pantheon.pantheon-v7 …) don't reach us, so this
+     block replicates the subject palette + banner rules under the
+     library screen. Cards stay in .bl-cards (same flex column). */
+  #screen-bonus-library.bonus-lib-v1 .pth-section[data-subject="philosophy"] {
+    --sub-accent: #7C4DFF;
+    --sub-dark:   #5631C9;
+    --sub-light:  #B9A3FF;
+    --sub-bg:     #F3EEFF;
+  }
+  #screen-bonus-library.bonus-lib-v1 .pth-section[data-subject="psychology"] {
+    --sub-accent: #E8792B;
+    --sub-dark:   #B85A17;
+    --sub-light:  #F6BE8E;
+    --sub-bg:     #FEF2E8;
+  }
+  #screen-bonus-library.bonus-lib-v1 .pth-section[data-subject="economics"] {
+    --sub-accent: #2E86DE;
+    --sub-dark:   #1C64AE;
+    --sub-light:  #9CCBF5;
+    --sub-bg:     #EAF4FD;
+  }
+  #screen-bonus-library.bonus-lib-v1 .pth-section {
+    position: relative;
+    padding-bottom: 10px;
+    margin-top: 6px;
+  }
+  #screen-bonus-library.bonus-lib-v1 .pth-banner-sb {
+    position: sticky;
+    top: var(--home-topbar-h, 64px);
+    z-index: 20;
+    margin: 0 -2px;
+    padding-top: 12px;
+    background: linear-gradient(var(--bg) 75%, transparent);
+  }
+  #screen-bonus-library.bonus-lib-v1 .pth-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 16px;
+    background: var(--sub-accent, var(--accent));
+    box-shadow: 0 4px 0 var(--sub-dark, var(--accent-dark));
+    color: #FFFFFF;
+  }
+  #screen-bonus-library.bonus-lib-v1 .pth-banner-thinker {
+    height: 38px;
+    width: auto;
+    margin: -8px 0 -6px;
+  }
+  #screen-bonus-library.bonus-lib-v1 .pth-banner-title {
+    flex: 1 1 auto;
+    font-size: 18px;
+    font-weight: 900;
+    color: #FFFFFF;
+    min-width: 0;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  #screen-bonus-library.bonus-lib-v1 .pth-banner-pill {
+    font-size: 13px;
+    font-weight: 900;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    padding: 3px 9px;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .bl-cards { display: flex; flex-direction: column; gap: 12px;
+    padding: 12px 0 2px; }
+  .bl-card { display: flex; gap: 12px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 10px 12px; position: relative;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(42,18,102,0.06); }
+  .bl-card.bl-sub-philosophy { border-color: rgba(123,79,212,0.25); }
+  .bl-card.bl-sub-economics  { border-color: rgba(37,99,235,0.25); }
+  .bl-card.bl-sub-psychology { border-color: rgba(228,118,46,0.28); }
+  /* List-card chibi — ~62px tall per the mockup, transparent, no frame. */
+  .bl-card-art { width: 62px; height: 62px; flex: 0 0 62px;
+    object-fit: contain; background: transparent; }
+  .bl-card-art-none { }
+  .bl-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .bl-card-title { font-size: 15px; font-weight: 900; color: var(--ink);
+    line-height: 1.2; }
+  .bl-card-thinkers { font-size: 12px; font-weight: 700; color: var(--text-2); }
+  .bl-prog { width: 100%; height: 6px; background: var(--surface-2);
+    border-radius: 999px; margin-top: 4px; overflow: hidden; }
+  .bl-prog-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+  .bl-prog-text { font-size: 11px; font-weight: 700; color: var(--text-2); margin-top: 2px; }
+  .bl-new-badge { position: absolute; top: -6px; inset-inline-end: 10px;
+    background: #E53935; color: #fff; font-size: 10px; font-weight: 900;
+    letter-spacing: 1px; padding: 3px 7px; border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(229,57,53,0.4); }
+  .bl-lock { position: absolute; top: 10px; inset-inline-end: 12px;
+    font-size: 16px; opacity: 0.55; }
+  .bl-card.bl-locked { opacity: 0.68; }
+  .bl-card.bl-locked .bl-card-art { filter: grayscale(0.45); }
+
+  html[dir="rtl"] .bl-ft-btn { }
+  /* 5 tabs in the bottom nav at 375px: each ~63px wide. Verify labels
+     don't truncate — only the Bonus button has no text label (icon-
+     only), so EN/HE copy width is a non-issue. */
+
   /* ── XP Float animation ── */
   .xp-float {
     position: fixed;
@@ -27277,6 +27444,24 @@
         <path d="M12 2.5 C 10 6, 7.5 8, 7.5 13 C 7.5 17.8, 9.6 21, 12 21 C 14.4 21, 16.5 17.8, 16.5 13 C 16.5 10, 14.8 9.4, 13.6 7 C 13.1 8.4, 12.4 8.4, 12.4 7 C 12.4 5, 12 3.8, 12 2.5 Z"/>
       </g>
     </symbol>
+    <!-- Brain — nav-bar glyph. 24×24 flat with .stroke/.fill groups to
+         match ic-home / ic-streak / ic-pantheon / ic-personal. Two
+         lobes split by a central valley, both lobes closed so the
+         .fill group paints them solid in the active state. Stroke
+         weight 1.8 + round joins match the rest of the row. -->
+    <symbol id="ic-brain" viewBox="0 0 24 24">
+      <g class="stroke" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M11.3 4.2 C 9.4 2.7, 6.6 3.7, 6.3 6.3 C 4 6.9, 3.2 9.3, 4.7 10.9 C 3.3 12.5, 3.8 15, 5.8 15.5 C 5.5 17.8, 7.2 19.8, 9.5 19.6 C 10.5 20.9, 11.3 20.9, 11.3 19.3 Z"/>
+        <path d="M12.7 4.2 C 14.6 2.7, 17.4 3.7, 17.7 6.3 C 20 6.9, 20.8 9.3, 19.3 10.9 C 20.7 12.5, 20.2 15, 18.2 15.5 C 18.5 17.8, 16.8 19.8, 14.5 19.6 C 13.5 20.9, 12.7 20.9, 12.7 19.3 Z"/>
+        <path d="M11.3 4.2 L 11.3 19.3 M 12.7 4.2 L 12.7 19.3"/>
+        <path d="M7 9 Q 9 10, 9 12 M 7 13 Q 9 12.5, 9 14.5"/>
+        <path d="M17 9 Q 15 10, 15 12 M 17 13 Q 15 12.5, 15 14.5"/>
+      </g>
+      <g class="fill" fill="currentColor">
+        <path d="M11.3 4.2 C 9.4 2.7, 6.6 3.7, 6.3 6.3 C 4 6.9, 3.2 9.3, 4.7 10.9 C 3.3 12.5, 3.8 15, 5.8 15.5 C 5.5 17.8, 7.2 19.8, 9.5 19.6 C 10.5 20.9, 11.3 20.9, 11.3 19.3 Z"/>
+        <path d="M12.7 4.2 C 14.6 2.7, 17.4 3.7, 17.7 6.3 C 20 6.9, 20.8 9.3, 19.3 10.9 C 20.7 12.5, 20.2 15, 18.2 15.5 C 18.5 17.8, 16.8 19.8, 14.5 19.6 C 13.5 20.9, 12.7 20.9, 12.7 19.3 Z"/>
+      </g>
+    </symbol>
     <symbol id="ic-personal-old" viewBox="0 0 64 64">
       <path d="M12 52 Q 12 38 32 38 Q 52 38 52 52" fill="#7B4FD4" stroke="#2A1266" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       <path d="M32 38 Q 52 38 52 52 L 32 52 Z" fill="#5E37A8" opacity=".45"/>
@@ -28455,6 +28640,35 @@
         <button type="button" class="pth-sheet-primary" id="pth-unlocked-cta"></button>
       </div>
     </div>
+  </div>
+
+  <!-- ═══════════════════════════════
+       BONUS LIBRARY SCREEN
+       Lists every bonus chapter across all subjects, grouped by subject
+       with newest first. Includes library-only restored chapters that
+       don't appear on home. Populated by renderBonusLibrary() on each
+       showBonusLibraryScreen() call.
+  ═══════════════════════════════ -->
+  <div id="screen-bonus-library" class="screen bonus-lib-v1">
+    <header class="hv-topbar" id="hv-bonus-topbar">
+      <div class="hv-drawer hv-drawer-empty" aria-hidden="true"></div>
+      <div class="hv-stats" id="hv-bonus-stats">
+        <span class="topbar-stat hv-stat" title="Streak">
+          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-streak"/></svg>
+          <span class="hv-stat-streak">0</span>
+        </span>
+        <span class="topbar-stat hv-stat" title="XP">
+          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-xp"/></svg>
+          <span class="hv-stat-xp">0</span>
+        </span>
+        <span class="topbar-stat hv-stat" title="Level">
+          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-level"/></svg>
+          <span class="hv-stat-level">1</span>
+        </span>
+      </div>
+      <div class="hv-signin-slot" id="hv-bonus-signin"></div>
+    </header>
+    <main id="bonus-lib-root" class="bonus-lib-root"></main>
   </div>
 
   <!-- ═══════════════════════════════
@@ -41459,6 +41673,7 @@ function getW(subject) {
         title: lang === 'en' ? w.titleEn : w.title,
         subtitle: lang === 'en' ? w.subtitleEn : w.subtitle,
         isBonus: w.isBonus,
+        isLibraryOnly: w.isLibraryOnly,
         comingSoon: w.comingSoon,
         days: w.days.map(function(d) { return deriveDay(d); }),
       };
@@ -41476,6 +41691,7 @@ function getW(subject) {
         title: lang === 'en' ? w.titleEn : w.title,
         subtitle: lang === 'en' ? w.subtitleEn : w.subtitle,
         isBonus: w.isBonus,
+        isLibraryOnly: w.isLibraryOnly,
         comingSoon: w.comingSoon,
         days: w.days.map(function(d) { return deriveDay(d); }),
       };
@@ -41501,6 +41717,7 @@ function getW(subject) {
       title: lang === 'en' ? w.titleEn : w.title,
       subtitle: lang === 'en' ? w.subtitleEn : w.subtitle,
       isBonus: w.isBonus,
+      isLibraryOnly: w.isLibraryOnly,
       comingSoon: w.comingSoon,
       days: w.days.map(function(d) { return deriveDay(d); }),
     };
@@ -49855,23 +50072,21 @@ function _hvAwaitLayoutSettled(timeoutMs) {
 // no stored "seen" flag, so the state is derived cleanly from
 // progress and survives re-installs via the cloud progress sync.
 const _BONUS_BTN_CAPTION_SHOW_MS = 2200;   // visible duration before fade starts
-// Multi-bonus policy (one source of truth): a subject may have more than
-// one bonus chapter (philosophy has bonus2 and bonus3 as of 2026-11-30).
-// The "current" bonus is the OLDEST unfinished bonus — the user works
-// through them in document order (finish bonus2, then attention shifts
-// to bonus3). If every bonus is done, fall back to the newest so the
-// 🧠 button / deep link still have a real target.
-// Wired into: _bonusBtnIdForSubject (🧠 button + deep link),
-// _BONUS_NEW_BADGE_IDS consumers, showUnlockOverlay, bonus-unlock queue
-// gate, next-lesson fallback, chapter-complete gate.
+// Multi-bonus policy (one source of truth): a subject can have more
+// than one bonus chapter. As of 2026-11-30 philosophy has bonus2 +
+// bonus3, plus restored library-only bonus1; economics + psychology
+// each have the current bonus plus a restored library-only bonus1.
+// The "current" bonus — what the 🧠 button, deep link and home card
+// all target — is the NEWEST active bonus (last in document order,
+// excluding isLibraryOnly). Finish state no longer gates selection.
+// Library-only chapters (`isLibraryOnly: true`) live only on the
+// bonus-library tab and never become "the current bonus."
 function _currentBonusWeek(subject) {
   const sub = subject || (state && state.subject) || 'philosophy';
   const weeks = (typeof getW === 'function' ? getW(sub) : []);
-  const bonuses = weeks.filter(w => w && w.isBonus);
+  const bonuses = weeks.filter(w => w && w.isBonus && !w.isLibraryOnly);
   if (!bonuses.length) return undefined;
-  const isFinished = (w) => w.days && w.days.length
-    && w.days.every(d => state.completedDays && state.completedDays[dayKey(w.id, d.id, sub)]);
-  return bonuses.find(w => !isFinished(w)) || bonuses[bonuses.length - 1];
+  return bonuses[bonuses.length - 1];
 }
 // Fallback map (used only if _currentBonusWeek returns nothing — e.g. a
 // subject without a bonus chapter at all).
@@ -50966,7 +51181,10 @@ function renderHome() {
     // which returned only the first, so a second bonus (added
     // 2026-11-12) disappeared from home for returning users. New users
     // keep the natural getW() ordering.
-    const _bonusChapters = chapters.filter(w => w && w.isBonus);
+    // Library-only bonuses (isLibraryOnly) never appear on home — they
+    // live only on the Bonus library tab. Home still shows the active
+    // bonuses in insertion order.
+    const _bonusChapters = chapters.filter(w => w && w.isBonus && !w.isLibraryOnly);
     const _isNewUser = Object.keys(state.completedDays || {}).length === 0;
     if (_bonusChapters.length && !_isNewUser) {
       const _withoutBonus = chapters.filter(w => !w || !w.isBonus);
@@ -51529,6 +51747,10 @@ function renderHome() {
   // renderHome means the popover re-opens after every wipe, including
   // the auth-resolved pass, so launch no longer loses the race.
   try { _hvMaybeAutoOpenPopover(); } catch(e) {}
+  // Bonus tab NEW dot — refresh after each home render so a badge that
+  // becomes eligible via _decideBonusNewBadgeEligibilityOnce (post-pull)
+  // or gets dismissed on tap flips the pip the next time home repaints.
+  try { if (typeof _syncBonusTabDot === 'function') _syncBonusTabDot(); } catch(_) {}
 }
 
 // Round 45 — end-of-renderHome auto-open. Reuses _hvOpenNextUpPopover
@@ -60928,6 +61150,9 @@ function _dismissBonusNewBadge(bonusId, reason) {
   if (e.reason !== 'auto') {
     try { _phCapture('bonus_new_badge_dismissed', { chapter_id: bonusId, reason: e.reason }); } catch(_){}
   }
+  // Repaint the tab pip — every call site that flips a badge state should
+  // reconcile the bottom-nav dot.
+  try { if (typeof _syncBonusTabDot === 'function') _syncBonusTabDot(); } catch(_){}
 }
 function _maybeExpireBonusNewBadges() {
   if (!state.bonusNewBadge) return;
@@ -60961,6 +61186,10 @@ function _decideBonusNewBadgeEligibilityOnce() {
       if (state && state.currentScreen === 'home' && typeof renderHome === 'function') renderHome();
     } catch(_){}
   }
+  // Repaint the bonus-tab pip regardless of dirty — the first run on an
+  // existing user (entries already in cloud) still needs the pip to go
+  // on without a renderHome round-trip.
+  try { if (typeof _syncBonusTabDot === 'function') _syncBonusTabDot(); } catch(_){}
 }
 // Priority score for a single entry. Higher wins the merge; the auto
 // fresh-install dismissal sits BELOW every eligible / shown state so a
@@ -62967,6 +63196,10 @@ function updateBottomNav(active) {
   // Streak-tab "new section" dot. Shown until the user visits the tab
   // once; set state.streakTabOpened = true on first visit and remove.
   _syncStreakTabDot();
+  // Bonus-tab NEW dot — red pip whenever any bonus chapter has an
+  // undismissed NEW badge. Cleared when the library opens (see
+  // showBonusLibraryScreen → _dismissAllBonusNewBadges).
+  try { _syncBonusTabDot(); } catch(_){}
 }
 
 // Add/remove the .sk-tab-dot pip on the Streak tab button based on
@@ -63781,6 +64014,278 @@ function showPantheonScreen() {
   animateScreen(document.getElementById('screen-pantheon'), 'anim-fade');
 }
 
+// === Bonus library tab ===================================================
+// Lists every bonus chapter across all three subjects, newest first, with
+// filter chips to narrow by subject. Restored library-only chapters (bonus1,
+// bonusEcon1, bonusPsy1) live only here — they're skipped by the home
+// renderer and by _currentBonusWeek (brain-button target). Opening a card
+// routes through the normal openReader flow so premium gating, paywall and
+// bulb behaviour all reuse existing code.
+
+const _BONUS_LIB_SUBJECTS = ['philosophy', 'economics', 'psychology'];
+let _bonusLibFilter = 'all';  // 'all' | 'philosophy' | 'economics' | 'psychology'
+
+// Per-bonus chibi mapping. Chibis live at ./images/chibis-bonus/<pose>.webp
+// (transparent PNG → webp via the standard image pipeline). No thinker
+// cards in the library — swap the pose by editing this map; nothing else
+// references these file names.
+const _BONUS_LIB_CHIBIS = {
+  bonus3:      'nietzsche-gta',   // Is It Just a Game?
+  bonus2:      'spinoza-phone',   // Is Our Attention Free?
+  bonus1:      'kant-scale',      // Ethics and AI
+  bonusEcon2:  'keynes-robot',    // Will AI Take Your Job?
+  bonusEcon1:  'ricardo-oil',     // The Oil Crisis
+  bonusPsy2:   'galton-ox',       // Can You Trust the Crowd?
+  bonusPsy1:   'skinner-phone',   // Why It Is Hard to Disconnect
+};
+function _bonusLibChibiPath(weekId) {
+  const pose = _BONUS_LIB_CHIBIS[weekId];
+  return pose ? ('./images/chibis-bonus/' + pose + '.webp') : '';
+}
+
+function showBonusLibraryScreen() {
+  updateBottomNav('bonus');
+  renderBonusLibrary();
+  showScreen('bonus-library');
+  updateStatsBar();
+  const signinBtn = document.getElementById('hv-bonus-signin');
+  if (signinBtn) signinBtn.textContent = '';
+  // Opening the library dismisses the tab's NEW dot — every undismissed
+  // badge is marked seen (same provenance as tapping the home card).
+  try { _dismissAllBonusNewBadges('library_open'); } catch(_){}
+  try { _syncBonusTabDot(); } catch(_){}
+  try { _hvMeasureTopbar(); _hvBindTopbarResize(); } catch(_){}
+  animateScreen(document.getElementById('screen-bonus-library'), 'anim-fade');
+}
+
+function _bonusLibAllBonusWeeks() {
+  const out = [];
+  for (const sub of _BONUS_LIB_SUBJECTS) {
+    try {
+      const weeks = getW(sub).filter(w => w && w.isBonus);
+      // Newest first: insertion order in content/*.js is oldest first,
+      // so reverse for display.
+      const reversed = weeks.slice().reverse();
+      for (const w of reversed) out.push({ subject: sub, week: w });
+    } catch (_) {}
+  }
+  return out;
+}
+
+function _bonusLibIsFinished(subject, week) {
+  if (!week || !Array.isArray(week.days) || !week.days.length) return false;
+  return week.days.every(d => state.completedDays && state.completedDays[dayKey(week.id, d.id, subject)]);
+}
+function _bonusLibCompletedCount(subject, week) {
+  if (!week || !Array.isArray(week.days)) return 0;
+  return week.days.filter(d => state.completedDays && state.completedDays[dayKey(week.id, d.id, subject)]).length;
+}
+function _bonusLibThinkerIds(week) {
+  if (!week || !Array.isArray(week.days)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const d of week.days) {
+    const id = d && d.thinkerId;
+    if (!id || seen.has(id)) continue;
+    seen.add(id); out.push(id);
+  }
+  return out;
+}
+
+function _bonusLibSubjectLabel(sub, isEn) {
+  const enL = { philosophy: 'Philosophy', economics: 'Economics', psychology: 'Psychology' };
+  const heL = { philosophy: 'פילוסופיה', economics: 'כלכלה', psychology: 'פסיכולוגיה' };
+  return isEn ? enL[sub] : heL[sub];
+}
+
+function renderBonusLibrary() {
+  const root = document.getElementById('bonus-lib-root');
+  if (!root) return;
+  const isEn = state.lang === 'en';
+  const all = _bonusLibAllBonusWeeks();
+  // Featured = newest across every subject (last in document order, newest).
+  // Since all is already newest-first per subject, pick the one with the
+  // most-recently-added feel: use the one whose id string sorts highest in
+  // a "bonusN" family by numeric suffix. Simpler: pick the first week whose
+  // id ends with the highest number.
+  const featured = all.reduce((best, it) => {
+    const n = parseInt(String(it.week.id).replace(/\D+/g,'') || '0', 10);
+    if (!best || n > best.n) return { ...it, n };
+    return best;
+  }, null);
+
+  // Chip filter row
+  const chips = [
+    { k: 'all',        en: 'All',         he: 'הכל' },
+    { k: 'philosophy', en: 'Philosophy',  he: 'פילוסופיה' },
+    { k: 'economics',  en: 'Economics',   he: 'כלכלה' },
+    { k: 'psychology', en: 'Psychology',  he: 'פסיכולוגיה' },
+  ];
+  const chipsHtml = chips.map(c => (
+    '<button type="button" class="bl-chip' + (_bonusLibFilter === c.k ? ' on' : '') + '"' +
+    ' data-filter="' + c.k + '">' + (isEn ? c.en : c.he) + '</button>'
+  )).join('');
+
+  const featuredHtml = featured ? _bonusLibRenderFeatured(featured.subject, featured.week, isEn) : '';
+
+  // Subject sections (skip subjects filtered out). Each section's cards are
+  // already newest-first (reversed).
+  const subjectsToShow = _bonusLibFilter === 'all'
+    ? _BONUS_LIB_SUBJECTS
+    : [_bonusLibFilter];
+  // Subject sections reuse the Pantheon's `.pth-section` component so
+  // the header style, subject color treatment, sticky-banner behaviour
+  // and spacing stay in sync between the two surfaces. Pill shows the
+  // bonus-chapter count for the subject.
+  const HERO_SLUG = { philosophy: 'socrates', psychology: 'freud', economics: 'smith' };
+  let sectionsHtml = '';
+  for (const sub of subjectsToShow) {
+    const items = all.filter(it => it.subject === sub);
+    if (!items.length) continue;
+    const label = _bonusLibSubjectLabel(sub, isEn);
+    const cards = items.map(it => _bonusLibRenderCard(it.subject, it.week, isEn)).join('');
+    const slug = HERO_SLUG[sub] || 'socrates';
+    sectionsHtml += (
+      '<section class="pth-section bl-pth-section" data-subject="' + sub + '">' +
+        '<div class="pth-banner-sb">' +
+          '<div class="pth-banner">' +
+            '<img class="pth-banner-thinker" src="images/onb-thinkers/' + slug + '-wave.png" alt="" aria-hidden="true">' +
+            '<b class="pth-banner-title">' + _esc(label) + '</b>' +
+            '<span class="pth-banner-pill">' + items.length + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bl-cards">' + cards + '</div>' +
+      '</section>'
+    );
+  }
+
+  root.innerHTML = (
+    '<h1 class="bl-title">' + (isEn ? 'Bonus chapters' : 'פרקי בונוס') + '</h1>' +
+    featuredHtml +
+    '<div class="bl-chips" role="tablist">' + chipsHtml + '</div>' +
+    sectionsHtml
+  );
+
+  // Wire chip clicks.
+  root.querySelectorAll('.bl-chip').forEach(el => {
+    el.addEventListener('click', () => {
+      _bonusLibFilter = el.getAttribute('data-filter') || 'all';
+      renderBonusLibrary();
+    });
+  });
+  // Wire card taps — route through openReader on the first non-done day.
+  root.querySelectorAll('[data-bl-open]').forEach(el => {
+    el.addEventListener('click', () => {
+      const subject = el.getAttribute('data-bl-subject');
+      const weekId = el.getAttribute('data-bl-week');
+      _openBonusLibraryChapter(subject, weekId);
+    });
+  });
+}
+
+function _bonusLibRenderFeatured(subject, week, isEn) {
+  const title = isEn ? (week.titleEn || week.title) : week.title;
+  const sub   = isEn ? (week.subtitleEn || week.subtitle || '') : (week.subtitle || '');
+  const img = _bonusLibChibiPath(week.id);
+  const ctaLabel = _bonusLibIsFinished(subject, week)
+    ? (isEn ? 'Review' : 'לסקירה')
+    : (_bonusLibCompletedCount(subject, week) > 0
+        ? (isEn ? 'Continue' : 'המשך')
+        : (isEn ? 'Start' : 'התחל'));
+  return (
+    '<div class="bl-featured bl-sub-' + subject + '"' +
+    ' data-bl-open data-bl-subject="' + subject + '" data-bl-week="' + week.id + '" role="button" tabindex="0">' +
+    '<div class="bl-ft-text">' +
+      '<span class="bl-ft-pill">' + (isEn ? 'NEWEST' : 'החדש ביותר') + '</span>' +
+      '<b class="bl-ft-title">' + _esc(title) + '</b>' +
+      (sub ? '<span class="bl-ft-sub">' + _esc(sub) + '</span>' : '') +
+      '<span class="bl-ft-btn">' + ctaLabel + ' →</span>' +
+    '</div>' +
+    (img ? '<img class="bl-ft-art" src="' + img + '" alt="" loading="lazy">' : '') +
+    '</div>'
+  );
+}
+
+function _bonusLibRenderCard(subject, week, isEn) {
+  const title = isEn ? (week.titleEn || week.title) : week.title;
+  const thinkerIds = _bonusLibThinkerIds(week);
+  const thinkerNames = thinkerIds.map(id => {
+    const tbl = isEn ? (typeof THINKERS_EN !== 'undefined' ? THINKERS_EN : null)
+                     : (typeof THINKERS    !== 'undefined' ? THINKERS    : null);
+    const row = tbl && tbl.find(t => t && t.id === id);
+    return (row && row.name) || id;
+  });
+  const namesLine = thinkerNames.slice(0, 3).join(' · ') + (thinkerNames.length > 3 ? '…' : '');
+  const total = (week.days && week.days.length) || 0;
+  const done  = _bonusLibCompletedCount(subject, week);
+  const pct   = total > 0 ? Math.round(done / total * 100) : 0;
+  const img   = _bonusLibChibiPath(week.id);
+  const locked = (typeof canAccessWeek === 'function') ? !canAccessWeek(subject, week.id) : false;
+  const isNew = (typeof _BONUS_NEW_BADGE_IDS !== 'undefined' && _BONUS_NEW_BADGE_IDS.includes(week.id))
+    && (typeof _shouldShowBonusNewBadge === 'function') && _shouldShowBonusNewBadge(week.id);
+  const progressHtml = (done > 0 && !locked) ? (
+    '<div class="bl-prog"><div class="bl-prog-fill" style="width:' + pct + '%"></div></div>' +
+    '<div class="bl-prog-text">' + done + '/' + total + ' ' + (isEn ? 'dialogues' : 'דיאלוגים') + '</div>'
+  ) : '';
+  return (
+    '<article class="bl-card bl-sub-' + subject + (locked ? ' bl-locked' : '') + '"' +
+    ' data-bl-open data-bl-subject="' + subject + '" data-bl-week="' + week.id + '" role="button" tabindex="0">' +
+    (img ? '<img class="bl-card-art" src="' + img + '" alt="" loading="lazy">' : '<div class="bl-card-art bl-card-art-none"></div>') +
+    '<div class="bl-card-body">' +
+      '<b class="bl-card-title">' + _esc(title) + '</b>' +
+      (namesLine ? '<span class="bl-card-thinkers">' + _esc(namesLine) + '</span>' : '') +
+      progressHtml +
+    '</div>' +
+    (isNew ? '<span class="bl-new-badge">' + (isEn ? 'NEW' : 'חדש') + '</span>' : '') +
+    (locked ? '<span class="bl-lock" aria-hidden="true">🔒</span>' : '') +
+    '</article>'
+  );
+}
+
+function _openBonusLibraryChapter(subject, weekId) {
+  if (!subject || !weekId) return;
+  // Dismiss this bonus's NEW badge the moment the user taps in — same as
+  // the home card's behaviour.
+  try {
+    if (typeof _dismissBonusNewBadge === 'function') _dismissBonusNewBadge(weekId, 'tap');
+    _syncBonusTabDot();
+  } catch(_){}
+  // Switch subject if needed so getW() and theming match the bonus we're
+  // opening.
+  if (state.subject !== subject) {
+    try { if (typeof setSubject === 'function') setSubject(subject); else state.subject = subject; } catch(_){}
+  }
+  // Paywall gate — same canAccessWeek branch every other bonus uses.
+  if (typeof canAccessWeek === 'function' && !canAccessWeek(subject, weekId)) {
+    try { if (typeof showPaywall === 'function') showPaywall({ reason: 'bonus_lock', chapter: weekId, source: 'bonus_library' }); } catch(_){}
+    return;
+  }
+  // First non-done day; fall back to day 0.
+  let week = null;
+  try { week = getW(subject).find(w => w && w.id === weekId); } catch(_){}
+  if (!week || !Array.isArray(week.days) || !week.days.length) return;
+  const firstOpen = week.days.find(d => d && !state.completedDays[dayKey(weekId, d.id, subject)]);
+  const targetDay = (firstOpen || week.days[0]).id;
+  try { if (typeof openReader === 'function') openReader(weekId, targetDay); } catch(_){}
+}
+
+function _dismissAllBonusNewBadges(reason) {
+  if (typeof _BONUS_NEW_BADGE_IDS === 'undefined') return;
+  for (const id of _BONUS_NEW_BADGE_IDS) {
+    try { _dismissBonusNewBadge(id, reason || 'library_open'); } catch(_){}
+  }
+}
+function _syncBonusTabDot() {
+  const btn = document.getElementById('bnav-bonus');
+  if (!btn) return;
+  let show = false;
+  try {
+    if (typeof _BONUS_NEW_BADGE_IDS !== 'undefined') {
+      show = _BONUS_NEW_BADGE_IDS.some(id => (typeof _shouldShowBonusNewBadge === 'function') && _shouldShowBonusNewBadge(id));
+    }
+  } catch(_){}
+  btn.classList.toggle('bn-tab-dot', !!show);
+}
 // === Streak tab (commit 1 of streak-tab rollout) ===
 // Everything on the Streak screen is derived from existing state fields —
 // nothing new persists on Supabase. See STREAK_TAB_HANDOFF.md §Data.
@@ -67346,6 +67851,9 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
 <nav class="bottom-nav" id="bottom-nav">
   <button class="bottom-nav-btn active" id="bnav-home" data-screen="home" onclick="goHome()">
     <svg viewBox="0 0 24 24" width="28" height="28"><use href="#ic-home"/></svg>
+  </button>
+  <button class="bottom-nav-btn" id="bnav-bonus" data-screen="bonus-library" onclick="showBonusLibraryScreen()" aria-label="Bonus library">
+    <svg viewBox="0 0 24 24" width="28" height="28"><use href="#ic-brain"/></svg>
   </button>
   <button class="bottom-nav-btn" id="bnav-streak" data-screen="streak" onclick="showStreakScreen()">
     <svg viewBox="0 0 24 24" width="28" height="28"><use href="#ic-streak"/></svg>

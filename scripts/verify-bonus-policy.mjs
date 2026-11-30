@@ -44,11 +44,13 @@ function dayKey(weekId, dayId, sub) {
   return sub + '-' + weekId + '-' + dayId;
 }
 function getBonuses(data) { return (data.weeks || []).filter(w => w && w.isBonus); }
-function currentBonusWeek(data, sub, completedDays) {
-  const bonuses = getBonuses(data);
+function getActiveBonuses(data) { return getBonuses(data).filter(w => !w.isLibraryOnly); }
+function currentBonusWeek(data, sub, _completedDays) {
+  // Newest active bonus (last in document order, excluding library-only).
+  // Finish state no longer gates selection.
+  const bonuses = getBonuses(data).filter(w => !w.isLibraryOnly);
   if (!bonuses.length) return undefined;
-  const isFin = (w) => w.days.length && w.days.every(d => completedDays[dayKey(w.id, d.id, sub)]);
-  return bonuses.find(w => !isFin(w)) || bonuses[bonuses.length - 1];
+  return bonuses[bonuses.length - 1];
 }
 function bonusBtnIdForSubject(data, sub, completedDays) {
   const w = currentBonusWeek(data, sub, completedDays);
@@ -87,28 +89,35 @@ function scenario(label, data, sub, finishedBonusIds) {
 }
 
 scenario('no bonus finished',              philosophy, 'philosophy', []);
-scenario('bonus2 finished',                philosophy, 'philosophy', ['bonus2']);
-scenario('bonus2 + bonus3 finished',       philosophy, 'philosophy', ['bonus2', 'bonus3']);
+scenario('bonus3 finished',                philosophy, 'philosophy', ['bonus3']);
 scenario('no bonus finished',              economics,  'economics',  []);
 scenario('bonusEcon2 finished',            economics,  'economics',  ['bonusEcon2']);
 scenario('no bonus finished',              psychology, 'psychology', []);
 scenario('bonusPsy2 finished',             psychology, 'psychology', ['bonusPsy2']);
 
-// Assertions
+// Assertions — policy 2026-11-30: always newest active (non-library) bonus,
+// finish state does NOT matter. Library-only chapters (bonus1 etc.) are
+// visible only on the bonus-library tab; they must never be the "current" bonus.
 function assertEq(label, got, want) {
   if (got !== want) { console.error('FAIL ' + label + ' got=' + JSON.stringify(got) + ' want=' + JSON.stringify(want)); process.exitCode = 1; }
   else console.log('PASS ' + label);
 }
 console.log('\n--- assertions ---');
-assertEq('philosophy, no bonus finished → bonus2',
-  bonusBtnIdForSubject(philosophy, 'philosophy', fakeFinished(philosophy, [], 'philosophy')), 'bonus2');
-assertEq('philosophy, bonus2 finished → bonus3',
-  bonusBtnIdForSubject(philosophy, 'philosophy', fakeFinished(philosophy, ['bonus2'], 'philosophy')), 'bonus3');
-assertEq('philosophy, both finished → fallback bonus3 (newest)',
-  bonusBtnIdForSubject(philosophy, 'philosophy', fakeFinished(philosophy, ['bonus2','bonus3'], 'philosophy')), 'bonus3');
+assertEq('philosophy, unfinished → bonus3 (newest active)',
+  bonusBtnIdForSubject(philosophy, 'philosophy', fakeFinished(philosophy, [], 'philosophy')), 'bonus3');
+assertEq('philosophy, bonus3 finished → still bonus3',
+  bonusBtnIdForSubject(philosophy, 'philosophy', fakeFinished(philosophy, ['bonus3'], 'philosophy')), 'bonus3');
+assertEq('philosophy library-only bonus1 never current',
+  getBonuses(philosophy).filter(w => w.isLibraryOnly).map(w=>w.id).includes('bonus1')
+    && currentBonusWeek(philosophy, 'philosophy', {}).id !== 'bonus1', true);
 assertEq('bonus3 in NEW-badge set', BONUS_NEW_BADGE_IDS.includes('bonus3'), true);
 assertEq('bonus2 in NEW-badge set', BONUS_NEW_BADGE_IDS.includes('bonus2'), true);
 assertEq('economics unchanged → bonusEcon2',
   bonusBtnIdForSubject(economics, 'economics', fakeFinished(economics, [], 'economics')), 'bonusEcon2');
 assertEq('psychology unchanged → bonusPsy2',
   bonusBtnIdForSubject(psychology, 'psychology', fakeFinished(psychology, [], 'psychology')), 'bonusPsy2');
+assertEq('every subject has at least one library-only bonus restored',
+  ['philosophy','economics','psychology'].every(sub => {
+    const data = sub==='philosophy'?philosophy:sub==='economics'?economics:psychology;
+    return getBonuses(data).some(w => w.isLibraryOnly);
+  }), true);

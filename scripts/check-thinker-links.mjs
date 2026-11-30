@@ -829,10 +829,12 @@ const GRANDFATHER_LENGTH_CHECK = new Set([
   'economics:5',  'economics:6',
   'psychology:1', 'psychology:2', 'psychology:3', 'psychology:4',
   'psychology:5', 'psychology:6',
-  // bonusPsy1 ("Why It Is Hard to Disconnect") was retired 2026-11-14
-  // and replaced by bonusPsy2 at the same slot. Its grandfather entry
-  // is gone with it; bonusPsy2 has its own LENGTH_CHECK_EXCEPTIONS
-  // entry below.
+  // Library-only restored chapters (2026-11-30). bonus1, bonusEcon1
+  // and bonusPsy1 were retired 2026-11-12/14 and are now restored as
+  // library-only entries (not on home). Their quiz distractors are
+  // kept verbatim from the originals; the length-signature skew is
+  // the same one they shipped with and no rewrite is in scope here.
+  'philosophy:bonus1', 'economics:bonusEcon1', 'psychology:bonusPsy1',
 ]);
 // Narrow, chapter-scoped exception: psychology:7 ships with the
 // source document's distractor shape intact. The author's quiz
