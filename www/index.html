@@ -6047,7 +6047,19 @@
     background: transparent; color: var(--text);
     padding: 5px 13px; white-space: nowrap; cursor: pointer;
     flex: 0 0 auto; }
-  .bl-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  /* Per-subject chip tints — outlined when inactive, filled when
+     selected. "All" stays neutral (default rule above). */
+  .bl-chip[data-filter="philosophy"]             { color: #7C4DFF; border-color: #7C4DFF; }
+  .bl-chip[data-filter="philosophy"].on          { background: #7C4DFF; color: #fff; border-color: #7C4DFF; }
+  .bl-chip[data-filter="economics"]              { color: #4A89DC; border-color: #4A89DC; }
+  .bl-chip[data-filter="economics"].on           { background: #4A89DC; color: #fff; border-color: #4A89DC; }
+  .bl-chip[data-filter="psychology"]             { color: #E4762E; border-color: #E4762E; }
+  .bl-chip[data-filter="psychology"].on          { background: #E4762E; color: #fff; border-color: #E4762E; }
+  /* "All" stays neutral — outlined grey when not selected, filled
+     ink-dark when selected. Doesn't follow the subject accent so the
+     chip row reads as "All vs. subject filters". */
+  .bl-chip[data-filter="all"]                    { color: var(--text, #3C3C46); border-color: var(--border, #E5E5EA); }
+  .bl-chip[data-filter="all"].on                 { background: var(--ink, #2A1266); color: #fff; border-color: var(--ink, #2A1266); }
 
   /* Library sections — mirror Pantheon's .pth-section component so the
      header style, subject color treatment, sticky banner and spacing
@@ -6162,6 +6174,226 @@
     font-size: 16px; opacity: 0.55; }
   .bl-card.bl-locked { opacity: 0.68; }
   .bl-card.bl-locked .bl-card-art { filter: grayscale(0.45); }
+
+  /* ── Bonus library card expansion (target: bonus-expand-like-chapter.html) ──
+     The card itself (.bl-card-wrap.bl-card) is a bordered container.
+     The .bl-card-top is the header (chibi + title + progress + chevron).
+     The .bl-exp is the expandable path body with a light gradient bg,
+     living inside the same card. .bl-path-scope on .bl-exp is what
+     lets the Home .hv-* path CSS rules match inside the library — see
+     the .bl-path-scope selector block right below this one. */
+  .bl-card-wrap {
+    display: block;
+    background: var(--surface, #fff);
+    border: 2px solid rgba(123, 79, 212, 0.14);
+    border-radius: 20px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 200ms ease;
+  }
+  .bl-card-wrap.bl-sub-economics  { border-color: rgba(37, 99, 235, 0.18); }
+  .bl-card-wrap.bl-sub-psychology { border-color: rgba(228, 118, 46, 0.22); }
+  .bl-card-wrap.open              { border-color: var(--accent, #7B4FD4); }
+  .bl-card-wrap.bl-sub-economics.open  { border-color: #4A89DC; }
+  .bl-card-wrap.bl-sub-psychology.open { border-color: #E4762E; }
+  .bl-card-wrap.bl-locked { opacity: 0.68; }
+
+  /* Header row. display:flex replaces the parent .bl-card flex so
+     spacing stays identical between the collapsed-card and open-card
+     view. */
+  .bl-card-top {
+    display: flex; gap: 12px; align-items: center;
+    padding: 10px 12px;
+    position: relative;
+    cursor: pointer;
+  }
+  /* Chevron pip on the right of the header. Rotates 180° when open. */
+  .bl-chev {
+    position: absolute; top: 50%; inset-inline-end: 14px;
+    transform: translateY(-50%) rotate(0);
+    color: var(--text-2, #6B6383);
+    pointer-events: none;
+    transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+  }
+  .bl-card-wrap.open .bl-chev { transform: translateY(-50%) rotate(180deg); }
+  /* Keep the chevron from colliding with the progress "N/M" text. */
+  .bl-card-top .bl-card-body { padding-inline-end: 24px; }
+
+  /* Expansion body — slides open via max-height with a light gradient
+     background, matching the mockup's cream/white gradient. */
+  .bl-exp {
+    position: relative;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 500ms ease;
+    background: linear-gradient(#F4F0FE 0%, #FFFFFF 100%);
+  }
+  .bl-card-wrap.bl-sub-economics .bl-exp  { background: linear-gradient(#EEF3FE, #FFF); }
+  .bl-card-wrap.bl-sub-psychology .bl-exp { background: linear-gradient(#FDF2E8, #FFF); }
+  .bl-exp[hidden] { display: none; }
+  .bl-card-wrap.open .bl-exp { max-height: 1200px; }
+
+  .bl-exp-inner {
+    position: relative;
+    padding: 26px 0 16px;
+  }
+  /* Chibi beside the path — same role as Home's .hv-ch-thinker. Sits
+     absolutely at the inline-start edge, behind the nodes. */
+  .bl-exp-chibi {
+    position: absolute;
+    inset-inline-start: 4px;
+    top: 150px;
+    width: 110px; height: auto;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 1;
+  }
+  /* NO scaleX(-1) on bonus chibis — the 50% sale tag + any text on
+     the illustration must read correctly in RTL. Position still
+     anchors to inline-start (which flips with dir), so the chibi
+     switches sides naturally without mirroring the art. */
+  .bl-exp-empty {
+    padding: 20px; text-align: center; color: var(--text-2);
+    font-size: 13px;
+  }
+  /* Popover sits above the path + chibi. */
+  #blc-popover { z-index: 20; }
+
+  /* Ensure the path-wrap container is visible — Home's rules gate it
+     on specific .hv-chapter ancestors. */
+  .bl-path-scope .hv-path-wrap { display: block; overflow: visible; }
+  /* ── Home path rules, re-scoped to .bl-path-scope ──
+     The authoritative styles for .hv-path / .hv-node / .lesson-circle /
+     .hv-startbub are scoped to #screen-home.home-v7 (see the home-v7
+     block). Duplicating them here under a shared .bl-path-scope lets
+     the same nodes paint identically inside the library without
+     refactoring renderHome. */
+  .bl-path-scope .hv-path {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 46px;
+    padding: 70px 0 40px 0;
+    align-items: center;
+  }
+  .bl-path-scope .hv-path:has(> .hv-node:first-of-type .lesson-circle.next-up) {
+    padding-top: 94px;
+  }
+  .bl-path-scope .hv-path::before { display: none; }
+  .bl-path-scope .hv-path-line {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: visible;
+  }
+  .bl-path-scope .hv-node {
+    position: relative;
+    width: 72px; height: 66px;
+    display: flex; align-items: center; justify-content: center;
+    transform: translateX(var(--hv-offset, 0px));
+    cursor: pointer;
+    z-index: 1;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bl-path-scope .hv-node.hv-node-nextup {
+    width: 84px; height: 78px;
+    z-index: 1;
+  }
+  html[dir="rtl"] .bl-path-scope .hv-node {
+    transform: translateX(calc(var(--hv-offset, 0px) * -1));
+  }
+  .bl-path-scope .hv-node .lesson-circle {
+    width: 72px; height: 66px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    color: #FFFFFF;
+  }
+  .bl-path-scope .hv-node-nextup .lesson-circle {
+    width: 84px; height: 78px;
+  }
+  .bl-path-scope .hv-node:active .lesson-circle {
+    transform: translateY(5px);
+    box-shadow: 0 2px 0 var(--accent-lo, var(--accent-text)) !important;
+  }
+  /* Done + next-up share the subject-accent fill + 3D bottom shadow. */
+  .bl-path-scope .hv-node .lesson-circle.completed,
+  .bl-path-scope .hv-node .lesson-circle.next-up {
+    background: var(--accent);
+    box-shadow: 0 7px 0 var(--accent-lo, var(--accent-text));
+    color: #FFFFFF;
+    animation: none;
+  }
+  .bl-path-scope .hv-node .lesson-circle.next-up { z-index: 2; }
+  .bl-path-scope .hv-node .hv-ring { display: none; }
+  /* Locked — grey track + grey shadow + locked-icon colour. */
+  .bl-path-scope .hv-node .lesson-circle.locked-circle {
+    background: var(--hv-lock, #E5E5EA);
+    box-shadow: 0 7px 0 var(--hv-lock-shadow, #CFCFD6);
+    color: var(--hv-lock-icon, #AFAFB8);
+    border: none;
+  }
+  /* Trophy summary node — gold + white when done. */
+  .bl-path-scope .hv-node .lesson-circle.hv-trophy-done {
+    background: #FFC800;
+    box-shadow: 0 7px 0 #E0A800;
+    color: #FFFFFF;
+  }
+  /* START speech bubble — Home's .hv-startbub shape. */
+  .bl-path-scope .hv-startbub {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 16px);
+    transform: translateX(-50%);
+    background: var(--surface, #FFFFFF);
+    border: 2px solid var(--border, #E5E5EA);
+    border-radius: 12px;
+    padding: 7px 13px;
+    font-family: 'Nunito', system-ui;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.6px;
+    color: var(--accent);
+    white-space: nowrap;
+    animation: hvStartBob 1.6s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+    margin: 0;
+  }
+  html[dir="rtl"] .bl-path-scope .hv-startbub {
+    font-family: 'Rubik', 'Nunito';
+  }
+  .bl-path-scope .hv-startbub::after {
+    content: '';
+    position: absolute;
+    bottom: -8px; left: 50%;
+    width: 12px; height: 12px;
+    background: #FFFFFF;
+    border-right: 2px solid #E5E5EA;
+    border-bottom: 2px solid #E5E5EA;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bl-path-scope .hv-startbub { animation: none !important; }
+  }
+
+  /* Defensive sheet-hide — closed bottom sheets with a grab handle
+     must be fully offscreen. A sheet with .cb-sheet-grab (bulb sheet)
+     or any .*-sheet-handle inside the chrome shouldn't be visible
+     unless the sheet has .open / .active. One rule covers every host
+     class; overriding `transform` + `visibility` guarantees the sheet
+     can't peek a few pixels at the bottom of any screen. */
+  .cb-sheet:not(.open),
+  .pth-sheet:not(.open),
+  .pth-locked-sheet:not(.open),
+  .pf7-sheet:not(.open),
+  .sk-sheet:not(.open) {
+    transform: translateY(100%) !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
 
   html[dir="rtl"] .bl-ft-btn { }
   /* 5 tabs in the bottom nav at 375px: each ~63px wide. Verify labels
@@ -27029,8 +27261,11 @@
      second scale multiplier. */
   .cb-ts-rail {
     position: fixed; z-index: 480;
-    inset-inline-end: 10px;
-    bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
+    /* Pin to the side edge (EN: right, HE: left via inset-inline-end).
+       Vertically centered — translateY(-50%) off the top:50% anchor. */
+    inset-inline-end: 8px;
+    top: 50%;
+    transform: translateY(-50%);
     display: none;
     flex-direction: column;
     align-items: center;
@@ -50965,12 +51200,31 @@ let _hvTopbarObsBound = false;
 function _hvBindTopbarResize() {
   if (_hvTopbarObsBound) return;
   _hvTopbarObsBound = true;
-  for (const id of ['hv-topbar', 'hv-pantheon-topbar', 'hv-streak-topbar', 'hv-profile-topbar']) {
+  // Legacy per-screen top bars (retained for backwards compat in case
+  // any code path still renders one); the real work is the global
+  // #corpus-topbar observer below.
+  for (const id of ['hv-topbar', 'hv-pantheon-topbar', 'hv-streak-topbar', 'hv-profile-topbar', 'corpus-topbar']) {
     const tb = document.getElementById(id);
     if (tb && typeof ResizeObserver !== 'undefined') {
       try { new ResizeObserver(_hvMeasureTopbar).observe(tb); } catch(_){}
     }
   }
+  // On iOS, AppDelegate injects --ios-safe-top on the html element
+  // AFTER first paint (at t, t+0.4s, t+1.0s per the native call
+  // sequence). The top bar's padding is calc(var(--safe-top) + ...),
+  // so its height jumps when the insets land — but _hvMeasureTopbar
+  // only re-fires if the ResizeObserver is wired to #corpus-topbar OR
+  // if we watch the html style attribute directly. The MutationObserver
+  // here catches EVERY inline style change on <html>, including the
+  // repeated iOS injections and any later orientation-change re-injects.
+  try {
+    if (typeof MutationObserver !== 'undefined') {
+      const mo = new MutationObserver(() => {
+        try { _hvMeasureTopbar(); } catch(_){}
+      });
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+    }
+  } catch (_) {}
   window.addEventListener('resize', _hvMeasureTopbar);
   window.addEventListener('orientationchange', _hvMeasureTopbar);
 }
@@ -51446,46 +51700,31 @@ function renderHome() {
               locked: !!wkLocked,
             });
           } catch (e) {}
-          if (wkLocked) {
-            // Under the paid model, wkLocked on a bonus card means either
-            // the sequential-unlock condition (chapter 1 not done) OR the
-            // paywall gate. Distinguish: paywall-locked → show paywall with
-            // bonus-specific framing. Not-yet-unlocked (chapter 1 open) →
-            // fall back to the original toast so the user knows to keep
-            // going through chapter 1.
-            if (!canAccessWeek(state.subject, w.id) && isWeekCompleted(1)) {
-              const isEn = state.lang === 'en';
-              showPaywall({
-                subject: state.subject,
-                weekId:  w.id,
-                dayId:   (w.days && w.days[0] && w.days[0].id) || 1,
-                source:  'bonus-tap',
-                contextHeadline: isEn ? 'Unlock the bonus.' : 'פתחו את הבונוס.',
-                contextSub:      isEn
-                  ? 'Every bonus dialogue plus every future chapter, one subscription.'
-                  : 'כל דיאלוגי הבונוס וכל הפרקים הבאים, במנוי אחד.',
-              });
-            } else {
-              _showBonusLockToast();
-            }
+          // The Home bonus banner is now a shortcut into the library,
+          // with that bonus's path already expanded. Paywall-locked
+          // bonuses (ch1 done, not paid) still show the paywall so the
+          // interaction matches the pre-change expectation; everything
+          // else (unlocked, current-bonus free pass, has-progress)
+          // opens the library with the bonus open.
+          if (wkLocked && !canAccessWeek(state.subject, w.id) && isWeekCompleted(1)) {
+            const isEn = state.lang === 'en';
+            showPaywall({
+              subject: state.subject,
+              weekId:  w.id,
+              dayId:   (w.days && w.days[0] && w.days[0].id) || 1,
+              source:  'bonus-tap',
+              contextHeadline: isEn ? 'Unlock the bonus.' : 'פתחו את הבונוס.',
+              contextSub:      isEn
+                ? 'Every bonus dialogue plus every future chapter, one subscription.'
+                : 'כל דיאלוגי הבונוס וכל הפרקים הבאים, במנוי אחד.',
+            });
             return;
           }
-          // Toggle the bonus chapter's own winding path. Persist the
-          // open state in a session flag so a re-render (nav back,
-          // completion) keeps it open.
-          const wrap = document.getElementById('lesson-path-' + w.id);
-          if (!wrap) { toggleLevel(w.id); return; }
-          const nowOpen = !wrap.classList.contains('open');
-          wrap.classList.toggle('open', nowOpen);
-          card.classList.toggle('expanded', nowOpen);
-          window._bonusExpanded = window._bonusExpanded || {};
-          window._bonusExpanded[String(w.id)] = nowOpen;
-          // Add / remove the bonus thinker + bubble to match the
-          // expanded state. renderHome only emits the thinker when
-          // bonusExpanded is true at render time; here we mirror that
-          // without re-rendering, so the CSS max-height transition on
-          // the path wrap plays smoothly.
-          try { _hvToggleBonusThinker(w, nowOpen, chapters, nextUpWeekId, nextUpDayId); } catch(_){}
+          // Open the library with this bonus expanded + its next node
+          // in view. Sets a pending-open hint so renderBonusLibrary
+          // picks it up after showBonusLibraryScreen renders.
+          window._blcPendingOpen = { subject: state.subject, weekId: String(w.id), scrollToNext: true };
+          try { showBonusLibraryScreen(); } catch(_){}
         };
         card.addEventListener('click', _bonusHandler);
         // iOS fallback: wire pointerdown → pointerup and ONLY treat the
@@ -56995,7 +57234,20 @@ function closeCompleteModal(opts) {
   // idempotent — safe to call even on the Next-Dialogue continuation
   // path where openReader immediately re-adds the reader scope.
   _exitAllScopes();
-  const continuation = (opts && typeof opts.continuation === 'function') ? opts.continuation : goHome;
+  // Default continuation = goHome, OR showBonusLibraryScreen when the
+  // reader was opened from a bonus surface (library card tap, Home
+  // Continue card, Home orange bonus banner → library). The library
+  // auto-opens the lastBonus on render, so the user lands on the
+  // bonus's path with the next node in view.
+  const _bonusContinuation = () => {
+    if (state && state._readerOpenedFrom === 'bonus-library' && typeof showBonusLibraryScreen === 'function') {
+      state._readerOpenedFrom = null;
+      showBonusLibraryScreen();
+    } else {
+      goHome();
+    }
+  };
+  const continuation = (opts && typeof opts.continuation === 'function') ? opts.continuation : _bonusContinuation;
 
   const _guestCompletionCount = Object.keys(state.completedDays)
     .filter(k => !k.endsWith('-0')).length;
@@ -64443,7 +64695,11 @@ function _openLastBonusReader(source) {
       // this ever gets called from a non-Home surface, the caller can
       // override by writing state._readerOpenedFrom after this call —
       // simpler than threading a param through here for one case.
-      openReader(lb.weekId, targetDay, { entry: 'continue_bonus:' + (source || 'unknown'), resumeSectionIndex: resumeSection, returnTo: 'home' });
+      // Reader X returns to the Bonus library (with that bonus open),
+      // never Home. "Returning to the Bonus library after any bonus
+      // exit" was explicitly asked for — the Continue card is a
+      // shortcut INTO a bonus, not a way to stay on Home.
+      openReader(lb.weekId, targetDay, { entry: 'continue_bonus:' + (source || 'unknown'), resumeSectionIndex: resumeSection, returnTo: 'bonus-library' });
     }
   } catch (_) {}
 }
@@ -64555,6 +64811,11 @@ function showBonusLibraryScreen() {
   try { _dismissAllBonusNewBadges('library_open'); } catch(_){}
   try { _syncBonusTabDot(); } catch(_){}
   try { _hvMeasureTopbar(); _hvBindTopbarResize(); } catch(_){}
+  // Re-render the top-bar bulb pill. _cbRenderBulbPill is called from
+  // renderHome but not from the library path; without this call, a
+  // user who deep-links straight into the library on a cold start
+  // never sees the pill even as a free user.
+  try { _cbRenderBulbPill(); } catch(_){}
   animateScreen(document.getElementById('screen-bonus-library'), 'anim-fade');
 }
 
@@ -64603,16 +64864,19 @@ function renderBonusLibrary() {
   if (!root) return;
   const isEn = state.lang === 'en';
   const all = _bonusLibAllBonusWeeks();
-  // Featured = newest across every subject (last in document order, newest).
-  // Since all is already newest-first per subject, pick the one with the
-  // most-recently-added feel: use the one whose id string sorts highest in
-  // a "bonusN" family by numeric suffix. Simpler: pick the first week whose
-  // id ends with the highest number.
-  const featured = all.reduce((best, it) => {
-    const n = parseInt(String(it.week.id).replace(/\D+/g,'') || '0', 10);
-    if (!best || n > best.n) return { ...it, n };
-    return best;
-  }, null);
+  // Featured = the CURRENT bonus for the ACTIVE subject (what
+  // _currentBonusWeek returns). Subject-scoped so switching subjects
+  // updates the Newest slot live. Earlier the slot was "newest across
+  // all subjects by id suffix", which never changed when the user
+  // switched subjects. Fall through to the subject's newest bonus
+  // (library-only included) if _currentBonusWeek returns nothing.
+  const _featSub = (state && state.subject) || 'philosophy';
+  let _featWeek = (typeof _currentBonusWeek === 'function') ? _currentBonusWeek(_featSub) : null;
+  if (!_featWeek) {
+    const items = all.filter(it => it.subject === _featSub);
+    _featWeek = items.length ? items[0].week : null;
+  }
+  const featured = _featWeek ? { subject: _featSub, week: _featWeek } : null;
 
   // Chip filter row
   const chips = [
@@ -64680,13 +64944,44 @@ function renderBonusLibrary() {
       renderBonusLibrary();
     });
   });
-  // Wire card taps — route through openReader on the first non-done day.
+  // Wire card taps — bonus cards (list rows + featured Newest) toggle
+  // expand / collapse in place; only the featured card still routes
+  // directly if it's the featured "Newest" CTA button (which already
+  // participates via data-bl-open). The featured card and the list
+  // cards share the toggle behaviour so a tap anywhere on either lands
+  // in the same open-in-place state.
   root.querySelectorAll('[data-bl-open]').forEach(el => {
-    el.addEventListener('click', () => {
+    el.addEventListener('click', (ev) => {
       const subject = el.getAttribute('data-bl-subject');
-      const weekId = el.getAttribute('data-bl-week');
-      _openBonusLibraryChapter(subject, weekId);
+      const weekId  = el.getAttribute('data-bl-week');
+      if (!subject || !weekId) return;
+      // Avoid double-firing when the click lands on a popover / child
+      // control inside the expansion.
+      if (ev.target && ev.target.closest && ev.target.closest('.bl-exp')) return;
+      _blcToggleCard(subject, weekId);
     });
+  });
+
+  // Auto-open pending request first (home banner tap, reader return),
+  // falling back to lastBonus when no explicit request was made. A
+  // user returning from the reader lands on their path with the next
+  // node scrolled into view.
+  requestAnimationFrame(() => {
+    try {
+      if (window._blcPendingOpen && window._blcPendingOpen.weekId) {
+        const po = window._blcPendingOpen;
+        window._blcPendingOpen = null;
+        _blcToggleCard(po.subject, po.weekId, { force: 'open', scrollToNext: po.scrollToNext !== false });
+        return;
+      }
+      const lb = state && state.lastBonus;
+      if (lb && lb.weekId) {
+        const subject = lb.subject || (typeof _subjectOfBonus === 'function' ? _subjectOfBonus(lb.weekId) : null);
+        if (subject) {
+          _blcToggleCard(subject, lb.weekId, { force: 'open', scrollToNext: true });
+        }
+      }
+    } catch(_){}
   });
 }
 
@@ -64727,47 +65022,336 @@ function _bonusLibRenderCard(subject, week, isEn) {
   const done  = _bonusLibCompletedCount(subject, week);
   const pct   = total > 0 ? Math.round(done / total * 100) : 0;
   const img   = _bonusLibCardArtPath(subject, week);
-  // Lock rule: one call to canAccessWeek carries the whole predicate
-  // (current-bonus free pass, started exception, paid, etc.) so the
-  // card's look and the tap result always agree.
   const locked = (typeof canAccessWeek === 'function') ? !canAccessWeek(subject, week.id) : false;
   const isNew = (typeof _BONUS_NEW_BADGE_IDS !== 'undefined' && _BONUS_NEW_BADGE_IDS.includes(week.id))
     && (typeof _shouldShowBonusNewBadge === 'function') && _shouldShowBonusNewBadge(week.id);
-  const progressHtml = (done > 0 && !locked) ? (
+  // Collapsed-card progress row: thin bar + "done/total" fraction.
+  // Previously hidden when done === 0 — now always rendered so the
+  // card height stays consistent and the empty bar signals "not yet
+  // started" rather than "no progress tracking". Still hidden for
+  // locked cards (showing 0/N on a padlocked card reads as noise).
+  const progressHtml = !locked ? (
     '<div class="bl-prog"><div class="bl-prog-fill" style="width:' + pct + '%"></div></div>' +
-    '<div class="bl-prog-text">' + done + '/' + total + ' ' + (isEn ? 'dialogues' : 'דיאלוגים') + '</div>'
+    '<div class="bl-prog-text">' + done + '/' + total + '</div>'
   ) : '';
+  // Per the target design (bonus-expand-like-chapter.html), the card
+  // IS the wrapper: header on top, expansion collapses/opens UNDER
+  // the header inside the same bordered card with a light-gradient bg.
+  // The whole card is .bl-card-wrap so legacy selectors still match.
   return (
-    '<article class="bl-card bl-sub-' + subject + (locked ? ' bl-locked' : '') + '"' +
-    ' data-bl-open data-bl-subject="' + subject + '" data-bl-week="' + week.id + '" role="button" tabindex="0">' +
-    (img ? '<img class="bl-card-art" src="' + img + '" alt="" loading="lazy">' : '<div class="bl-card-art bl-card-art-none"></div>') +
-    '<div class="bl-card-body">' +
-      '<b class="bl-card-title">' + _esc(title) + '</b>' +
-      (namesLine ? '<span class="bl-card-thinkers">' + _esc(namesLine) + '</span>' : '') +
-      progressHtml +
-    '</div>' +
-    (isNew ? '<span class="bl-new-badge">' + (isEn ? 'NEW' : 'חדש') + '</span>' : '') +
-    (locked ? '<span class="bl-lock" aria-hidden="true">🔒</span>' : '') +
-    '</article>'
+    '<div class="bl-card-wrap bl-sub-' + subject + (locked ? ' bl-locked' : '') +
+      '" data-bl-week="' + week.id + '" data-bl-subject="' + _esc(subject) + '">' +
+      // Header row — tap target, toggles expand/collapse.
+      '<div class="bl-card-top"' +
+      ' data-bl-open data-bl-subject="' + _esc(subject) + '" data-bl-week="' + week.id + '" role="button" tabindex="0">' +
+        (img ? '<img class="bl-card-art" src="' + img + '" alt="" loading="lazy">' : '<div class="bl-card-art bl-card-art-none"></div>') +
+        '<div class="bl-card-body">' +
+          '<b class="bl-card-title">' + _esc(title) + '</b>' +
+          (namesLine ? '<span class="bl-card-thinkers">' + _esc(namesLine) + '</span>' : '') +
+          progressHtml +
+        '</div>' +
+        (isNew ? '<span class="bl-new-badge">' + (isEn ? 'NEW' : 'חדש') + '</span>' : '') +
+        (locked ? '<span class="bl-lock" aria-hidden="true">🔒</span>' : '<span class="bl-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>') +
+      '</div>' +
+      // Expansion body — populated on first open. The .bl-path-scope
+      // class is the selector that lets Home's .hv-* path rules (node,
+      // lesson-circle, startbub, winding offsets) apply inside the
+      // library. Without it, the rules are #screen-home.home-v7 scoped
+      // and the library sees unstyled circles.
+      '<div class="bl-exp bl-path-scope" id="bl-exp-' + week.id + '" hidden></div>' +
+    '</div>'
   );
 }
 
-function _openBonusLibraryChapter(subject, weekId) {
+// Toggle a bonus library card open/closed. Opening one closes any
+// other open card so only one path is expanded at a time. The weekId
+// is kept as a string (data attributes are strings, week ids are also
+// strings for bonuses: bonusEcon3, bonus3, bonusPsy2…).
+let _blcOpenWeekId = null;
+function _blcToggleCard(subject, weekId, opts) {
+  opts = opts || {};
   if (!subject || !weekId) return;
-  // Dismiss this bonus's NEW badge the moment the user taps in — same as
-  // the home card's behaviour.
-  try {
-    if (typeof _dismissBonusNewBadge === 'function') _dismissBonusNewBadge(weekId, 'tap');
-    _syncBonusTabDot();
-  } catch(_){}
-  // Switch subject if needed so getW() and theming match the bonus we're
-  // opening.
+  weekId = String(weekId);
+  // Theme / content sync — getW + the per-bonus thinker lookup read
+  // state.subject. Switching stays persistent so Home reflects the
+  // most recent interaction, matching every other bonus surface.
   if (state.subject !== subject) {
     try { if (typeof setSubject === 'function') setSubject(subject); else state.subject = subject; } catch(_){}
   }
-  // Paywall gate — exact same predicate as the card's lock treatment
-  // in _bonusLibRenderCard: canAccessWeek now carries the whole rule
-  // (current-bonus free pass, started exception, paid, etc.).
+  try { if (typeof _dismissBonusNewBadge === 'function') _dismissBonusNewBadge(weekId, 'tap'); _syncBonusTabDot(); } catch(_){}
+  // Resolve "force" into a concrete action; default is toggle.
+  const isOpen = _blcOpenWeekId === weekId;
+  let nowOpen;
+  if (opts.force === 'open')       nowOpen = true;
+  else if (opts.force === 'close') nowOpen = false;
+  else                             nowOpen = !isOpen;
+  // Close any other open card first.
+  if (_blcOpenWeekId && _blcOpenWeekId !== weekId) {
+    _blcCloseCard(_blcOpenWeekId);
+  }
+  if (nowOpen) {
+    _blcOpenCard(subject, weekId);
+    if (opts.scrollToNext) _blcScrollNextIntoView(weekId);
+  } else {
+    _blcCloseCard(weekId);
+  }
+}
+
+function _blcOpenCard(subject, weekId) {
+  weekId = String(weekId);
+  const wrap = document.querySelector('.bl-card-wrap[data-bl-week="' + weekId + '"]');
+  if (!wrap) return;
+  const exp  = wrap.querySelector('.bl-exp');
+  if (!exp) return;
+  _blcPopulateExpansion(exp, subject, weekId);
+  exp.hidden = false;
+  wrap.classList.add('open');
+  _blcOpenWeekId = weekId;
+}
+
+function _blcCloseCard(weekId) {
+  weekId = String(weekId);
+  const wrap = document.querySelector('.bl-card-wrap[data-bl-week="' + weekId + '"]');
+  if (!wrap) return;
+  wrap.classList.remove('open');
+  const exp = wrap.querySelector('.bl-exp');
+  if (exp) exp.hidden = true;
+  // Also tear down any popover that was open.
+  try { _blcClosePopover(); } catch(_){}
+  if (_blcOpenWeekId === weekId) _blcOpenWeekId = null;
+}
+
+function _blcScrollNextIntoView(weekId) {
+  weekId = String(weekId);
+  // Give the DOM a frame to lay out before measuring.
+  requestAnimationFrame(() => {
+    const wrap = document.querySelector('.bl-card-wrap[data-bl-week="' + weekId + '"]');
+    if (!wrap) return;
+    const next = wrap.querySelector('.bl-exp .hv-node-nextup') || wrap.querySelector('.bl-exp .hv-node');
+    const anchor = next || wrap;
+    const rect = anchor.getBoundingClientRect();
+    // Aim to put the anchor ~260px from the viewport top so the sticky
+    // library subject banner stays visible above it.
+    const target = (window.scrollY || 0) + rect.top - 260;
+    try { window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' }); } catch(_) { window.scrollTo(0, Math.max(0, target)); }
+  });
+}
+
+function _blcPopulateExpansion(exp, subject, weekId) {
+  const isEn = state.lang === 'en';
+  let week = null;
+  try { week = getW(subject).find(w => w && w.id === weekId); } catch(_){}
+  if (!week || !Array.isArray(week.days) || !week.days.length) {
+    exp.innerHTML = '<div class="bl-exp-empty">' + (isEn ? 'No dialogues yet.' : 'אין דיאלוגים עדיין.') + '</div>';
+    return;
+  }
+  // Mount the chibi + path shell. The chibi re-uses the same lookup
+  // the collapsed card art uses so the illustration is consistent
+  // across the open/close transition.
+  const img = _bonusLibCardArtPath(subject, week);
+  exp.innerHTML =
+    '<div class="bl-exp-inner" id="bl-exp-inner-' + weekId + '">' +
+      (img ? '<img class="bl-exp-chibi" src="' + img + '" alt="" aria-hidden="true">' : '') +
+      '<div class="lesson-path-wrap hv-path-wrap open">' +
+        '<div class="lesson-path hv-path" id="bl-exp-path-' + weekId + '"></div>' +
+      '</div>' +
+    '</div>';
+  // Dedicated popover host appended OUTSIDE the inner so z-index can
+  // sit above the path and chibi.
+  if (!document.getElementById('blc-popover')) {
+    const pop = document.createElement('div');
+    pop.className = 'hv-popover';
+    pop.id = 'blc-popover';
+    pop.style.display = 'none';
+    pop.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(pop);
+  }
+  _blcRenderNodes(week, subject);
+  // Dotted path line in the bonus amber tint — same call Home uses so
+  // the measurements land identically.
+  const pathEl = document.getElementById('bl-exp-path-' + weekId);
+  if (pathEl) {
+    requestAnimationFrame(() => {
+      try { _hvDrawPathLine(pathEl, '#FFC98A'); _hvObservePath(pathEl, '#FFC98A'); } catch(_){}
+    });
+  }
+}
+
+function _blcRenderNodes(week, subject) {
+  const isEn = state.lang === 'en';
+  const pathEl = document.getElementById('bl-exp-path-' + week.id);
+  if (!pathEl) return;
+  pathEl.innerHTML = '';
+  const days = week.days || [];
+  const WIND = [0, 48, 72, 48, 0, -48, -72, -48];
+  const TROPHY_SVG = `<svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 01-4 4h-.3A5 5 0 0113 14.9V17h3v3H8v-3h3v-2.1A5 5 0 018.3 12H8a4 4 0 01-4-4V5h3zm0 4H6v1a2 2 0 001 1.7zm10 0v2.7A2 2 0 0018 8V7z"/></svg>`;
+  const STAR_SVG   = `<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`;
+  const CHECK_SVG  = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  const LOCK_SVG   = `<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7.5a5 5 0 0110 0V10h.5A1.5 1.5 0 0119 11.5v8a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 015 19.5v-8A1.5 1.5 0 016.5 10zm2.5 0h5V7.5a2.5 2.5 0 00-5 0z"/></svg>`;
+  const firstOpenIdx = days.findIndex(d => !state.completedDays[dayKey(week.id, d.id, subject)]);
+  days.forEach((d, di) => {
+    const isDone = !!state.completedDays[dayKey(week.id, d.id, subject)];
+    const lessonLocked = !isDone && firstOpenIdx !== -1 && di > firstOpenIdx;
+    const isNextUp = !isDone && di === firstOpenIdx;
+    const isSummary = !!d.isSummary;
+    const node = document.createElement('div');
+    node.className = 'lesson-node hv-node'
+      + (lessonLocked ? ' locked-lesson' : '')
+      + (isNextUp ? ' hv-node-nextup' : '');
+    node.style.setProperty('--hv-offset', WIND[di % WIND.length] + 'px');
+    let circleClass, circleInner;
+    if (isDone) {
+      circleClass = 'lesson-circle completed' + (isSummary ? ' hv-trophy hv-trophy-done' : '');
+      circleInner = isSummary ? TROPHY_SVG : CHECK_SVG;
+    } else if (isNextUp) {
+      circleClass = 'lesson-circle next-up' + (isSummary ? ' hv-trophy' : '');
+      circleInner = isSummary ? TROPHY_SVG : STAR_SVG;
+    } else {
+      circleClass = 'lesson-circle locked-circle' + (isSummary ? ' hv-trophy' : '');
+      circleInner = isSummary ? TROPHY_SVG : LOCK_SVG;
+    }
+    const bubHtml = isNextUp
+      ? `<div class="hv-startbub">${isEn ? 'START' : 'התחל'}</div>`
+      : '';
+    node.innerHTML = bubHtml + `<div class="${circleClass}">${circleInner}</div>`;
+    node.onclick = (e) => {
+      e.stopPropagation();
+      try { if (typeof _haptic === 'function') _haptic('box-tap', { tap: lessonLocked ? 0 : 1 }); } catch(_){}
+      _blcOpenPopover(week, d, di, { isDone, isNextUp, lessonLocked, isSummary, subject });
+    };
+    pathEl.appendChild(node);
+  });
+}
+
+function _blcOpenPopover(w, d, di, meta) {
+  const pop = document.getElementById('blc-popover');
+  if (!pop) return;
+  const isEn = state.lang === 'en';
+  const path = document.getElementById('bl-exp-path-' + w.id);
+  if (!path) return;
+  const node = path.querySelectorAll('.hv-node')[di];
+  if (!node) return;
+  const n = (w.days || []).length;
+  const subject = meta.subject || _bonusLibCurrentExpansionSubject();
+  const thinker = d.thinker || '';
+  const isPaywallLocked = !meta.lessonLocked
+    && typeof canAccessWeek === 'function'
+    && !canAccessWeek(subject, w.id);
+  const subLine = meta.lessonLocked
+    ? (isEn ? 'Finish the previous dialogue first' : 'סיימו קודם את הדיאלוג הקודם')
+    : (d.id === 0
+        ? (isEn ? 'Intro' : 'פתיחה')
+        : ((isEn ? ('Dialogue ' + di + ' of ' + (n - 1)) : ('דיאלוג ' + di + ' מתוך ' + (n - 1)))
+            + (thinker ? ' · ' + thinker : '')));
+  const title = isEn ? (d.titleEn || d.title) : d.title;
+  let btnLabel, btnKind;
+  if (isPaywallLocked)        { btnLabel = isEn ? 'Unlock' : 'פתיחה';   btnKind = 'paywall'; }
+  else if (meta.lessonLocked) { btnLabel = isEn ? 'Locked' : 'נעול';    btnKind = 'locked';  }
+  else if (meta.isDone)       { btnLabel = isEn ? 'Review' : 'סקירה';   btnKind = 'review';  }
+  else                        { btnLabel = isEn ? 'Start'  : 'התחל';    btnKind = 'start';   }
+  pop.className = 'hv-popover ' + (meta.lessonLocked ? 'hv-popover-locked' : 'hv-popover-active');
+  pop.innerHTML =
+    '<div class="hv-pop-arrow" aria-hidden="true"></div>' +
+    '<div class="hv-pop-inner">' +
+      '<div class="hv-pop-text">' +
+        '<div class="hv-pop-title">' + _esc(title || '') + '</div>' +
+        '<div class="hv-pop-sub">' + _esc(subLine) + '</div>' +
+      '</div>' +
+      '<button type="button" class="hv-pop-btn hv-pop-btn-' + btnKind + '"' +
+        (meta.lessonLocked ? ' disabled aria-disabled="true"' : '') + '>' +
+        _esc(btnLabel) +
+      '</button>' +
+    '</div>';
+  pop.style.display = 'block';
+  pop.setAttribute('aria-hidden', 'false');
+  // Mount inside the path so positioning math is path-relative.
+  if (pop.parentElement !== path) path.appendChild(pop);
+  pop.onclick = (e) => { e.stopPropagation(); };
+  pop.ontouchstart = (e) => { e.stopPropagation(); };
+  const btn = pop.querySelector('.hv-pop-btn');
+  if (btn && !meta.lessonLocked) {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      try { if (typeof _haptic === 'function') _haptic('continue'); } catch(_){}
+      _blcClosePopover();
+      if (isPaywallLocked) {
+        try { showPaywall({ subject, weekId: w.id, dayId: d.id, source: 'bonus_library_popover' }); } catch(_){}
+      } else {
+        try { openReader(w.id, d.id, { entry: 'bonus_library', returnTo: 'bonus-library' }); } catch(_){}
+      }
+    };
+  }
+  _blcPositionPopover(pop, node);
+  // Close on scroll or outside-tap — local handlers so Home's global
+  // popover handlers stay untouched.
+  if (!window._blcDocHandler) {
+    window._blcDocHandler = (e) => {
+      const p = document.getElementById('blc-popover');
+      if (!p || p.style.display === 'none') return;
+      if (p.contains(e.target) || e.target.closest('.hv-node, button, a, [role="button"]')) return;
+      _blcClosePopover();
+    };
+    document.addEventListener('click', window._blcDocHandler, true);
+  }
+  if (!window._blcScrollHandler) {
+    window._blcScrollHandler = () => _blcClosePopover();
+    window.addEventListener('scroll', window._blcScrollHandler, true);
+  }
+}
+
+function _blcPositionPopover(pop, node) {
+  if (!pop || !node) return;
+  const path = node.closest('.hv-path');
+  if (!path) return;
+  const nodeRect = node.getBoundingClientRect();
+  const pathRect = path.getBoundingClientRect();
+  const popW = pop.offsetWidth || 285;
+  const popH = pop.offsetHeight || 130;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const topbarH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--corpus-tb-measured')) || 110;
+  const topLimit = topbarH + 24;
+  const bottomLimit = vh - 110;
+  const belowRoom = bottomLimit - nodeRect.bottom - 12;
+  const aboveRoom = nodeRect.top - topLimit - 12;
+  const placeBelow = belowRoom >= popH || !(aboveRoom >= popH);
+  let topPx;
+  if (placeBelow) topPx = (nodeRect.bottom - pathRect.top) + 12;
+  else            topPx = (nodeRect.top - pathRect.top) - popH - 12;
+  const nodeCenterVp = nodeRect.left + nodeRect.width / 2;
+  const leftVp = Math.max(12, Math.min(vw - popW - 12, nodeCenterVp - popW / 2));
+  const leftPx = leftVp - pathRect.left;
+  pop.style.top  = topPx + 'px';
+  pop.style.left = leftPx + 'px';
+  const arrow = pop.querySelector('.hv-pop-arrow');
+  if (arrow) arrow.className = 'hv-pop-arrow' + (placeBelow ? '' : ' hv-pop-arrow-down');
+}
+
+function _blcClosePopover() {
+  const pop = document.getElementById('blc-popover');
+  if (pop) {
+    pop.style.display = 'none';
+    pop.setAttribute('aria-hidden', 'true');
+    pop.className = 'hv-popover';
+  }
+}
+
+function _bonusLibCurrentExpansionSubject() {
+  if (!_blcOpenWeekId) return state.subject;
+  const wrap = document.querySelector('.bl-card-wrap[data-bl-week="' + _blcOpenWeekId + '"]');
+  return (wrap && wrap.getAttribute('data-bl-subject')) || state.subject;
+}
+
+// Public entry point kept for callers that still want "open the reader
+// at this bonus's next unfinished day" (currently the Continue card on
+// Home — it opens the reader directly, not the library). Library card
+// taps go through _blcToggleCard.
+function _openBonusLibraryChapter(subject, weekId) {
+  if (!subject || !weekId) return;
+  try { if (typeof _dismissBonusNewBadge === 'function') _dismissBonusNewBadge(weekId, 'tap'); _syncBonusTabDot(); } catch(_){}
+  if (state.subject !== subject) {
+    try { if (typeof setSubject === 'function') setSubject(subject); else state.subject = subject; } catch(_){}
+  }
   let week = null;
   try { week = getW(subject).find(w => w && w.id === weekId); } catch(_){}
   if (!week || !Array.isArray(week.days) || !week.days.length) return;
@@ -64775,11 +65359,8 @@ function _openBonusLibraryChapter(subject, weekId) {
     try { if (typeof showPaywall === 'function') showPaywall({ reason: 'bonus_lock', chapter: weekId, source: 'bonus_library' }); } catch(_){}
     return;
   }
-  // First non-done day; fall back to day 0.
   const firstOpen = week.days.find(d => d && !state.completedDays[dayKey(weekId, d.id, subject)]);
   const targetDay = (firstOpen || week.days[0]).id;
-  // returnTo: reader's X returns to the Bonus library (not Home) since
-  // that's where the user opened it from.
   try { if (typeof openReader === 'function') openReader(weekId, targetDay, { entry: 'bonus_library', returnTo: 'bonus-library' }); } catch(_){}
 }
 
