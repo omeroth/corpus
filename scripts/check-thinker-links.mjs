@@ -921,8 +921,11 @@ for (const { subject, data } of subjects) {
         if (!Array.isArray(sec.options) || sec.options.length !== 3) continue;
         if (!Array.isArray(sec.optionsEn) || sec.optionsEn.length !== 3) continue;
         total++;
-        const heLens = sec.options.map(s => (s || '').length);
-        const enLens = sec.optionsEn.map(s => (s || '').length);
+        // Strip HTML tags (notably <strong>) before measuring so bolded
+        // and unbolded options are compared on their visible text length.
+        const stripTags = (s) => (s || '').replace(/<[^>]+>/g, '');
+        const heLens = sec.options.map(s => stripTags(s).length);
+        const enLens = sec.optionsEn.map(s => stripTags(s).length);
         const heWrong = heLens.filter((_, i) => i !== sec.correctIndex);
         const enWrong = enLens.filter((_, i) => i !== sec.correctIndex);
         if (heLens[sec.correctIndex] > Math.max(...heWrong)) heLongest++;

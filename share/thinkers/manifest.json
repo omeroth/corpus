@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-17T13:59:11.130Z",
+  "generatedAt": "2026-11-30T07:36:48.817Z",
   "items": [
     {
       "thinkerId": "socrates",
@@ -932,6 +932,26 @@
       "page": "t/festinger-he.html"
     },
     {
+      "thinkerId": "nguyen",
+      "subject": "philosophy",
+      "lang": "he",
+      "name": "ק. ת'י נגוין",
+      "era": "1973–",
+      "cardLandscape": "share/thinkers/he/nguyen.png",
+      "cardPortrait": "share/thinkers/portrait/he/nguyen.png",
+      "page": "t/nguyen-he.html"
+    },
+    {
+      "thinkerId": "morgan-luck",
+      "subject": "philosophy",
+      "lang": "he",
+      "name": "מורגן לאק",
+      "era": "בן זמננו",
+      "cardLandscape": "share/thinkers/he/morgan-luck.png",
+      "cardPortrait": "share/thinkers/portrait/he/morgan-luck.png",
+      "page": "t/morgan-luck-he.html"
+    },
+    {
       "thinkerId": "socrates",
       "subject": "philosophy",
       "lang": "en",
@@ -1860,6 +1880,26 @@
       "cardLandscape": "share/thinkers/en/festinger.png",
       "cardPortrait": "share/thinkers/portrait/en/festinger.png",
       "page": "t/festinger-en.html"
+    },
+    {
+      "thinkerId": "nguyen",
+      "subject": "philosophy",
+      "lang": "en",
+      "name": "C. Thi Nguyen",
+      "era": "1973–",
+      "cardLandscape": "share/thinkers/en/nguyen.png",
+      "cardPortrait": "share/thinkers/portrait/en/nguyen.png",
+      "page": "t/nguyen-en.html"
+    },
+    {
+      "thinkerId": "morgan-luck",
+      "subject": "philosophy",
+      "lang": "en",
+      "name": "Morgan Luck",
+      "era": "contemporary",
+      "cardLandscape": "share/thinkers/en/morgan-luck.png",
+      "cardPortrait": "share/thinkers/portrait/en/morgan-luck.png",
+      "page": "t/morgan-luck-en.html"
     }
   ]
 }

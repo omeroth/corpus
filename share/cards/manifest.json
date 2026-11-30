@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-17T13:58:52.473Z",
+  "generatedAt": "2026-11-30T07:36:37.995Z",
   "items": [
     {
       "weekId": 1,
@@ -1144,6 +1144,150 @@
       "isSummary": true,
       "card": "share/cards/en/phil-7-7.png",
       "page": "d/phil-7-7-en.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 1,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "plato",
+      "title": "אפלטון: מה היית עושה אם היית בלתי־נראה?",
+      "card": "share/cards/he/phil-bonus3-1.png",
+      "page": "d/phil-bonus3-1-he.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 1,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "plato",
+      "title": "Plato: What Would You Do If You Were Invisible?",
+      "card": "share/cards/en/phil-bonus3-1.png",
+      "page": "d/phil-bonus3-1-en.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 2,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "aristotle",
+      "title": "אריסטו: האם מה שאנחנו עושים הופך אותנו למי שאנחנו?",
+      "card": "share/cards/he/phil-bonus3-2.png",
+      "page": "d/phil-bonus3-2-he.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 2,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "aristotle",
+      "title": "Aristotle: Does What We Do Make Us Who We Are?",
+      "card": "share/cards/en/phil-bonus3-2.png",
+      "page": "d/phil-bonus3-2-en.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 3,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "nguyen",
+      "title": "נגוין: האם מה שאנחנו עושים במשחק משקף את מי שאנחנו?",
+      "card": "share/cards/he/phil-bonus3-3.png",
+      "page": "d/phil-bonus3-3-he.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 3,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "nguyen",
+      "title": "Nguyen: Does What We Do in a Game Reflect Who We Are?",
+      "card": "share/cards/en/phil-bonus3-3.png",
+      "page": "d/phil-bonus3-3-en.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 4,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "nietzsche",
+      "title": "ניטשה ופרויד: האם אנחנו צריכים להתבייש ביצרים שלנו?",
+      "card": "share/cards/he/phil-bonus3-4.png",
+      "page": "d/phil-bonus3-4-he.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 4,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "nietzsche",
+      "title": "Nietzsche and Freud: Should We Be Ashamed of Our Instincts?",
+      "card": "share/cards/en/phil-bonus3-4.png",
+      "page": "d/phil-bonus3-4-en.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 5,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "mill",
+      "title": "מיל: אם אף אחד לא נפגע, מה הבעיה?",
+      "card": "share/cards/he/phil-bonus3-5.png",
+      "page": "d/phil-bonus3-5-he.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 5,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "mill",
+      "title": "Mill: If No One Is Harmed, What Is the Problem?",
+      "card": "share/cards/en/phil-bonus3-5.png",
+      "page": "d/phil-bonus3-5-en.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 6,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "morgan-luck",
+      "title": "מורגן לאק: האם יש מעשים פסולים גם בעולם וירטואלי?",
+      "card": "share/cards/he/phil-bonus3-6.png",
+      "page": "d/phil-bonus3-6-he.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 6,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "morgan-luck",
+      "title": "Morgan Luck: Are There Wrong Acts Even in a Virtual World?",
+      "card": "share/cards/en/phil-bonus3-6.png",
+      "page": "d/phil-bonus3-6-en.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 7,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": null,
+      "kind": "other",
+      "title": "סיכום: האם זה רק משחק?",
+      "isSummary": false,
+      "card": "share/cards/he/phil-bonus3-7.png",
+      "page": "d/phil-bonus3-7-he.html"
+    },
+    {
+      "weekId": "bonus3",
+      "dayId": 7,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": null,
+      "kind": "other",
+      "title": "Summary: Is It Just a Game?",
+      "isSummary": false,
+      "card": "share/cards/en/phil-bonus3-7.png",
+      "page": "d/phil-bonus3-7-en.html"
     },
     {
       "weekId": 1,

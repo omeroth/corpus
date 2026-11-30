@@ -43235,7 +43235,7 @@ function loadState() {
   // hydrate entries the store already has, and normalise the field
   // types for entries that came in from a cloud merge.
   if (state.bonusNewBadge && typeof state.bonusNewBadge === 'object') {
-    for (const bid of ['bonus2', 'bonusEcon2', 'bonusPsy2']) {
+    for (const bid of _BONUS_NEW_BADGE_IDS) {
       const e = state.bonusNewBadge[bid];
       if (e && typeof e === 'object') {
         e.firstShownAt = +e.firstShownAt || 0;
@@ -47917,7 +47917,10 @@ function getWeekProgress(weekId) {
 }
 
 function getPrevWeekProgress(weekId) {
-  if (weekId === 'bonus2') return getBonusProgress();
+  // Any bonus week unlocks when the regular prerequisite (ch1 + ch2) is
+  // done; the id itself (bonus2, bonus3, ...) doesn't matter.
+  const w = (typeof getW === 'function' ? getW() : []).find(w => w && w.id === weekId);
+  if (w && w.isBonus) return getBonusProgress();
   const weekOrder = [1, 2, 3, 4];
   const idx = weekOrder.indexOf(weekId);
   if (idx <= 0) return 1;
@@ -48483,8 +48486,7 @@ function _onCelebrationQueueEmpty() {
 function _highlightBonusCardOnHome() {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-      const bonusId = state.subject === 'economics' ? 'bonusEcon2'
-                    : state.subject === 'psychology' ? 'bonusPsy2' : 'bonus2';
+      const bonusId = _bonusBtnIdForSubject(state.subject);
       const bonusCard = document.getElementById('level-card-' + bonusId);
       if (!bonusCard) return;
       try {
@@ -48550,7 +48552,7 @@ function showUnlockOverlay() {
   // Read subtitle live off the chapter object so this stays in sync when
   // chapter titles/subtitles are edited. getW() returns the current
   // subject's chapters; the bonus one is flagged with isBonus.
-  const chapter = (typeof getW === 'function' ? getW() : []).find(w => w && w.isBonus);
+  const chapter = _currentBonusWeek(state.subject);
   const title = isEn ? 'Bonus Chapter Unlocked!' : 'פרק בונוס נפתח!';
   let sub = '';
   if (chapter) {
@@ -48586,7 +48588,7 @@ function showUnlockOverlay() {
       // matching the behaviour of tapping the bonus node on home.
       try { closeUnlockOverlay(); } catch (_) {}
       try {
-        const bc = (typeof getW === 'function' ? getW() : []).find(w => w && w.isBonus);
+        const bc = _currentBonusWeek(state.subject);
         if (bc && bc.days && bc.days.length && typeof openReader === 'function') {
           const first = bc.days.find(d => d && d.sections && d.sections.length);
           if (first) {
@@ -49130,7 +49132,7 @@ function _maybePostSubscriptionBonusReveal(opts) {
   const _then = typeof opts.then === 'function' ? opts.then : null;
   if (state.currentScreen !== 'home') return false;
   if (!state.isPaid || state.grandfathered) return false;
-  const bonusChapter = (typeof getW === 'function' ? getW() : []).find(w => w && w.isBonus);
+  const bonusChapter = _currentBonusWeek(state.subject);
   if (!bonusChapter) return false;
   if (!canAccessWeek(state.subject, bonusChapter.id)) return false;
   try { if (!isWeekCompleted(1)) return false; } catch(e) { return false; }
@@ -49853,9 +49855,30 @@ function _hvAwaitLayoutSettled(timeoutMs) {
 // no stored "seen" flag, so the state is derived cleanly from
 // progress and survives re-installs via the cloud progress sync.
 const _BONUS_BTN_CAPTION_SHOW_MS = 2200;   // visible duration before fade starts
-// Map subject → bonus week id (the 2026-11 "new" bonuses).
+// Multi-bonus policy (one source of truth): a subject may have more than
+// one bonus chapter (philosophy has bonus2 and bonus3 as of 2026-11-30).
+// The "current" bonus is the OLDEST unfinished bonus — the user works
+// through them in document order (finish bonus2, then attention shifts
+// to bonus3). If every bonus is done, fall back to the newest so the
+// 🧠 button / deep link still have a real target.
+// Wired into: _bonusBtnIdForSubject (🧠 button + deep link),
+// _BONUS_NEW_BADGE_IDS consumers, showUnlockOverlay, bonus-unlock queue
+// gate, next-lesson fallback, chapter-complete gate.
+function _currentBonusWeek(subject) {
+  const sub = subject || (state && state.subject) || 'philosophy';
+  const weeks = (typeof getW === 'function' ? getW(sub) : []);
+  const bonuses = weeks.filter(w => w && w.isBonus);
+  if (!bonuses.length) return undefined;
+  const isFinished = (w) => w.days && w.days.length
+    && w.days.every(d => state.completedDays && state.completedDays[dayKey(w.id, d.id, sub)]);
+  return bonuses.find(w => !isFinished(w)) || bonuses[bonuses.length - 1];
+}
+// Fallback map (used only if _currentBonusWeek returns nothing — e.g. a
+// subject without a bonus chapter at all).
 const _BONUS_BTN_IDS = { philosophy: 'bonus2', economics: 'bonusEcon2', psychology: 'bonusPsy2' };
 function _bonusBtnIdForSubject(subject) {
+  const w = _currentBonusWeek(subject);
+  if (w && w.id) return w.id;
   return _BONUS_BTN_IDS[subject || (state && state.subject) || 'philosophy'] || 'bonus2';
 }
 // Per-subject session-shown dedupe for the bonus_button_shown event.
@@ -51644,7 +51667,12 @@ function _hvAutoOpenTarget() {
     }
     return null;
   };
-  return pickFrom(w => !w.isBonus) || pickFrom(w => !!w.isBonus);
+  // Multi-bonus: prefer the current (newest-unfinished) bonus; any other
+  // bonus still works as a last-resort fallback.
+  const _curBonus = _currentBonusWeek(state.subject);
+  return pickFrom(w => !w.isBonus)
+      || (_curBonus ? pickFrom(w => w && w.id === _curBonus.id) : null)
+      || pickFrom(w => !!w.isBonus);
 }
 
 const CAROUSEL_ORDER = {
@@ -51672,6 +51700,11 @@ const CAROUSEL_ORDER = {
     // Hume (D3) already listed above (ch3). D7 is the chapter summary
     // (no thinker card).
     'anselm', 'aquinas', 'leibniz', 'kierkegaard', 'james',
+    // bonus3: Is It Just a Game? Plato, Aristotle, Nietzsche, Mill are
+    // already listed above (ch1/ch2). New debuts: Nguyen (D3),
+    // Morgan Luck (D6). D0 opening + D7 summary carry no thinker.
+    // D4 is Nietzsche-and-Freud, pointed at Nietzsche's id.
+    'nguyen', 'morgan-luck',
   ],
   economics: [
     // Ch1-4 order preserved as-shipped (not chapter-grouped like philosophy
@@ -56288,7 +56321,7 @@ function finishDay() {
       && !(state.chapterCompleteShown && state.chapterCompleteShown[chapterCompleteKey(state.subject, completedWeek.id)]);
   const _chapterNum = _chapterQualifies ? completedWeek.id : null;
 
-  const _bonusChapter = getW().find(w => w && w.isBonus);
+  const _bonusChapter = _currentBonusWeek(state.subject);
   const _hasBonusChapter = !!_bonusChapter;
   const _bonusShown = (state.bonusUnlockShown || {})[state.subject];
   // Honesty gate: don't fire the bonus_unlock celebration for users who
@@ -60847,7 +60880,7 @@ function _hasBonusProgress(bonusChapterId) {
 // reason='auto' for the fresh-install default. The merge rule in
 // _mergeBonusNewBadgeEntry uses provenance so an auto-dismissal from
 // one device never silences an eligible entry from another.
-const _BONUS_NEW_BADGE_IDS = ['bonus2', 'bonusEcon2', 'bonusPsy2'];
+const _BONUS_NEW_BADGE_IDS = ['bonus2', 'bonusEcon2', 'bonusPsy2', 'bonus3'];
 const _BONUS_NEW_BADGE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 // Cleared when a NEW cloud pull starts (enterAppState) so the decision
 // re-runs after each sign-in. Kept session-scoped: once decided this
@@ -60976,6 +61009,27 @@ function _mergeBonusNewBadgeFromCloud(remote) {
     state.bonusNewBadge[bid] = _mergeBonusNewBadgeEntry(local, rN);
   }
 }
+// Dev helper: dump the current multi-bonus policy results for a subject.
+// Usage: __corpusVerifyBonusPolicy('philosophy')
+window.__corpusVerifyBonusPolicy = function (subject) {
+  const sub = subject || (state && state.subject) || 'philosophy';
+  const weeks = getW(sub).filter(w => w && w.isBonus);
+  const bonusIds = weeks.map(w => w.id);
+  const finishedOf = (w) => w.days && w.days.length
+    && w.days.every(d => state.completedDays && state.completedDays[dayKey(w.id, d.id, sub)]);
+  const cur = _currentBonusWeek(sub);
+  const info = {
+    subject: sub,
+    allBonusIds: bonusIds,
+    finished: bonusIds.filter(id => finishedOf(weeks.find(w => w.id === id))),
+    btnTargets: _bonusBtnIdForSubject(sub),
+    currentBonus: cur && cur.id,
+    newBadgeSet: _BONUS_NEW_BADGE_IDS,
+    canAccessEachBonus: Object.fromEntries(bonusIds.map(id => [id, canAccessWeek(sub, id)])),
+  };
+  console.table(info);
+  return info;
+};
 window.__corpusResetBonusBadge = function () {
   state.bonusNewBadge = undefined;
   _bonusNewBadgeDecided = false;
