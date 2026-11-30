@@ -1560,6 +1560,31 @@
   .pf-guest-signup-btn:active { transform: scale(0.98); }
   .pf-guest-signup-btn > svg:first-child { color: var(--accent-text); flex-shrink: 0; }
   .pf-guest-signup-btn > span { flex: 1; }
+  /* Two-button guest row — Sign in (filled) + Create account (ghost). */
+  .pf-guest-row {
+    display: flex; gap: 10px;
+    margin: 14px 16px 6px;
+  }
+  .pf-guest-btn {
+    flex: 1;
+    padding: 12px 10px;
+    border-radius: 14px;
+    font-weight: 900; font-size: 14.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .pf-guest-btn:active { transform: scale(0.98); }
+  .pf-guest-btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+  }
+  .pf-guest-btn-secondary {
+    background: var(--surface);
+    color: var(--accent-dark);
+    border: 1.5px solid rgba(var(--accent-rgb), 0.28);
+  }
   .pf-settings-chevron {
     color: var(--accent-muted);
     flex-shrink: 0;
@@ -3551,44 +3576,220 @@
     border-top-color: var(--ink);
     z-index: 100;
   }
-  .bottom-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-    padding: 6px 14px 10px;
-    padding-bottom: calc(10px + var(--safe-bottom));
-    height: calc(var(--bottom-nav-height) + var(--safe-bottom));
-    direction: ltr;
+  /* ═══════════════════════════════════════════════════════════════
+     FLOATING BOTTOM NAV — single global component. One rule set, no
+     screen scope. Single color pair for inactive/active, applied the
+     same way on every tab. The sliding glass indicator is the ONLY
+     thing that moves per active tab — the per-tab backgrounds are
+     gone. Font-family matches the top bar's Nunito cascade so labels
+     read identically across screens.
+  ═══════════════════════════════════════════════════════════════ */
+  :root { --corpus-nav-pill-h: 56px; }
+  .corpus-navw.bottom-nav {
     position: fixed;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: 480px;
-    z-index: 200;
-  }
-  .bottom-nav-btn {
+    left: 12px; right: 12px;
+    bottom: calc(18px + var(--safe-bottom));
     display: flex;
     align-items: center;
-    justify-content: center;
-    flex: 1;
-    cursor: pointer;
-    color: rgba(var(--accent-rgb), 0.4);
-    background: none;
-    border: none;
-    height: 100%;
-    padding: 0;
-    transition: color 0.15s;
+    gap: 10px;
+    direction: ltr;
+    z-index: 200;
+    pointer-events: none;      /* let taps pass through the gap */
+    max-width: 480px;
+    margin: 0 auto;
+    font-family: 'Nunito', system-ui, sans-serif;
   }
-  .bottom-nav-btn.active {
-    color: var(--accent-text);
+  .corpus-navw.bottom-nav > * { pointer-events: auto; }
+  .corpus-nav-pill {
+    position: relative;        /* indicator positioning context */
+    flex: 1;
+    display: flex;
+    justify-content: space-around;
+    background: var(--surface, #fff);
+    border-radius: 999px;
+    padding: 7px;
+    box-shadow: 0 6px 22px rgba(47, 33, 80, 0.16);
+    isolation: isolate;         /* so the indicator's filter never
+                                   bleeds into siblings */
+  }
+  /* Single sliding glass indicator. Positioned absolute and moved via
+     transform/width by _corpusNavUpdateIndicator(). Under the
+     buttons (z:0) so taps still land on them. iOS WKWebView needs
+     the -webkit- prefix for backdrop-filter. */
+  .corpus-nav-indicator {
+    position: absolute;
+    top: 7px; bottom: 7px;
+    left: 0;
+    width: 0;
+    border-radius: 999px;
+    background: rgba(var(--accent-rgb, 123, 79, 212), 0.18);
+    border: 1px solid rgba(var(--accent-rgb, 123, 79, 212), 0.28);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+            backdrop-filter: blur(12px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),       /* top-edge highlight */
+      0 1px 2px rgba(47, 33, 80, 0.06);
+    pointer-events: none;
+    z-index: 0;
+    transform: translateX(0);
+    opacity: 0;
+    transition:
+      transform 380ms cubic-bezier(0.34, 1.3, 0.64, 1),
+      width     380ms cubic-bezier(0.34, 1.3, 0.64, 1),
+      opacity   200ms ease;
+  }
+  .corpus-nav-pill.has-active .corpus-nav-indicator { opacity: 1; }
+  .bottom-nav-btn {
+    position: relative;
+    z-index: 1;                 /* over the indicator */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    color: #2F2150;             /* single fixed inactive color */
+    transition: color 200ms ease;
+    font-family: inherit;
+  }
+  .bottom-nav-btn svg {
+    color: #2F2150;             /* currentColor → stat-level style */
+    opacity: 0.75;
+    transition: color 200ms ease, opacity 200ms ease;
+  }
+  .bottom-nav-btn .corpus-nav-lbl {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #2F2150;
+    opacity: 0.85;
+    line-height: 1.1;
+    transition: color 200ms ease, opacity 200ms ease;
+  }
+  /* Active state — colors crossfade; the glass indicator does the
+     spatial feedback. No per-tab background. */
+  .bottom-nav-btn.active { color: var(--accent, #7B4FD4); }
+  .bottom-nav-btn.active svg {
+    color: var(--accent, #7B4FD4);
+    opacity: 1;
+  }
+  .bottom-nav-btn.active .corpus-nav-lbl {
+    color: var(--accent, #7B4FD4);
+    opacity: 1;
   }
   .bottom-nav-btn svg .fill { display: none; }
   .bottom-nav-btn svg .stroke { display: inline; }
   .bottom-nav-btn.active svg .fill { display: inline; }
   .bottom-nav-btn.active svg .stroke { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .corpus-nav-indicator { transition: opacity 200ms ease; }
+    .bottom-nav-btn, .bottom-nav-btn svg, .bottom-nav-btn .corpus-nav-lbl {
+      transition: color 120ms ease, opacity 120ms ease;
+    }
+  }
+
+  /* Hide the floating bottom bar while ANY sheet/paywall/modal is
+     open — body.sheet-open is driven by _corpusSheetStackPush/Pop.
+     Slide down + fade; pointer-events dropped so taps don't leak. */
+  .corpus-navw.bottom-nav {
+    transition:
+      transform 200ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity   200ms ease;
+  }
+  body.sheet-open .corpus-navw.bottom-nav {
+    transform: translateY(calc(100% + 32px));
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .corpus-navw.bottom-nav { transition: opacity 120ms ease; }
+    body.sheet-open .corpus-navw.bottom-nav { transform: none; }
+  }
+  /* Sheet itself sits flush with the bottom + absorbs the safe-area so
+     the full card stays visible once the nav is out of the way. */
+  .cb-sheet {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px) !important;
+  }
+
+  /* Round brain button — floats to the right of the pill. When the
+     Bonus library is open the glass ring around the button matches
+     the pill's sliding glass indicator. */
+  .corpus-nav-round {
+    position: relative;
+    width: 62px; height: 62px;
+    border-radius: 50%;
+    background: var(--surface, #fff);
+    box-shadow: 0 6px 22px rgba(47, 33, 80, 0.16);
+    display: flex; align-items: center; justify-content: center;
+    border: 0;
+    padding: 0; cursor: pointer;
+    overflow: hidden;
+    transition: box-shadow 200ms ease;
+  }
+  /* Illustrated pink brain — same asset the old home floating bonus
+     button used (./images/bonus-brain.svg, PNG fallback). Rendered at
+     a size that matches the pill tab icons' visual weight. */
+  .corpus-nav-round-art {
+    width: 46px; height: 46px;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .corpus-nav-round.active {
+    box-shadow:
+      0 0 0 2px rgba(var(--accent-rgb, 123, 79, 212), 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55),
+      0 6px 22px rgba(47, 33, 80, 0.16);
+    background:
+      radial-gradient(circle at 50% 42%,
+        rgba(var(--accent-rgb, 123, 79, 212), 0.18) 0%,
+        rgba(255, 255, 255, 0.95) 70%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+            backdrop-filter: blur(12px) saturate(160%);
+  }
+  /* Red "NEW bonus" dot, toggled by #bnav-bonus.bn-tab-dot via
+     _syncBonusTabDot. */
+  .corpus-nav-round .corpus-nav-round-dot {
+    position: absolute;
+    top: 6px; inset-inline-end: 8px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #FF4B4B;
+    border: 2px solid var(--surface, #fff);
+    display: none;
+  }
+  #bnav-bonus.bn-tab-dot .corpus-nav-round-dot { display: block; }
+
+  /* Retired home bonus button — the dedicated brain button now lives
+     in the floating bottom nav (.corpus-nav-round), so the old
+     home-mounted tile and its caption are hidden. Mount code is
+     left untouched so analytics + state writes keep working. */
+  #bonus-btn, #bonus-btn-caption { display: none !important; }
+
+  /* Content clearance for the fixed global top bar + floating bottom
+     pill. Top space = chev row + safe-area + 2px border; bottom space
+     covers the pill (56px) + 18px inset + safe-area + 16px breathing
+     gap so floating siblings land above the bar. */
+  :root {
+    --corpus-tb-space:  calc(var(--corpus-tb-height, 64px) + var(--safe-top, 0px) + var(--corpus-tb-vpad, 8px) * 2);
+    --corpus-nav-space: calc(var(--corpus-nav-pill-h, 56px) + 18px + var(--safe-bottom, 0px) + 16px);
+  }
+  #screen-home,
+  #screen-pantheon,
+  #screen-streak,
+  #screen-profile,
+  #screen-bonus-library {
+    padding-top: var(--corpus-tb-space);
+    padding-bottom: var(--corpus-nav-space);
+    box-sizing: border-box;
+  }
+  /* The old per-screen scoped `padding-top: var(--home-topbar-h)` is
+     retired; _hvMeasureTopbar is harmless but no longer required. */
+
+  /* Hide any lingering .hv-signin button in the topbar — the sign-in
+     entry point now lives at the top of the Profile tab. */
+  .hv-topbar .hv-signin { display: none !important; }
   /* ── Home: library pill button ── */
   .btn-library {
     display: block;
@@ -5676,28 +5877,19 @@
     box-shadow: 0 0 0 2px var(--surface);
   }
 
-  /* Bonus tab — brain icon mirrors the other nav tabs: ic-brain is a
-     24×24 symbol with .stroke + .fill groups, so the active/inactive
-     swap works through the same color-based fill/stroke rule used by
-     ic-home, ic-streak, ic-pantheon, ic-personal. No per-tab opacity
-     override needed — currentColor picks up the accent tint. */
-  #bnav-bonus { position: relative; }
-  /* Red "NEW bonus" pip on the tab, same geometry as the streak dot. */
-  #bnav-bonus.bn-tab-dot::after {
-    content: ''; position: absolute; top: 8px;
-    inset-inline-end: calc(50% - 18px);
-    width: 9px; height: 9px; border-radius: 50%;
-    background: #E53935;
-    box-shadow: 0 0 0 2px var(--surface);
-  }
+  /* Bonus tab (.corpus-nav-round) is defined in the floating-nav
+     block above; the red NEW dot is driven by #bnav-bonus.bn-tab-dot
+     + the nested .corpus-nav-round-dot element. Nothing extra needed
+     here. */
 
-  /* ── Bonus library screen ─────────────────────────────────────── */
+  /* ── Bonus library screen ───────────────────────────────────────
+     Top + bottom padding come from the global rule in the floating-
+     bar block (var(--corpus-tb-space) / var(--corpus-nav-space)). */
   #screen-bonus-library.bonus-lib-v1 {
-    padding: calc(54px + var(--safe-top)) 0 calc(28px + var(--bottom-nav-height) + var(--safe-bottom));
     background: var(--bg);
     min-height: 100vh;
   }
-  #screen-bonus-library .bonus-lib-root { padding: 8px 18px 20px; }
+  #screen-bonus-library .bonus-lib-root { padding: 18px 18px 20px; }
   .bl-title { text-align: center; font-size: 22px; font-weight: 900;
     color: var(--ink); margin: 6px 0 14px; letter-spacing: -0.3px; }
 
@@ -5727,14 +5919,21 @@
   .bl-sub-economics  { background: #2563EB; }
   .bl-sub-psychology { background: #E4762E; }
 
-  /* Filter chips. Uses accent color on the active chip so they recolor
-     with the current subject theme. */
+  /* Filter chips — horizontally scrollable so all four fit at 375px
+     even when a long translation (e.g. "פסיכולוגיה") would otherwise
+     push the last chip off-screen. Trailing edge fade cues scroll
+     affordance without a scrollbar. */
   .bl-chips { display: flex; gap: 6px; padding: 0 2px 10px;
-    overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 0, #000 92%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 92%, transparent 100%); }
+  .bl-chips::-webkit-scrollbar { display: none; }
   .bl-chip { font-weight: 800; font-size: 13px;
     border: 2px solid var(--border); border-radius: 999px;
     background: transparent; color: var(--text);
-    padding: 5px 13px; white-space: nowrap; cursor: pointer; }
+    padding: 5px 13px; white-space: nowrap; cursor: pointer;
+    flex: 0 0 auto; }
   .bl-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 
   /* Library sections — mirror Pantheon's .pth-section component so the
@@ -18362,175 +18561,96 @@
   #screen-home.home-v7,
   #screen-home.home-v7 *,
   body.on-home-v7 .hv-subject-sheet,
-  body.on-home-v7 .hv-subject-sheet *,
-  body.on-home-v7 .bottom-nav,
-  body.on-home-v7 .bottom-nav * {
+  body.on-home-v7 .hv-subject-sheet * {
     font-family: 'Nunito', system-ui, sans-serif;
   }
   html[dir="rtl"] #screen-home.home-v7,
   html[dir="rtl"] #screen-home.home-v7 *,
   html[dir="rtl"] body.on-home-v7 .hv-subject-sheet,
-  html[dir="rtl"] body.on-home-v7 .hv-subject-sheet *,
-  html[dir="rtl"] body.on-home-v7 .bottom-nav,
-  html[dir="rtl"] body.on-home-v7 .bottom-nav * {
+  html[dir="rtl"] body.on-home-v7 .hv-subject-sheet * {
     font-family: 'Rubik', 'Nunito', system-ui, sans-serif;
   }
 
-  /* ── v7 top row ──────────────────────────────────────────────────
-     Shared by home v7 and pantheon v7 so both surfaces hit the exact
-     same rule set (padding, border, grid, column widths). Mockup
-     spec: 44px 1fr 44px — the home arrow button and the pantheon
-     empty slot both occupy a 44px column, so the stats group is
-     centred in both. */
-  #screen-home.home-v7 .hv-topbar,
-  #screen-pantheon.pantheon-v7 .hv-topbar,
-  #screen-streak.streak-v7 .hv-topbar,
-  #screen-profile.profile-v7 .hv-topbar {
+  /* ═══════════════════════════════════════════════════════════════
+     GLOBAL TOP BAR — single component. One rule set, no screen scope.
+     5-column grid: chevron | streak | xp | level | bulb. Each column
+     centres its item so positions are pixel identical across every
+     screen. Font-weight 900 numerals throughout; bulb has no circle.
+  ═══════════════════════════════════════════════════════════════ */
+  :root {
+    --corpus-tb-height: 64px;
+    --corpus-tb-vpad: 8px;
+  }
+  .corpus-topbar {
     position: fixed;
     top: 0; left: 0; right: 0;
     z-index: 100;
     display: grid;
-    grid-template-columns: 44px 1fr 44px;
+    grid-template-columns: repeat(5, 1fr);
     align-items: center;
-    padding: calc(var(--safe-top, 0px) + 8px) 8px 10px 8px;
-    background: var(--surface);
+    padding: calc(var(--safe-top, 0px) + var(--corpus-tb-vpad)) 8px var(--corpus-tb-vpad) 8px;
+    background: var(--surface, #FFFFFF);
     border-bottom: 2px solid var(--border, #E5E5EA);
-    direction: ltr; /* keep the arrow / stats / signin order stable in both languages */
+    direction: ltr;              /* stats read LTR in both languages */
+    font-family: 'Nunito', system-ui, sans-serif;
   }
-  html.dark #screen-home.home-v7 .hv-topbar,
-  html.dark #screen-pantheon.pantheon-v7 .hv-topbar,
-  html.dark #screen-streak.streak-v7 .hv-topbar,
-  html.dark #screen-profile.profile-v7 .hv-topbar {
+  html.dark .corpus-topbar {
     background: var(--bg);
     border-bottom-color: var(--border);
   }
-  #screen-home.home-v7 .hv-drawer {
+  .corpus-topbar > * {
+    justify-self: center;
+    align-self: center;
+  }
+  .corpus-tb-chev {
     width: 44px; height: 44px;
-    min-height: 44px;
     display: inline-flex; align-items: center; justify-content: center;
     background: none; border: none; padding: 0;
     color: var(--accent-text);
-    font-size: 16px;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.25s ease;
   }
-  body.drawer-open #screen-home.home-v7 .hv-drawer { transform: rotate(180deg); }
-  html.dark #screen-home.home-v7 .hv-drawer { color: var(--accent-rim); }
-  #screen-home.home-v7 .hv-drawer:active { transform: scale(0.92); }
-  body.drawer-open #screen-home.home-v7 .hv-drawer:active { transform: rotate(180deg) scale(0.92); }
-
-  #screen-home.home-v7 .hv-stats,
-  #screen-pantheon.pantheon-v7 .hv-stats,
-  #screen-streak.streak-v7 .hv-stats,
-  #screen-profile.profile-v7 .hv-stats {
-    position: static;      /* override the fixed-position base */
-    transform: none;
-    width: auto; max-width: none;
-    padding: 0;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    display: flex;
-    justify-content: space-evenly;
-    align-items: center;
-    gap: 16px;
-    min-width: 0;
-  }
-  #screen-home.home-v7 .hv-stat,
-  #screen-pantheon.pantheon-v7 .hv-stat,
-  #screen-streak.streak-v7 .hv-stat,
-  #screen-profile.profile-v7 .hv-stat {
-    display: inline-flex; align-items: center; gap: 5px;
+  body.drawer-open .corpus-tb-chev { transform: rotate(180deg); }
+  .corpus-tb-chev:active { transform: scale(0.92); }
+  body.drawer-open .corpus-tb-chev:active { transform: rotate(180deg) scale(0.92); }
+  html.dark .corpus-tb-chev { color: var(--accent-rim); }
+  .corpus-tb-stat {
+    display: inline-flex; align-items: center; gap: 4px;
     color: var(--ink);
-    /* Match mock's shorter cascade exactly ('Nunito, system-ui' with no
-       sans-serif terminator). Stats are LTR digits even in HE, so no
-       Rubik needed. */
-    font-family: 'Nunito', system-ui;
+    font-family: 'Nunito', system-ui, sans-serif;
     font-weight: 900;
     font-size: 17px;
-    padding: 0;
+    white-space: nowrap;
   }
-  #screen-home.home-v7 .hv-stat *,
-  #screen-pantheon.pantheon-v7 .hv-stat *,
-  #screen-streak.streak-v7 .hv-stat *,
-  #screen-profile.profile-v7 .hv-stat * {
-    font-family: 'Nunito', system-ui;
+  html.dark .corpus-tb-stat { color: var(--text); }
+  .corpus-tb-num {
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-weight: 900;
+    font-size: 17px;
+    color: inherit;
+    line-height: 1;
   }
-  html[dir="rtl"] #screen-home.home-v7 .hv-stat,
-  html[dir="rtl"] #screen-home.home-v7 .hv-stat *,
-  html[dir="rtl"] #screen-pantheon.pantheon-v7 .hv-stat,
-  html[dir="rtl"] #screen-pantheon.pantheon-v7 .hv-stat *,
-  html[dir="rtl"] #screen-streak.streak-v7 .hv-stat,
-  html[dir="rtl"] #screen-streak.streak-v7 .hv-stat *,
-  html[dir="rtl"] #screen-profile.profile-v7 .hv-stat,
-  html[dir="rtl"] #screen-profile.profile-v7 .hv-stat * {
-    font-family: 'Nunito', system-ui;
+  .corpus-tb-stat svg { flex: 0 0 auto; }
+  /* Bulb slot — the inner .cb-bulb SVG carries its own illustration.
+     No background circle, no border, matches the other stats in weight. */
+  .corpus-tb-bulb {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    width: auto; height: auto;
+    min-width: 0; min-height: 0;
   }
-  html.dark #screen-home.home-v7 .hv-stat,
-  html.dark #screen-pantheon.pantheon-v7 .hv-stat,
-  html.dark #screen-streak.streak-v7 .hv-stat,
-  html.dark #screen-profile.profile-v7 .hv-stat { color: var(--text); }
-  #screen-home.home-v7 .hv-stat svg,
-  #screen-pantheon.pantheon-v7 .hv-stat svg,
-  #screen-streak.streak-v7 .hv-stat svg,
-  #screen-profile.profile-v7 .hv-stat svg { flex: 0 0 auto; }
+  .corpus-tb-bulb > .cb-bulb { display: inline-block; }
+  .corpus-tb-bulb > .cb-bulb svg,
+  .corpus-tb-bulb svg { width: 28px; height: 28px; }
 
-  #screen-home.home-v7 .hv-signin,
-  #screen-pantheon.pantheon-v7 .hv-signin,
-  #screen-streak.streak-v7 .hv-signin,
-  #screen-profile.profile-v7 .hv-signin {
-    background: none; border: none;
-    color: var(--accent-text);
-    font-family: 'Nunito', 'Rubik', 'Assistant', sans-serif;
-    font-weight: 700; font-size: 14px;
-    padding: 0 6px;
-    cursor: pointer;
-    justify-self: end;
-    -webkit-tap-highlight-color: transparent;
-  }
-  html.dark #screen-home.home-v7 .hv-signin,
-  html.dark #screen-pantheon.pantheon-v7 .hv-signin,
-  html.dark #screen-streak.streak-v7 .hv-signin,
-  html.dark #screen-profile.profile-v7 .hv-signin { color: var(--accent-rim); }
-  #screen-home.home-v7 .hv-spacer,
-  #screen-pantheon.pantheon-v7 .hv-spacer,
-  #screen-streak.streak-v7 .hv-spacer,
-  #screen-profile.profile-v7 .hv-spacer { width: 44px; height: 1px; justify-self: end; }
-  /* When the sign-in button is visible, widen its column + widen the
-     drawer column by the same amount so the stats stay centred.
-     Mirrored on pantheon-v7 so both top bars respond identically. */
-  #screen-home.home-v7:has(.hv-signin:not([style*="display:none"])) .hv-topbar,
-  #screen-pantheon.pantheon-v7:has(.hv-signin:not([style*="display:none"])) .hv-topbar,
-  #screen-streak.streak-v7:has(.hv-signin:not([style*="display:none"])) .hv-topbar,
-  #screen-profile.profile-v7:has(.hv-signin:not([style*="display:none"])) .hv-topbar {
-    grid-template-columns: 68px 1fr 68px;
-  }
-  /* All three stats always show at 17px / 30px icons even on iPhone SE
-     per the user spec. On SE guest state the row fits because the
-     sign-in column is tight (56px with 13px font) and the stats group
-     uses justify-content:space-evenly with a 10px gap. */
-  @media (max-width: 380px) {
-    #screen-home.home-v7 .hv-stats,
-    #screen-pantheon.pantheon-v7 .hv-stats,
-    #screen-streak.streak-v7 .hv-stats,
-  #screen-profile.profile-v7 .hv-stats { gap: 10px; }
-    #screen-home.home-v7:has(.hv-signin:not([style*="display:none"])) .hv-topbar,
-    #screen-pantheon.pantheon-v7:has(.hv-signin:not([style*="display:none"])) .hv-topbar,
-    #screen-streak.streak-v7:has(.hv-signin:not([style*="display:none"])) .hv-topbar,
-    #screen-profile.profile-v7:has(.hv-signin:not([style*="display:none"])) .hv-topbar {
-      grid-template-columns: 44px 1fr 56px;
-    }
-    #screen-home.home-v7 .hv-signin,
-    #screen-pantheon.pantheon-v7 .hv-signin,
-    #screen-streak.streak-v7 .hv-signin,
-  #screen-profile.profile-v7 .hv-signin { font-size: 13px; padding: 0 2px; }
-  }
 
   /* ── Scroll area ────────────────────────────────────────────── */
   #screen-home.home-v7 .scroll-content {
     padding: 0 16px 180px 16px;
-    padding-top: var(--home-topbar-h, 64px);
   }
   /* Device feedback spacing: 12px between the top bar and the first
      scroll item (the .scroll-content already pads for the fixed top
@@ -19296,7 +19416,10 @@
   .hv-jump,
   body.on-home-v7 .hv-jump {
     position: fixed !important;
-    bottom: calc(76px + var(--safe-bottom, 0px)) !important;
+    /* Clears the floating bottom nav with 16px breathing room. Align
+       to the same inset as the round brain button so the two stack
+       cleanly along the right edge. */
+    bottom: calc(var(--corpus-nav-space, 90px) + 16px) !important;
     inset-inline-end: 18px !important;
     z-index: 150 !important;
     width: 56px !important;
@@ -19328,51 +19451,6 @@
     box-shadow: 0 1px 0 var(--accent-lo, var(--accent-text)) !important;
   }
 
-  /* ── Bottom nav (home-v7 restyle) ─────────────────────────────
-     Each nav slot stays flex:1 (fixed slot widths break the equal-
-     spacing layout). The active state puts a real 56×48 tile BEHIND
-     the icon via ::before so the icon stays centred in its slot.
-     Scoped via body.on-home-v7 — #screen-home lives inside #app,
-     while .bottom-nav is a body-level sibling, so the `~` combinator
-     never matches between them. */
-  body.on-home-v7 .bottom-nav {
-    border-top-width: 2px;
-    border-top-color: var(--border);
-    background: var(--surface);
-    font-family: 'Nunito', system-ui, sans-serif;
-    justify-content: space-evenly;
-  }
-  html.dark body.on-home-v7 .bottom-nav {
-    background: var(--bg);
-    border-top-color: var(--border);
-  }
-  body.on-home-v7 .bottom-nav .bottom-nav-btn {
-    flex: 0 0 56px;
-    width: 56px; height: 48px;
-    border-radius: 13px;
-    border: 2px solid transparent;
-    position: relative;
-    font-family: 'Nunito', system-ui, sans-serif;
-    font-size: 16px;
-  }
-  body.on-home-v7 .bottom-nav .bottom-nav-btn svg {
-    width: 30px; height: 30px;
-    position: relative;
-    z-index: 1;
-  }
-  body.on-home-v7 .bottom-nav .bottom-nav-btn.active {
-    color: var(--accent-text);
-    border-color: var(--accent-rim);
-    background: var(--bg);
-  }
-  html.dark body.on-home-v7 .bottom-nav .bottom-nav-btn.active {
-    background: rgba(var(--accent-rgb), 0.16);
-    border-color: rgba(var(--accent-rgb), 0.6);
-    color: var(--accent-rim);
-  }
-  /* No more ::before tile — the border/background on the button itself
-     is the tile. */
-  body.on-home-v7 .bottom-nav .bottom-nav-btn.active::before { display: none; }
 
   /* ── Subject sheet (drops down from under #hv-topbar) ───────────
      position:fixed anchors directly under the top bar so scroll
@@ -19702,42 +19780,6 @@
 
   /* ── Bottom nav active tile (reuse home-v7 rules by adding the
        pantheon body class to the same selectors). ────────────────── */
-  body.on-pantheon-v7 .bottom-nav {
-    border-top-width: 2px;
-    border-top-color: var(--border);
-    background: var(--surface);
-    font-family: 'Nunito', system-ui, sans-serif;
-    justify-content: space-evenly;
-  }
-  html.dark body.on-pantheon-v7 .bottom-nav {
-    background: var(--bg);
-    border-top-color: var(--border);
-  }
-  body.on-pantheon-v7 .bottom-nav .bottom-nav-btn {
-    flex: 0 0 56px;
-    width: 56px; height: 48px;
-    border-radius: 13px;
-    border: 2px solid transparent;
-    position: relative;
-    font-family: 'Nunito', system-ui, sans-serif;
-    font-size: 16px;
-  }
-  body.on-pantheon-v7 .bottom-nav .bottom-nav-btn svg {
-    width: 30px; height: 30px;
-    position: relative;
-    z-index: 1;
-  }
-  body.on-pantheon-v7 .bottom-nav .bottom-nav-btn.active {
-    color: var(--accent-text);
-    border-color: var(--accent-rim);
-    background: var(--bg);
-  }
-  html.dark body.on-pantheon-v7 .bottom-nav .bottom-nav-btn.active {
-    background: rgba(var(--accent-rgb), 0.16);
-    border-color: rgba(var(--accent-rgb), 0.6);
-    color: var(--accent-rim);
-  }
-  body.on-pantheon-v7 .bottom-nav .bottom-nav-btn.active::before { display: none; }
 
   /* Scroll content starts below the fixed top bar + leaves room for
      the bottom nav. Padding-top matches home-v7's --home-topbar-h,
@@ -19749,8 +19791,7 @@
      added 20px side padding here, which pushed every surface 40px
      narrower than the mockup. */
   #screen-pantheon.pantheon-v7 .scroll-content {
-    padding-top: var(--home-topbar-h, 64px);
-    padding-bottom: calc(var(--bottom-nav-height, 70px) + var(--safe-bottom, 0px) + 16px);
+    padding-bottom: 0;
     padding-left: 0;
     padding-right: 0;
   }
@@ -21089,7 +21130,7 @@
   html.dark body.on-streak-v7 { background: #15131F; }
   #screen-streak.streak-v7 { background: #FFFFFF; }
   html.dark #screen-streak.streak-v7 { background: #15131F; }
-  #screen-streak.streak-v7 .scroll-content { background: transparent; padding: 0 !important; padding-top: var(--home-topbar-h, 64px) !important; padding-bottom: calc(var(--bottom-nav-height, 70px) + var(--safe-bottom, 0px) + 16px) !important; overflow-x: hidden; }
+  #screen-streak.streak-v7 .scroll-content { background: transparent; padding: 0 !important; overflow-x: hidden; }
   #screen-streak.streak-v7 { overflow-x: hidden; }
   body.on-streak-v7 { overflow-x: hidden; }
   /* Beat the legacy #streak-screen rule (line ~4818): it sets
@@ -21174,42 +21215,6 @@
   }
 
   /* Bottom nav v7 — same active tile as home / pantheon. */
-  body.on-streak-v7 .bottom-nav {
-    border-top-width: 2px;
-    border-top-color: var(--border);
-    background: var(--surface);
-    font-family: 'Nunito', system-ui, sans-serif;
-    justify-content: space-evenly;
-  }
-  html.dark body.on-streak-v7 .bottom-nav {
-    background: var(--bg);
-    border-top-color: var(--border);
-  }
-  body.on-streak-v7 .bottom-nav .bottom-nav-btn {
-    flex: 0 0 56px;
-    width: 56px; height: 48px;
-    border-radius: 13px;
-    border: 2px solid transparent;
-    position: relative;
-    font-family: 'Nunito', system-ui, sans-serif;
-    font-size: 16px;
-  }
-  body.on-streak-v7 .bottom-nav .bottom-nav-btn svg {
-    width: 30px; height: 30px;
-    position: relative;
-    z-index: 1;
-  }
-  body.on-streak-v7 .bottom-nav .bottom-nav-btn.active {
-    color: var(--accent-text);
-    border-color: var(--accent-rim);
-    background: var(--bg);
-  }
-  html.dark body.on-streak-v7 .bottom-nav .bottom-nav-btn.active {
-    background: rgba(var(--accent-rgb), 0.16);
-    border-color: rgba(var(--accent-rgb), 0.6);
-    color: var(--accent-rim);
-  }
-  body.on-streak-v7 .bottom-nav .bottom-nav-btn.active::before { display: none; }
 
   /* ═══════════════════════════════════════════════════════════════════
      Profile v7 — mirrors home / pantheon / streak chrome. Scoped behind
@@ -21227,8 +21232,7 @@
   html.dark #screen-profile.profile-v7 { background: #15131F; }
   #screen-profile.profile-v7 .scroll-content {
     background: transparent;
-    padding: 0 16px calc(var(--bottom-nav-height, 70px) + var(--safe-bottom, 0px) + 16px) 16px !important;
-    padding-top: var(--home-topbar-h, 64px) !important;
+    padding: 0 16px 0 16px !important;
     overflow-x: hidden;
   }
 
@@ -21292,42 +21296,6 @@
      streak so #bnav-profile picks up the v7 look when profile is active
      and the nav chrome (background, tile size, font, active colours)
      doesn't shift between tabs. */
-  body.on-profile-v7 .bottom-nav {
-    border-top-width: 2px;
-    border-top-color: var(--border);
-    background: var(--surface);
-    font-family: 'Nunito', system-ui, sans-serif;
-    justify-content: space-evenly;
-  }
-  html.dark body.on-profile-v7 .bottom-nav {
-    background: var(--bg);
-    border-top-color: var(--border);
-  }
-  body.on-profile-v7 .bottom-nav .bottom-nav-btn {
-    flex: 0 0 56px;
-    width: 56px; height: 48px;
-    border-radius: 13px;
-    border: 2px solid transparent;
-    position: relative;
-    font-family: 'Nunito', system-ui, sans-serif;
-    font-size: 16px;
-  }
-  body.on-profile-v7 .bottom-nav .bottom-nav-btn svg {
-    width: 30px; height: 30px;
-    position: relative;
-    z-index: 1;
-  }
-  body.on-profile-v7 .bottom-nav .bottom-nav-btn.active {
-    color: var(--accent-text);
-    border-color: var(--accent-rim);
-    background: var(--bg);
-  }
-  html.dark body.on-profile-v7 .bottom-nav .bottom-nav-btn.active {
-    background: rgba(var(--accent-rgb), 0.16);
-    border-color: rgba(var(--accent-rgb), 0.6);
-    color: var(--accent-rim);
-  }
-  body.on-profile-v7 .bottom-nav .bottom-nav-btn.active::before { display: none; }
 
   /* Hide the legacy profile markup while v7 is active. All legacy DOM
      stays in-tree so renderProfile() keeps populating the ids
@@ -21489,6 +21457,17 @@
   }
   #screen-profile.profile-v7 .pf7-hero-bubble-btn:active {
     transform: translateY(3px); box-shadow: none;
+  }
+  /* Two-CTA guest row in the profile hero bubble: Sign in (filled) +
+     Create account (ghost). Both buttons share the same height and
+     padding so the row reads as a single affordance pair. */
+  #screen-profile.profile-v7 .pf7-hero-bubble-actions {
+    display: inline-flex; gap: 8px; flex-wrap: wrap;
+  }
+  #screen-profile.profile-v7 .pf7-hero-bubble-btn-secondary {
+    background: var(--surface, #fff);
+    color: var(--accent-dark);
+    box-shadow: 0 3px 0 rgba(var(--accent-rgb), 0.35);
   }
   #screen-profile.profile-v7 .pf7-hero-thinker {
     position: absolute;
@@ -28360,87 +28339,13 @@
     <!-- v7 top row (home only). Replaces .topbar + .stats-subheader on
          home; profile + pantheon keep the global .topbar on purpose.
          The subject-drawer chevron is home-only by design. -->
-    <header class="hv-topbar" id="hv-topbar">
-      <button class="hv-drawer" id="hv-drawer-btn" onclick="_hvToggleSubjectSheet()" aria-label="Change subject">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-          <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
-      <div class="hv-stats stats-subheader" id="hv-stats">
-        <span class="topbar-stat hv-stat" title="Streak">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-streak"/></svg>
-          <span id="stat-streak">0</span>
-        </span>
-        <span class="topbar-stat hv-stat" title="XP">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-xp"/></svg>
-          <span id="stat-xp">0</span>
-        </span>
-        <!-- The outer wrapper is `hv-stat-level-wrap` (not `.hv-stat-level`)
-             because `updateStatsBar` writes textContent to every
-             `.hv-stat-level` element — on home the number lives in
-             `#stat-level`, so putting the class on the outer wrapper
-             clobbered the SVG. Mirrors the pantheon top bar markup. -->
-        <span class="topbar-stat hv-stat hv-stat-level-wrap" title="Level">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-level"/></svg>
-          <span id="stat-level">1</span>
-        </span>
-        <!-- Daily idea bulbs (free users only; .cb-has-bulbs on <html>
-             drives visibility). Two bulb slots populated by
-             _cbRenderBulbPill — each slot gets its own inline SVG so
-             CSS can flip on/off/waking per slot. -->
-        <span class="cb-bulb-pill" id="cb-bulb-pill" role="button"
-              tabindex="0" aria-label="Daily ideas remaining"
-              onclick="_cbOpenSheet('topbar')"></span>
-      </div>
-      <button class="hv-signin" id="topbar-signin-btn" onclick="_openAuthFromTopbar();" style="display:none">Sign in</button>
-      <div class="hv-spacer" aria-hidden="true"></div>
-    </header>
     <!-- Bulb-pill popover (opens on tap, anchored under the pill).
          Lives inside #screen-home so switching screens hides it
          naturally; the backdrop catches outside taps to close. -->
-    <!-- "Your bulb" bottom sheet — opens from the top-bar bulb AND
-         the reader bulb. Replaces the earlier popover. Contents are
-         rebuilt by _cbRenderSheet on open (level-dependent copy +
-         meter width + sheet badges). Reader entry remembers the
-         caller via the data-from attribute so the close path can
-         return without losing scroll. -->
-    <div class="cb-sheet-backdrop" id="cb-sheet-backdrop" onclick="_cbCloseSheet()"></div>
-    <div class="cb-sheet" id="cb-sheet" role="dialog" aria-hidden="true">
-      <div class="cb-sheet-grab" aria-hidden="true"></div>
-      <div class="cb-sheet-top">
-        <button type="button" class="cb-sheet-x" onclick="_cbCloseSheet()" aria-label="Close">✕</button>
-        <div class="cb-sheet-title" id="cb-sheet-title"></div>
-        <div class="cb-sheet-spacer" aria-hidden="true"></div>
-      </div>
-      <div class="cb-sheet-charging-row">
-        <span id="cb-sheet-charging"></span>
-        <span id="cb-sheet-full-in"></span>
-      </div>
-      <div class="cb-sheet-meter" id="cb-sheet-meter">
-        <div class="track"><div class="fill" id="cb-sheet-meter-fill" style="width:0%"></div></div>
-        <span class="cap" id="cb-sheet-meter-cap" aria-hidden="true"></span>
-      </div>
-      <!-- Card 1: PLUS band (subject-colored → pink) → bulb paywall. -->
-      <button type="button" class="cb-sheet-card cb-super" id="cb-sheet-card-plus"
-              onclick="_cbSheetCardPlus()">
-        <div class="cb-sheet-card-band" id="cb-sheet-card-plus-band">PLUS</div>
-        <div class="cb-sheet-card-row">
-          <span class="ic cb-inf" aria-hidden="true">∞</span>
-          <b id="cb-sheet-card-plus-title"></b>
-          <span class="cb-sheet-badge" id="cb-sheet-card-plus-badge"></span>
-        </div>
-      </button>
-      <!-- Card 2: wait for refill. Tapping closes the sheet. -->
-      <button type="button" class="cb-sheet-card" id="cb-sheet-card-wait"
-              onclick="_cbCloseSheet()">
-        <div class="cb-sheet-card-row">
-          <span class="ic" id="cb-sheet-card-wait-ic" aria-hidden="true"></span>
-          <b id="cb-sheet-card-wait-title"></b>
-          <em id="cb-sheet-card-wait-time"></em>
-        </div>
-      </button>
-      <div class="cb-sheet-note" id="cb-sheet-note"></div>
-    </div>
+    <!-- "Your bulb" bottom sheet — MOVED to body level (see the block
+         just before the bottom-nav). Lives globally so the bulb slot
+         on every screen can open it. -->
+
     <!-- v7 subject sheet (drops down from under #hv-topbar when the
          drawer chevron is tapped). Populated by _hvRenderSubjectSheet
          on open. The legacy full-page #screen-subject remains for the
@@ -28542,26 +28447,6 @@
          walkthrough + updateStatsBar read the home ids. updateStatsBar
          mirrors the current values into the .hv-stat-{streak,xp,level}
          spans here. -->
-    <header class="hv-topbar hv-topbar-pantheon" id="hv-pantheon-topbar">
-      <div class="hv-drawer hv-drawer-empty" aria-hidden="true"></div>
-      <div class="hv-stats" id="hv-pantheon-stats">
-        <span class="topbar-stat hv-stat" title="Streak">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-streak"/></svg>
-          <span class="hv-stat-streak">0</span>
-        </span>
-        <span class="topbar-stat hv-stat" title="XP">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-xp"/></svg>
-          <span class="hv-stat-xp">0</span>
-        </span>
-        <span class="topbar-stat hv-stat hv-stat-level-wrap" title="Level">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-level"/></svg>
-          <span class="hv-stat-level">1</span>
-        </span>
-      </div>
-      <button class="hv-signin" id="hv-pantheon-signin-btn"
-              onclick="_openAuthFromTopbar();" style="display:none"></button>
-      <div class="hv-spacer" aria-hidden="true"></div>
-    </header>
     <div class="scroll-content">
       <!-- Legacy caption kept in DOM but hidden by scoped CSS; the v7
            hero below replaces it. -->
@@ -28650,24 +28535,6 @@
        showBonusLibraryScreen() call.
   ═══════════════════════════════ -->
   <div id="screen-bonus-library" class="screen bonus-lib-v1">
-    <header class="hv-topbar" id="hv-bonus-topbar">
-      <div class="hv-drawer hv-drawer-empty" aria-hidden="true"></div>
-      <div class="hv-stats" id="hv-bonus-stats">
-        <span class="topbar-stat hv-stat" title="Streak">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-streak"/></svg>
-          <span class="hv-stat-streak">0</span>
-        </span>
-        <span class="topbar-stat hv-stat" title="XP">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-xp"/></svg>
-          <span class="hv-stat-xp">0</span>
-        </span>
-        <span class="topbar-stat hv-stat" title="Level">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-level"/></svg>
-          <span class="hv-stat-level">1</span>
-        </span>
-      </div>
-      <div class="hv-signin-slot" id="hv-bonus-signin"></div>
-    </header>
     <main id="bonus-lib-root" class="bonus-lib-root"></main>
   </div>
 
@@ -28681,26 +28548,6 @@
     <!-- v7 top bar — reuses the home-v7 / pantheon-v7 .hv-topbar rule
          set. Stats use CLASSES (not duplicate #stat-* ids). Chevron
          + spacer columns are empty on streak (no subject arrow). -->
-    <header class="hv-topbar" id="hv-streak-topbar">
-      <div class="hv-drawer hv-drawer-empty" aria-hidden="true"></div>
-      <div class="hv-stats" id="hv-streak-stats">
-        <span class="topbar-stat hv-stat" title="Streak">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-streak"/></svg>
-          <span class="hv-stat-streak">0</span>
-        </span>
-        <span class="topbar-stat hv-stat" title="XP">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-xp"/></svg>
-          <span class="hv-stat-xp">0</span>
-        </span>
-        <span class="topbar-stat hv-stat hv-stat-level-wrap" title="Level">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-level"/></svg>
-          <span class="hv-stat-level">1</span>
-        </span>
-      </div>
-      <button class="hv-signin" id="hv-streak-signin-btn"
-              onclick="_openAuthFromTopbar();" style="display:none"></button>
-      <div class="hv-spacer" aria-hidden="true"></div>
-    </header>
     <div class="scroll-content">
       <div id="streak-screen"></div>
     </div>
@@ -28714,33 +28561,23 @@
          use the shared .hv-stat-{streak,xp,level} classes; updateStatsBar
          writes to those via the leaf-safe helper, so this top bar stays
          in sync with the others without a duplicate id. -->
-    <header class="hv-topbar" id="hv-profile-topbar">
-      <div class="hv-drawer hv-drawer-empty" aria-hidden="true"></div>
-      <div class="hv-stats" id="hv-profile-stats">
-        <span class="topbar-stat hv-stat" title="Streak">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-streak"/></svg>
-          <span class="hv-stat-streak">0</span>
-        </span>
-        <span class="topbar-stat hv-stat" title="XP">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-xp"/></svg>
-          <span class="hv-stat-xp">0</span>
-        </span>
-        <span class="topbar-stat hv-stat hv-stat-level-wrap" title="Level">
-          <svg viewBox="0 0 64 64" width="30" height="30"><use href="#icon-level"/></svg>
-          <span class="hv-stat-level">1</span>
-        </span>
-      </div>
-      <button class="hv-signin" id="hv-profile-signin-btn"
-              onclick="_openAuthFromTopbar();" style="display:none"></button>
-      <div class="hv-spacer" aria-hidden="true"></div>
-    </header>
   <div class="scroll-content">
 
-    <!-- Guest signup CTA — top of profile for guests only. Hidden by default;
-         renderProfile flips display + label when !currentUser. Tapping opens
-         the guest signup modal via _openGuestSignupFromProfile, which routes
-         around _shouldShowGuestPrompt's cadence gates so a user actively
-         asking to save always gets the flow. -->
+    <!-- Guest sign-in / create-account row — top of profile for guests
+         only. Replaces the old "Sign in" button that used to live in
+         the top bar. Two distinct actions so the choice is obvious.
+         renderProfile toggles display + label. -->
+    <div class="pf-guest-row" id="pf-guest-row" style="display:none;">
+      <button class="pf-guest-btn pf-guest-btn-primary" id="pf-signin-btn" onclick="_openAuthFromTopbar();">
+        <span data-en="Sign in" data-he="התחברות">Sign in</span>
+      </button>
+      <button class="pf-guest-btn pf-guest-btn-secondary" id="pf-signup-btn" onclick="_openGuestSignupFromProfile();">
+        <span data-en="Create account" data-he="יצירת חשבון">Create account</span>
+      </button>
+    </div>
+    <!-- Legacy single-button retained but hidden; keeps existing
+         _openGuestSignupFromProfile call sites + show/hide logic from
+         renderProfile working until they're migrated. -->
     <button class="pf-guest-signup-btn" id="pf-guest-signup-btn" onclick="_openGuestSignupFromProfile()" style="display:none;">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
@@ -31958,6 +31795,9 @@ function showPaywall(opts) {
   if (_paywallActiveRoot) _paywallActiveRoot.classList.add('active');
   document.body.style.overflow = 'hidden';
   document.body.classList.add('cb-overlay-active');
+  // Push onto the sheet stack so the floating bottom bar slides out
+  // while the paywall is up.
+  try { _corpusSheetStackPush('paywall'); } catch (_) {}
   // Hard scroll lock (ref-counted) so the page behind doesn't scroll,
   // including iOS rubber-band. Paired with _cbUnlockScroll on close.
   try { _cbLockScroll(); } catch (_) {}
@@ -32023,6 +31863,7 @@ function _exitPaywall(reason) {
   }
   document.body.classList.remove('cb-overlay-active');
   _bulbPaywallVariant = null;
+  try { _corpusSheetStackPop('paywall'); } catch (_) {}
   try { _cbUnlockScroll(); } catch (_) {}
   // R41 C' Finding 1 — paywall-X leaves the app in a torn state.
   // Context: showPaywall is called from `goToNextLesson`'s continuation
@@ -47653,17 +47494,21 @@ function _cbRenderBulbPill() {
   const html = document.documentElement;
   const show = _cbShouldShow();
   html.classList.toggle('cb-has-bulbs', show);
-  const pill = document.getElementById('cb-bulb-pill');
-  if (!pill) return;
-  if (!show) { pill.innerHTML = ''; return; }
-  let slot = pill.querySelector('.cb-bulb');
-  if (!slot) {
-    pill.innerHTML = '';
-    slot = document.createElement('span');
-    pill.appendChild(slot);
-    _cbMountBulbInto(slot);
-  }
-  _cbSetLevel(slot, _bulbLevel());
+  // Unified top bar: every screen now mounts a .cb-bulb-pill. Walk them
+  // all so the same bulb state shows on home, pantheon, streak, bonus
+  // library and profile without each screen rendering its own variant.
+  const pills = document.querySelectorAll('.cb-bulb-pill');
+  pills.forEach(pill => {
+    if (!show) { pill.innerHTML = ''; return; }
+    let slot = pill.querySelector('.cb-bulb');
+    if (!slot) {
+      pill.innerHTML = '';
+      slot = document.createElement('span');
+      pill.appendChild(slot);
+      _cbMountBulbInto(slot);
+    }
+    _cbSetLevel(slot, _bulbLevel());
+  });
 }
 // Reader-header render — mounted when the reader is open. Appends a
 // bulb span into the host element (passed by caller) or finds the
@@ -47769,9 +47614,37 @@ let _cbSheetInterval = null;
 let _cbScrollLockRefs = 0;
 let _cbScrollLockedY = 0;
 let _cbScrollLockPrev = null;
+// Find the element that actually scrolls on the current screen. After
+// the global-bars refactor the body still scrolls on some tabs but the
+// active screen's own container scrolls on others (profile list,
+// pantheon grid). Walk from the active screen upward and inspect
+// computed overflow-y; fall back to window if nothing claims it.
+function _corpusActiveScroller() {
+  try {
+    const id = (typeof state !== 'undefined' && state && state.currentScreen) ? state.currentScreen : 'home';
+    const screen = document.getElementById('screen-' + id);
+    if (!screen) return null;
+    // Preferred: the screen's .scroll-content child (home, pantheon,
+    // streak, profile) — that's where the content actually overflows.
+    const sc = screen.querySelector(':scope > .scroll-content');
+    if (sc) {
+      const ov = getComputedStyle(sc).overflowY;
+      if (ov === 'auto' || ov === 'scroll') return sc;
+    }
+    // Otherwise the screen itself.
+    const ov2 = getComputedStyle(screen).overflowY;
+    if (ov2 === 'auto' || ov2 === 'scroll') return screen;
+    return null;
+  } catch (_) { return null; }
+}
 function _cbLockScroll() {
   if (_cbScrollLockRefs++ > 0) return;
-  _cbScrollLockedY = window.scrollY
+  const el = _corpusActiveScroller();
+  // Always lock the window via body.position:fixed too — belt + braces
+  // for iOS WKWebView, which still rubber-bands the page under a
+  // display:block screen.
+  _cbScrollLockedY = (el && el.scrollTop)
+    || window.scrollY
     || document.documentElement.scrollTop
     || document.body.scrollTop || 0;
   _cbScrollLockPrev = {
@@ -47781,7 +47654,15 @@ function _cbLockScroll() {
     right:    document.body.style.right,
     width:    document.body.style.width,
     overflow: document.body.style.overflow,
+    elTarget: el || null,
+    elOverflow: el ? el.style.overflow : '',
+    elScrollTop: el ? el.scrollTop : 0,
   };
+  // Lock the inner scroller first (preserve scrollTop; freeze overflow).
+  if (el) {
+    el.style.overflow = 'hidden';
+  }
+  // Then the body (handles iOS rubber-band on any surface below).
   document.body.style.position = 'fixed';
   document.body.style.top      = (-_cbScrollLockedY) + 'px';
   document.body.style.left     = '0';
@@ -47799,9 +47680,14 @@ function _cbUnlockScroll() {
   document.body.style.right    = prev.right    || '';
   document.body.style.width    = prev.width    || '';
   document.body.style.overflow = prev.overflow || '';
+  if (prev.elTarget) {
+    prev.elTarget.style.overflow = prev.elOverflow || '';
+    try { prev.elTarget.scrollTop = prev.elScrollTop || 0; } catch (_) {}
+  }
   _cbScrollLockPrev = null;
   window.scrollTo(0, _cbScrollLockedY);
 }
+window._corpusActiveScroller = _corpusActiveScroller;
 // Capture-phase touchmove suppression on the backdrop — some iOS
 // rubber-band paths bypass overscroll-behavior. passive:false so
 // preventDefault works.
@@ -47850,6 +47736,7 @@ function _cbOpenSheet(from) {
   sheet.classList.add('open');
   sheet.setAttribute('aria-hidden', 'false');
   document.body.classList.add('cb-overlay-active');
+  _corpusSheetStackPush('cb-sheet');
   _cbLockScroll();
   _cbWireBackdropTouch();
   _cbWireSwipeDismiss();
@@ -47867,9 +47754,30 @@ function _cbCloseSheet() {
   }
   if (back)  back.classList.remove('open');
   document.body.classList.remove('cb-overlay-active');
+  _corpusSheetStackPop('cb-sheet');
   if (_cbSheetInterval) { clearInterval(_cbSheetInterval); _cbSheetInterval = null; }
   _cbUnlockScroll();
 }
+
+// ─── Sheet-stack bookkeeping ───────────────────────────────────────
+// Any sheet / paywall / modal that paints over the screen pushes its
+// token here while open. While the set is non-empty, body.sheet-open
+// slides the floating bottom bar down + fades it out (CSS, 200ms).
+// Hooked into the bulb sheet above, the paywall and thinker-card via
+// showPaywall/closePaywall/openThinkerCard hooks installed below.
+const _corpusSheetStack = new Set();
+function _corpusSheetStackPush(token) {
+  if (!token) return;
+  _corpusSheetStack.add(token);
+  document.body.classList.add('sheet-open');
+}
+function _corpusSheetStackPop(token) {
+  if (!token) return;
+  _corpusSheetStack.delete(token);
+  if (_corpusSheetStack.size === 0) document.body.classList.remove('sheet-open');
+}
+window._corpusSheetStackPush = _corpusSheetStackPush;
+window._corpusSheetStackPop  = _corpusSheetStackPop;
 function _cbSheetCardPlus() {
   _cbCloseSheet();
   try { _bulbShowPaywall({ variant: 'popover', subject: state.subject || 'philosophy' }); } catch (_) {}
@@ -52786,12 +52694,14 @@ function _openThinkerIntro() {
   const overlay = document.getElementById('thinker-intro');
   overlay.classList.add('active');
   document.body.style.overflow = 'hidden';
+  try { _corpusSheetStackPush('thinker-intro'); } catch (_) {}
 }
 
 function _closeThinkerIntro() {
   const overlay = document.getElementById('thinker-intro');
   if (overlay) overlay.classList.remove('active');
   document.body.style.overflow = '';
+  try { _corpusSheetStackPop('thinker-intro'); } catch (_) {}
 }
 
 // Escape closes the intro (web parity — keyboard users, and desktop preview).
@@ -63189,10 +63099,56 @@ function initUI() {
 
 // Safari may defer DOMContentLoaded relative to script execution order.
 // Use readyState check with DOMContentLoaded fallback to guarantee initUI runs.
+// Position the sliding glass indicator over the currently-active pill
+// tab. Fades out when the active surface is the round brain button or
+// an off-pill screen (e.g. reader). Works on iOS WKWebView — all math
+// is based on getBoundingClientRect in pill-local coordinates, so the
+// indicator never needs to re-layout.
+function _corpusNavUpdateIndicator() {
+  try {
+    const pill = document.querySelector('.corpus-nav-pill');
+    if (!pill) return;
+    const ind  = document.getElementById('corpus-nav-indicator');
+    if (!ind)  return;
+    const activeBtn = pill.querySelector('.bottom-nav-btn.active');
+    if (!activeBtn) {
+      pill.classList.remove('has-active');
+      return;
+    }
+    const pillRect = pill.getBoundingClientRect();
+    const btnRect  = activeBtn.getBoundingClientRect();
+    const x = btnRect.left - pillRect.left;
+    const w = btnRect.width;
+    ind.style.width     = w + 'px';
+    ind.style.transform = 'translateX(' + x + 'px)';
+    pill.classList.add('has-active');
+  } catch (_) {}
+}
+// Keep the indicator aligned across orientation changes and dynamic
+// resizes (keyboard, in-app browser bars, system font scale).
+window.addEventListener('resize',  _corpusNavUpdateIndicator);
+window.addEventListener('orientationchange', _corpusNavUpdateIndicator);
+
 function updateBottomNav(active) {
   document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.remove('active'));
   const btn = document.getElementById('bnav-' + active);
   if (btn) btn.classList.add('active');
+  // Keep the floating-pill labels aligned with the current language on
+  // every nav change so a fresh screen activation never shows stale
+  // copy after a lang flip mid-session.
+  try {
+    const isEn = state && state.lang === 'en';
+    document.querySelectorAll('.corpus-nav-lbl').forEach(el => {
+      const v = isEn ? el.getAttribute('data-en') : el.getAttribute('data-he');
+      if (v) el.textContent = v;
+    });
+  } catch (_) {}
+  // Highlight the brain button when the bonus library is active.
+  const round = document.getElementById('bnav-bonus');
+  if (round) round.classList.toggle('active', active === 'bonus-library' || active === 'bonus');
+  // Slide the single glass indicator to the active pill tab (or fade
+  // it out when the brain button is the active surface).
+  _corpusNavUpdateIndicator();
   // Streak-tab "new section" dot. Shown until the user visits the tab
   // once; set state.streakTabOpened = true on first visit and remove.
   _syncStreakTabDot();
@@ -66652,16 +66608,20 @@ try {
 function renderProfile() {
   const isEn = state.lang === 'en';
 
-  // Guest signup CTA — visible only when the user is a guest. Arrow
-  // direction flips with lang so it always points forward for the reader.
-  const guestSignupBtn = document.getElementById('pf-guest-signup-btn');
-  if (guestSignupBtn) {
-    guestSignupBtn.style.display = currentUser ? 'none' : 'flex';
-    const guestSignupLabel = document.getElementById('pf-guest-signup-label');
-    if (guestSignupLabel) {
-      guestSignupLabel.textContent = isEn ? 'Save your progress →' : 'שמרו על ההתקדמות שלכם ←';
-    }
+  // Guest sign-in / create-account row — visible only when the user is
+  // a guest. Two-button layout; replaces the old topbar Sign-in button.
+  const guestRow = document.getElementById('pf-guest-row');
+  if (guestRow) {
+    guestRow.style.display = currentUser ? 'none' : 'flex';
+    const btnIn  = document.getElementById('pf-signin-btn');
+    const btnUp  = document.getElementById('pf-signup-btn');
+    if (btnIn) btnIn.querySelector('span').textContent = isEn ? 'Sign in' : 'התחברות';
+    if (btnUp) btnUp.querySelector('span').textContent = isEn ? 'Create account' : 'יצירת חשבון';
   }
+  // Legacy single-button kept hidden; its label is left in place so
+  // older copy paths still find the element.
+  const guestSignupBtn = document.getElementById('pf-guest-signup-btn');
+  if (guestSignupBtn) guestSignupBtn.style.display = 'none';
 
   const user = currentUser;
   // Guest identity: show 'אורח' / 'Guest' explicitly rather than the
@@ -66837,6 +66797,15 @@ function setAppLang(lang) {
 
 function updateLangUI() {
   const isEn = state.lang === 'en';
+  // Floating bottom-nav labels — flip EN/HE in one pass across every
+  // tab. Labels carry data-en + data-he attributes so the mapping
+  // stays with the markup.
+  try {
+    document.querySelectorAll('.corpus-nav-lbl').forEach(el => {
+      const v = isEn ? el.getAttribute('data-en') : el.getAttribute('data-he');
+      if (v) el.textContent = v;
+    });
+  } catch (_) {}
   const langBtn = document.getElementById('pf-lang-label');
   if (langBtn) langBtn.textContent = isEn ? 'Language' : 'שפה';
   const current = document.getElementById('pf-lang-current');
@@ -67028,7 +66997,10 @@ function renderProfileV7() {
   let heroBubbleInner;
   if (isGuest) {
     heroBubbleInner = `${T('Save your progress so you never lose it!', 'שמרו את ההתקדמות כדי לא לאבד אותה!')}
-       <br><button type="button" class="pf7-hero-bubble-btn" onclick="_openGuestSignupFromProfile()">${T('Sign up', 'הרשמה')}</button>`;
+       <br><span class="pf7-hero-bubble-actions">
+         <button type="button" class="pf7-hero-bubble-btn pf7-hero-bubble-btn-primary" onclick="_openAuthFromTopbar()">${T('Sign in', 'התחברות')}</button>
+         <button type="button" class="pf7-hero-bubble-btn pf7-hero-bubble-btn-secondary" onclick="_openGuestSignupFromProfile()">${T('Create account', 'יצירת חשבון')}</button>
+       </span>`;
   } else if (dialogueCount === 0) {
     heroBubbleInner = T('Your first dialogue is waiting!', 'הדיאלוג הראשון מחכה לכם!');
   } else if (dialogueCount === 1) {
@@ -67848,23 +67820,108 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
 }
 
 </script>
-<nav class="bottom-nav" id="bottom-nav">
-  <button class="bottom-nav-btn active" id="bnav-home" data-screen="home" onclick="goHome()">
-    <svg viewBox="0 0 24 24" width="28" height="28"><use href="#ic-home"/></svg>
+<!-- ═══════════════════════════════════════════════════════════════
+     GLOBAL "YOUR IDEAS" BOTTOM SHEET — lives at body level so the
+     global top bar's bulb slot can open it from every screen. (Used
+     to sit inside #screen-home, which hid it the moment the user
+     left the home tab.)
+═══════════════════════════════════════════════════════════════ -->
+<div class="cb-sheet-backdrop" id="cb-sheet-backdrop" onclick="_cbCloseSheet()"></div>
+<div class="cb-sheet" id="cb-sheet" role="dialog" aria-hidden="true">
+  <div class="cb-sheet-grab" aria-hidden="true"></div>
+  <div class="cb-sheet-top">
+    <button type="button" class="cb-sheet-x" onclick="_cbCloseSheet()" aria-label="Close">✕</button>
+    <div class="cb-sheet-title" id="cb-sheet-title"></div>
+    <div class="cb-sheet-spacer" aria-hidden="true"></div>
+  </div>
+  <div class="cb-sheet-charging-row">
+    <span id="cb-sheet-charging"></span>
+    <span id="cb-sheet-full-in"></span>
+  </div>
+  <div class="cb-sheet-meter" id="cb-sheet-meter">
+    <div class="track"><div class="fill" id="cb-sheet-meter-fill" style="width:0%"></div></div>
+    <span class="cap" id="cb-sheet-meter-cap" aria-hidden="true"></span>
+  </div>
+  <button type="button" class="cb-sheet-card cb-super" id="cb-sheet-card-plus"
+          onclick="_cbSheetCardPlus()">
+    <div class="cb-sheet-card-band" id="cb-sheet-card-plus-band">PLUS</div>
+    <div class="cb-sheet-card-row">
+      <span class="ic cb-inf" aria-hidden="true">∞</span>
+      <b id="cb-sheet-card-plus-title"></b>
+      <span class="cb-sheet-badge" id="cb-sheet-card-plus-badge"></span>
+    </div>
   </button>
-  <button class="bottom-nav-btn" id="bnav-bonus" data-screen="bonus-library" onclick="showBonusLibraryScreen()" aria-label="Bonus library">
-    <svg viewBox="0 0 24 24" width="28" height="28"><use href="#ic-brain"/></svg>
+  <button type="button" class="cb-sheet-card" id="cb-sheet-card-wait"
+          onclick="_cbCloseSheet()">
+    <div class="cb-sheet-card-row">
+      <span class="ic" id="cb-sheet-card-wait-ic" aria-hidden="true"></span>
+      <b id="cb-sheet-card-wait-title"></b>
+      <em id="cb-sheet-card-wait-time"></em>
+    </div>
   </button>
-  <button class="bottom-nav-btn" id="bnav-streak" data-screen="streak" onclick="showStreakScreen()">
-    <svg viewBox="0 0 24 24" width="28" height="28"><use href="#ic-streak"/></svg>
+  <div class="cb-sheet-note" id="cb-sheet-note"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     GLOBAL TOP BAR — one element, outside every screen. 5-column CSS
+     grid: chevron | streak | xp | level | bulb. Positions are pixel
+     identical on every tab; screens get padding-top equal to the
+     bar height. No screen-scoped selector can reach it.
+═══════════════════════════════════════════════════════════════ -->
+<header class="corpus-topbar" id="corpus-topbar">
+  <button class="corpus-tb-chev" id="hv-drawer-btn" onclick="_hvToggleSubjectSheet()" aria-label="Change subject">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
   </button>
-  <button class="bottom-nav-btn" id="bnav-pantheon" data-screen="pantheon" onclick="showPantheonScreen()">
-    <svg viewBox="0 0 24 24" width="28" height="28"><use href="#ic-pantheon"/></svg>
+  <span class="corpus-tb-stat" title="Streak">
+    <svg viewBox="0 0 64 64" width="26" height="26"><use href="#icon-streak"/></svg>
+    <b id="stat-streak" class="corpus-tb-num">0</b>
+  </span>
+  <span class="corpus-tb-stat" title="XP">
+    <svg viewBox="0 0 64 64" width="26" height="26"><use href="#icon-xp"/></svg>
+    <b id="stat-xp" class="corpus-tb-num">0</b>
+  </span>
+  <span class="corpus-tb-stat" title="Level">
+    <svg viewBox="0 0 64 64" width="26" height="26"><use href="#icon-level"/></svg>
+    <b id="stat-level" class="corpus-tb-num">1</b>
+  </span>
+  <span class="corpus-tb-bulb cb-bulb-pill" id="cb-bulb-pill" role="button"
+        tabindex="0" aria-label="Daily ideas remaining" onclick="_cbOpenSheet('topbar')"></span>
+</header>
+
+<!-- Floating bottom nav — Brilliant-style white pill with 4 icon+label
+     tabs, plus a separate round brain button for the Bonus library.
+     Both float inset from the screen edges above the safe-area. The
+     active tab is tracked by a single sliding glass indicator element
+     inside the pill — no per-tab background. -->
+<div class="corpus-navw bottom-nav" id="bottom-nav">
+  <div class="corpus-nav-pill">
+    <span class="corpus-nav-indicator" id="corpus-nav-indicator" aria-hidden="true"></span>
+    <button class="bottom-nav-btn active" id="bnav-home" data-screen="home" onclick="goHome()">
+      <svg viewBox="0 0 24 24" width="24" height="24"><use href="#ic-home"/></svg>
+      <b class="corpus-nav-lbl" data-en="Home" data-he="בית">Home</b>
+    </button>
+    <button class="bottom-nav-btn" id="bnav-streak" data-screen="streak" onclick="showStreakScreen()">
+      <svg viewBox="0 0 24 24" width="24" height="24"><use href="#ic-streak"/></svg>
+      <b class="corpus-nav-lbl" data-en="Streak" data-he="רצף">Streak</b>
+    </button>
+    <button class="bottom-nav-btn" id="bnav-pantheon" data-screen="pantheon" onclick="showPantheonScreen()">
+      <svg viewBox="0 0 24 24" width="24" height="24"><use href="#ic-pantheon"/></svg>
+      <b class="corpus-nav-lbl" data-en="Thinkers" data-he="הוגים">Thinkers</b>
+    </button>
+    <button class="bottom-nav-btn" id="bnav-profile" data-screen="profile" onclick="showProfileScreen()">
+      <svg viewBox="0 0 24 24" width="24" height="24"><use href="#ic-personal"/></svg>
+      <b class="corpus-nav-lbl" data-en="You" data-he="אני">You</b>
+    </button>
+  </div>
+  <button class="corpus-nav-round" id="bnav-bonus" data-screen="bonus-library" onclick="showBonusLibraryScreen()" aria-label="Bonus library">
+    <img class="corpus-nav-round-art" src="./images/bonus-brain.svg"
+         onerror="this.onerror=null;this.src='./images/bonus-brain.png';"
+         alt="" aria-hidden="true">
+    <i class="corpus-nav-round-dot" aria-hidden="true"></i>
   </button>
-  <button class="bottom-nav-btn" id="bnav-profile" data-screen="profile" onclick="showProfileScreen()">
-    <svg viewBox="0 0 24 24" width="28" height="28"><use href="#ic-personal"/></svg>
-  </button>
-</nav>
+</div>
 
 <!-- ONBOARDING v2 — growth-funnel flow.
      19-step ladder with a step cursor persisted to corpus_onboarding_step.
