@@ -3874,7 +3874,16 @@
   /* Content clearance for the fixed global top bar + floating bottom
      pill. Top space = chev row + safe-area + 2px border; bottom space
      covers the pill (56px) + 18px inset + safe-area + 16px breathing
-     gap so floating siblings land above the bar. */
+     gap so floating siblings land above the bar.
+
+     --corpus-tb-space is the CSS-only estimate (--corpus-tb-height is
+     intentionally rounded up; adds vpad * 2); --corpus-tb-measured is
+     the real rendered top-bar bottom set by _hvMeasureTopbar once the
+     DOM is laid out. Prefer measured so the first content item sits
+     flush with the top bar instead of 18px below it (device-feedback:
+     "big gap at the top of Home"). The sticky bonus-library header
+     already docks at --corpus-tb-measured so this keeps Home and
+     library on the same y. */
   :root {
     --corpus-tb-space:  calc(var(--corpus-tb-height, 64px) + var(--safe-top, 0px) + var(--corpus-tb-vpad, 8px) * 2);
     --corpus-nav-space: calc(var(--corpus-nav-pill-h, 56px) + 18px + var(--safe-bottom, 0px) + 16px);
@@ -3884,7 +3893,7 @@
   #screen-streak,
   #screen-profile,
   #screen-bonus-library {
-    padding-top: var(--corpus-tb-space);
+    padding-top: var(--corpus-tb-measured, var(--corpus-tb-space));
     padding-bottom: var(--corpus-nav-space);
     box-sizing: border-box;
   }
@@ -64398,18 +64407,11 @@ function _bonusLibCardArtPath(subject, week) {
 // directly" branch for `showBonusChapterScreen(subject, weekId)` and
 // let the chapter page's path handle the dialogue pick.
 function _brainButtonAction() {
-  try {
-    if (state.lastBonus && state.lastBonus.weekId) {
-      // If the brain was tapped while already on the bonus library,
-      // the X should return there (not home). Everywhere else returns
-      // to Home. Set this before the openReader call so the default
-      // 'home' returnTo in _openLastBonusReader gets overridden.
-      const fromLibrary = state && state.currentScreen === 'bonus-library';
-      _openLastBonusReader('brain');
-      if (fromLibrary) state._readerOpenedFrom = 'bonus-library';
-      return;
-    }
-  } catch (_) {}
+  // The brain button is a tab, not a shortcut — it always opens the
+  // Bonus library, regardless of whether a bonus is in progress. The
+  // Continue card on Home is the single shortcut back into the saved
+  // reader; the orange dot on the brain is just a presence indicator
+  // (bonus in progress) and does not change the tap target.
   showBonusLibraryScreen();
 }
 // Shared "jump to the next unfinished dialogue in lastBonus" opener.
