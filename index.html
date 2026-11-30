@@ -44299,6 +44299,26 @@ function readerGoBack() {
     // bypasses goHome in the future.
     document.body.classList.remove('on-reader-v7');
     try { _cbHideAlmostOut(); } catch (_) {}
+    // Return-to-origin: if the reader was opened from the bonus library
+    // (or any non-home surface tracked in state._readerOpenedFrom),
+    // exit back there instead of home. Consumed + cleared so a
+    // subsequent openReader without an explicit returnTo defaults to
+    // home as before.
+    const origin = state && state._readerOpenedFrom;
+    state._readerOpenedFrom = null;
+    if (origin === 'bonus-library' && typeof showBonusLibraryScreen === 'function') {
+      // Mirror goHome's reader-teardown so #screen-reader stops
+      // painting its header over the library (the reader-v7 shell is
+      // position:fixed and ignores .active alone — the class on
+      // #screen-reader and the body class need to go too).
+      const sr = document.getElementById('screen-reader');
+      if (sr) sr.classList.remove('reader-v7');
+      document.body.classList.remove('reader-editorial');
+      const mc = document.getElementById('modal-complete');
+      if (mc) mc.classList.remove('active');
+      showBonusLibraryScreen();
+      return;
+    }
     goHome();
   }
 }
@@ -52251,6 +52271,17 @@ function openReader(weekId, dayId, opts) {
   // Callers pass opts.entry explicitly; missing / unrecognised values
   // fall through to 'other' so the funnel never silently miscategorises.
   const _entryPoint = (typeof opts.entry === 'string' && opts.entry) || 'other';
+  // Return-to-origin screen: callers that open the reader from a non-
+  // home surface (bonus library tap, Continue card, brain button from
+  // library) pass opts.returnTo so the reader's X returns to that
+  // screen instead of defaulting to home. _validReturnScreens guards
+  // against bad values so an arbitrary string can't end up in state.
+  const _validReturnScreens = { 'home': 1, 'bonus-library': 1, 'pantheon': 1, 'streak': 1, 'profile': 1 };
+  if (opts.returnTo && _validReturnScreens[opts.returnTo]) {
+    state._readerOpenedFrom = opts.returnTo;
+  } else if (opts.returnTo === null) {
+    state._readerOpenedFrom = 'home';
+  }
   // state.lastBonus — remember the most recent bonus dialogue the user
   // opened, so the Home "Continue bonus" card and the brain button can
   // jump them back there. Cleared in finishDay when the week finishes
@@ -52374,8 +52405,17 @@ function openReader(weekId, dayId, opts) {
   // _afterPurchase does NOT bypass this: paying for ch7 doesn't let
   // you skip 2-6; the post-purchase handler will bounce to home.
   try {
-    const _lockMap = _buildWeekLockMap(getW(state.subject));
-    if (_lockMap[weekId] === false) {
+    const _weeks = getW(state.subject);
+    const _wCur = _weeks && _weeks.find(x => x && x.id === weekId);
+    const _isBonusForOrder = !!(_wCur && _wCur.isBonus);
+    const _lockMap = _buildWeekLockMap(_weeks);
+    // Bonus weeks bypass the chapter-order gate entirely. Access to a
+    // bonus is decided by canAccessWeek upstream (current-bonus free
+    // pass + has-progress + paid), so if we reached this point the
+    // user is cleared to open it. Without the bypass, a paid user who
+    // hadn't finished ch1 would land on home instead of the reader
+    // when tapping a bonus from the library (device-test regression).
+    if (!_isBonusForOrder && _lockMap[weekId] === false) {
       const completedKey = dayKey(weekId, dayId);
       if (!state.completedDays || !state.completedDays[completedKey]) {
         // R39c — fire chapter_blocked (reason=order) with the earlier
@@ -64360,7 +64400,13 @@ function _bonusLibCardArtPath(subject, week) {
 function _brainButtonAction() {
   try {
     if (state.lastBonus && state.lastBonus.weekId) {
+      // If the brain was tapped while already on the bonus library,
+      // the X should return there (not home). Everywhere else returns
+      // to Home. Set this before the openReader call so the default
+      // 'home' returnTo in _openLastBonusReader gets overridden.
+      const fromLibrary = state && state.currentScreen === 'bonus-library';
       _openLastBonusReader('brain');
+      if (fromLibrary) state._readerOpenedFrom = 'bonus-library';
       return;
     }
   } catch (_) {}
@@ -64389,7 +64435,13 @@ function _openLastBonusReader(source) {
   const resumeSection = (targetDay === lb.dayId && typeof lb.sectionIndex === 'number') ? lb.sectionIndex : 0;
   try {
     if (typeof openReader === 'function') {
-      openReader(lb.weekId, targetDay, { entry: 'continue_bonus:' + (source || 'unknown'), resumeSectionIndex: resumeSection });
+      // returnTo: Continue card is on Home and the brain button is a
+      // Home-adjacent control (the bonus library is a tap away via the
+      // brain button itself), so the reader's X returns to Home. If
+      // this ever gets called from a non-Home surface, the caller can
+      // override by writing state._readerOpenedFrom after this call —
+      // simpler than threading a param through here for one case.
+      openReader(lb.weekId, targetDay, { entry: 'continue_bonus:' + (source || 'unknown'), resumeSectionIndex: resumeSection, returnTo: 'home' });
     }
   } catch (_) {}
 }
@@ -64724,7 +64776,9 @@ function _openBonusLibraryChapter(subject, weekId) {
   // First non-done day; fall back to day 0.
   const firstOpen = week.days.find(d => d && !state.completedDays[dayKey(weekId, d.id, subject)]);
   const targetDay = (firstOpen || week.days[0]).id;
-  try { if (typeof openReader === 'function') openReader(weekId, targetDay); } catch(_){}
+  // returnTo: reader's X returns to the Bonus library (not Home) since
+  // that's where the user opened it from.
+  try { if (typeof openReader === 'function') openReader(weekId, targetDay, { entry: 'bonus_library', returnTo: 'bonus-library' }); } catch(_){}
 }
 
 function _dismissAllBonusNewBadges(reason) {
