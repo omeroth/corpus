@@ -19682,7 +19682,13 @@
        never ends up with the popover docked beneath a sticky header. */
     position: absolute;
     width: 300px;
-    z-index: 5;
+    /* Raised from 5 → 25 so no path dot / connector / sticky banner
+       ever paints over the title. Historical z was 5, raised once to
+       15 (device bug where next-chapter banner at z:10 covered the
+       START button), now 25 so the library's own z:20 base can't
+       produce a collision either. Keep in sync with the z-index map
+       in CLAUDE.md. */
+    z-index: 25;
     background: #FFFFFF;
     border: 2px solid #E5E5EA;
     border-radius: 14px;
@@ -32298,6 +32304,10 @@ function showPaywall(opts) {
     _pwV7PopulateExtras();
   }
   if (_paywallActiveRoot) _paywallActiveRoot.classList.add('active');
+  // Hide the native iOS 26 tab bar while the paywall is up — the
+  // native overlay sits above the WebView and would otherwise cover
+  // the Subscribe button.
+  try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(false); } catch (_) {}
   document.body.style.overflow = 'hidden';
   document.body.classList.add('cb-overlay-active');
   // Push onto the sheet stack so the floating bottom bar slides out
@@ -32364,6 +32374,14 @@ function _exitPaywall(reason) {
     _paywallActiveRoot.classList.remove('active');
     _paywallActiveRoot.classList.remove('pop-v7');
     _paywallActiveRoot.classList.remove('paywall-bulb');
+    // Restore the native iOS 26 tab bar if the user is returning to a
+    // tab screen. The reader/sheet exit paths each restore it on their
+    // own, but the paywall can fire outside those scopes.
+    try {
+      if (window._corpusSetNativeTabBarVisible && !document.body.classList.contains('on-reader-v7') && !document.body.classList.contains('sheet-open')) {
+        window._corpusSetNativeTabBarVisible(true);
+      }
+    } catch (_) {}
     document.body.style.overflow = '';
   }
   document.body.classList.remove('cb-overlay-active');
@@ -44228,6 +44246,24 @@ function goBack() {
   // completion before exiting. Without this, the point was lost permanently
   // because finishDay() never ran.
   try { _commitDialogueOnExit('close-x'); } catch(_){}
+  // Return-to-origin: if the reader was opened from the bonus library
+  // (or any surface tracked in state._readerOpenedFrom), land back
+  // there instead of Home. Mirrors readerGoBack's section-0 exit so
+  // every exit path (topbar X, thinker-intro X, back gesture) ends up
+  // on the same surface.
+  const origin = state && state._readerOpenedFrom;
+  if (state) state._readerOpenedFrom = null;
+  try { _restorePreBonusSubject(); } catch (_) {}
+  if (origin === 'bonus-library' && typeof showBonusLibraryScreen === 'function') {
+    const sr = document.getElementById('screen-reader');
+    if (sr) sr.classList.remove('reader-v7');
+    document.body.classList.remove('reader-editorial');
+    document.body.classList.remove('on-reader-v7');
+    const mc = document.getElementById('modal-complete');
+    if (mc) mc.classList.remove('active');
+    showBonusLibraryScreen();
+    return;
+  }
   goHome();
 }
 
@@ -64040,6 +64076,19 @@ function updateBottomNav(active) {
   document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.remove('active'));
   const btn = document.getElementById('bnav-' + active);
   if (btn) btn.classList.add('active');
+  // Mirror the active surface to the native iOS 26 tab bar. The
+  // plugin's setSelected mutes its echo via suppressNextTabSelectedEvent
+  // so this never loops back. 'home' → home, 'streak' → streak,
+  // 'pantheon' → thinkers, 'profile' → you, 'bonus-library'/'bonus'
+  // → brain (sent so the brain's active-tinted state matches the web
+  // nav's .corpus-nav-round.active).
+  try {
+    if (typeof window._corpusSetNativeTabBarSelected === 'function') {
+      const nativeMap = { home:'home', streak:'streak', pantheon:'thinkers', profile:'you', 'bonus-library':'brain', bonus:'brain' };
+      const nativeTab = nativeMap[active];
+      if (nativeTab) window._corpusSetNativeTabBarSelected(nativeTab);
+    }
+  } catch (_) {}
   // Keep the floating-pill labels aligned with the current language on
   // every nav change so a fresh screen activation never shows stale
   // copy after a lang flip mid-session.

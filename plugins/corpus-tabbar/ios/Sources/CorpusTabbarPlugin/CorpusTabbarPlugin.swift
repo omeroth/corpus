@@ -128,18 +128,24 @@ final class CorpusTabBarOverlay: UIView, UITabBarDelegate {
         badgeDot.isUserInteractionEnabled = false
         brainGlass.contentView.addSubview(badgeDot)
 
+        // UITabBar has an intrinsicContentSize (~49pt on iOS 26 glass).
+        // Without an explicit heightAnchor constraint at required
+        // priority the bar collapses to intrinsic, which produced the
+        // 43pt tall bar + misaligned brain center the device showed.
+        let tabH = tabBar.heightAnchor.constraint(equalToConstant: 64)
+        tabH.priority = .required
         NSLayoutConstraint.activate([
-            // Tab bar — 64pt tall, same bottom as brain, fills to brain.
+            // Tab bar — 64pt tall, bottom-pinned, matches brain baseline.
+            tabH,
             tabBar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
-            tabBar.topAnchor.constraint(equalTo: topAnchor),
             tabBar.bottomAnchor.constraint(equalTo: bottomAnchor),
             tabBar.trailingAnchor.constraint(equalTo: brainGlass.leadingAnchor, constant: -10),
 
-            // Brain — 64pt circle, same bottom + top as the bar.
+            // Brain — 64pt circle, same bottom as the bar, 10pt gap.
             brainGlass.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-            brainGlass.topAnchor.constraint(equalTo: topAnchor),
             brainGlass.bottomAnchor.constraint(equalTo: bottomAnchor),
             brainGlass.widthAnchor.constraint(equalToConstant: 64),
+            brainGlass.heightAnchor.constraint(equalToConstant: 64),
 
             brainButton.leadingAnchor.constraint(equalTo: brainGlass.contentView.leadingAnchor),
             brainButton.trailingAnchor.constraint(equalTo: brainGlass.contentView.trailingAnchor),
@@ -173,7 +179,14 @@ final class CorpusTabBarOverlay: UIView, UITabBarDelegate {
     override func layoutSubviews() {
         super.layoutSubviews()
         brainGlass.layer.cornerRadius = brainGlass.bounds.width / 2
+        // One-shot diagnostic — logs real frame sizes to confirm the
+        // explicit heightAnchor is winning over intrinsicContentSize.
+        if !didLogFrames {
+            didLogFrames = true
+            NSLog("[CorpusTabbar] overlay=\(self.bounds) tabBar=\(tabBar.frame) brainGlass=\(brainGlass.frame)")
+        }
     }
+    private var didLogFrames = false
 
     @objc private func brainTapped() {
         plugin?.dispatch(tabId: CorpusTab.brain.rawValue)
