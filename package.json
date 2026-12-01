@@ -51,7 +51,8 @@
     "corpus-instagram-share": "file:plugins/corpus-instagram-share",
     "corpus-meta-events": "file:plugins/corpus-meta-events",
     "corpus-review": "file:plugins/corpus-review",
-    "corpus-widget-bridge": "file:plugins/corpus-widget-bridge"
+    "corpus-widget-bridge": "file:plugins/corpus-widget-bridge",
+    "corpus-tabbar": "file:plugins/corpus-tabbar"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
