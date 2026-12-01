@@ -3702,6 +3702,11 @@
     opacity: 0;
     pointer-events: none;
   }
+  /* Native tab bar (iOS 26, CorpusTabBar plugin) owns the bottom when
+     html.native-tabbar is set. Hide the web floating nav entirely and
+     reclaim its clearance. Web, Android and iOS < 26 keep the web nav. */
+  html.native-tabbar .corpus-navw.bottom-nav { display: none !important; }
+  html.native-tabbar { --corpus-nav-space: calc(var(--safe-bottom, 0px) + 56px); }
   @media (prefers-reduced-motion: reduce) {
     .corpus-navw.bottom-nav { transition: opacity 120ms ease; }
     body.sheet-open .corpus-navw.bottom-nav { transform: none; }
@@ -6221,6 +6226,17 @@
     border-radius: 20px;
     transition: border-color 200ms ease;
   }
+  /* When a bonus card is OPEN, pin its header under the subject
+     sticky header so it stays visible while the path scrolls under
+     it (same behaviour the Home chapter banner has). --bl-section-h
+     is the measured height of the subject .pth-banner-sb (set by
+     _blcMeasureSectionHeaders); without it the fallback matches the
+     banner's nominal height. */
+  .bl-card-wrap.open > .bl-card-top {
+    position: sticky;
+    top: calc(var(--corpus-tb-measured, var(--corpus-tb-space, 64px)) + var(--bl-section-h, 70px));
+    z-index: 11;
+  }
   .bl-card-wrap.bl-sub-economics  > .bl-card-top { border-color: rgba(37, 99, 235, 0.18); }
   .bl-card-wrap.bl-sub-psychology > .bl-card-top { border-color: rgba(228, 118, 46, 0.22); }
   .bl-card-wrap.open              > .bl-card-top { border-color: var(--accent, #7B4FD4); }
@@ -6450,6 +6466,11 @@
   @media (prefers-reduced-motion: reduce) {
     .bl-path-scope .hv-startbub { animation: none !important; }
   }
+  /* While the popover is open on a node, hide that node's START
+     bubble so the popover's own arrow is the only "look at me" cue
+     (matches Home behaviour). _blcOpenPopover adds .blc-pop-open
+     to the owning .hv-node; _blcClosePopover clears it. */
+  .bl-path-scope .hv-node.blc-pop-open .hv-startbub { display: none !important; }
 
   /* Defensive sheet-hide — closed bottom sheets with a grab handle
      must be fully offscreen. A sheet with .cb-sheet-grab (bulb sheet)
@@ -19753,6 +19774,15 @@
     color: var(--ink);
     line-height: 1.25;
     margin-bottom: 2px;
+    /* Wrap long titles to at most 2 lines instead of truncating
+       mid-word. Flex min-width 0 ensures the clamp works inside the
+       flex pop-inner. */
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
   html.dark .hv-pop-title { color: var(--text); }
   .hv-pop-sub {
@@ -48303,11 +48333,16 @@ function _corpusSheetStackPush(token) {
   if (!token) return;
   _corpusSheetStack.add(token);
   document.body.classList.add('sheet-open');
+  // Native iOS 26 tab bar mirror — hides alongside the web nav.
+  try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(false); } catch (_) {}
 }
 function _corpusSheetStackPop(token) {
   if (!token) return;
   _corpusSheetStack.delete(token);
-  if (_corpusSheetStack.size === 0) document.body.classList.remove('sheet-open');
+  if (_corpusSheetStack.size === 0) {
+    document.body.classList.remove('sheet-open');
+    try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(true); } catch (_) {}
+  }
 }
 window._corpusSheetStackPush = _corpusSheetStackPush;
 window._corpusSheetStackPop  = _corpusSheetStackPop;
@@ -52977,6 +53012,9 @@ function openReader(weekId, dayId, opts) {
   // queue, and the terminal thinker-card/point/frame screen. Cleared on
   // every exit path (close X → readerGoBack, closeCompleteModal, goHome).
   document.body.classList.add('on-reader-v7');
+  // Hide the native iOS 26 tab bar while the reader is open — mirrors
+  // the web floating nav's CSS hide.
+  try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(false); } catch (_) {}
   const _sr = document.getElementById('screen-reader');
   if (_sr) _sr.classList.add('reader-v7');
   renderReader();
@@ -62632,6 +62670,8 @@ function enterAppUi() {
     document.body.classList.remove('on-reader-v7');
     try { _cbHideAlmostOut(); } catch (_) {}
     if (document.body.style.overflow === 'hidden') document.body.style.overflow = '';
+    // Re-show the native iOS 26 tab bar when the reader is torn down.
+    try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(true); } catch (_) {}
   } catch (_) {}
   _homeExpandedWeekId = undefined;
   // Mid-onboarding / hard-paywall-resume gate — MUST run BEFORE the
@@ -62925,8 +62965,45 @@ function _hideCorpusSplash() {
   } catch (e) {}
 }
 
+// ─── Native iOS 26 tab bar (CorpusTabBar) ───────────────────────────
+// Only installs on iOS 26+ where the UITabBarController's Liquid Glass
+// + search-role separate button land out of the box. Everywhere else
+// (Android, iOS < 26, web) the plugin.load() short-circuits and the
+// existing web floating nav stays as-is. See plugins/corpus-tabbar.
+function _bindCorpusNativeTabBar() {
+  try {
+    const C = window.Capacitor;
+    if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+    const p = C.Plugins && C.Plugins.CorpusTabBar;
+    if (!p) return;
+    const SHOW = {
+      home:     () => { try { goHome();                } catch (_) {} },
+      streak:   () => { try { showStreakScreen();      } catch (_) {} },
+      thinkers: () => { try { showPantheonScreen();    } catch (_) {} },
+      you:      () => { try { showProfileScreen();     } catch (_) {} },
+      brain:    () => { try { showBonusLibraryScreen();} catch (_) {} },
+    };
+    try { p.addListener('tabSelected', (ev) => { const fn = SHOW[ev && ev.tab]; if (fn) fn(); }); } catch (_) {}
+    try { p.addListener('nativeTabBarReady', () => { document.documentElement.classList.add('native-tabbar'); }); } catch (_) {}
+    try {
+      p.isSupported().then(r => {
+        if (r && r.supported) document.documentElement.classList.add('native-tabbar');
+      });
+    } catch (_) {}
+    // Mirror sheet-open / reader scope to the native bar so it hides
+    // in the same situations the web nav does.
+    window._corpusSetNativeTabBarVisible = (v) => {
+      try { p.setVisible({ visible: !!v }); } catch (_) {}
+    };
+    window._corpusSetNativeTabBarSelected = (tab) => {
+      try { p.setSelected({ tab: String(tab) }); } catch (_) {}
+    };
+  } catch (_) {}
+}
+
 function initUI() {
   try {
+    try { _bindCorpusNativeTabBar(); } catch (_) {}
     // R39c — refresh PostHog person properties once on boot so a
     // user who signs in on a new device gets their progress-based
     // props synced without having to wait for a completion event.
@@ -65143,6 +65220,17 @@ function renderBonusLibrary() {
     '<div class="bl-chips" role="tablist">' + chipsHtml + '</div>' +
     sectionsHtml
   );
+  // Measure each subject's sticky header height into --bl-section-h.
+  // Open bonus card headers dock at (topbarMeasured + sectionH) so
+  // they stay visible under the subject header.
+  requestAnimationFrame(() => {
+    try {
+      root.querySelectorAll('.pth-section').forEach(sec => {
+        const h = sec.querySelector('.pth-banner-sb');
+        if (h && h.offsetHeight > 0) sec.style.setProperty('--bl-section-h', h.offsetHeight + 'px');
+      });
+    } catch (_) {}
+  });
 
   // Wire chip clicks.
   root.querySelectorAll('.bl-chip').forEach(el => {
@@ -65551,7 +65639,13 @@ function _blcOpenPopover(w, d, di, meta) {
         : (_HV_COPY.lessonOf[isEn ? 'en' : 'he']
             .replace('{i}', i).replace('{n}', n)
             + (d.thinker ? ' · ' + d.thinker : '')));
-  const title = isEn ? (d.titleEn || d.title) : d.title;
+  // Strip the leading "Thinker: " / "Thinker and Thinker: " prefix
+  // from the title so the popover shows the dialogue headline only.
+  // Day 0 titles also drop "Opening: " / "פתיחה: ". The subline
+  // already shows the thinker, so repeating it in the title would
+  // eat the headline width and force an unnecessary truncation.
+  const _rawTitle = isEn ? (d.titleEn || d.title) : d.title;
+  const title = (_rawTitle || '').replace(/^[^:：]{1,80}[:：]\s*/u, '');
   let btnLabel, btnKind;
   if (isPaywallLocked)        { btnLabel = _HV_COPY.lockPaywall[isEn ? 'en' : 'he']; btnKind = 'paywall'; }
   else if (meta.lessonLocked) { btnLabel = _HV_COPY.locked     [isEn ? 'en' : 'he']; btnKind = 'locked';  }
@@ -65572,8 +65666,13 @@ function _blcOpenPopover(w, d, di, meta) {
     '</div>';
   pop.style.display = 'block';
   pop.setAttribute('aria-hidden', 'false');
-  // Mount inside the path so positioning math is path-relative.
-  if (pop.parentElement !== path) path.appendChild(pop);
+  // Mark the owning node so CSS hides its START bubble while the
+  // popover is open — matches Home behaviour where the START bubble
+  // and the popover never coexist.
+  document.querySelectorAll('.bl-exp .hv-node.blc-pop-open').forEach(n => n.classList.remove('blc-pop-open'));
+  node.classList.add('blc-pop-open');
+  // The popover is body-mounted + position:fixed; the position
+  // function uses viewport math to escape .bl-exp's overflow:hidden.
   pop.onclick = (e) => { e.stopPropagation(); };
   pop.ontouchstart = (e) => { e.stopPropagation(); };
   const btn = pop.querySelector('.hv-pop-btn');
@@ -65630,10 +65729,14 @@ function _blcOpenPopover(w, d, di, meta) {
 
 function _blcPositionPopover(pop, node) {
   if (!pop || !node) return;
-  const path = node.closest('.hv-path');
-  if (!path) return;
+  // Body-mounted + position:fixed so the popover escapes .bl-exp's
+  // overflow:hidden (the height-transition container). Previously
+  // path-relative positioning clipped the title at the card edge.
+  if (pop.parentElement !== document.body) document.body.appendChild(pop);
+  pop.style.position = 'fixed';
+  // iOS 26 mobile Safari keeps .bl-popover's max-width small enough
+  // to fit two lines; the width + clamp here is enforced via CSS.
   const nodeRect = node.getBoundingClientRect();
-  const pathRect = path.getBoundingClientRect();
   const popW = pop.offsetWidth || 285;
   const popH = pop.offsetHeight || 130;
   const vw = window.innerWidth;
@@ -65641,19 +65744,35 @@ function _blcPositionPopover(pop, node) {
   const topbarH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--corpus-tb-measured')) || 110;
   const topLimit = topbarH + 24;
   const bottomLimit = vh - 110;
-  const belowRoom = bottomLimit - nodeRect.bottom - 12;
-  const aboveRoom = nodeRect.top - topLimit - 12;
+  const tailH = 10;
+  // Fix requirement: popover ALWAYS sits below the node with tail up
+  // (matches Home's popover placement). Only flip above if there's
+  // truly not enough room below AND there is room above.
+  const belowRoom = bottomLimit - nodeRect.bottom - tailH;
+  const aboveRoom = nodeRect.top - topLimit - tailH;
   const placeBelow = belowRoom >= popH || !(aboveRoom >= popH);
-  let topPx;
-  if (placeBelow) topPx = (nodeRect.bottom - pathRect.top) + 12;
-  else            topPx = (nodeRect.top - pathRect.top) - popH - 12;
+  // getBoundingClientRect returns visual-viewport coordinates; for a
+  // `position: fixed` element, `top` is interpreted relative to the
+  // LAYOUT viewport. On mobile WebKit the two can disagree by
+  // `visualViewport.offsetTop` (toolbars, pinch-zoom), which previously
+  // placed the popover ~17px above the node on scrolled pages.
+  const vvTop  = (window.visualViewport && window.visualViewport.offsetTop)  || 0;
+  const vvLeft = (window.visualViewport && window.visualViewport.offsetLeft) || 0;
+  const topPx = placeBelow
+    ? (nodeRect.bottom + tailH + vvTop)
+    : (nodeRect.top - popH - tailH + vvTop);
   const nodeCenterVp = nodeRect.left + nodeRect.width / 2;
-  const leftVp = Math.max(12, Math.min(vw - popW - 12, nodeCenterVp - popW / 2));
-  const leftPx = leftVp - pathRect.left;
+  const leftPx = Math.max(12, Math.min(vw - popW - 12, nodeCenterVp - popW / 2)) + vvLeft;
   pop.style.top  = topPx + 'px';
   pop.style.left = leftPx + 'px';
   const arrow = pop.querySelector('.hv-pop-arrow');
-  if (arrow) arrow.className = 'hv-pop-arrow' + (placeBelow ? '' : ' hv-pop-arrow-down');
+  if (arrow) {
+    arrow.className = 'hv-pop-arrow' + (placeBelow ? '' : ' hv-pop-arrow-down');
+    // Keep the arrow pointing at the node even when the popover was
+    // clamped against the viewport edge.
+    const arrowLeftVp = nodeCenterVp - leftPx;
+    arrow.style.left = Math.max(12, Math.min(popW - 24, arrowLeftVp)) + 'px';
+  }
 }
 
 function _blcClosePopover() {
@@ -65663,6 +65782,9 @@ function _blcClosePopover() {
     pop.setAttribute('aria-hidden', 'true');
     pop.className = 'hv-popover';
   }
+  // Un-mark any node that carried the popover-open class so its
+  // START bubble returns.
+  document.querySelectorAll('.bl-exp .hv-node.blc-pop-open').forEach(n => n.classList.remove('blc-pop-open'));
 }
 
 function _bonusLibCurrentExpansionSubject() {
