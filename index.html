@@ -3661,12 +3661,11 @@
     transition: color 200ms ease, opacity 200ms ease;
   }
   .bottom-nav-btn .corpus-nav-lbl {
-    font-size: 11.5px;
-    font-weight: 900;
-    color: #2F2150;
-    opacity: 0.85;
-    line-height: 1.1;
-    transition: color 200ms ease, opacity 200ms ease;
+    /* Icon-only bottom bar — labels are hidden visually but the
+       elements stay in the DOM so aria-labels still read. Still kept
+       as a plain style transition so a future redesign can revive
+       them in one line (`display: block`). */
+    display: none;
   }
   /* Active state — colors crossfade; the glass indicator does the
      spatial feedback. No per-tab background. */
@@ -3781,7 +3780,18 @@
      sits 20px down. The card itself matches .level-card shape — same
      border-radius, same box-shadow weight, same padding, same gap so
      stacked visually with the regular chapter banner it replaces. */
-  #continue-bonus-card { margin: 0 0 20px; }
+  /* Continue bonus card sticks under the top bar on scroll so a user
+     navigating the Home path never loses the one-tap shortcut back
+     into the in-progress bonus. Height is measured by
+     renderContinueBonusCard into --continue-card-h so the regular
+     chapter banners dock BELOW it (their sticky top is bumped by
+     the measured value — see .hv-chapter > .level-card rule). */
+  #continue-bonus-card {
+    margin: 0 0 20px;
+    position: sticky;
+    top: var(--corpus-tb-measured, var(--corpus-tb-space, 64px));
+    z-index: 12;
+  }
   .cb-continue {
     position: relative;
     display: flex;
@@ -6229,14 +6239,38 @@
   .bl-card-top .bl-card-body { padding-inline-end: 24px; }
 
   /* Expansion body — the path lives on the page background, no card
-     chrome. max-height transition still handles open/close. */
+     chrome. Height is measured + animated by JS (_blcOpenCard /
+     _blcCloseCard) so the transition tracks the real content size
+     instead of a fixed max-height ceiling. */
   .bl-exp {
     position: relative;
-    max-height: 0;
+    height: 0;
     overflow: hidden;
-    transition: max-height 500ms ease;
+    transition: height 300ms cubic-bezier(.33, 0, .2, 1);
     background: transparent;
     border: none;
+  }
+  /* Node stagger — each path node fades + slides up briefly after the
+     expansion starts. --i is set per-node by _blcRenderNodes. */
+  @keyframes blcNodeIn {
+    from { opacity: 0; transform: translateY(8px) translateX(var(--hv-offset, 0px)); }
+    to   { opacity: 1; transform: translateY(0)   translateX(var(--hv-offset, 0px)); }
+  }
+  .bl-card-wrap.open .bl-exp .hv-node {
+    animation: blcNodeIn 320ms cubic-bezier(.33, 0, .2, 1) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+  html[dir="rtl"] .bl-card-wrap.open .bl-exp .hv-node {
+    animation: blcNodeInRtl 320ms cubic-bezier(.33, 0, .2, 1) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+  @keyframes blcNodeInRtl {
+    from { opacity: 0; transform: translateY(8px) translateX(calc(var(--hv-offset, 0px) * -1)); }
+    to   { opacity: 1; transform: translateY(0)   translateX(calc(var(--hv-offset, 0px) * -1)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bl-exp { transition: none; }
+    .bl-card-wrap.open .bl-exp .hv-node { animation: none; }
   }
   /* The expansion overrides --accent + --accent-lo (and the matching
      dim tokens) to the BONUS'S OWN subject accent, independent of
@@ -6270,7 +6304,6 @@
     --accent-glow:  rgba(232, 121, 43, 0.14);
   }
   .bl-exp[hidden] { display: none; }
-  .bl-card-wrap.open .bl-exp { max-height: 1200px; }
 
   .bl-exp-inner {
     position: relative;
@@ -19029,6 +19062,11 @@
     line-height: 1;
   }
   .corpus-tb-stat svg { flex: 0 0 auto; }
+  .corpus-tb-stat-tap {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .corpus-tb-stat-tap:active { transform: scale(0.94); transition: transform 100ms ease; }
   /* Bulb slot — the inner .cb-bulb SVG carries its own illustration.
      No background circle, no border, matches the other stats in weight. */
   .corpus-tb-bulb {
@@ -19075,11 +19113,10 @@
     gap: 12px;
     /* Docks under the top bar on scroll, exactly like the regular
        chapter banners (.hv-chapter > .level-card). Same top offset,
-       same z-index, so the next chapter's banner pushes it up. Works
-       whether the bonus is expanded (tall wrap, long dock window) or
-       collapsed (short wrap, brief dock). */
+       same z-index, so the next chapter's banner pushes it up.
+       Offsets below any pinned Continue bonus card. */
     position: sticky;
-    top: var(--corpus-tb-space, 64px);
+    top: calc(var(--corpus-tb-measured, var(--corpus-tb-space, 64px)) + var(--continue-card-h, 0px));
     z-index: 10;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -19216,7 +19253,10 @@
      touching margin, so the later block wins. */
   #screen-home.home-v7 .hv-chapter > .level-card {
     position: sticky;
-    top: var(--corpus-tb-space, 64px);
+    /* When the Continue bonus card is pinned, chapter banners dock
+       below it. --continue-card-h is set by renderContinueBonusCard
+       (and cleared when the card is hidden). */
+    top: calc(var(--corpus-tb-measured, var(--corpus-tb-space, 64px)) + var(--continue-card-h, 0px));
     z-index: 10;
     background: var(--accent);
     color: #FFFFFF;
@@ -27318,6 +27358,12 @@
   }
   body.on-reader-v7 .cb-ts-rail { display: inline-flex; }
   .cb-ts-rail.cb-faded { opacity: .28; }
+  /* While the user is actively scrolling the reader, drop the capsule
+     out of the way so the vertical strip of text under it stays
+     readable. _cbTsBindActivity's scroll handler adds .cb-scrolling
+     on scroll and clears it a short idle after the last scroll event.
+     Independent of .cb-faded — the auto-fade timer still ticks. */
+  .cb-ts-rail.cb-scrolling { opacity: .25; }
   .cb-ts-rail button {
     width: 40px; height: 40px;
     display: flex; align-items: center; justify-content: center;
@@ -44225,21 +44271,23 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
   state.completedDays[key] = true;
   _maybeClearLastBonus(chapter);
   state.todayCompleted = (state.todayCompleted || 0) + 1;
-  // 2026-11-29 — bulb drain. The per-page drain in nextSection fires
-  // on every page BEFORE the last; the final-page's Continue tap
-  // routes here (via finishDay / _commitDialogueOnExit), so we drain
-  // the final page's share here. No gate fires: the last page always
-  // runs to completion. Then flag the home-side repaint so the pill
-  // reflects the final level when the user lands on home.
-  if (dayId !== 0 && !chapter.isBonus && !_isUserPaidOrTrialNow()) {
+  // Bulb drain — dialogue-completion share of the per-page total.
+  // Bonus chapters now drain too (matching regular chapters); day 0
+  // stays free. The per-page idempotent helper guarantees exactly
+  // BULB_COST_PER_DIALOGUE total across every entry (no double drain
+  // if the user revisits a page, no extra charge on top of the
+  // nextSection drains).
+  if (dayId !== 0 && !_isUserPaidOrTrialNow()) {
     try {
       const _total = (typeof _readerLastPageTotal === 'number' && _readerLastPageTotal > 0)
         ? _readerLastPageTotal
         : ((day && day.sections) ? day.sections.filter(s => s && s.type !== 'reflection').length : 0);
-      if (_total > 0) _bulbDrain(BULB_COST_PER_DIALOGUE / _total);
+      const _idx = (day && day.sections) ? day.sections.length - 1 : 0;
+      const _key = String(subject) + '-' + String(weekId) + '-' + String(dayId);
+      if (_total > 0) _bulbDrainOncePerPage(_key, _idx, _total);
     } catch (_) {}
   }
-  if (dayId !== 0 && !chapter.isBonus) {
+  if (dayId !== 0) {
     try { _cbMarkPendingDrain(); } catch (_) {}
   }
   // bulb_resumed_completed — fired once per resumed dialogue that
@@ -48367,7 +48415,12 @@ function _cbTsTap(direction) {
 }
 // Mount activity listeners once per session. Scoped to the reader
 // so taps anywhere else in the app don't restart the timer.
+// Scrolling is special: while the user is actively scrolling, the
+// capsule drops to .cb-scrolling (opacity .25) so it doesn't block
+// the reading area; the class clears a short idle after the last
+// scroll event, at which point the normal auto-fade resumes.
 let _cbTsActivityBound = false;
+let _cbTsScrollIdleTimer = null;
 function _cbTsBindActivity() {
   if (_cbTsActivityBound) return;
   _cbTsActivityBound = true;
@@ -48376,10 +48429,23 @@ function _cbTsBindActivity() {
     if (document.body.classList.contains('cb-overlay-active')) return;
     _cbTsWake();
   };
+  const onScroll = () => {
+    if (!document.body.classList.contains('on-reader-v7')) return;
+    if (document.body.classList.contains('cb-overlay-active')) return;
+    const rail = _cbTsRail();
+    if (rail) rail.classList.add('cb-scrolling');
+    if (_cbTsScrollIdleTimer) clearTimeout(_cbTsScrollIdleTimer);
+    _cbTsScrollIdleTimer = setTimeout(() => {
+      const r = _cbTsRail();
+      if (r) r.classList.remove('cb-scrolling');
+      // Scroll stop counts as activity: wake + restart the fade timer.
+      _cbTsWake();
+    }, 220);
+  };
   // Capture-phase so taps inside cards still wake the rail.
   window.addEventListener('pointerdown', onEv, true);
-  window.addEventListener('scroll', onEv, true);
   window.addEventListener('touchend', onEv, true);
+  window.addEventListener('scroll', onScroll, true);
 }
 function _cbTsReset() {
   const rail = _cbTsRail();
@@ -48714,6 +48780,23 @@ function _bulbDrain(amount) {
   const cur = _bulbLevel();
   const next = Math.max(0, Math.min(1, cur - (amount || 0)));
   state.bulb = { level: next, updatedAt: new Date().toISOString() };
+}
+
+// Per-page idempotent drain. Keyed by dialogueKey + section index so a
+// revisit (back/next inside the same page, re-render after text-size
+// change, state restore after a quiz retry) drains the page EXACTLY
+// once. Guarantees total drain over a complete dialogue = exactly
+// BULB_COST_PER_DIALOGUE, not more.
+function _bulbDrainOncePerPage(dialogueKey, sectionIdx, totalPages) {
+  if (_isUserPaidOrTrialNow()) return;
+  if (!dialogueKey || totalPages <= 0 || typeof sectionIdx !== 'number') return;
+  if (!state._bulbDrain || state._bulbDrain.key !== dialogueKey) {
+    state._bulbDrain = { key: dialogueKey, pages: [] };
+  }
+  const list = state._bulbDrain.pages;
+  if (list.indexOf(sectionIdx) !== -1) return;
+  list.push(sectionIdx);
+  _bulbDrain(BULB_COST_PER_DIALOGUE / totalPages);
 }
 // Milliseconds until the bulb refills to `target` (default 1 — full).
 // 0 if already there.
@@ -50157,7 +50240,15 @@ function _hvOpenPopover(w, d, di, meta) {
   // Capture-phase so iOS WKWebView's momentum scroll triggers it
   // reliably; torn down in _hvClosePopover.
   if (!window._hvScrollCloseHandler) {
-    window._hvScrollCloseHandler = () => { _hvClosePopover('render'); };
+    window._hvScrollCloseHandler = () => {
+      // Ignore scroll events during a programmatic scroll (arrow-jump
+      // + launch auto-scroll). Without this guard, _hvOpenNextUpPopover
+      // opens the popover and the arrow's own smooth-scroll immediately
+      // closes it — the reason the arrow "scrolls but doesn't open the
+      // popover". The flag is set by _hvScrollNodeToCenter to 700ms.
+      if (Date.now() < (_hvProgrammaticScrollUntil || 0)) return;
+      _hvClosePopover('render');
+    };
     window.addEventListener('scroll', window._hvScrollCloseHandler, true);
     document.addEventListener('scroll', window._hvScrollCloseHandler, true);
   }
@@ -52688,10 +52779,12 @@ function openReader(weekId, dayId, opts) {
   // never bounces off a still-empty bulb.
   if (!opts._afterPurchase) {
     const _chap = (typeof getW === 'function') ? getW(state.subject).find(w => w && w.id === weekId) : null;
-    const _isBonusCh = !!(_chap && _chap.isBonus);
+    void _chap;
     const _completedKey = dayKey(weekId, dayId);
     const _alreadyCompleted = !!(state.completedDays && state.completedDays[_completedKey]);
-    if (dayId !== 0 && !_isBonusCh && !_alreadyCompleted && _bulbLevel() <= 0) {
+    // Bonus chapters now gate on the bulb identically to regular
+    // chapters (day 0 still free).
+    if (dayId !== 0 && !_alreadyCompleted && _bulbLevel() <= 0) {
       try {
         if (_r39cShouldFireBlocked(state.subject + ':' + weekId + ':bulb')) {
           _phCapture('chapter_blocked', {
@@ -53474,7 +53567,15 @@ function _readerCurrentSections() {
   } catch (_) { return []; }
 }
 function _readerCurrentIndex() {
-  try { return typeof state.currentSectionIndex === 'number' ? state.currentSectionIndex : 0; } catch(_) { return 0; }
+  // state.currentSection is the field the reader actually writes on
+  // every advance / back (nextSection / readerGoBack); state
+  // .currentSectionIndex is a different variable only ever written
+  // into state.lastBonus. Using the wrong one wedged the continuous
+  // progress bar at (0 / total) on every render, so each new page
+  // visually reset the bar to 0 before the scroll handler re-added
+  // the intra-page slice. Reading state.currentSection makes the
+  // continuous bar monotonic across the dialogue.
+  try { return typeof state.currentSection === 'number' ? state.currentSection : 0; } catch(_) { return 0; }
 }
 
 // Window scroll listener — attached on reader entry and detached
@@ -54152,21 +54253,21 @@ function nextSection() {
   const day = chapter.days.find(d => d.id === state.currentDay);
   if (state.currentSection < day.sections.length - 1) {
     // Bulb drain — before advancing. Each page tap costs
-    // BULB_COST_PER_DIALOGUE / total_pages. Day-0 preambles and bonus
-    // chapters never drain (bonus is premium-only); premium users
-    // short-circuit inside _bulbDrain. If the drain empties the bulb
-    // AND the page we'd advance TO is not the dialogue's last page,
-    // show the paywall instead of advancing. The final page always
-    // runs to completion regardless of bulb state (spec: "Never
-    // paywall on the last page of a dialogue"). Resume state ledgers
-    // the index we'd have landed on so the next reopen picks up there.
+    // BULB_COST_PER_DIALOGUE / total_pages via _bulbDrainOncePerPage,
+    // which keys by dialogue + section index so a revisit (back/next,
+    // text-size re-render, quiz retry) never double-charges. Bonuses
+    // drain too (day 0 stays free). Premium / dev-premium short-
+    // circuits inside the helper. If the drain empties the bulb AND
+    // the page we'd advance TO is not the dialogue's last page, show
+    // the paywall instead of advancing.
     try {
       const _total = (typeof _readerLastPageTotal === 'number' && _readerLastPageTotal > 0)
         ? _readerLastPageTotal
         : (day.sections.filter(s => s && s.type !== 'reflection').length);
-      const _shouldDrain = state.currentDay !== 0 && !chapter.isBonus && !_isUserPaidOrTrialNow();
+      const _shouldDrain = state.currentDay !== 0 && !_isUserPaidOrTrialNow();
       if (_shouldDrain && _total > 0) {
-        _bulbDrain(BULB_COST_PER_DIALOGUE / _total);
+        const _key = String(state.subject) + '-' + String(state.currentWeek) + '-' + String(state.currentDay);
+        _bulbDrainOncePerPage(_key, state.currentSection, _total);
       }
       // Compute the sections array the reader actually paints (v7
       // trims reflection). "Next" index is where we'd advance to.
@@ -64819,6 +64920,9 @@ function renderContinueBonusCard() {
     mount.style.display = 'none';
     mount.innerHTML = '';
     document.body.classList.remove('has-continue-bonus');
+    // Clear the pinned-card height var so chapter banners dock flush
+    // under the top bar again.
+    try { document.documentElement.style.removeProperty('--continue-card-h'); } catch (_) {}
   };
   const lb = state && state.lastBonus;
   if (!lb || !lb.weekId) { hide(); return; }
@@ -64887,6 +64991,18 @@ function renderContinueBonusCard() {
     state.lastBonusDismissed = { weekId: lb.weekId, at: Date.now() };
     try { saveStateLocal(); } catch(_){}
     renderContinueBonusCard();
+  });
+  // Measure the pinned-card height so chapter banners can offset
+  // their sticky top. requestAnimationFrame lets the browser lay out
+  // the new innerHTML before measurement; margin-bottom (20) is
+  // included so banners dock with the same gap they do without the
+  // Continue card.
+  requestAnimationFrame(() => {
+    try {
+      const h = mount.offsetHeight;
+      const mb = parseFloat(getComputedStyle(mount).marginBottom) || 0;
+      document.documentElement.style.setProperty('--continue-card-h', (h + mb) + 'px');
+    } catch (_) {}
   });
 }
 
@@ -65199,6 +65315,10 @@ function _blcToggleCard(subject, weekId, opts) {
   if (nowOpen) {
     _blcOpenCard(subject, weekId);
     if (opts.scrollToNext) _blcScrollNextIntoView(weekId);
+    // Always auto-open the popover on the next-up node after expand
+    // (same cadence as Home's _hvMaybeAutoOpenPopover). Suppress with
+    // opts.noAutoPopover if a future caller needs a silent expand.
+    if (!opts.noAutoPopover) _blcAutoOpenNextNodePopover(weekId);
   } else {
     _blcCloseCard(weekId);
   }
@@ -65214,34 +65334,99 @@ function _blcOpenCard(subject, weekId) {
   exp.hidden = false;
   wrap.classList.add('open');
   _blcOpenWeekId = weekId;
+  // Measured-height animation. Start from 0, snap to scrollHeight on
+  // the next frame so the transition catches, then release to 'auto'
+  // after it ends so the content can grow (popover appears, etc.)
+  // without being clipped. requestAnimationFrame twice guarantees the
+  // browser applies height: 0 before we switch to the target value.
+  exp.style.height = '0px';
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (!wrap.classList.contains('open')) return;
+      const h = exp.scrollHeight;
+      exp.style.height = h + 'px';
+      const onEnd = (ev) => {
+        if (ev.propertyName && ev.propertyName !== 'height') return;
+        exp.removeEventListener('transitionend', onEnd);
+        if (wrap.classList.contains('open')) exp.style.height = 'auto';
+      };
+      exp.addEventListener('transitionend', onEnd);
+    });
+  });
 }
 
 function _blcCloseCard(weekId) {
   weekId = String(weekId);
   const wrap = document.querySelector('.bl-card-wrap[data-bl-week="' + weekId + '"]');
   if (!wrap) return;
-  wrap.classList.remove('open');
   const exp = wrap.querySelector('.bl-exp');
-  if (exp) exp.hidden = true;
-  // Also tear down any popover that was open.
+  if (exp) {
+    // If the expansion is on 'auto', we need a concrete pixel value
+    // before we can animate back to 0 — set the current scrollHeight
+    // first, force a layout, then flip.
+    const curH = exp.scrollHeight;
+    exp.style.height = curH + 'px';
+    void exp.offsetHeight;
+    requestAnimationFrame(() => {
+      exp.style.height = '0px';
+    });
+    const onEnd = (ev) => {
+      if (ev.propertyName && ev.propertyName !== 'height') return;
+      exp.removeEventListener('transitionend', onEnd);
+      if (!wrap.classList.contains('open')) exp.hidden = true;
+    };
+    exp.addEventListener('transitionend', onEnd);
+  }
+  wrap.classList.remove('open');
   try { _blcClosePopover(); } catch(_){}
   if (_blcOpenWeekId === weekId) _blcOpenWeekId = null;
 }
 
+let _blcProgrammaticScrollUntil = 0;
 function _blcScrollNextIntoView(weekId) {
   weekId = String(weekId);
-  // Give the DOM a frame to lay out before measuring.
   requestAnimationFrame(() => {
     const wrap = document.querySelector('.bl-card-wrap[data-bl-week="' + weekId + '"]');
     if (!wrap) return;
     const next = wrap.querySelector('.bl-exp .hv-node-nextup') || wrap.querySelector('.bl-exp .hv-node');
     const anchor = next || wrap;
     const rect = anchor.getBoundingClientRect();
-    // Aim to put the anchor ~260px from the viewport top so the sticky
-    // library subject banner stays visible above it.
     const target = (window.scrollY || 0) + rect.top - 260;
+    // Suppress the popover's scroll-close while the smooth scroll
+    // is in flight — otherwise the auto-popover opens at ~380ms and
+    // the still-arriving scroll event immediately closes it.
+    _blcProgrammaticScrollUntil = Date.now() + 700;
     try { window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' }); } catch(_) { window.scrollTo(0, Math.max(0, target)); }
   });
+}
+
+// After an expand finishes (height transition settled + scroll landed),
+// open the next-node's popover automatically — same behaviour as Home
+// after renderHome scrolls to next-up.
+function _blcAutoOpenNextNodePopover(weekId) {
+  weekId = String(weekId);
+  // ~380ms covers the 300ms height transition + a frame for the
+  // smooth-scroll to arrive at the next-up node.
+  setTimeout(() => {
+    const wrap = document.querySelector('.bl-card-wrap[data-bl-week="' + weekId + '"]');
+    if (!wrap) return;
+    if (!wrap.classList.contains('open')) return;
+    const subject = wrap.getAttribute('data-bl-subject');
+    let week = null;
+    try { week = getW(subject).find(w => w && w.id === weekId); } catch(_){}
+    if (!week || !Array.isArray(week.days) || !week.days.length) return;
+    const days = week.days;
+    const firstOpenIdx = days.findIndex(d => !state.completedDays[dayKey(week.id, d.id, subject)]);
+    if (firstOpenIdx < 0) return;
+    const d = days[firstOpenIdx];
+    _blcOpenPopover(week, d, firstOpenIdx, {
+      isDone: false,
+      isNextUp: true,
+      lessonLocked: false,
+      isSummary: !!d.isSummary,
+      subject,
+    });
+  }, 380);
 }
 
 function _blcPopulateExpansion(exp, subject, weekId) {
@@ -65311,6 +65496,11 @@ function _blcRenderNodes(week, subject) {
       + (lessonLocked ? ' locked-lesson' : '')
       + (isNextUp ? ' hv-node-nextup' : '');
     node.style.setProperty('--hv-offset', WIND[di % WIND.length] + 'px');
+    // Stagger delay — nodes fade/slide in offset by their index so
+    // the path "unrolls" after the card expands. _blcOpenCard's
+    // measured-height animation finishes around 300ms, so capping
+    // delays by index keeps the staircase from overshooting.
+    node.style.setProperty('--i', String(di));
     let circleClass, circleInner;
     if (isDone) {
       circleClass = 'lesson-circle completed' + (isSummary ? ' hv-trophy hv-trophy-done' : '');
@@ -65343,24 +65533,30 @@ function _blcOpenPopover(w, d, di, meta) {
   if (!path) return;
   const node = path.querySelectorAll('.hv-node')[di];
   if (!node) return;
+  // Match the Home popover's shape + copy exactly. Same _HV_COPY
+  // keys for lessonOf / start / review / locked / lockPaywall /
+  // lockLesson. The only bonus-specific carve-out is "Intro" for
+  // day 0 — bonuses' day 0 is the intro dialogue, and the Home
+  // "Lesson 1 of N" reads oddly there; everyone else follows Home.
+  const i = di + 1;
   const n = (w.days || []).length;
   const subject = meta.subject || _bonusLibCurrentExpansionSubject();
-  const thinker = d.thinker || '';
   const isPaywallLocked = !meta.lessonLocked
     && typeof canAccessWeek === 'function'
     && !canAccessWeek(subject, w.id);
   const subLine = meta.lessonLocked
-    ? (isEn ? 'Finish the previous dialogue first' : 'סיימו קודם את הדיאלוג הקודם')
+    ? _HV_COPY.lockLesson[isEn ? 'en' : 'he']
     : (d.id === 0
         ? (isEn ? 'Intro' : 'פתיחה')
-        : ((isEn ? ('Dialogue ' + di + ' of ' + (n - 1)) : ('דיאלוג ' + di + ' מתוך ' + (n - 1)))
-            + (thinker ? ' · ' + thinker : '')));
+        : (_HV_COPY.lessonOf[isEn ? 'en' : 'he']
+            .replace('{i}', i).replace('{n}', n)
+            + (d.thinker ? ' · ' + d.thinker : '')));
   const title = isEn ? (d.titleEn || d.title) : d.title;
   let btnLabel, btnKind;
-  if (isPaywallLocked)        { btnLabel = isEn ? 'Unlock' : 'פתיחה';   btnKind = 'paywall'; }
-  else if (meta.lessonLocked) { btnLabel = isEn ? 'Locked' : 'נעול';    btnKind = 'locked';  }
-  else if (meta.isDone)       { btnLabel = isEn ? 'Review' : 'סקירה';   btnKind = 'review';  }
-  else                        { btnLabel = isEn ? 'Start'  : 'התחל';    btnKind = 'start';   }
+  if (isPaywallLocked)        { btnLabel = _HV_COPY.lockPaywall[isEn ? 'en' : 'he']; btnKind = 'paywall'; }
+  else if (meta.lessonLocked) { btnLabel = _HV_COPY.locked     [isEn ? 'en' : 'he']; btnKind = 'locked';  }
+  else if (meta.isDone)       { btnLabel = _HV_COPY.review     [isEn ? 'en' : 'he']; btnKind = 'review';  }
+  else                        { btnLabel = _HV_COPY.start      [isEn ? 'en' : 'he']; btnKind = 'start';   }
   pop.className = 'hv-popover ' + (meta.lessonLocked ? 'hv-popover-locked' : 'hv-popover-active');
   pop.innerHTML =
     '<div class="hv-pop-arrow" aria-hidden="true"></div>' +
@@ -65420,7 +65616,14 @@ function _blcOpenPopover(w, d, di, meta) {
     document.addEventListener('click', window._blcDocHandler, true);
   }
   if (!window._blcScrollHandler) {
-    window._blcScrollHandler = () => _blcClosePopover();
+    window._blcScrollHandler = () => {
+      // Suppress scroll-close while a programmatic scroll (the
+      // post-expand smooth-scroll to the next node) is in flight;
+      // otherwise the auto-popover opens at ~380ms and the still-
+      // arriving scroll event closes it immediately.
+      if (Date.now() < (_blcProgrammaticScrollUntil || 0)) return;
+      _blcClosePopover();
+    };
     window.addEventListener('scroll', window._blcScrollHandler, true);
   }
 }
@@ -69178,7 +69381,9 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
       <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   </button>
-  <span class="corpus-tb-stat" title="Streak">
+  <span class="corpus-tb-stat corpus-tb-stat-tap" title="Streak" role="button" tabindex="0"
+        aria-label="Streak"
+        onclick="try { showStreakScreen(); } catch(_){}">
     <svg viewBox="0 0 64 64" width="26" height="26"><use href="#icon-streak"/></svg>
     <b id="stat-streak" class="corpus-tb-num">0</b>
   </span>
@@ -69202,19 +69407,19 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
 <div class="corpus-navw bottom-nav" id="bottom-nav">
   <div class="corpus-nav-pill">
     <span class="corpus-nav-indicator" id="corpus-nav-indicator" aria-hidden="true"></span>
-    <button class="bottom-nav-btn active" id="bnav-home" data-screen="home" onclick="goHome()">
+    <button class="bottom-nav-btn active" id="bnav-home" data-screen="home" onclick="goHome()" aria-label="Home">
       <svg viewBox="0 0 24 24" width="24" height="24"><use href="#ic-home"/></svg>
       <b class="corpus-nav-lbl" data-en="Home" data-he="בית">Home</b>
     </button>
-    <button class="bottom-nav-btn" id="bnav-streak" data-screen="streak" onclick="showStreakScreen()">
+    <button class="bottom-nav-btn" id="bnav-streak" data-screen="streak" onclick="showStreakScreen()" aria-label="Streak">
       <svg viewBox="0 0 24 24" width="24" height="24"><use href="#ic-streak"/></svg>
       <b class="corpus-nav-lbl" data-en="Streak" data-he="רצף">Streak</b>
     </button>
-    <button class="bottom-nav-btn" id="bnav-pantheon" data-screen="pantheon" onclick="showPantheonScreen()">
+    <button class="bottom-nav-btn" id="bnav-pantheon" data-screen="pantheon" onclick="showPantheonScreen()" aria-label="Thinkers">
       <svg viewBox="0 0 24 24" width="24" height="24"><use href="#ic-pantheon"/></svg>
       <b class="corpus-nav-lbl" data-en="Thinkers" data-he="הוגים">Thinkers</b>
     </button>
-    <button class="bottom-nav-btn" id="bnav-profile" data-screen="profile" onclick="showProfileScreen()">
+    <button class="bottom-nav-btn" id="bnav-profile" data-screen="profile" onclick="showProfileScreen()" aria-label="You">
       <svg viewBox="0 0 24 24" width="24" height="24"><use href="#ic-personal"/></svg>
       <b class="corpus-nav-lbl" data-en="You" data-he="אני">You</b>
     </button>
