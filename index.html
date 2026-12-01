@@ -19929,9 +19929,16 @@
      scrolls internally when there are more subjects than fit. */
   .hv-subject-sheet {
     position: fixed;
-    top: var(--corpus-tb-space, 64px);
+    /* Use the real measured top-bar bottom (set by _hvMeasureTopbar).
+       Falling back to --corpus-tb-space produces a ~16pt gap on iOS
+       26 where the estimate overshoots the real painted height, and
+       the Continue card (z:12) peeks through it. See bug #2. */
+    top: var(--corpus-tb-measured, var(--corpus-tb-space, 64px));
     inset-inline: 0;
-    z-index: 95;
+    /* Raised from 95 → 120 so the sheet also covers the global top
+       bar (z:100). Previously the top bar rendered over the sheet's
+       upper edge, leaving the sheet visibly docked below it. */
+    z-index: 120;
     background: var(--surface);
     border-bottom: 2px solid var(--border, #E5E5EA);
     padding: 14px 16px 18px;
@@ -19955,7 +19962,7 @@
        for very short viewports where even the 3 subject cards would
        spill past the bottom nav. Internal scroll is OFF — if the 3
        cards fit (they always do at 430×932), no scroll appears. */
-    max-height: calc(100dvh - var(--corpus-tb-space, 64px) - var(--corpus-nav-space, 90px) - 16px);
+    max-height: calc(100dvh - var(--corpus-tb-measured, var(--corpus-tb-space, 64px)) - var(--corpus-nav-space, 90px) - 16px);
   }
   .hv-subject-list {
     /* No overflow-y scroll — content is 3 small cards that fit on
@@ -51364,6 +51371,35 @@ function _hvPositionChapterBubble(chapterWrap) {
   }
 }
 
+// Bug 3 fix — iOS 26 injects safe-area insets AFTER the first paint,
+// which inflates #corpus-topbar's height after _hvMeasureTopbar's
+// initial read. The MutationObserver on <html>'s style attribute
+// catches CSS-variable injections but NOT changes to the top bar's
+// own painted size driven by env(safe-area-inset-top). An rAF chain
+// across the first two seconds forces re-measure every frame until
+// the layout stabilises, so --corpus-tb-measured always matches the
+// real painted bottom. Without this, the Continue card docks at the
+// stale measured value and leaves a ~47pt gap under the top bar.
+let _tbStableCount = 0;
+let _tbLastBottom = -1;
+function _tbStabilityTick() {
+  const gtb = document.getElementById('corpus-topbar');
+  if (!gtb) { requestAnimationFrame(_tbStabilityTick); return; }
+  const b = gtb.getBoundingClientRect().bottom;
+  if (b > 0 && Math.abs(b - _tbLastBottom) < 0.5) {
+    _tbStableCount++;
+  } else {
+    _tbStableCount = 0;
+    _tbLastBottom = b;
+    try { _hvMeasureTopbar(); } catch(_) {}
+  }
+  // Keep ticking for ~2s or until stable for 10 frames in a row.
+  if (_tbStableCount < 10 && performance.now() < 2500) {
+    requestAnimationFrame(_tbStabilityTick);
+  }
+}
+try { requestAnimationFrame(_tbStabilityTick); } catch(_) {}
+
 function _hvMeasureTopbar() {
   // All three top bars render at the same height (they share the
   // hv-topbar rule set). Measure whichever one is currently visible —
@@ -66492,6 +66528,16 @@ function _skSheetClose() {
   w.remove();
   window._skActiveSheet = null;
   _v7SheetUnlockScroll();
+  // Restore the native iOS 26 tab bar if the user is still on a tab
+  // screen (reader / paywall / other sheet scopes remain in charge of
+  // their own hide/show).
+  try {
+    if (window._corpusSetNativeTabBarVisible
+      && !document.body.classList.contains('on-reader-v7')
+      && !document.body.classList.contains('sheet-open')) {
+      window._corpusSetNativeTabBarVisible(true);
+    }
+  } catch(_) {}
 }
 function _skSheetOpen(tier, opts) {
   _skSheetClose();
@@ -66570,6 +66616,12 @@ function _skSheetOpen(tier, opts) {
     </div>
   `;
   document.body.appendChild(wrap);
+  // Hide the native iOS 26 tab bar while the sheet is up. The bar
+  // overlay is a UIKit sibling above the WebView, so a web element
+  // at bottom: 0 (the sheet lives at bottom of .sk-sheet-wrap) is
+  // visually covered by the bar — producing the "backdrop shows but
+  // sheet never appears" symptom.
+  try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(false); } catch(_) {}
   wrap.querySelector('.sk-sheet-dim').addEventListener('click', _skSheetClose);
   wrap.querySelector('.sk-sheet-handle').addEventListener('click', _skSheetClose);
   const btn = wrap.querySelector('.sk-sheet-btn');
