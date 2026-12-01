@@ -3702,6 +3702,12 @@
     opacity: 0;
     pointer-events: none;
   }
+  /* Native iOS 26 tab bar (CorpusTabbar plugin) owns the bottom when
+     html.native-tabbar is set. Hide the web floating nav completely
+     and reclaim its bottom clearance. Web, Android and iOS < 26 keep
+     the web nav as-is. */
+  html.native-tabbar .corpus-navw.bottom-nav { display: none !important; }
+  html.native-tabbar { --corpus-nav-space: calc(var(--safe-bottom, 0px) + 56px); }
   @media (prefers-reduced-motion: reduce) {
     .corpus-navw.bottom-nav { transition: opacity 120ms ease; }
     body.sheet-open .corpus-navw.bottom-nav { transform: none; }
@@ -48303,11 +48309,15 @@ function _corpusSheetStackPush(token) {
   if (!token) return;
   _corpusSheetStack.add(token);
   document.body.classList.add('sheet-open');
+  try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(false); } catch (_) {}
 }
 function _corpusSheetStackPop(token) {
   if (!token) return;
   _corpusSheetStack.delete(token);
-  if (_corpusSheetStack.size === 0) document.body.classList.remove('sheet-open');
+  if (_corpusSheetStack.size === 0) {
+    document.body.classList.remove('sheet-open');
+    try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(true); } catch (_) {}
+  }
 }
 window._corpusSheetStackPush = _corpusSheetStackPush;
 window._corpusSheetStackPop  = _corpusSheetStackPop;
@@ -52977,6 +52987,8 @@ function openReader(weekId, dayId, opts) {
   // queue, and the terminal thinker-card/point/frame screen. Cleared on
   // every exit path (close X → readerGoBack, closeCompleteModal, goHome).
   document.body.classList.add('on-reader-v7');
+  // Hide the native iOS 26 tab bar while the reader is open.
+  try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(false); } catch (_) {}
   const _sr = document.getElementById('screen-reader');
   if (_sr) _sr.classList.add('reader-v7');
   renderReader();
@@ -61994,6 +62006,16 @@ function applyTheme(subject) {
   const root = document.documentElement;
   root.classList.remove('theme-philosophy', 'theme-economics', 'theme-psychology');
   root.classList.add('theme-' + (subject || 'philosophy'));
+  // Native tab bar (iOS 26): forward the subject accent as the tint for
+  // the 4 template tabs. The brain is .alwaysOriginal, unaffected.
+  try {
+    const C = window.Capacitor;
+    const p = C && C.Plugins && C.Plugins.CorpusTabbar;
+    if (p && typeof p.setTint === 'function') {
+      const accent = getComputedStyle(root).getPropertyValue('--accent').trim();
+      if (accent) p.setTint({ color: accent });
+    }
+  } catch (_) {}
 }
 
 // Dark-mode plumbing.
@@ -62632,6 +62654,8 @@ function enterAppUi() {
     document.body.classList.remove('on-reader-v7');
     try { _cbHideAlmostOut(); } catch (_) {}
     if (document.body.style.overflow === 'hidden') document.body.style.overflow = '';
+    // Re-show the native iOS 26 tab bar when the reader scope ends.
+    try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(true); } catch (_) {}
   } catch (_) {}
   _homeExpandedWeekId = undefined;
   // Mid-onboarding / hard-paywall-resume gate — MUST run BEFORE the
@@ -62925,8 +62949,63 @@ function _hideCorpusSplash() {
   } catch (e) {}
 }
 
+// ─── Native iOS 26 tab bar (CorpusTabbar plugin) ───────────────────
+// On iOS 26+ the plugin swaps the window root to a UITabBarController
+// that pins the WebView below the Liquid Glass tab bar. Tab taps fire
+// `tabSelected`; we route them to the same show* functions the web
+// floating nav used. Below iOS 26 / Android / web, plugin.load()
+// short-circuits and this binding is a no-op.
+let _nativeTabBarLastSelected = null;
+function _bindCorpusNativeTabBar() {
+  try {
+    const C = window.Capacitor;
+    if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+    const p = C.Plugins && C.Plugins.CorpusTabbar;
+    if (!p) return;
+    const SHOW = {
+      home:     () => { try { goHome();                 } catch (_) {} },
+      streak:   () => { try { showStreakScreen();       } catch (_) {} },
+      thinkers: () => { try { showPantheonScreen();     } catch (_) {} },
+      you:      () => { try { showProfileScreen();      } catch (_) {} },
+      brain:    () => { try { showBonusLibraryScreen(); } catch (_) {} },
+    };
+    try { p.addListener('tabSelected', (ev) => { const fn = SHOW[ev && ev.tab]; if (fn) { _nativeTabBarLastSelected = ev.tab; fn(); } }); } catch (_) {}
+    const applyHeight = (h) => {
+      if (typeof h === 'number' && h > 0) {
+        document.documentElement.style.setProperty(
+          '--corpus-nav-space',
+          'calc(' + h + 'px + var(--safe-bottom, 0px))'
+        );
+      }
+    };
+    try { p.addListener('nativeTabBarReady', (ev) => {
+      document.documentElement.classList.add('native-tabbar');
+      applyHeight(ev && ev.height);
+    }); } catch (_) {}
+    try { p.addListener('nativeTabBarHeightChanged', (ev) => { applyHeight(ev && ev.height); }); } catch (_) {}
+    try {
+      p.isSupported().then(r => {
+        if (r && r.supported) document.documentElement.classList.add('native-tabbar');
+      });
+    } catch (_) {}
+    // JS-facing helpers used by the sheet-open / reader-scope hooks
+    // and by the show* functions to keep the native bar's selected
+    // tab in sync without re-firing tabSelected (plugin mutes the
+    // echo via suppressNextTabSelectedEvent).
+    window._corpusSetNativeTabBarVisible = (v) => {
+      try { p.setVisible({ visible: !!v }); } catch (_) {}
+    };
+    window._corpusSetNativeTabBarSelected = (tab) => {
+      if (_nativeTabBarLastSelected === tab) return;
+      _nativeTabBarLastSelected = tab;
+      try { p.setSelected({ tab: String(tab) }); } catch (_) {}
+    };
+  } catch (_) {}
+}
+
 function initUI() {
   try {
+    try { _bindCorpusNativeTabBar(); } catch (_) {}
     // R39c — refresh PostHog person properties once on boot so a
     // user who signs in on a new device gets their progress-based
     // props synced without having to wait for a completion event.
@@ -64900,9 +64979,14 @@ function _openLastBonusReader(source) {
 // button and let CSS do the paint).
 function _syncBonusContinueDot() {
   const btn = document.getElementById('bnav-bonus');
-  if (!btn) return;
   const show = !!(state && state.lastBonus && state.lastBonus.weekId);
-  btn.classList.toggle('bn-continue-dot', show);
+  if (btn) btn.classList.toggle('bn-continue-dot', show);
+  // Mirror to the native tab bar's brain badge (iOS 26 only; no-op elsewhere).
+  try {
+    const C = window.Capacitor;
+    const p = C && C.Plugins && C.Plugins.CorpusTabbar;
+    if (p && typeof p.setBadge === 'function') p.setBadge({ tab: 'brain', visible: show });
+  } catch (_) {}
 }
 
 // "Continue bonus" card for Home. Painted above the chapter banner

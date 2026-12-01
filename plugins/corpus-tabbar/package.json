@@ -1,0 +1,25 @@
+{
+  "name": "corpus-tabbar",
+  "version": "0.1.0",
+  "description": "Repo-local Capacitor plugin: iOS 26 native tab bar (Liquid Glass) hosting the Capacitor bridge view controller. On iOS 26 only — older iOS + Android stay on the web floating nav.",
+  "files": [
+    "android/src",
+    "android/build.gradle",
+    "ios/Sources",
+    "Package.swift"
+  ],
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    },
+    "android": {
+      "src": "android"
+    }
+  },
+  "keywords": ["capacitor", "plugin", "tabbar", "ios", "liquid-glass"],
+  "author": "Corpus",
+  "license": "UNLICENSED",
+  "peerDependencies": {
+    "@capacitor/core": "^8.0.0"
+  }
+}
