@@ -3702,12 +3702,11 @@
     opacity: 0;
     pointer-events: none;
   }
-  /* Native iOS 26 tab bar (CorpusTabbar plugin) owns the bottom when
-     html.native-tabbar is set. Hide the web floating nav completely
-     and reclaim its bottom clearance. Web, Android and iOS < 26 keep
-     the web nav as-is. */
-  html.native-tabbar .corpus-navw.bottom-nav { display: none !important; }
-  html.native-tabbar { --corpus-nav-space: calc(var(--safe-bottom, 0px) + 56px); }
+  /* Native iOS 26 tab bar (CorpusTabbar plugin) is parked on the
+     native-tabbar-spike branch. The web floating nav owns the tab
+     row on every platform. The html.native-tabbar CSS hooks below
+     are retired no-ops so a stray class add won't hide the web nav.
+     Re-enable when the spike merges. */
   @media (prefers-reduced-motion: reduce) {
     .corpus-navw.bottom-nav { transition: opacity 120ms ease; }
     body.sheet-open .corpus-navw.bottom-nav { transform: none; }
@@ -4698,6 +4697,30 @@
   .section-body p {
     margin-bottom: 18px;
     margin-top: 0;
+  }
+  /* Bullet list rendered by toParas when a paragraph contains two or
+     more "• " bullets (bonus Dialogue 0 "What will we explore?"
+     format). One row per item; name bolds already come from the
+     content's <strong> wrappers. Direction inherits from <html dir>
+     so HE renders RTL, EN renders LTR. */
+  .section-body .r-bullets {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+  }
+  .section-body .r-bullets li {
+    position: relative;
+    padding-inline-start: 20px;
+    margin-bottom: 10px;
+    line-height: var(--lh-body);
+  }
+  .section-body .r-bullets li::before {
+    content: "•";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    color: var(--accent);
+    font-weight: 900;
   }
   .section-image {
     width: 100%;
@@ -6322,6 +6345,37 @@
   }
   .bl-exp[hidden] { display: none; }
 
+  /* Bonus library popover inherits the bonus's own subject accent,
+     NOT state.subject. _blcPositionPopover moves #blc-popover to
+     document.body (so it can escape the card's overflow:hidden),
+     which also drops it out of the .bl-exp scope — so we mirror the
+     accent variable block here. Covers the popover background, the
+     START/REVIEW button tint, the tail arrow colour. */
+  .hv-popover[data-bonus-subject="philosophy"] {
+    --accent:       #7C4DFF;
+    --accent-lo:    #5631C9;
+    --accent-rim:   #B9A3FF;
+    --accent-text:  #4A2BA1;
+    --accent-rgb:   124, 77, 255;
+    --accent-glow:  rgba(124, 77, 255, 0.14);
+  }
+  .hv-popover[data-bonus-subject="economics"] {
+    --accent:       #2E86DE;
+    --accent-lo:    #1C64AE;
+    --accent-rim:   #9CCBF5;
+    --accent-text:  #1C4FA2;
+    --accent-rgb:   46, 134, 222;
+    --accent-glow:  rgba(46, 134, 222, 0.14);
+  }
+  .hv-popover[data-bonus-subject="psychology"] {
+    --accent:       #E8792B;
+    --accent-lo:    #B85A17;
+    --accent-rim:   #F6BE8E;
+    --accent-text:  #B4560F;
+    --accent-rgb:   232, 121, 43;
+    --accent-glow:  rgba(232, 121, 43, 0.14);
+  }
+
   .bl-exp-inner {
     position: relative;
     padding: 26px 0 16px;
@@ -6346,7 +6400,12 @@
     font-size: 13px;
   }
   /* Popover sits above the path + chibi. */
-  #blc-popover { z-index: 20; }
+  /* Raised 20→30 so the popover sits above the .bl-exp-chibi (z:1 at
+     root stacking) even when the chibi's bounding box overlaps the
+     popover's. The earlier z:20 was theoretically enough but the
+     chibi still painted on top of the HE title on iOS — likely a
+     paint-order quirk in WebKit when both live in the root stack. */
+  #blc-popover { z-index: 30; }
 
   /* Ensure the path-wrap container is visible — Home's rules gate it
      on specific .hv-chapter ancestors. */
@@ -19781,15 +19840,13 @@
     color: var(--ink);
     line-height: 1.25;
     margin-bottom: 2px;
-    /* Wrap long titles to at most 2 lines instead of truncating
-       mid-word. Flex min-width 0 ensures the clamp works inside the
-       flex pop-inner. */
-    overflow-wrap: anywhere;
-    word-wrap: break-word;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
+    /* No width/height cap, no overflow:hidden, no -webkit-line-clamp.
+       Any prior clamp left a tofu "…" on iOS where the Hebrew
+       fallback font rendered the ellipsis glyph as .notdef. The
+       popover expands vertically to fit however many lines the
+       text needs; every bonus title fits in ≤2 lines per our
+       title-width audit. Content is the raw shortTitle (or the
+       stripped full title) with no JS truncation at the call site. */
   }
   html.dark .hv-pop-title { color: var(--text); }
   .hv-pop-sub {
@@ -41970,6 +42027,11 @@ function getW(subject) {
     return {
       id: d.id,
       title: lang === 'en' ? d.titleEn : d.title,
+      // Optional short title used in the bonus library popover only;
+      // _blcOpenPopover prefers this over `title` so Hebrew + English
+      // headlines fit on one line.
+      shortTitle:   d.shortTitle,
+      shortTitleEn: d.shortTitleEn,
       thinker: lang === 'en' ? d.thinkerEn : d.thinker,
       thinkerId: d.thinkerId,
       xp: d.xp,
@@ -44316,6 +44378,14 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
   if (state.completedDays[key]) {
     return { committed: false, reason: 'already-completed' };
   }
+  // Clear the resume cursor for this dialogue. Next open starts
+  // fresh instead of landing on the summary. Idempotent — only
+  // clears when the saved cursor matches the dialogue completing.
+  try {
+    if (state.lastSection && state.lastSection.week === weekId && state.lastSection.day === dayId) {
+      state.lastSection = null;
+    }
+  } catch (_) {}
 
   // Chapter-wide quiz accuracy accumulator (first-try snapshot).
   try {
@@ -44822,16 +44892,21 @@ function readerGoBack() {
 const TEXT_SIZE_MIN = 90;
 const TEXT_SIZE_MAX = 145;
 const TEXT_SIZE_STEP = 9;
-let textSizeLevel = 100;
+// Default raised one step up (100 → 109) per device feedback that
+// dialogue body text reads small on iPhone. A user who has already
+// picked a size keeps that pick — the branch below only touches
+// textSizeLevel when there's no saved value in localStorage.
+const TEXT_SIZE_DEFAULT = 109;
+let textSizeLevel = TEXT_SIZE_DEFAULT;
 try {
   const saved = localStorage.getItem('corpus_text_size');
   if (saved !== null) {
     const parsed = parseInt(saved, 10);
     if (!isNaN(parsed)) {
       textSizeLevel = Math.min(TEXT_SIZE_MAX, Math.max(TEXT_SIZE_MIN, parsed));
-      document.documentElement.style.setProperty('--text-scale', textSizeLevel / 100);
     }
   }
+  document.documentElement.style.setProperty('--text-scale', textSizeLevel / 100);
 } catch(e) {}
 
 function changeTextSize(direction) {
@@ -53065,6 +53140,20 @@ function openReader(weekId, dayId, opts) {
     state._bulbResumeDialogueId = String(_bRes.subject) + '-' + String(weekId) + '-' + String(dayId);
     state.bulbResume = null;
     try { saveStateLocal(); } catch (_) {}
+  } else {
+    // General resume — if the user left this exact dialogue mid-way
+    // (no bulb paywall involved), restore the saved section index.
+    // Set/updated on every advance (nextSection). Cleared on commit
+    // by _commitDialogueCompletion (handles Complete-dialogue, X-on-
+    // summary, background and pagehide).
+    const _ls = state.lastSection;
+    if (_ls
+        && _ls.week === weekId
+        && _ls.day === dayId
+        && typeof _ls.section === 'number'
+        && _ls.section > 0) {
+      state.currentSection = _ls.section;
+    }
   }
   state.readerXP = 0;
   state.quizAnswered = {};
@@ -53845,7 +53934,23 @@ function renderSectionDots() {
 }
 
 function toParas(text) {
-  return (text || '').split('\n\n').map(p => `<p>${p.replace(/\n/g, '</p><p>')}</p>`).join('');
+  return (text || '').split('\n\n').map(p => {
+    // Bullet-separated line: "• Name: question • Name: question …" is
+    // rendered as a real <ul>. Used by bonus Dialogue 0 ("What Will
+    // We Explore?") in every bonus chapter — content stays verbatim,
+    // we just unflatten it. The leading item may or may not start
+    // with "• " (depending on the source), so we trim the first
+    // bullet too. HTML inside items (<strong>Name</strong>:) stays.
+    const stripped = p.trim();
+    const bulletCount = (stripped.match(/•\s/g) || []).length;
+    if (bulletCount >= 2) {
+      const items = stripped.split(/\s*•\s+/).map(s => s.trim()).filter(Boolean);
+      if (items.length >= 2) {
+        return '<ul class="r-bullets">' + items.map(it => '<li>' + it + '</li>').join('') + '</ul>';
+      }
+    }
+    return `<p>${p.replace(/\n/g, '</p><p>')}</p>`;
+  }).join('');
 }
 
 function renderReader() {
@@ -54424,7 +54529,10 @@ function nextSection() {
       }
       if (state.currentSection >= day.sections.length) state.currentSection = day.sections.length - 1;
     }
-    state.lastSection = { chapter: state.currentWeek, day: state.currentDay, section: state.currentSection };
+    // Save key is `week` (not `chapter`) to match the resume read in
+    // openReader + the Home Continue hero. Previous `chapter:` field
+    // produced a silent no-op on every resume attempt.
+    state.lastSection = { week: state.currentWeek, day: state.currentDay, section: state.currentSection };
     saveStateLocal();
     state.quizAnswered = {};
     state.quizAttempts = {};
@@ -63054,6 +63162,16 @@ function _hideCorpusSplash() {
 // short-circuits and this binding is a no-op.
 let _nativeTabBarLastSelected = null;
 function _bindCorpusNativeTabBar() {
+  // Neutralized — native iOS 26 tab bar plugin is parked on the
+  // native-tabbar-spike branch. The web floating bottom nav owns the
+  // tab row on every platform until the spike ships. The bind
+  // function stays in the file (plus the plugin JS surface helpers
+  // are left as no-ops below) so no caller crashes if the code is
+  // re-enabled later.
+  window._corpusSetNativeTabBarVisible  = () => {};
+  window._corpusSetNativeTabBarSelected = () => {};
+  return;
+  /* eslint-disable no-unreachable */
   try {
     const C = window.Capacitor;
     if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
@@ -63098,6 +63216,7 @@ function _bindCorpusNativeTabBar() {
       try { p.setSelected({ tab: String(tab) }); } catch (_) {}
     };
   } catch (_) {}
+  /* eslint-enable no-unreachable */
 }
 
 function initUI() {
@@ -65038,6 +65157,7 @@ function _brainButtonAction() {
   // Continue card on Home is the single shortcut back into the saved
   // reader; the orange dot on the brain is just a presence indicator
   // (bonus in progress) and does not change the tap target.
+  try { if (typeof _haptic === 'function') _haptic('nav'); } catch (_) {}
   showBonusLibraryScreen();
 }
 // Shared "jump to the next unfinished dialogue in lastBonus" opener.
@@ -65187,17 +65307,29 @@ function renderContinueBonusCard() {
     renderContinueBonusCard();
   });
   // Measure the pinned-card height so chapter banners can offset
-  // their sticky top. requestAnimationFrame lets the browser lay out
-  // the new innerHTML before measurement; margin-bottom (20) is
-  // included so banners dock with the same gap they do without the
-  // Continue card.
-  requestAnimationFrame(() => {
+  // their sticky top. --continue-card-h = measured rect height + 8pt
+  // gap. Rect height picks up the 3D bottom border/shadow the
+  // offsetHeight based formula missed on some iOS layouts. Updates
+  // on every renderContinueBonusCard call (card show / hide / text
+  // change), on window resize, and via a ResizeObserver on the
+  // mount so font-scale shifts or safe-area injections re-measure
+  // without a full re-render.
+  const _cbhMeasure = () => {
     try {
-      const h = mount.offsetHeight;
-      const mb = parseFloat(getComputedStyle(mount).marginBottom) || 0;
-      document.documentElement.style.setProperty('--continue-card-h', (h + mb) + 'px');
+      const r = mount.getBoundingClientRect();
+      if (r.height > 0) {
+        document.documentElement.style.setProperty('--continue-card-h', (r.height + 8) + 'px');
+      } else {
+        document.documentElement.style.removeProperty('--continue-card-h');
+      }
     } catch (_) {}
-  });
+  };
+  requestAnimationFrame(_cbhMeasure);
+  if (!window._cbhBound) {
+    window._cbhBound = true;
+    try { window.addEventListener('resize', () => _cbhMeasure()); } catch (_) {}
+    try { if (typeof ResizeObserver !== 'undefined') new ResizeObserver(_cbhMeasure).observe(mount); } catch (_) {}
+  }
 }
 
 function showBonusLibraryScreen() {
@@ -65596,10 +65728,30 @@ function _blcScrollNextIntoView(weekId) {
     const next = wrap.querySelector('.bl-exp .hv-node-nextup') || wrap.querySelector('.bl-exp .hv-node');
     const anchor = next || wrap;
     const rect = anchor.getBoundingClientRect();
-    const target = (window.scrollY || 0) + rect.top - 260;
-    // Suppress the popover's scroll-close while the smooth scroll
-    // is in flight — otherwise the auto-popover opens at ~380ms and
-    // the still-arriving scroll event immediately closes it.
+    // Center the node + its about-to-open popover in the space
+    // between the sticky chapter card (docks at --corpus-tb-measured
+    // + its own height) and the bottom nav top. Replaces the fixed
+    // 260pt offset which left the node under the sticky card at
+    // common viewport sizes on-device.
+    const header = wrap.querySelector('.level-card, .hv-bonus-card');
+    const headerH = header ? header.getBoundingClientRect().height : 92;
+    const cs = getComputedStyle(document.documentElement);
+    const tbMeasured = parseFloat(cs.getPropertyValue('--corpus-tb-measured')) || 110;
+    const navSpace   = parseFloat(cs.getPropertyValue('--corpus-nav-space')) || 90;
+    const vh         = window.innerHeight;
+    const stickyBottom = tbMeasured + headerH;
+    const navTop       = vh - navSpace;
+    const avail        = Math.max(0, navTop - stickyBottom);
+    // Popover is ~130pt, node ~84pt, 10pt tail — center the whole
+    // stack in the available space. Floor at 16pt gap from sticky
+    // card so the node never kisses the header.
+    const nodeH = rect.height || 84;
+    const popH  = 130;
+    const tailH = 10;
+    const stackH = nodeH + tailH + popH;
+    const margin = Math.max(16, Math.floor((avail - stackH) / 2));
+    const desiredNodeTopVp = stickyBottom + margin;
+    const target = (window.scrollY || 0) + rect.top - desiredNodeTopVp;
     _blcProgrammaticScrollUntil = Date.now() + 700;
     try { window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' }); } catch(_) { window.scrollTo(0, Math.max(0, target)); }
   });
@@ -65756,19 +65908,26 @@ function _blcOpenPopover(w, d, di, meta) {
         : (_HV_COPY.lessonOf[isEn ? 'en' : 'he']
             .replace('{i}', i).replace('{n}', n)
             + (d.thinker ? ' · ' + d.thinker : '')));
-  // Strip the leading "Thinker: " / "Thinker and Thinker: " prefix
-  // from the title so the popover shows the dialogue headline only.
-  // Day 0 titles also drop "Opening: " / "פתיחה: ". The subline
-  // already shows the thinker, so repeating it in the title would
-  // eat the headline width and force an unnecessary truncation.
-  const _rawTitle = isEn ? (d.titleEn || d.title) : d.title;
-  const title = (_rawTitle || '').replace(/^[^:：]{1,80}[:：]\s*/u, '');
+  // Prefer per-day shortTitle (used by bonus3's GTA chapter to fit
+  // Hebrew + English titles on one line). Falls back to stripping
+  // the leading "Thinker: " / "Thinker and Thinker: " / "Opening: "
+  // prefix from the full title.
+  const _short = isEn ? d.shortTitleEn : d.shortTitle;
+  const _rawTitle = _short || (isEn ? (d.titleEn || d.title) : d.title);
+  const title = _short ? _rawTitle : (_rawTitle || '').replace(/^[^:：]{1,80}[:：]\s*/u, '');
   let btnLabel, btnKind;
   if (isPaywallLocked)        { btnLabel = _HV_COPY.lockPaywall[isEn ? 'en' : 'he']; btnKind = 'paywall'; }
   else if (meta.lessonLocked) { btnLabel = _HV_COPY.locked     [isEn ? 'en' : 'he']; btnKind = 'locked';  }
   else if (meta.isDone)       { btnLabel = _HV_COPY.review     [isEn ? 'en' : 'he']; btnKind = 'review';  }
   else                        { btnLabel = _HV_COPY.start      [isEn ? 'en' : 'he']; btnKind = 'start';   }
   pop.className = 'hv-popover ' + (meta.lessonLocked ? 'hv-popover-locked' : 'hv-popover-active');
+  // Paint the bonus's own accent (philosophy purple / economics
+  // blue / psychology orange) regardless of state.subject. Reuses
+  // the same variable block the .bl-exp container defines; the CSS
+  // selector .hv-popover[data-bonus-subject="…"] (added below) picks
+  // these up once _blcPositionPopover moves the popover to body.
+  if (subject) pop.setAttribute('data-bonus-subject', subject);
+  else pop.removeAttribute('data-bonus-subject');
   pop.innerHTML =
     '<div class="hv-pop-arrow" aria-hidden="true"></div>' +
     '<div class="hv-pop-inner">' +
@@ -65884,7 +66043,13 @@ function _blcPositionPopover(pop, node) {
   pop.style.left = leftPx + 'px';
   const arrow = pop.querySelector('.hv-pop-arrow');
   if (arrow) {
-    arrow.className = 'hv-pop-arrow' + (placeBelow ? '' : ' hv-pop-arrow-down');
+    // placeBelow=true → arrow points UP toward the node above the
+    // popover. `hv-pop-arrow-up` (CSS at :19777) is what sets
+    // `top: -8px; transform: rotate(45deg)`. Previously only the
+    // `-down` modifier was emitted; the up variant had NO positioning
+    // modifier, so the arrow fell back to its default flow position
+    // and painted as a 14x14 purple square inside the title area.
+    arrow.className = 'hv-pop-arrow ' + (placeBelow ? 'hv-pop-arrow-up' : 'hv-pop-arrow-down');
     // Keep the arrow pointing at the node even when the popover was
     // clamped against the viewport edge.
     const arrowLeftVp = nodeCenterVp - leftPx;
@@ -68863,8 +69028,22 @@ function renderProfileV7() {
     </div>`;
 
   const version = `<div class="pf7-ver">Corpus ${APP_VERSION}</div>`;
+  // Build stamp — grey line showing git short hash + build time, used
+  // to prove on-device that a fresh bundle landed. Written by
+  // sync-web into /build-stamp.json; rendered inside the Profile v7
+  // layout so it's always visible without disturbing other screens.
+  const stampLine = `<div class="pf7-stamp" style="font-size:11px;color:var(--text-muted,#9C97B5);text-align:center;padding:4px 0 14px;" id="pf7-build-stamp">build: …</div>`;
 
-  host.innerHTML = identity + guestSub + levelCard + shareCard + settingsLabel + settings + privacyCard + account + version;
+  host.innerHTML = identity + guestSub + levelCard + shareCard + settingsLabel + settings + privacyCard + account + version + stampLine;
+  try {
+    fetch('build-stamp.json', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(s => {
+        const el = document.getElementById('pf7-build-stamp');
+        if (el && s && s.hash) el.textContent = 'build: ' + s.hash + ' · ' + (s.builtAt || '');
+      })
+      .catch(() => {});
+  } catch (_) {}
 
   // Animate the XP bar after insertion so the width transition fires.
   requestAnimationFrame(() => setTimeout(() => {
