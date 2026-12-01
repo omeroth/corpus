@@ -4277,543 +4277,701 @@ const corpusData = {
   ],
   },
   {
-    id: 'bonus3',
-    title: 'הפילוסופיה של GTA',
-    titleEn: 'The Philosophy of GTA',
-    subtitle: 'מוסר, אופי ואחריות בעולם וירטואלי',
-    subtitleEn: 'Morality, character, and responsibility in a virtual world',
-    isBonus: true,
-    xp: 100,
-    days: [
-      {
-        id: 0,
-        title: 'פתיחה: הפילוסופיה של GTA',
-        titleEn: 'Opening: The Philosophy of GTA',
-        thinker: '',
-        thinkerEn: '',
-        thinkerId: null,
-        xp: 0,
-        sections: [
-          {
-            type: 'idea',
-            title: 'על מה הפרק הזה?',
-            titleEn: 'What is this chapter about?',
-            content: 'עם יציאתו של GTA VI, אחד ממשחקי הווידאו המדוברים ביותר בעולם, עולה שאלה מעניינת: <strong>במשחק אנחנו יכולים לגנוב, לשדוד ואפילו להרוג, בלי שאף אדם אמיתי ייפגע</strong>. האם זה אומר שאין שום בעיה מוסרית במעשים האלה? או שאולי <strong>גם לבחירות שלנו בעולם וירטואלי יש משמעות מוסרית</strong>?\n\nהפרק הזה לא מתיימר להכריע בשאלה האם GTA הוא טוב או רע, אלא <strong>משתמש במשחקי מחשב כנקודת פתיחה לדיון בשאלות פילוסופיות־מוסריות</strong>: האם מעשינו משפיעים על מי שאנחנו, גם כשאיש אינו נפגע מהם? האם הפעולות במשחק משקפות את הרצונות שלנו במציאות? האם יש מעשים שפסולים מבחינה מוסרית גם בעולם וירטואלי? ומתי מותר לחברה להגביל את חירותנו?',
-            contentEn: 'With the release of GTA VI, one of the most talked-about video games in the world, an interesting question arises: <strong>in a game we can steal, rob and even kill, without any real person being harmed</strong>. Does that mean there is no moral problem with these acts? Or perhaps <strong>our choices in a virtual world also carry moral significance</strong>?\n\nThis chapter does not claim to settle whether GTA is good or bad. Instead, it <strong>uses computer games as a starting point for a discussion of philosophical and moral questions</strong>: Do our actions affect who we are, even when no one is harmed by them? Do our actions in a game reflect our desires in reality? Are there acts that are morally wrong even in a virtual world? And when is society permitted to restrict our freedom?',
-          },
-          {
-            type: 'idea',
-            title: 'מה נחקור?',
-            titleEn: 'What will we explore?',
-            content: '1. <strong>אפלטון</strong>: האם היינו ממשיכים להיות הגונים אילו איש לא היה יכול לתפוס אותנו?\n\n2. <strong>אריסטו</strong>: האם מה שאנחנו עושים שוב ושוב מעצב את האופי שלנו?\n\n3. <strong>נגוין</strong>: האם הפעולות במשחק משקפות את הרצונות האמיתיים שלנו?\n\n4. <strong>ניטשה ופרויד</strong>: האם אנחנו צריכים להתבייש ביצרים התוקפניים שלנו?\n\n5. <strong>מיל</strong>: מתי מותר לחברה להגביל את הבחירות שלנו?\n\n6. <strong>מורגן לאק</strong>: האם יש מעשים פסולים גם בעולם וירטואלי?\n\nלא ננסה למצוא תשובה אחת שכל ההוגים מסכימים עליה. במקום זאת, נגלה כיצד כל אחד מהם מציע <strong>דרך אחרת לבחון את המעשים שלנו</strong>, גם בעולם הווירטואלי וגם מחוצה לו.',
-            contentEn: '1. <strong>Plato</strong>: Would we keep being decent if no one could catch us?\n\n2. <strong>Aristotle</strong>: Does what we do again and again shape our character?\n\n3. <strong>Nguyen</strong>: Do our actions in a game reflect our true desires?\n\n4. <strong>Nietzsche and Freud</strong>: Should we be ashamed of our aggressive instincts?\n\n5. <strong>Mill</strong>: When is society permitted to restrict our choices?\n\n6. <strong>Morgan Luck</strong>: Are there wrong acts even in a virtual world?\n\nWe will not try to find one answer that all the thinkers agree on. Instead, we will discover how each of them offers <strong>a different way of examining our actions</strong>, both in the virtual world and outside it.',
-          },
-        ],
-      },
-      {
-        id: 1,
-        title: 'אפלטון: מה היית עושה אם היית בלתי־נראה?',
-        titleEn: 'Plato: What Would You Do If You Were Invisible?',
-        thinker: 'אפלטון',
-        thinkerEn: 'Plato',
-        thinkerId: 'plato',
-        xp: 50,
-        sections: [
-          {
-            type: 'idea',
-            title: 'הרעיון של היום',
-            titleEn: 'Today\'s Idea',
-            content: 'ב־GTA VI אפשר לשדוד, לגנוב ולברוח מהמשטרה. אמנם יש לכך השלכות בתוך המשחק, אבל <strong>אף שוטר אמיתי לא יגיע אליכם הביתה</strong>.\n\nלפני כ־2,400 שנה העלה <strong>אפלטון</strong> שאלה שלכאורה מתייחסת למצב דומה: אם הייתם יכולים לעשות ככל העולה על רוחכם בלי להיתפס, בלי שלמעשים יש השלכות נגדכם, <strong>האם עדיין הייתם נוהגים בהגינות?</strong>',
-            contentEn: 'In GTA VI you can rob, steal and escape from the police. There are consequences inside the game, but <strong>no real police officer will show up at your home</strong>.\n\nAbout 2,400 years ago, <strong>Plato</strong> raised a question that seems to address a similar situation: if you could do whatever you pleased without being caught, without your actions having consequences against you, <strong>would you still behave decently?</strong>',
-          },
-          {
-            type: 'source',
-            title: 'קטע מקור',
-            titleEn: 'Source Passage',
-            quote: '"איש אינו בלתי מושחת עד כדי כך שיישאר בדרך הצדק, כשהוא יכול ללא עונש לקחת מהשוק כל מה שחפץ, להיכנס לבתים של אחרים, להרוג את מי שירצה, ולעשות כל דבר אחר שיהפוך אותו לאל בין בני האדם."',
-            quoteEn: '"No one is so incorruptible that he would stay on the path of justice when he could, with impunity, take whatever he wished from the market, enter other people\'s houses, kill whomever he wished, and do anything else that would make him a god among men."',
-            attr: 'אפלטון, המדינה, ספר ב\', המאה הרביעית לפנה"ס',
-            attrEn: 'Plato, The Republic, Book II, fourth century BCE',
-          },
-          {
-            type: 'explanation',
-            title: 'הסבר',
-            titleEn: 'Explanation',
-            content: 'בספרו "המדינה" מתאר אפלטון שיחה בין שני אנשים: גלאוקון וסוקרטס. במהלך השיחה, גלאוקון מנסה לאתגר את סוקרטס באמצעות סיפור שמוכר בשם "<strong>טבעת גיגס</strong>".\n\nבסיפור, רועה צאן (מאבותיו של גיגס, שעל שמו נקרא הסיפור) מוצא טבעת זהב בעלת כוח מופלא: כשהוא מסובב אותה, הוא <strong>נעשה בלתי נראה</strong>. הרועה מנצל את הכוח כדי לפתות את המלכה, להרוג את המלך ולתפוס את השלטון.\n\nבעקבות הסיפור, גלאוקון מציג שאלה: נניח שהיינו נותנים טבעת כזאת ל<strong>אדם הגון ולאדם מושחת</strong>. האם הם היו ממשיכים להתנהג באופן שונה זה מזה?\n\nגלאוקון מציג טיעון שלפיו התשובה היא לא: אנשים נוהגים בצדק בעיקר משום שהם חוששים להיענש או להיפגע בעצמם. אם נסיר את החשש הזה, גם אדם הגון יתפתה לפעול בעוול.\n\nאבל גלאוקון אינו בהכרח מאמין בטיעון הזה בעצמו. הוא מציג אותו כדי לאתגר את סוקרטס להפריך אותו ולהוכיח ש<strong>הצדק טוב כשלעצמו</strong>, ולא רק בזכות התגמולים שהוא מביא.\n\nסוקרטס משיב בהמשך הספר שהצדק אינו רק ציות לחוקים חיצוניים, אלא גם מצב של <strong>סדר פנימי בנפש</strong>, שבו השכל מכוון את התאוות והכעס במקום להיות משועבד להם.\n\nלכן, לפי התשובה שמציג סוקרטס, אדם שפועל בעוול <strong>פוגע בנפש של עצמו</strong> גם אם איש לא יתפוס אותו. הוא אולי מרוויח כסף או כוח, אבל מאבד משהו חשוב יותר: את <strong>ההרמוניה הפנימית</strong> שמאפשרת חיים טובים.',
-            contentEn: 'In his book The Republic, Plato describes a conversation between two people: Glaucon and Socrates. During the conversation, Glaucon tries to challenge Socrates with a story known as "<strong>the Ring of Gyges</strong>."\n\nIn the story, a shepherd (an ancestor of Gyges, after whom the story is named) finds a gold ring with a miraculous power: when he turns it, he <strong>becomes invisible</strong>. The shepherd uses the power to seduce the queen, kill the king and seize power.\n\nFollowing the story, Glaucon poses a question: suppose we gave such a ring to <strong>a decent person and to a corrupt person</strong>. Would they continue to behave differently from one another?\n\nGlaucon presents an argument according to which the answer is no: people act justly mainly because they fear being punished or harmed themselves. If we remove that fear, even a decent person will be tempted to act unjustly.\n\nBut Glaucon does not necessarily believe this argument himself. He presents it in order to challenge Socrates to refute it and to prove that <strong>justice is good in itself</strong>, and not only because of the rewards it brings.\n\nLater in the book, Socrates replies that justice is not only obedience to external laws, but also a state of <strong>inner order in the soul</strong>, in which reason guides the appetites and anger instead of being enslaved to them.\n\nTherefore, according to the answer Socrates presents, a person who acts unjustly <strong>harms his own soul</strong> even if no one ever catches him. He may gain money or power, but he loses something more important: <strong>the inner harmony</strong> that makes a good life possible.',
-          },
-          {
-            type: 'depth',
-            title: 'העומק שמאחורי הרעיון',
-            titleEn: 'The Depth Behind the Idea',
-            content: 'האם התשובה הזאת משכנעת?\n\nאפשר לטעון שאדם מושחת עשוי להצליח, ליהנות מחייו ואפילו להרגיש מצוין עם עצמו. אפלטון יצטרך להסביר מדוע הסדר הפנימי שהוא מתאר חשוב יותר מההצלחות האלה.\n\nועכשיו נחזור למשחק.\n\nכאן מתגלה הבדל חשוב: <strong>טבעת גיגס מאפשרת לפגוע באנשים אמיתיים בלי להיענש</strong>. במשחק מחשב, לעומת זאת, הדמויות שנפגעות אינן אנשים אמיתיים.\n\nלכן המשחק אינו בדיוק טבעת גיגס. אפשר לטעון ש<strong>אין פסול מוסרי בפגיעה בדמות ממוחשבת</strong>, משום שהיא לא בעלת חוויה או תודעה ועל כן היא לא סובלת.\n\nאבל אפשר גם לשאול שאלה אחרת, בהשראת אפלטון: האם הבחירות שאנחנו עושים, אפילו בלי קורבן אמיתי, מלמדות משהו עלינו?\n\nבדיאלוג הבא אריסטו יציע דרך נוספת לחשוב על כך: אולי <strong>המעשים שלנו לא רק מבטאים את אופיינו, אלא גם מעצבים אותו</strong>.',
-            contentEn: 'Is this answer convincing?\n\nOne can argue that a corrupt person may succeed, enjoy his life and even feel great about himself. Plato would need to explain why the inner order he describes matters more than those successes.\n\nAnd now, back to the game.\n\nHere an important difference emerges: <strong>the Ring of Gyges makes it possible to harm real people without being punished</strong>. In a computer game, by contrast, the characters who are harmed are not real people.\n\nSo the game is not exactly the Ring of Gyges. One can argue that <strong>there is nothing morally wrong with harming a computer-generated character</strong>, because it has no experience or consciousness and therefore does not suffer.\n\nBut we can also ask a different question, inspired by Plato: do the choices we make, even without a real victim, teach us something about ourselves?\n\nIn the next dialogue, Aristotle will offer another way to think about this: perhaps <strong>our actions do not only express our character, but also shape it</strong>.',
-          },
-          {
-            type: 'quiz',
-            question: 'מה מבקש גלאוקון להראות באמצעות סיפור הטבעת?',
-            questionEn: 'What does Glaucon want to show with the ring story?',
-            options: ['שאנשים נעשים הגונים יותר כאשר הם מקבלים כוח, משום שהכוח מלמד אחריות.', 'שאנשים עשויים לנהוג בצדק בעיקר מפחד מעונש.', 'שהחוקים אינם מועילים משום שאי אפשר לאכוף אותם.'],
-            optionsEn: ['That people become more decent when they receive power, because power teaches responsibility.', 'That people may act justly mainly out of fear of punishment.', 'That laws are useless because they cannot be enforced.'],
-            correctIndex: 1,
-            explanation: 'גלאוקון מעלה את האפשרות שאנשים נוהגים בצדק רק מתוך פחד מההשלכות. הוא מאתגר את סוקרטס להסביר מדוע כדאי להיות צודק גם בלי חשש מעונש.',
-            explanationEn: 'Glaucon raises the possibility that people act justly only out of fear of the consequences. He challenges Socrates to explain why it is worth being just even without fear of punishment.',
-          },
-          {
-            type: 'quiz',
-            question: 'כיצד סוקרטס משיב לאתגר של גלאוקון?',
-            questionEn: 'How does Socrates respond to Glaucon\'s challenge?',
-            options: ['הוא טוען שמעשה בלתי צודק פוגע בנפש האדם, גם אם אינו נענש.', 'הוא מסכים שכל אדם ינהג בעוול אם יוכל להרוויח מכך, ושהיה מעדיף את הטבעת על פני כבלי החוק.', 'הוא טוען שאין משמעות לצדק כשהחוקים אינם נאכפים, ולכן אין סיבה להעדיף את הצדק על פני כל העדפה אחרת.'],
-            optionsEn: ['He argues that an unjust act harms a person\'s soul, even if it goes unpunished.', 'He agrees that every person would act unjustly if he could profit from it, and would prefer the ring over the chains of law.', 'He argues that justice has no meaning when laws are not enforced, so there is no reason to prefer justice over any other preference.'],
-            correctIndex: 0,
-            explanation: 'לפי דמותו של סוקרטס (ב"מדינה" של אפלטון), הצדק הוא גם סדר פנימי בנפש. אדם שנוהג בעוול פוגע בסדר הזה, ולכן הוא מפסיד משהו גם בלי עונש חיצוני.',
-            explanationEn: 'According to the character of Socrates (in Plato\'s Republic), justice is also an inner order in the soul. A person who acts unjustly harms that order, and therefore loses something even without external punishment.',
-          },
-          {
-            type: 'quiz',
-            question: 'מהו ההבדל החשוב בין טבעת גיגס לבין פגיעה בדמות במשחק מחשב?',
-            questionEn: 'What is the important difference between the Ring of Gyges and harming a character in a computer game?',
-            options: ['בשני המקרים יש קורבן אמיתי, אבל רק באחד מהם יש עונש על הפגיעה שנגרמה.', 'במשחק אין שום אפשרות להפר כללים, ואילו טבעת גיגס מאפשרת זאת, וזו כל נקודת ההשוואה.', 'בשני המקרים מתאפשר לפגוע באחרים בלי להיענש, אבל במשחק לא נפגעים אנשים אמיתיים.'],
-            optionsEn: ['In both cases there is a real victim, but only in one of them is there punishment for the harm done.', 'In a game there is no possibility of breaking rules, whereas the Ring of Gyges allows it, and that is the whole point of the comparison.', 'In both cases it is possible to harm others without being punished, but in a game no real people are harmed.'],
-            correctIndex: 2,
-            explanation: 'סיפור הטבעת עוסק במעשים שפוגעים באנשים ממשיים. במשחק מחשב עולה שאלה נוספת: האם פעולה יכולה להיות בעייתית מבחינה מוסרית גם בלי קורבן אמיתי?',
-            explanationEn: 'The ring story deals with acts that harm real people. In a computer game another question arises: can an action be morally problematic even without a real victim?',
-          },
-          { type: 'quiz_summary' },
-        ],
-      },
-      {
-        id: 2,
-        title: 'אריסטו: האם מה שאנחנו עושים הופך אותנו למי שאנחנו?',
-        titleEn: 'Aristotle: Does What We Do Make Us Who We Are?',
-        thinker: 'אריסטו',
-        thinkerEn: 'Aristotle',
-        thinkerId: 'aristotle',
-        xp: 50,
-        sections: [
-          {
-            type: 'idea',
-            title: 'הרעיון של היום',
-            titleEn: 'Today\'s Idea',
-            content: 'בדיאלוג הקודם ראינו שלפי אפלטון הצדק טוב לנפש גם בלי חשש מעונש. <strong>אריסטו</strong>, תלמידו, הדגיש ש<strong>המעשים שלנו מעצבים את אופיינו</strong>.\n\nאם אנחנו משחקים שעות במשחק שבו גונבים ונלחמים, <strong>האם מדובר בבידור בלבד, או שהפעולות האלה משפיעות עלינו?</strong>',
-            contentEn: 'In the previous dialogue we saw that, according to Plato, justice is good for the soul even without fear of punishment. <strong>Aristotle</strong>, his student, emphasized that <strong>our actions shape our character</strong>.\n\nIf we spend hours playing a game in which we steal and fight, <strong>is it merely entertainment, or do these actions affect us?</strong>',
-          },
-          {
-            type: 'source',
-            title: 'קטע מקור',
-            titleEn: 'Source Passage',
-            quote: '"אנו נעשים צודקים על ידי עשיית מעשים צודקים, מתונים על ידי מעשים מתונים, ואמיצים על ידי מעשים אמיצים."',
-            quoteEn: '"We become just by doing just acts, temperate by doing temperate acts, brave by doing brave acts."',
-            attr: 'אריסטו, האתיקה הניקומאכית, ספר ב\', המאה הרביעית לפנה"ס',
-            attrEn: 'Aristotle, Nicomachean Ethics, Book II, fourth century BCE',
-          },
-          {
-            type: 'explanation',
-            title: 'הסבר',
-            titleEn: 'Explanation',
-            content: 'לפי אריסטו, <strong>האופי שלנו מתעצב באמצעות מעשים חוזרים</strong>. כפי שנעשים נגנים באמצעות נגינה, כך נעשים אמיצים באמצעות מעשים אמיצים.\n\nלמשל, מי שרוצה להיות נדיב לא יסתפק בידיעה שנדיבות היא דבר טוב. עליו לתרגל נתינה, עד שתהפוך לחלק מנטיית האופי שלו.\n\nלכן אריסטו הדגיש את <strong>חשיבות ההרגלים שאנחנו רוכשים בילדות</strong>. עם זאת, חזרה אוטומטית אינה מספיקה: כדי לפתח מידה טובה צריך לפעול גם <strong>מתוך הבנה ובחירה</strong>.\n\nהאם העיקרון הזה חל גם על פעולות במשחק מחשב?\n\nמצד שני, אפשר למצוא אצל אריסטו רעיון שמעלה אפשרות הפוכה: אולי חוויה בדיונית דווקא מאפשרת לפרוק רגשות במקום לחזק אותם?\n\nב"פואטיקה" כתב אריסטו שהטרגדיה (סוג של מחזה שהיה נפוץ ביוון העתיקה, ועוסק בסבל ובאסונות אנושיים) מעוררת חמלה ופחד ומביאה לתהליך שנקרא <strong>קתרזיס</strong>. משמעות המושג קתרזיס שנויה במחלוקת: יש המפרשים אותו כ<strong>פורקן רגשי</strong>, ואחרים כטיהור או הבהרה של הרגשות.\n\nלפי פרשנות הפורקן, הצפייה בטרגדיה עשויה לאפשר לנו לחוות רגשות עזים ולפרוק אותם בלי לפעול לפיהם במציאות.\n\nהאם גם משחק אלים עשוי לפעול כך? חשוב להדגיש שאריסטו לא טען שאלימות מדומיינת מפחיתה תוקפנות.',
-            contentEn: 'According to Aristotle, <strong>our character is formed through repeated actions</strong>. Just as people become musicians by playing music, so people become brave by doing brave acts.\n\nFor example, someone who wants to be generous will not settle for knowing that generosity is a good thing. He must practice giving, until it becomes part of his character\'s disposition.\n\nThis is why Aristotle stressed the <strong>importance of the habits we acquire in childhood</strong>. However, automatic repetition is not enough: to develop a virtue one must also act <strong>with understanding and choice</strong>.\n\nDoes this principle also apply to actions in a computer game?\n\nOn the other hand, we can find in Aristotle an idea that raises the opposite possibility: perhaps a fictional experience actually allows us to release emotions rather than strengthen them?\n\nIn the Poetics, Aristotle wrote that tragedy (a type of play common in ancient Greece, dealing with human suffering and disasters) arouses pity and fear and brings about a process called <strong>catharsis</strong>. The meaning of the concept of catharsis is disputed: some interpret it as <strong>an emotional release</strong>, and others as a purification or clarification of the emotions.\n\nAccording to the release interpretation, watching a tragedy may allow us to experience intense emotions and discharge them without acting on them in reality.\n\nMight a violent game work in the same way? It is important to emphasize that Aristotle did not claim that imagined violence reduces aggression.',
-          },
-          {
-            type: 'depth',
-            title: 'העומק שמאחורי הרעיון',
-            titleEn: 'The Depth Behind the Idea',
-            content: 'שני הרעיונות מציעים אפשרויות שונות: לפי תורת ההרגלים, <strong>פעולות חוזרות עשויות לחזק נטיות</strong>; לפי פרשנות מסוימת לקתרזיס, חוויה בדיונית עשויה דווקא לאפשר עיבוד רגשות.\n\nאבל יש הבדל בין טרגדיה למשחק: <strong>בטרגדיה אנחנו צופים, ואילו במשחק אנחנו פועלים</strong> ומקבלים החלטות.\n\nובכל זאת, <strong>פעולה במשחק אינה שקולה לפעולה במציאות</strong>. מי ששודד בנק במשחק אינו בהכרח מתרגל תכונות של שודד; ייתכן שהוא פשוט מתרגל מיומנויות משחק.\n\nלכן אי אפשר להסיק מאריסטו שמשחקים אלימים יוצרים אנשים אלימים. לשם כך נדרש גם מחקר פסיכולוגי.\n\nהשאלה שנותרת היא: אילו הרגלים, אם בכלל, אנחנו מטפחים במשחק?\n\nבדיאלוג הבא נגוין יציע זווית אחרת: אולי המעשים שאנחנו מבצעים במשחק כלל אינם משקפים את הרצונות שלנו במציאות?',
-            contentEn: 'The two ideas offer different possibilities: according to the theory of habits, <strong>repeated actions may strengthen tendencies</strong>; according to one interpretation of catharsis, a fictional experience may actually allow us to process emotions.\n\nBut there is a difference between tragedy and a game: <strong>in a tragedy we watch, whereas in a game we act</strong> and make decisions.\n\nStill, <strong>an action in a game is not equivalent to an action in reality</strong>. Someone who robs a bank in a game is not necessarily practicing the traits of a robber; he may simply be practicing gaming skills.\n\nTherefore, we cannot conclude from Aristotle that violent games create violent people. For that, psychological research is also needed.\n\nThe question that remains is: which habits, if any, are we cultivating in a game?\n\nIn the next dialogue, Nguyen will offer a different angle: perhaps the actions we perform in a game do not reflect our desires in reality at all?',
-          },
-          {
-            type: 'quiz',
-            question: 'לפי אריסטו, כיצד מתפתח האופי שלנו?',
-            questionEn: 'According to Aristotle, how does our character develop?',
-            options: ['בעיקר באמצעות הבנת חוקים מוסריים, בלי קשר להתנהגות בפועל.', 'באמצעות פעולות והרגלים שחוזרים על עצמם לאורך זמן והופכים אט־אט לטבע שני.', 'האופי נקבע בלידה, ולכן מעשינו אינם יכולים לשנות אותו.'],
-            optionsEn: ['Mainly through understanding moral laws, regardless of actual behavior.', 'Through actions and habits that repeat over time and gradually become second nature.', 'Character is determined at birth, so our actions cannot change it.'],
-            correctIndex: 1,
-            explanation: 'אריסטו מדגיש שאנחנו רוכשים מידות אופי דרך פעילות חוזרת. לא מספיק לדעת מהו אומץ או מהי נדיבות, צריך גם להתנסות במעשים שמבטאים אותם.',
-            explanationEn: 'Aristotle emphasizes that we acquire traits of character through repeated activity. It is not enough to know what courage or generosity is: we must also practice the actions that express them.',
-          },
-          {
-            type: 'quiz',
-            question: 'מה אפשר לומר על רעיון הקתרזיס של אריסטו?',
-            questionEn: 'What can be said about Aristotle\'s idea of catharsis?',
-            options: ['הוא מוכיח שמשחקים אלימים מפחיתים תוקפנות.', 'הוא קובע שאסור לצפות בתיאורים של אלימות, משום שהם משחיתים את נפש הצופה שחוזה בהם.', 'הוא מתאר תהליך הקשור לרגשות שמעוררת טרגדיה, אך משמעותו המדויקת שנויה במחלוקת.'],
-            optionsEn: ['It proves that violent games reduce aggression.', 'It determines that it is forbidden to watch depictions of violence, since they corrupt the soul of the viewer who watches them.', 'It describes a process connected to the emotions that tragedy arouses, but its exact meaning is disputed.'],
-            correctIndex: 2,
-            explanation: 'אריסטו קישר את הטרגדיה לחמלה, לפחד ולקתרזיס. יש פרשנויות שונות למושג, ואין להסיק ממנו ישירות שאלימות במשחקים משחררת תוקפנות.',
-            explanationEn: 'Aristotle linked tragedy to pity, fear and catharsis. There are different interpretations of the concept, and one cannot directly conclude from it that violence in games releases aggression.',
-          },
-          {
-            type: 'quiz',
-            question: 'מדוע אי אפשר להסיק מתורת ההרגלים של אריסטו שמשחקים אלימים בהכרח מגבירים אלימות?',
-            questionEn: 'Why can\'t we conclude from Aristotle\'s theory of habits that violent games necessarily increase violence?',
-            options: ['משום שפעולה וירטואלית אינה בהכרח שקולה לפעולה בעולם האמיתי.', 'משום שלפי אריסטו, הרגלים נקבעים רק בילדות, וכבר אינם משתנים לאחר מכן.', 'משום שלדעת אריסטו, האמנות אינה משפיעה על בני האדם, ולכן משחק אינו יכול לעצב אופי.'],
-            optionsEn: ['Because a virtual action is not necessarily equivalent to an action in the real world.', 'Because according to Aristotle, habits are formed only in childhood and do not change afterwards.', 'Because in Aristotle\'s view, art has no influence on human beings, so a game cannot shape character.'],
-            correctIndex: 0,
-            explanation: 'תורת ההרגלים מעלה שאלה מעניינת על השפעת המשחק, אבל אינה מספקת תשובה אמפירית. חשוב להבחין בין הפעולה שאנחנו מבצעים במשחק לבין ההתנהגות שאנחנו מפתחים מחוצה לו.',
-            explanationEn: 'The theory of habits raises an interesting question about the influence of games, but it does not provide an empirical answer. It is important to distinguish between the action we perform in a game and the behavior we develop outside it.',
-          },
-          { type: 'quiz_summary' },
-        ],
-      },
-      {
-        id: 3,
-        title: 'נגוין: האם מה שאנחנו עושים במשחק משקף את מי שאנחנו?',
-        titleEn: 'Nguyen: Does What We Do in a Game Reflect Who We Are?',
-        thinker: 'ק. ת\'י נגוין',
-        thinkerEn: 'C. Thi Nguyen',
-        thinkerId: 'nguyen',
-        xp: 50,
-        sections: [
-          {
-            type: 'idea',
-            title: 'הרעיון של היום',
-            titleEn: 'Today\'s Idea',
-            content: 'בדיאלוג הקודם ראינו שלפי אריסטו, מעשים חוזרים עשויים לעצב את אופיינו. אבל <strong>האם שחקן שנהנה לשדוד בנקים ב־GTA רוצה לעשות זאת גם במציאות?</strong>\n\nהפילוסוף העכשווי <strong>סי תי נגוין</strong> (C. Thi Nguyen) מציע דרך אחרת לחשוב על כך.',
-            contentEn: 'In the previous dialogue we saw that, according to Aristotle, repeated actions may shape our character. But <strong>does a player who enjoys robbing banks in GTA also want to do so in reality?</strong>\n\nThe contemporary philosopher <strong>C. Thi Nguyen</strong> offers a different way to think about this.',
-          },
-          {
-            type: 'source',
-            title: 'קטע מקור',
-            titleEn: 'Source Passage',
-            // Verified against the PhilArchive pre-publication draft
-            // NGUGAAv2 (p. 4); page number in the printed OUP edition
-            // not confirmed.
-            quote:   '"אני מאמץ לעצמי עניין זמני בניצחון, כדי שיהיה לי מאבק."',
-            quoteEn: '"I take on a temporary interest in winning for the sake of having a struggle."',
-            attr:    'סי תי נגוין, Games: Agency as Art, 2020, פרק 1',
-            attrEn:  'C. Thi Nguyen, Games: Agency as Art (Oxford University Press, 2020), ch. 1',
-          },
-          {
-            type: 'explanation',
-            title: 'הסבר',
-            titleEn: 'Explanation',
-            content: 'לפי נגוין, <strong>משחקים הם סוג מיוחד של אמנות</strong>: הם מאפשרים לנו להתנסות בדרכי פעולה שונות, באמצעות אימוץ מטרות וכללים שלא בהכרח חשובים לנו מחוץ למשחק.\n\nלמשל, בשחמט אנחנו מנסים להכניע את היריב באמצעות מט. אבל הסיבה שאנחנו משחקים אינה הרצון להכניע מלכים, אלא ההנאה מהאתגר ומההתמודדות.\n\nנגוין מבחין בין <strong>המטרה בתוך המשחק לבין הסיבה שבגללה אנחנו משחקים</strong>. כדי ליהנות מהאתגר, אנחנו מאמצים זמנית מטרה שאינה חשובה לנו כשלעצמה.\n\nהוא מתאר זאת כצורה של <strong>סוכנות זמנית</strong>: במהלך המשחק אנחנו פועלים לפי מטרות ודרכי פעולה שאינן בהכרח אלה שמנחות אותנו בחיי היומיום.\n\nזה לא אומר שאנחנו אדישים לתוצאה. להפך: אנחנו עשויים להתאמץ מאוד להשיג מטרה שברגע שנפסיק לשחק, כבר לא תעניין אותנו.',
-            contentEn: 'According to Nguyen, <strong>games are a special kind of art</strong>: they allow us to try out different ways of acting, by adopting goals and rules that are not necessarily important to us outside the game.\n\nFor example, in chess we try to defeat our opponent by checkmate. But the reason we play is not a desire to defeat kings, but the enjoyment of the challenge and the struggle.\n\nNguyen distinguishes between <strong>the goal within the game and the reason we play</strong>. In order to enjoy the challenge, we temporarily adopt a goal that is not important to us in itself.\n\nHe describes this as a form of <strong>temporary agency</strong>: during the game we act according to goals and ways of acting that are not necessarily those that guide us in everyday life.\n\nThis does not mean we are indifferent to the outcome. On the contrary: we may try very hard to achieve a goal that will no longer interest us once we stop playing.',
-          },
-          {
-            type: 'depth',
-            title: 'העומק שמאחורי הרעיון',
-            titleEn: 'The Depth Behind the Idea',
-            content: 'נחזור ל־GTA. שחקן שמנסה לשדוד בנק עשוי ליהנות מתכנון השוד, מהמרדף ומהניסיון להצליח במשימה, בלי לרצות להיות שודד במציאות.\n\nכלומר, <strong>הרצון לשדוד בנק במשחק אינו זהה לרצון לשדוד בנק באמת</strong>.\n\nבעוד אריסטו מזמין אותנו לבחון כיצד פעולות חוזרות מעצבות את אופיינו, נגוין מדגיש ש<strong>מטרות המשחק אינן בהכרח מבטאות את הערכים שלנו</strong> מחוצה לו. עם זאת, הוא אינו שולל את האפשרות שמשחקים ישפיעו על אופיינו.\n\nאבל אפשר להקשות: אולי אנשים בוחרים לשחק דווקא ב־GTA משום שהם נהנים מהאפשרות לגנוב, להרוג ולעבור על חוקים בלי השלכות? במקרה כזה, האלימות אינה רק אמצעי לאתגר, אלא חלק מהסיבה לשחק.\n\nועדיין, <strong>הנאה מפנטזיה אלימה אינה זהה לרצון לפגוע באנשים במציאות</strong>. אדם יכול ליהנות מלגלם פושע בלי לרצות להיות פושע.\n\nאלא שהשאלה המוסרית נותרת: גם אם איננו רוצים לפגוע באנשים באמת, האם עצם ההנאה מדמיון של פגיעה בהם אומרת משהו עלינו?\n\nבדיאלוג הבא ניטשה ופרויד יציעו אפשרות נוספת: אולי אנחנו נהנים דווקא מהאלימות שבמשחק, ואולי עצם ההנאה הזאת אינה בהכרח דבר פסול?',
-            contentEn: 'Back to GTA. A player who tries to rob a bank may enjoy planning the heist, the chase and the attempt to succeed at the mission, without wanting to be a robber in reality.\n\nIn other words, <strong>the desire to rob a bank in a game is not the same as the desire to rob a bank for real</strong>.\n\nWhile Aristotle invites us to examine how repeated actions shape our character, Nguyen emphasizes that <strong>the goals of a game do not necessarily express our values</strong> outside it. Nevertheless, he does not rule out the possibility that games affect our character.\n\nBut we can raise a difficulty: perhaps people choose to play GTA precisely because they enjoy the possibility of stealing, killing and breaking rules without consequences? In that case, violence is not only a means to a challenge, but part of the reason for playing.\n\nStill, <strong>enjoying a violent fantasy is not the same as wanting to harm people in reality</strong>. A person can enjoy playing a criminal without wanting to be a criminal.\n\nBut the moral question remains: even if we do not want to harm people for real, does the very enjoyment of imagining harming them say something about us?\n\nIn the next dialogue, Nietzsche and Freud will suggest another possibility: perhaps we enjoy the violence in the game, and perhaps that very enjoyment is not necessarily something wrong?',
-          },
-          {
-            type: 'quiz',
-            question: 'מהי ההבחנה המרכזית של נגוין בין המטרה במשחק לבין הסיבה שבגללה משחקים?',
-            questionEn: 'What is Nguyen\'s central distinction between the goal in a game and the reason for playing?',
-            options: ['המטרה במשחק היא תמיד מה שהשחקן רוצה להשיג גם במציאות, מחוץ למשחק.', 'אנחנו עשויים לאמץ מטרה מסוימת במשחק, רק כדי ליהנות מההתמודדות בדרך להשגתה.', 'במשחקים אין לנו מטרות אמיתיות, משום שאנחנו יודעים שהם בדיוניים, ולכן דבר ממה שאנחנו עושים בהם אינו משמעותי באמת.'],
-            optionsEn: ['The goal in a game is always what the player wants to achieve in reality as well, outside the game.', 'We may adopt a certain goal in a game just to enjoy the struggle on the way to achieving it.', 'In games we have no real goals, because we know they are fictional, so nothing we do in them really matters.'],
-            correctIndex: 1,
-            explanation: 'לפי נגוין, אנחנו יכולים לאמץ מטרות זמניות שאינן חשובות לנו בפני עצמן. למשל, לרצות לנצח בשחמט כדי ליהנות מהאתגר שבמשחק.',
-            explanationEn: 'According to Nguyen, we can adopt temporary goals that are not important to us in themselves. For example, wanting to win at chess in order to enjoy the challenge of the game.',
-          },
-          {
-            type: 'quiz',
-            question: 'שחקן נהנה במיוחד ממשימות שוד ב־GTA. מה אפשר להסיק מכך לפי נגוין?',
-            questionEn: 'A player especially enjoys heist missions in GTA. What can be concluded from this, according to Nguyen?',
-            options: ['ייתכן שהוא נהנה מהאתגר, בלי שיהיה לו כל רצון לשדוד במציאות.', 'ההנאה מהשוד מוכיחה שיש בו נטייה לא מוסרית.', 'המשחק בהכרח מלמד אותו ששוד הוא דבר מוסרי.'],
-            optionsEn: ['He may be enjoying the challenge, without having any desire to rob in reality.', 'His enjoyment of the heist proves that he has an immoral tendency.', 'The game necessarily teaches him that robbery is moral.'],
-            correctIndex: 0,
-            explanation: 'נגוין מדגיש שאנחנו מסוגלים לאמץ מטרות שונות במסגרת משחק. הרצון להשיג מטרה בתוך המשחק אינו בהכרח מבטא רצון להשיגה במציאות.',
-            explanationEn: 'Nguyen emphasizes that we are able to adopt different goals within a game. The desire to achieve a goal within the game does not necessarily express a desire to achieve it in reality.',
-          },
-          {
-            type: 'quiz',
-            question: 'כיצד הרעיון של נגוין מתקשר לתורת ההרגלים של אריסטו?',
-            questionEn: 'How does Nguyen\'s idea relate to Aristotle\'s theory of habits?',
-            options: ['הוא מוכיח שאריסטו טעה, ושמשחקים לא יכולים להשפיע על אופיינו, כי שום דבר בהם אינו אמיתי.', 'הוא מסכים עם אריסטו שכל פעולה במשחק מעצבת את אופיינו בדיוק כמו פעולה במציאות.', 'הוא מזכיר שהמטרות והפעולות שלנו במשחק עשויות להיות שונות מאלה שבחיים.'],
-            optionsEn: ['It proves that Aristotle was wrong, and that games have no effect on our character, since nothing in them is real.', 'It agrees with Aristotle that every action in a game shapes our character exactly like an action in reality.', 'It reminds us that our goals and actions in a game may differ from those in life.'],
-            correctIndex: 2,
-            explanation: 'אריסטו מדגיש את השפעתן של פעולות חוזרות על האופי. נגוין עוזר לנו להבין מדוע יש להבחין בין פעולה במשחק לבין פעולה במציאות, בלי לשלול את האפשרות שמשחקים משפיעים עלינו.',
-            explanationEn: 'Aristotle emphasizes the influence of repeated actions on character. Nguyen helps us understand why we must distinguish between an action in a game and an action in reality, without ruling out the possibility that games affect us.',
-          },
-          { type: 'quiz_summary' },
-        ],
-      },
-      {
-        id: 4,
-        title: 'ניטשה ופרויד: האם אנחנו צריכים להתבייש ביצרים שלנו?',
-        titleEn: 'Nietzsche and Freud: Should We Be Ashamed of Our Instincts?',
-        thinker: 'פרידריך ניטשה',
-        thinkerEn: 'Friedrich Nietzsche',
-        thinkerId: 'nietzsche',
-        xp: 50,
-        sections: [
-          {
-            type: 'idea',
-            title: 'הרעיון של היום',
-            titleEn: 'Today\'s Idea',
-            content: 'בדיאלוג הקודם ראינו שלפי נגוין, הנאה ממעשים אלימים במשחק אינה מעידה בהכרח על רצון לבצע אותם במציאות.\n\nאבל אולי אנחנו בוחרים לשחק דווקא ב־GTA <strong>משום שאנחנו נהנים מהאפשרות להיות אלימים בלי השלכות</strong>?\n\nואם כן, <strong>האם זה בהכרח דבר רע?</strong> הפילוסוף <strong>פרידריך ניטשה</strong> והפסיכואנליטיקאי <strong>זיגמונד פרויד</strong> מציעים דרכים מעניינות לחשוב על כך.',
-            contentEn: 'In the previous dialogue we saw that, according to Nguyen, enjoying violent acts in a game does not necessarily indicate a desire to perform them in reality.\n\nBut perhaps we choose to play GTA precisely <strong>because we enjoy the possibility of being violent without consequences</strong>?\n\nAnd if so, <strong>is that necessarily a bad thing?</strong> The philosopher <strong>Friedrich Nietzsche</strong> and the psychoanalyst <strong>Sigmund Freud</strong> offer interesting ways to think about this.',
-          },
-          {
-            type: 'source',
-            title: 'קטע מקור',
-            titleEn: 'Source Passage',
-            quote: '"האדם ... למד להתבייש בכל יצריו."',
-            quoteEn: '"Man ... has learned to be ashamed of all his instincts."',
-            attr: 'פרידריך ניטשה, לגנאלוגיה של המוסר, מאמר שני, סעיף 7, 1887',
-            attrEn: 'Friedrich Nietzsche, On the Genealogy of Morality, Essay II, Section 7, 1887',
-          },
-          {
-            type: 'explanation',
-            title: 'הסבר',
-            titleEn: 'Explanation',
-            content: 'ניטשה חשב ש<strong>התוקפנות והאכזריות הן חלק מההיסטוריה של טבע האדם</strong>. לדבריו, בעבר אנשים נהנו ממעשי אכזריות בלי להתבייש בכך, ואילו המוסר המודרני לימד אותנו לראות ביצרים האלה משהו פסול.\n\nאבל ניטשה שאל: האם אנחנו באמת צריכים להתבייש בכל היצרים שלנו?\n\nלטענתו, כאשר החברה אוסרת עלינו לבטא דחפים מסוימים, הם לא בהכרח נעלמים. לעיתים הם <strong>מופנים פנימה</strong>, נגד האדם עצמו, ותורמים להתפתחות רגשות אשמה ו<strong>ייסורי מצפון</strong>.\n\nניטשה גם הציע שדחפים הקשורים לאכזריות עשויים לקבל ביטויים מעודנים יותר, למשל בתחומי הדמיון והאמנות.\n\nרעיון דומה מופיע אצל פרויד, שטען בספרו תרבות בלא נחת (1930) שהתוקפנות היא חלק מהמערך הדחפי של האדם.\n\nלפי פרויד, כדי לאפשר חיים משותפים, התרבות מחייבת אותנו לרסן את התוקפנות. אבל לריסון הזה יש מחיר: חלק מהתוקפנות עשוי להיות מופנה כלפי העצמי באמצעות <strong>האני העליון (סופר־אגו)</strong>, הרשות הנפשית שמבקרת ושופטת אותנו, ולתרום לרגשות אשמה.\n\nכלומר, <strong>הניסיון להיות מוסריים עלול בעצמו לגרום לנו סבל</strong>.',
-            contentEn: 'Nietzsche thought that <strong>aggression and cruelty are part of the history of human nature</strong>. According to him, in the past people enjoyed acts of cruelty without being ashamed of it, whereas modern morality taught us to see these instincts as something wrong.\n\nBut Nietzsche asked: do we really need to be ashamed of all our instincts?\n\nHe argued that when society forbids us to express certain drives, they do not necessarily disappear. Sometimes they are <strong>turned inward</strong>, against the person himself, and contribute to the development of feelings of guilt and <strong>pangs of conscience</strong>.\n\nNietzsche also suggested that drives connected to cruelty may take on more refined expressions, for example in the realms of imagination and art.\n\nA similar idea appears in Freud, who argued in his book Civilization and Its Discontents (1930) that aggression is part of the human drive structure.\n\nAccording to Freud, in order to make shared life possible, civilization requires us to restrain aggression. But this restraint has a price: part of the aggression may be directed at the self through <strong>the superego</strong>, the mental authority that criticizes and judges us, and contribute to feelings of guilt.\n\nIn other words, <strong>the attempt to be moral may itself cause us suffering</strong>.',
-          },
-          {
-            type: 'depth',
-            title: 'העומק שמאחורי הרעיון',
-            titleEn: 'The Depth Behind the Idea',
-            content: 'נחזור ל־GTA. אולי ההנאה מהמשחק אינה רק הנאה מאתגר, כפי שהציע נגוין, אלא גם מהאפשרות לתת ביטוי בפנטזיה ל<strong>דחפים אלימים שקיימים בנו</strong>.\n\nהאם אנחנו צריכים להתבייש בכך?\n\nבהשראת ניטשה ופרויד, אפשר לטעון שעצם קיומם של דחפים תוקפניים <strong>אינו הופך אותנו לאנשים רעים – אלא פשוט לאנשים</strong>. יש הבדל בין להרגיש דחף, <strong>ליהנות מדמיון של מימושו</strong>, לבין לפגוע באדם אמיתי.\n\nאבל חשוב להיזהר: השניים לא טענו שכל ביטוי של תוקפנות הוא ראוי, והם גם לא הוכיחו שפריקת יצרים במשחק מפחיתה אלימות במציאות.\n\nלכן נותרת שאלה פילוסופית: גם אם אנחנו מכירים ביצרים האלימים שלנו ולא מממשים אותם במציאות, האם יש משהו פסול בעצם ההנאה מהם?\n\nבדיאלוג הבא מיל ישאל שאלה אחרת: גם אם אנחנו חושבים שההנאה הזאת פסולה, האם מותר לחברה לאסור אותה?',
-            contentEn: 'Back to GTA. Perhaps the enjoyment of the game is not only enjoyment of a challenge, as Nguyen suggested, but also of the possibility of giving fantasy expression to <strong>violent drives that exist within us</strong>.\n\nShould we be ashamed of that?\n\nInspired by Nietzsche and Freud, one can argue that the mere existence of aggressive drives <strong>does not make us bad people, but simply people</strong>. There is a difference between feeling an urge, <strong>enjoying the imagination of fulfilling it</strong>, and harming a real person.\n\nBut we must be careful: the two did not claim that every expression of aggression is proper, nor did they prove that discharging instincts in a game reduces violence in reality.\n\nTherefore a philosophical question remains: even if we acknowledge our violent instincts and do not act on them in reality, is there something wrong with the mere enjoyment of them?\n\nIn the next dialogue, Mill will ask a different question: even if we think that this enjoyment is wrong, is society permitted to forbid it?',
-          },
-          {
-            type: 'quiz',
-            question: 'איזו ביקורת של ניטשה רלוונטית לדיון ביצרים אלימים?',
-            questionEn: 'Which criticism by Nietzsche is relevant to the discussion of violent instincts?',
-            options: ['התוקפנות היא תוצאה של משחקים אלימים, ולכן צריך לאסור אותם.', 'המוסר עשוי לגרום לנו להתבייש ביצרים שהם חלק מטבע האדם, וליצור מאבק פנימי מיותר.', 'כל ביטוי של תוקפנות הוא מוסרי, גם כשהוא פוגע באחרים.'],
-            optionsEn: ['Aggression is the result of violent games, so they should be banned.', 'Morality may cause us to be ashamed of instincts that are part of human nature, and create an unnecessary inner struggle.', 'Every expression of aggression is moral, even when it harms others.'],
-            correctIndex: 1,
-            explanation: 'ניטשה ביקר את המוסר שמלמד אותנו להתבייש ביצרינו. הוא הצביע על המחיר הנפשי האפשרי של הפניית הדחפים נגד עצמנו.',
-            explanationEn: 'Nietzsche criticized the morality that teaches us to be ashamed of our instincts. He pointed to the possible psychological cost of turning drives against ourselves.',
-          },
-          {
-            type: 'quiz',
-            question: 'לפי פרויד, כיצד ריסון התוקפנות עשוי לגרום לסבל נפשי?',
-            questionEn: 'According to Freud, how might restraining aggression cause psychological suffering?',
-            options: ['התוקפנות עשויה להיות מופנית כלפי העצמי באמצעות האני העליון, ולתרום לרגשות אשמה.', 'ריסון התוקפנות מבטל אותה לחלוטין, ולכן האדם מאבד במידה מסוימת את יכולתו להרגיש רגשות.', 'התוקפנות קיימת רק אצל אנשים שאינם מסוגלים להבחין בין טוב לרע.'],
-            optionsEn: ['Aggression may be directed at the self through the superego, and contribute to feelings of guilt.', 'Restraining aggression eliminates it completely, so a person loses to some extent his ability to feel emotions.', 'Aggression exists only in people who are unable to distinguish between good and evil.'],
-            correctIndex: 0,
-            explanation: 'לפי פרויד, התרבות מחייבת אותנו לרסן את התוקפנות, אך חלק ממנה עשוי להיות מופנה פנימה, כלפי העצמי, ולתרום להתפתחות רגשות אשמה.',
-            explanationEn: 'According to Freud, civilization requires us to restrain aggression, but part of it may be turned inward, toward the self, and contribute to the development of feelings of guilt.',
-          },
-          {
-            type: 'quiz',
-            question: 'אדם נהנה ב־GTA מלבצע מעשים אלימים, אך אינו רוצה לפגוע באיש במציאות. מה אפשר להסיק מהדיון בניטשה ובפרויד?',
-            questionEn: 'A person enjoys committing violent acts in GTA, but does not want to harm anyone in reality. What can be concluded from the discussion of Nietzsche and Freud?',
-            options: ['ההנאה מוכיחה שהאדם מסוכן לאחרים, מכיוון שהפנטזיה והפעולה חולקות אותו דחף.', 'משחק כזה בהכרח מפחית את התוקפנות שלו במציאות, בכך שהוא פורק אותה ללא נזק.', 'עצם ההנאה מפנטזיה אלימה אינה זהה לפגיעה ממשית, אך עדיין אפשר לדון במשמעותה המוסרית.'],
-            optionsEn: ['The enjoyment proves that the person is dangerous to others, because fantasy and action share a drive.', 'Such a game necessarily reduces his aggression in reality, by discharging it harmlessly.', 'Enjoying a violent fantasy is not the same as actual harm, but its moral significance can still be discussed.'],
-            correctIndex: 2,
-            explanation: 'אפשר להכיר בקיומם של דחפים תוקפניים בלי לממש אותם במציאות. עם זאת, אין בכך הוכחה שכל דרך לבטא אותם היא ראויה או מועילה.',
-            explanationEn: 'One can acknowledge the existence of aggressive drives without acting on them in reality. However, this is not proof that every way of expressing them is proper or beneficial.',
-          },
-          { type: 'quiz_summary' },
-        ],
-      },
-      {
-        id: 5,
-        title: 'מיל: אם אף אחד לא נפגע, מה הבעיה?',
-        titleEn: 'Mill: If No One Is Harmed, What Is the Problem?',
-        thinker: 'ג\'ון סטיוארט מיל',
-        thinkerEn: 'John Stuart Mill',
-        thinkerId: 'mill',
-        xp: 50,
-        sections: [
-          {
-            type: 'idea',
-            title: 'הרעיון של היום',
-            titleEn: 'Today\'s Idea',
-            content: 'בדיאלוג הקודם ראינו כיצד ניטשה ופרויד מערערים על ההנחה שעלינו להתבייש ביצרים התוקפניים שלנו. אבל נניח שאנחנו דווקא חושבים שיש משהו פסול בהנאה ממשחקים אלימים. האם זה אומר שמותר לחברה לאסור עלינו לשחק בהם?\n\n<strong>ג\'ון סטיוארט מיל</strong>, פילוסוף בריטי מהמאה ה־19, מציע להבחין בין שתי שאלות: <strong>האם מעשה מסוים הוא מוסרי, והאם מותר לחברה להגביל את חירותנו כדי למנוע אותו?</strong> מיל מתמקד בשאלה השנייה.',
-            contentEn: 'In the previous dialogue we saw how Nietzsche and Freud challenge the assumption that we should be ashamed of our aggressive instincts. But suppose we do think there is something wrong with enjoying violent games. Does that mean society is permitted to forbid us from playing them?\n\n<strong>John Stuart Mill</strong>, a British philosopher of the nineteenth century, suggests distinguishing between two questions: <strong>is a certain act moral, and is society permitted to restrict our freedom in order to prevent it?</strong> Mill focuses on the second question.',
-          },
-          {
-            type: 'source',
-            title: 'קטע מקור',
-            titleEn: 'Source Passage',
-            quote: '"המטרה היחידה שלשמה מותר להפעיל כוח, בצדק, כלפי חבר בקהילה מתורבתת, נגד רצונו, היא למנוע נזק לאחרים. טובתו שלו, הפיזית או המוסרית, אינה הצדקה מספקת."',
-            quoteEn: '"The only purpose for which power can be rightfully exercised over any member of a civilized community, against his will, is to prevent harm to others. His own good, either physical or moral, is not a sufficient warrant."',
-            attr: 'ג\'ון סטיוארט מיל, על החירות, פרק 1, 1859',
-            attrEn: 'John Stuart Mill, On Liberty, Chapter 1, 1859',
-          },
-          {
-            type: 'explanation',
-            title: 'הסבר',
-            titleEn: 'Explanation',
-            content: 'מיל טען ש<strong>כל אדם צריך להיות חופשי</strong> לקבוע כיצד לחיות את חייו, כל עוד מעשיו אינם פוגעים באחרים.\n\nאפשר לנסות לשכנע אדם שהוא טועה, להתווכח איתו ואפילו לבקר את הבחירות שלו. אבל לפי מיל, אין די בכך שאנחנו חושבים שהבחירות שלו שגויות כדי להצדיק כפייה.\n\nמתי כן מותר להגביל את חירותו? כאשר הדבר נחוץ <strong>כדי למנוע נזק לאחרים</strong>.\n\nלעיקרון הזה קוראים <strong>עיקרון הנזק</strong> (Harm Principle).\n\nלמשל, אדם מחליט לבלות את כל סוף השבוע במשחק מחשב. אנחנו יכולים לחשוב שהוא מבזבז את זמנו, אבל זו אינה סיבה מספקת לאסור עליו לשחק.\n\nעכשיו נניח שהוא משחק במשחק אלים במיוחד. גם אם המשחק מעורר בנו סלידה, הסלידה הזאת אינה מוכיחה שמותר להגביל אותו.\n\nחשוב להבחין בין השאלה <strong>אם פעולה ראויה מבחינה מוסרית לבין השאלה אם מותר לחברה לכפות על אדם להימנע ממנה</strong>. עיקרון הנזק נועד בראש ובראשונה לענות על השאלה השנייה.',
-            contentEn: 'Mill argued that <strong>every person should be free</strong> to decide how to live his life, as long as his actions do not harm others.\n\nWe can try to persuade a person that he is mistaken, argue with him and even criticize his choices. But according to Mill, it is not enough that we think his choices are wrong in order to justify coercion.\n\nWhen is it permitted to restrict his freedom? When this is necessary <strong>in order to prevent harm to others</strong>.\n\nThis principle is called <strong>the Harm Principle</strong>.\n\nFor example, a person decides to spend an entire weekend playing a computer game. We may think he is wasting his time, but that is not a sufficient reason to forbid him from playing.\n\nNow suppose he is playing an especially violent game. Even if the game arouses disgust in us, that disgust does not prove that it is permitted to restrict him.\n\nIt is important to distinguish between the question of <strong>whether an action is morally proper and the question of whether society is permitted to force a person to refrain from it</strong>. The Harm Principle is meant first and foremost to answer the second question.',
-          },
-          {
-            type: 'depth',
-            title: 'העומק שמאחורי הרעיון',
-            titleEn: 'The Depth Behind the Idea',
-            content: 'מיל גם קבע שהעיקרון <strong>אינו חל באותו אופן על ילדים</strong> ועל מי שעדיין לא הגיעו לבגרות כושריהם. לכן אפשר להצדיק הגבלות מיוחדות שנועדו להגן על קטינים.\n\nויש קושי נוסף: האם באמת אפשר להבחין תמיד בין מעשים שנוגעים רק לנו לבין מעשים שפוגעים באחרים?\n\nלמשל, אדם שמקדיש למשחק את כל זמנו עשוי להזניח מחויבויות כלפי ילדיו. במקרה כזה, המשחק כבר אינו נוגע רק לו.\n\nאבל <strong>לא כל השפעה עקיפה על אחרים מצדיקה הגבלה</strong>. צריך לבחון מהו הנזק, עד כמה הוא ממשי, והאם יש הצדקה להשתמש בכפייה כדי למנוע אותו.\n\nומה אם יתברר שמשחקים אלימים מגבירים התנהגות אלימה מחוץ למשחק? במקרה כזה, לפי מיל, עשויה להתעורר הצדקה להגבלות. אלא ש<strong>הקשר הזה דורש בדיקה מחקרית</strong>, ואי אפשר להניח שהוא מתקיים רק משום שהמשחק אלים.\n\n<strong>מיל אינו אומר לנו אם משחק אלים הוא ראוי או פסול</strong>. הוא עוסק בשאלה אחרת: האם יש הצדקה לפגוע בחירותו של אדם כדי למנוע ממנו לשחק?\n\nבדיאלוג הבא נכיר את ״<strong>דילמת הגיימר</strong>״ של הפילוסוף מורגן לאק, ונחזור לשאלה המוסרית עצמה: האם גם כשאין קורבן אמיתי, יש מעשים בעולם הווירטואלי שראוי לראות בהם פסולים?',
-            contentEn: 'Mill also determined that the principle <strong>does not apply in the same way to children</strong> and to those who have not yet reached the maturity of their faculties. Therefore, special restrictions intended to protect minors can be justified.\n\nAnd there is another difficulty: can we really always distinguish between acts that concern only ourselves and acts that harm others?\n\nFor example, a person who devotes all his time to a game may neglect his obligations toward his children. In such a case, the game no longer concerns only him.\n\nBut <strong>not every indirect effect on others justifies a restriction</strong>. We must examine what the harm is, how real it is, and whether there is justification for using coercion to prevent it.\n\nAnd what if it turns out that violent games increase violent behavior outside the game? In that case, according to Mill, justification for restrictions may arise. However, <strong>this link requires research</strong>, and we cannot assume that it exists merely because the game is violent.\n\n<strong>Mill does not tell us whether a violent game is proper or wrong</strong>. He addresses a different question: is there justification for infringing on a person\'s freedom in order to prevent him from playing?\n\nIn the next dialogue we will meet <strong>the "Gamer\'s Dilemma"</strong> of the philosopher Morgan Luck, and return to the moral question itself: even when there is no real victim, are there acts in the virtual world that it is right to regard as wrong?',
-          },
-          {
-            type: 'quiz',
-            question: 'מהו עיקרון הנזק של מיל?',
-            questionEn: 'What is Mill\'s Harm Principle?',
-            options: ['מותר להגביל כל פעולה שרוב החברה רואה כלא מוסרית, גם כאשר העושה אינו פוגע באיש.', 'מותר להגביל אדם נגד רצונו רק כדי למנוע נזק לאחרים.', 'אסור להגביל את חירותו של אדם בשום מצב, שכן כל הגבלה פוגעת באדם שמוגבל.'],
-            optionsEn: ['It is permitted to restrict any action that most of society sees as immoral, even when the actor harms no one.', 'It is permitted to restrict a person against his will only to prevent harm to others.', 'It is forbidden to restrict a person\'s freedom in any situation, since every restriction harms the person restricted.'],
-            correctIndex: 1,
-            explanation: 'לפי מיל, טובתו של האדם עצמו אינה הצדקה מספקת לכפייה. הגבלת חירות דורשת הצדקה הקשורה במניעת נזק לאחרים.',
-            explanationEn: 'According to Mill, a person\'s own good is not a sufficient justification for coercion. Restricting freedom requires a justification connected to preventing harm to others.',
-          },
-          {
-            type: 'quiz',
-            question: 'איזו מהטענות הבאות מתאימה ביותר לעמדתו של מיל?',
-            questionEn: 'Which of the following claims best fits Mill\'s position?',
-            options: ['אם פעילות מסוימת אינה ראויה מבחינה מוסרית, מותר לאסור אותה גם כאשר אין מי שנפגע ממנה, ואפילו נגד רצונו של העושה.', 'אם אדם נהנה מפעילות, אין שום הצדקה להגביל אותה, לא משנה על מי היא משפיעה.', 'גם אם פעילות נראית לנו לא מוסרית, לא בהכרח מותר לנו לכפות על אחרים להימנע ממנה.'],
-            optionsEn: ['If a certain activity is not morally proper, it is permitted to forbid it even when no one is harmed by it, and even against the wishes of the person doing it.', 'If a person enjoys an activity, there is no justification for restricting it, no matter whom it affects.', 'Even if an activity seems immoral to us, we are not necessarily permitted to force others to refrain from it.'],
-            correctIndex: 2,
-            explanation: 'מיל מבחין בין ביקורת על פעולה לבין הצדקה לכפייה. אפשר להתנגד להתנהגות מסוימת בלי לחשוב שמותר לאסור אותה.',
-            explanationEn: 'Mill distinguishes between criticism of an action and justification for coercion. One can object to certain behavior without thinking it is permitted to forbid it.',
-          },
-          {
-            type: 'quiz',
-            question: 'מבוגר משחק במשחק אלים, והמשחק מעורר סלידה רבה בחברה. מה נדרש לפי מיל כדי להצדיק הגבלה של המשחק?',
-            questionEn: 'An adult plays a violent game, and the game arouses great disgust in society. According to Mill, what is required to justify restricting the game?',
-            options: ['להראות שהמשחק גורם נזק ממשי לאחרים, ולא רק שהוא נתפס כפסול.', 'להראות שרוב האנשים היו בוחרים שלא לשחק בו.', 'להראות שהמשחק אינו מועיל להתפתחות האישית של השחקן.'],
-            optionsEn: ['To show that the game causes real harm to others, and not only that it is perceived as wrong.', 'To show that most people would choose not to play it.', 'To show that the game does not contribute to the player\'s personal development.'],
-            correctIndex: 0,
-            explanation: 'סלידה חברתית או חוסר תועלת אינם מספיקים כשלעצמם להצדקת כפייה. לפי עיקרון הנזק, יש לבחון אם המשחק פוגע באחרים.',
-            explanationEn: 'Social disgust or lack of usefulness are not sufficient in themselves to justify coercion. According to the Harm Principle, we must examine whether the game harms others.',
-          },
-          { type: 'quiz_summary' },
-        ],
-      },
-      {
-        id: 6,
-        title: 'מורגן לאק: האם יש מעשים פסולים גם בעולם וירטואלי?',
-        titleEn: 'Morgan Luck: Are There Wrong Acts Even in a Virtual World?',
-        thinker: 'מורגן לאק',
-        thinkerEn: 'Morgan Luck',
-        thinkerId: 'morgan-luck',
-        xp: 50,
-        sections: [
-          {
-            type: 'idea',
-            title: 'הרעיון של היום',
-            titleEn: 'Today\'s Idea',
-            content: 'עד עכשיו שאלנו בעיקר מה המעשים במשחק אומרים עלינו, כיצד הם משפיעים עלינו, והאם מותר לחברה להגביל אותם.\n\nעכשיו נשאל על המעשים עצמם: כשאנחנו פוגעים בדמות ממוחשבת שאינה מסוגלת לסבול, <strong>האם הפעולה יכולה בכל זאת להיות פסולה מוסרית?</strong>\n\nהפילוסוף <strong>מורגן לאק</strong> מציג דילמה שמאתגרת את התשובה הפשוטה: <strong>״זה רק משחק״</strong>.',
-            contentEn: 'Until now we mostly asked what actions in a game say about us, how they affect us, and whether society is permitted to restrict them.\n\nNow we will ask about the actions themselves: when we harm a computer-generated character that is incapable of suffering, <strong>can the action still be morally wrong?</strong>\n\nThe philosopher <strong>Morgan Luck</strong> presents a dilemma that challenges the simple answer: <strong>"It\'s just a game."</strong>',
-          },
-          {
-            type: 'source',
-            title: 'קטע מקור',
-            titleEn: 'Source Passage',
-            // Luck quote swapped 2026-11-30 from a close paraphrase
-            // ("Virtual murder, some would argue, is no more immoral…")
-            // to the verbatim wording of the paper's abstract (p. 31),
-            // and the HE was re-translated to carry that verified
-            // English rather than the earlier paraphrase.
-            quote: '"רצח וירטואלי, יש שיטענו, אינו בלתי אתי יותר מלקיחת רגלי במשחק שחמט."',
-            quoteEn: '"A virtual murder, some might argue, is no more unethical than taking a pawn in a game of chess."',
-            attr: 'מורגן לאק, "דילמת הגיימר", Ethics and Information Technology 11(1), 2009, עמ׳ 31',
-            attrEn: 'Morgan Luck, "The Gamer\'s Dilemma," Ethics and Information Technology 11(1), 2009, p. 31',
-          },
-          {
-            type: 'explanation',
-            title: 'הסבר',
-            titleEn: 'Explanation',
-            content: 'לאק הבחין בפער בשיפוטים שלנו: רבים אינם רואים בעיה מוסרית בהריגת דמות בדיונית במשחק, אך מזדעזעים ממשחק המדמה פגיעה מינית בקטינים, גם כשהדמויות בדיוניות לחלוטין.\n\nאם הריגה במשחק מותרת משום שאין קורבן אמיתי, למה לא נאמר זאת גם לגבי המקרה השני? הרי גם שם אין קורבן ממשי.\n\nזוהי ״דילמת הגיימר״: <strong>עלינו למצוא הבדל מוסרי רלוונטי</strong> בין הפעולות, או לשקול מחדש לפחות אחד מהשיפוטים שלנו.\n\nלאק אינו קובע ששתי הפעולות מותרות או אסורות; הוא דורש <strong>שנצדיק את ההבחנה ביניהן</strong>.',
-            contentEn: 'Luck noticed a gap in our judgments: many people see no moral problem in killing a fictional character in a game, but are horrified by a game that simulates the sexual abuse of minors, even when the characters are entirely fictional.\n\nIf killing in a game is permitted because there is no real victim, why not say the same about the second case? There, too, there is no real victim.\n\nThis is the "Gamer\'s Dilemma": <strong>we must find a relevant moral difference</strong> between the actions, or reconsider at least one of our judgments.\n\nLuck does not determine that both actions are permitted or forbidden; he demands that <strong>we justify the distinction between them</strong>.',
-          },
-          {
-            type: 'depth',
-            title: 'העומק שמאחורי הרעיון',
-            titleEn: 'The Depth Behind the Idea',
-            content: 'במאמר מאוחר יותר, משנת 2022, הציע לאק פתרון אפשרי: יש מעשים חמורים כל כך, ש<strong>התייחסות קלילה אליהם כבידור עלולה להיות פסולה</strong> גם ללא קורבן אמיתי. חומרתו של מעשה קשורה, בין היתר, להקשר החברתי וההיסטורי שלו, למשל, לקשר שלו לדיכוי של קבוצות מוחלשות.\n\nאבל הפילוסופים תומאס מונטפיורי ופול פורמוסה הציעו לבחון אפשרות אחרת: אולי ההבדל בתגובות שלנו אינו מוסרי, אלא נובע מ<strong>מוסכמות ומטאבו</strong>? התרגלנו לראות הריגה במשחקים, ואילו מעשים וירטואליים אחרים מעוררים בנו זעזוע. אלא ש<strong>תחושת זעזוע אינה כשלעצמה הוכחה לפסול מוסרי</strong>.\n\nומצד שני, גם העובדה שהשיפוט שלנו מושפע ממוסכמות אינה מוכיחה שאין הבדל מוסרי אמיתי.\n\nכאן חשוב לבחון גם את ההקשר שבתוך המשחק: האם הוא מציג את המעשה באופן ביקורתי, מעודד הנאה מההתאכזרות עצמה, או משתמש בו כחלק מאתגר בדיוני? הרי יצירות בדיוניות מציגות מעשים מזעזעים גם כדי לבקר אותם.\n\nכלומר, השאלה אינה רק מה מוצג במשחק, אלא גם כיצד ולשם מה. ההקשר עשוי להיות רלוונטי לשיפוט המוסרי, אך עדיין צריך להסביר מדוע.\n\n<strong>״זה רק משחק״, אם כך, אינו תשובה מספקת</strong> לכל שאלה מוסרית, וגם ״זה מזעזע אותי״ אינו תשובה מספקת.\n\nבדיאלוג הסיכום נחזור לשאלה: האם זה רק משחק?',
-            contentEn: 'In a later article, from 2022, Luck proposed a possible solution: some acts are so grave that <strong>treating them lightly as entertainment may be wrong</strong> even without a real victim. The gravity of an act is connected, among other things, to its social and historical context, for example its connection to the oppression of disadvantaged groups.\n\nBut the philosophers Thomas Montefiore and Paul Formosa suggested examining a different possibility: perhaps the difference in our reactions is not moral, but stems from <strong>convention and taboo</strong>? We have grown used to seeing killing in games, whereas other virtual acts shock us. However, <strong>a feeling of shock is not in itself proof of moral wrongness</strong>.\n\nOn the other hand, the fact that our judgment is influenced by convention also does not prove that there is no real moral difference.\n\nHere it is also important to examine the context within the game: does it present the act critically, encourage enjoyment of the cruelty itself, or use it as part of a fictional challenge? After all, works of fiction present shocking acts also in order to criticize them.\n\nIn other words, the question is not only what is presented in the game, but also how and for what purpose. The context may be relevant to the moral judgment, but we still need to explain why.\n\n<strong>"It\'s just a game," then, is not a sufficient answer</strong> to every moral question, and "it shocks me" is not a sufficient answer either.\n\nIn the summary dialogue we will return to the question: is it just a game?',
-          },
-          {
-            type: 'quiz',
-            question: 'מהי הבעיה המרכזית שמעלה ״דילמת הגיימר״?',
-            questionEn: 'What is the central problem raised by the "Gamer\'s Dilemma"?',
-            options: ['מדוע משחקים אלימים פופולריים יותר ממשחקים שאינם אלימים, למרות סלידת החברה מהם?', 'כיצד אפשר להצדיק שיפוט מוסרי שונה של פעולות וירטואליות, כאשר בשתיהן אין קורבן אמיתי?', 'האם משחקים אלימים גורמים לשחקנים להיות תוקפניים במציאות, והאם ההשפעה הזאת ממושכת או חולפת?'],
-            optionsEn: ['Why are violent games more popular than non-violent games, despite social disapproval of them?', 'How can we justify a different moral judgment of virtual actions, when in both there is no real victim?', 'Do violent games cause players to be aggressive in reality, and is that effect lasting or temporary?'],
-            correctIndex: 1,
-            explanation: 'לאק מאתגר אותנו למצוא הבדל מוסרי רלוונטי בין הפעולות, ולא להסתפק בכך שאחת מהן מזעזעת אותנו יותר.',
-            explanationEn: 'Luck challenges us to find a relevant moral difference between the actions, and not to settle for the fact that one of them shocks us more.',
-          },
-          {
-            type: 'quiz',
-            question: 'מהו הפתרון המאוחר שהציע לאק?',
-            questionEn: 'What is the later solution proposed by Luck?',
-            options: ['כל פעולה במשחק מותרת, כי אין קורבן אמיתי והדמויות אינן סובלות.', 'כל מעשה שמזעזע אותנו הוא בהכרח בלתי־מוסרי, ללא קשר להקשר שלו, לכוונה שעמדה מאחוריו או לקהל שאליו הוא מוצג.', 'יש מעשים שחומרתם מחייבת שלא להתייחס אליהם בקלות ראש כבידור, גם כשהם בדיוניים.'],
-            optionsEn: ['Every action in a game is permitted, because there is no real victim and the characters do not suffer.', 'Every act that shocks us is necessarily immoral, regardless of its context, its intent, or the audience it is presented to.', 'There are acts whose gravity requires that we not treat them lightly as entertainment, even when they are fictional.'],
-            correctIndex: 2,
-            explanation: 'לאק מציע שהיחס הקליל למעשה חמור במיוחד עשוי להיות פסול כשלעצמו, גם בלי פגיעה ישירה באדם אמיתי.',
-            explanationEn: 'Luck suggests that a light attitude toward an especially grave act may be wrong in itself, even without direct harm to a real person.',
-          },
-          {
-            type: 'quiz',
-            question: 'שני משחקים מציגים מעשה אלים דומה: האחד מציג אותו באופן ביקורתי, והשני מעודד את השחקן ליהנות מההתאכזרות עצמה. מה אפשר לטעון בעקבות הדיון?',
-            questionEn: 'Two games present a similar violent act: one presents it critically, and the other encourages the player to enjoy the cruelty itself. What can be argued following the discussion?',
-            options: ['ייתכן שיש הבדל מוסרי ביניהם, משום שההקשר שבו מוצגת הפעולה עשוי להשפיע על משמעותה.', 'אין הבדל מוסרי אפשרי ביניהם, משום שבשני המשחקים הדמויות בדיוניות.', 'המשחק השני בהכרח בלתי־מוסרי יותר, משום שהוא יעורר יותר זעזוע אצל הצופים.'],
-            optionsEn: ['There may be a moral difference between them, because the context in which the action is presented may affect its meaning.', 'No moral difference between them is possible, because in both games the characters are fictional.', 'The second game is necessarily more immoral, because it will shock viewers more.'],
-            correctIndex: 0,
-            explanation: 'ההקשר עשוי להיות רלוונטי לשיפוט המוסרי, גם בהיעדר קורבן אמיתי. עם זאת, עצם ההבדל בהצגת המעשה אינו מוכיח מהו השיפוט המוסרי הנכון.',
-            explanationEn: 'Context may be relevant to the moral judgment, even in the absence of a real victim. However, the mere difference in how the act is presented does not prove what the correct moral judgment is.',
-          },
-          { type: 'quiz_summary' },
-        ],
-      },
-      {
-        id: 7,
-        title: 'סיכום: הפילוסופיה של GTA',
-        titleEn: 'Summary: The Philosophy of GTA',
-        thinker: '',
-        thinkerEn: '',
-        thinkerId: null,
-        xp: 50,
-        sections: [
-          {
-            type: 'idea',
-            title: 'הרעיון של היום',
-            titleEn: 'Today\'s Idea',
-            content: 'דמיינו שאתם משחקים ב־GTA. אתם גונבים מכונית, דורסים כמה דמויות ממוחשבות ובורחים מהמשטרה. אתם נהנים מהמשחק, אבל פתאום עולה בכם שאלה: <strong>האם יש משהו פסול במה שעשיתם?</strong>\n\nלאורך הפרק הכרנו <strong>שש גישות</strong> שמאפשרות לחשוב על השאלה הזאת בדרכים שונות.',
-            contentEn: 'Imagine you are playing GTA. You steal a car, run over a few computer-generated characters and escape from the police. You enjoy the game, but suddenly a question arises in you: <strong>is there something wrong with what you did?</strong>\n\nThroughout the chapter we met <strong>six approaches</strong> that allow us to think about this question in different ways.',
-          },
-          {
-            type: 'explanation',
-            title: 'חוזרים לרעיונות המרכזיים',
-            titleEn: 'Back to the Key Ideas',
-            content: 'אפלטון שאל האם יש סיבה להיות מוסריים גם כשאיש לא יוכל להעניש אותנו. סיפור טבעת גיגס מלמד שהשאלה אינה רק אם ניתפס, אלא גם מה משמעות המעשים שלנו מבחינה מוסרית. עם זאת, אצל גיגס נפגעים אנשים אמיתיים, בניגוד למשחק.\n\nאריסטו הדגיש ש<strong>מעשים חוזרים מעצבים את האופי שלנו</strong>. בהשראתו אפשר לשאול האם גם הרגלי המשחק משפיעים על מי שאנחנו, אף שלא ברור אם ובאיזו מידה פעולות בדיוניות מעצבות את אופיינו.\n\nנגוין הזכיר לנו ש<strong>המטרות שאנחנו מאמצים במשחק אינן בהכרח הרצונות שמנחים אותנו במציאות</strong>. אפשר ליהנות משוד בנק וירטואלי בלי לרצות להיות שודדים אמיתיים.\n\nניטשה ופרויד אפשרו לנו לשאול שאלה נוספת: אולי ההנאה מאלימות בדיונית נובעת גם מ<strong>דחפים תוקפניים שקיימים בנו</strong>? ואם כן, האם אנחנו צריכים להתבייש בהם? עצם קיומו של דחף אינו זהה למימושו.\n\nמיל הבחין בין השאלה אם מעשה מסוים פסול לבין השאלה אם מותר לחברה לאסור אותו. גם אם נחשוב שמשחק אלים הוא בעייתי מבחינה מוסרית, לא בהכרח מוצדק להגביל את חירותם של אנשים לשחק בו.\n\nלבסוף, מורגן לאק החזיר אותנו למעשים הווירטואליים עצמם: האם הם יכולים להיות פסולים גם כשאין קורבן אמיתי? דילמת הגיימר דורשת מאיתנו להסביר מדוע אנחנו מקבלים פעולות וירטואליות מסוימות אך מזדעזעים מאחרות.',
-            contentEn: 'Plato asked whether there is a reason to be moral even when no one can punish us. The story of the Ring of Gyges teaches that the question is not only whether we will be caught, but also what our actions mean from a moral point of view. However, in Gyges\' case real people are harmed, unlike in a game.\n\nAristotle emphasized that <strong>repeated actions shape our character</strong>. Inspired by him, we can ask whether gaming habits also affect who we are, though it is not clear whether and to what extent fictional actions shape our character.\n\nNguyen reminded us that <strong>the goals we adopt in a game are not necessarily the desires that guide us in reality</strong>. One can enjoy a virtual bank robbery without wanting to be a real robber.\n\nNietzsche and Freud allowed us to ask another question: perhaps the enjoyment of fictional violence also stems from <strong>aggressive drives that exist within us</strong>? And if so, should we be ashamed of them? The mere existence of a drive is not the same as acting on it.\n\nMill distinguished between the question of whether a certain act is wrong and the question of whether society is permitted to forbid it. Even if we think a violent game is morally problematic, it is not necessarily justified to restrict people\'s freedom to play it.\n\nFinally, Morgan Luck brought us back to the virtual acts themselves: can they be wrong even when there is no real victim? The Gamer\'s Dilemma requires us to explain why we accept certain virtual actions but are shocked by others.',
-          },
-          {
-            type: 'depth',
-            title: 'אז מה המסקנה?',
-            titleEn: 'So What Is the Conclusion?',
-            content: 'אולי התשובה היא ש<strong>אין תשובה אחת</strong>.\n\nכשאנחנו שואלים אם פעולה במשחק היא מוסרית, חשוב להבחין בין כמה שאלות: האם היא פוגעת במישהו? האם היא משפיעה על אופיינו? מה היא אומרת על רצונותינו? האם יש משהו פסול בעצם ההנאה ממנה? והאם יש הצדקה לאסור אותה?\n\nנוסף על כך, <strong>חשוב לבחון את ההקשר</strong>: אותו מעשה בדיוני עשוי לקבל משמעות שונה במשחק שמבקר אותו ובמשחק שמעודד ליהנות ממנו.\n\nלכן, <strong>״זה רק משחק״ אינו בהכרח סוף הדיון המוסרי</strong>. אבל גם העובדה שמשהו במשחק מזעזע אותנו אינה מוכיחה שהוא פסול.\n\nבפעם הבאה שתשחקו ב־GTA, אולי לא תשנו את אופן המשחק שלכם. אבל ייתכן שתסתכלו עליו קצת אחרת.',
-            contentEn: 'Perhaps the answer is that <strong>there is no single answer</strong>.\n\nWhen we ask whether an action in a game is moral, it is important to distinguish between several questions: Does it harm anyone? Does it affect our character? What does it say about our desires? Is there something wrong with the mere enjoyment of it? And is there justification for forbidding it?\n\nIn addition, <strong>it is important to examine the context</strong>: the same fictional act may take on a different meaning in a game that criticizes it and in a game that encourages enjoying it.\n\nTherefore, <strong>"it\'s just a game" is not necessarily the end of the moral discussion</strong>. But the fact that something in a game shocks us also does not prove that it is wrong.\n\nThe next time you play GTA, perhaps you will not change the way you play. But you may look at it a little differently.',
-          },
-          {
-            type: 'quiz',
-            question: 'שחקן נהנה לבצע מעשים אלימים ב־GTA, אבל מתנגד לאלימות במציאות. איזו מהטענות הבאות מתאימה ביותר לדיון בפרק?',
-            questionEn: 'A player enjoys committing violent acts in GTA, but opposes violence in reality. Which of the following claims best fits the discussion in the chapter?',
-            options: ['ההנאה מהמשחק מוכיחה שהוא רוצה להיות אלים במציאות, שכן ההנאה משקפת את הרצון.', 'ההנאה עשויה לנבוע מהאתגר או מפנטזיה, ואין להסיק ממנה ישירות על רצונותיו או אופיו במציאות.', 'מכיוון שהאלימות בדיונית, אין שום אפשרות שתהיה לה משמעות מוסרית, ולא משנה מה אנחנו מרגישים כלפיה.'],
-            optionsEn: ['The enjoyment of the game proves that he wants to be violent in reality, since enjoyment reflects desire.', 'The enjoyment may stem from the challenge or from fantasy, and we should not directly infer from it his desires or character in reality.', 'Because the violence is fictional, it is impossible for it to have any moral significance, no matter how we feel about it.'],
-            correctIndex: 1,
-            explanation: 'נגוין מלמד שמטרות המשחק אינן בהכרח מבטאות את רצונותינו במציאות. עם זאת, אריסטו ולאק מזכירים לנו שעדיין יש שאלות מוסריות שאפשר לשאול.',
-            explanationEn: 'Nguyen teaches that the goals of a game do not necessarily express our desires in reality. However, Aristotle and Luck remind us that there are still moral questions we can ask.',
-          },
-          {
-            type: 'quiz',
-            question: 'אדם טוען: ״גם אם משחק מסוים פסול מבחינה מוסרית, צריך לאפשר לאנשים לשחק בו כל עוד אינם פוגעים באחרים.״ לאיזו גישה הטענה קרובה ביותר?',
-            questionEn: 'A person claims: "Even if a certain game is morally wrong, people should be allowed to play it as long as they do not harm others." To which approach is the claim closest?',
-            options: ['לאריסטו, משום שהאופי מתעצב באמצעות הרגלים.', 'לאפלטון, משום שהצדק חשוב גם כאשר איש אינו צופה, לא רק כשיש ענישה.', 'למיל, משום שהשיפוט המוסרי והצדקת הגבלת החירות הן שאלות נפרדות.'],
-            optionsEn: ['Aristotle, because character is shaped through habits.', 'Plato, because justice matters even when no one is watching, not only when there is punishment.', 'Mill, because moral judgment and justification for restricting freedom are separate questions.'],
-            correctIndex: 2,
-            explanation: 'לפי עקרון הנזק של מיל, עצם העובדה שהתנהגות מסוימת נחשבת פסולה אינה מספיקה כדי להצדיק כפייה או איסור מצד החברה.',
-            explanationEn: 'According to Mill\'s Harm Principle, the mere fact that a certain behavior is considered wrong is not enough to justify coercion or prohibition by society.',
-          },
-          {
-            type: 'quiz',
-            question: 'שני משחקים מציגים פעולות בדיוניות שונות. אחד מתקבל בחברה כבידור לגיטימי, והשני מעורר זעזוע עמוק. מהי המסקנה המתאימה ביותר לדיון בדילמת הגיימר?',
-            questionEn: 'Two games present different fictional actions. One is accepted in society as legitimate entertainment, and the other arouses deep shock. What is the most appropriate conclusion from the discussion of the Gamer\'s Dilemma?',
-            options: ['צריך לבדוק אם יש הבדל מוסרי רלוונטי בין הפעולות, ולא להסתפק בהבדל בתגובות הרגשיות שלנו.', 'המשחק שמעורר יותר זעזוע הוא בהכרח בלתי־מוסרי יותר, ללא תלות בשאלה מה המעשה עצמו באמת.', 'אם אין קורבן אמיתי, שתי הפעולות בהכרח מוסריות באותה מידה, והעובדה שאחד מהם מזעזע אותנו אינה משנה זאת.'],
-            optionsEn: ['We should examine whether there is a relevant moral difference between the actions, and not settle for the difference in our emotional reactions.', 'The game that arouses more shock is necessarily more immoral, regardless of what the underlying act actually is.', 'If there is no real victim, both actions are necessarily equally moral, and the fact that one of them shocks us does not change this.'],
-            correctIndex: 0,
-            explanation: 'דילמת הגיימר מזמינה אותנו לבחון את ההצדקות לשיפוט המוסרי שלנו, ולא להסתפק במוסכמות חברתיות או בתחושות בטן.',
-            explanationEn: 'The Gamer\'s Dilemma invites us to examine the justifications for our moral judgment, and not to settle for social conventions or gut feelings.',
-          },
-          { type: 'quiz_summary' },
-        ],
-      },
-    ],
-  },
+      id: "bonus3",
+      isBonus: true,
+      xp: 100,
+      title: "הפילוסופיה של GTA",
+      titleEn: "The Philosophy of GTA",
+      subtitle: "מוסר, אופי ואחריות בעולם וירטואלי",
+      subtitleEn: "Morality, character, and responsibility in a virtual world",
+      days: [
+        {
+          id: 0,
+          title: "פתיחה: האם זה רק משחק?",
+          titleEn: "Opening: Is It Just a Game?",
+          thinker: "",
+          thinkerId: null,
+          sections: [
+            {
+              type: "idea",
+              title: "על מה הפרק הזה?",
+              titleEn: "What Is This Chapter About?",
+              content: "עם יציאתו של GTA VI, אחד המשחקים המדוברים ביותר בעולם, עולה שאלה: במשחק אפשר לגנוב, לשדוד ואפילו להרוג, בלי שאדם אמיתי ייפגע. האם זה אומר שאין בעיה מוסרית במעשים האלה? <strong>או שגם לבחירות שלנו בעולם וירטואלי יש משמעות?</strong>\n\nהפרק הזה לא מכריע אם GTA הוא טוב או רע. הוא משתמש במשחקים כנקודת פתיחה לשאלות פילוסופיות: האם המעשים שלנו משפיעים על מי שאנחנו, גם כשאיש לא נפגע? האם מה שאנחנו עושים במשחק משקף את הרצונות שלנו במציאות? האם יש מעשים פסולים גם בעולם וירטואלי? ומתי מותר לחברה להגביל את החירות שלנו?",
+              contentEn: "With the release of GTA VI, one of the most talked-about games in the world, a question arises: in a game we can steal, rob and even kill, without any real person being harmed. Does that mean there is no moral problem with these acts? <strong>Or do our choices in a virtual world also carry meaning?</strong>\n\nThis chapter does not decide whether GTA is good or bad. It uses games as a starting point for philosophical questions: Do our actions affect who we are, even when no one is harmed? Does what we do in a game reflect our desires in reality? Are there wrong acts even in a virtual world? And when is society permitted to restrict our freedom?"
+            },
+            {
+              type: "explanation",
+              title: "מה נחקור?",
+              titleEn: "What Will We Explore?",
+              content: "• <strong>אפלטון</strong>: האם היינו ממשיכים להיות הגונים אילו איש לא היה יכול לתפוס אותנו? • <strong>אריסטו</strong>: האם מה שאנחנו עושים שוב ושוב מעצב את האופי שלנו? • <strong>נגוין</strong>: האם הפעולות במשחק משקפות את הרצונות האמיתיים שלנו? • <strong>ניטשה ופרויד</strong>: האם צריך להתבייש ביצרים התוקפניים שלנו? • <strong>מיל</strong>: מתי מותר לחברה להגביל את הבחירות שלנו? • <strong>מורגן לאק</strong>: האם יש מעשים פסולים גם בעולם וירטואלי?\n\nלא נחפש תשובה אחת שכל ההוגים מסכימים עליה. כל אחד מהם יציע דרך אחרת לבחון את המעשים שלנו, במשחק ומחוצה לו.",
+              contentEn: "• <strong>Plato</strong>: Would we keep being decent if no one could catch us? • <strong>Aristotle</strong>: Does what we do again and again shape our character? • <strong>Nguyen</strong>: Do our actions in a game reflect our true desires? • <strong>Nietzsche and Freud</strong>: Should we be ashamed of our aggressive instincts? • <strong>Mill</strong>: When is society permitted to restrict our choices? • <strong>Morgan Luck</strong>: Are there wrong acts even in a virtual world?\n\nWe will not look for one answer that all the thinkers agree on. Each of them offers a different way to examine our actions, in the game and outside it."
+            }
+          ]
+        },
+        {
+          id: 1,
+          title: "אפלטון: מה היית עושה אם היית בלתי נראה?",
+          titleEn: "Plato: What Would You Do If You Were Invisible?",
+          thinker: "אפלטון",
+          thinkerId: "plato",
+          sections: [
+            {
+              type: "idea",
+              title: "הרעיון של היום",
+              titleEn: "Today's Idea",
+              content: "ב-GTA VI אפשר לשדוד, לגנוב ולברוח מהמשטרה. יש לכך השלכות בתוך המשחק, אבל שוטר אמיתי לא יגיע אליכם הביתה.\n\nלפני כ-2,400 שנה שאל <strong>אפלטון</strong> שאלה דומה: אם הייתם יכולים לעשות כל מה שבא לכם בלי להיתפס, האם עדיין הייתם נוהגים בהגינות?",
+              contentEn: "In GTA VI you can rob, steal and escape from the police. There are consequences inside the game, but no real police officer will show up at your home.\n\nAbout 2,400 years ago, <strong>Plato</strong> asked a similar question: if you could do whatever you wanted without being caught, would you still behave decently?"
+            },
+            {
+              type: "source",
+              title: "קטע מקור",
+              titleEn: "Source Passage",
+              quote: "\"איש אינו בלתי מושחת עד כדי כך שיישאר בדרך הצדק, כשהוא יכול ללא עונש לקחת מהשוק כל מה שחפץ, להיכנס לבתים של אחרים, להרוג את מי שירצה, ולעשות כל דבר אחר שיהפוך אותו לאל בין בני האדם.\"",
+              quoteEn: "\"No one is so incorruptible that he would stay on the path of justice when he could, with impunity, take whatever he wished from the market, enter other people's houses, kill whomever he wished, and do anything else that would make him a god among men.\"",
+              attr: "אפלטון, \"המדינה\", ספר ב', המאה הרביעית לפנה\"ס",
+              attrEn: "Plato, The Republic, Book II, fourth century BCE"
+            },
+            {
+              type: "explanation",
+              title: "הסבר",
+              titleEn: "Explanation",
+              content: "ב\"מדינה\" אפלטון מתאר שיחה בין גלאוקון לסוקרטס. גלאוקון מספר סיפור שנקרא \"<strong>טבעת גיגס</strong>\": רועה צאן מוצא טבעת זהב שהופכת אותו לבלתי נראה כשהוא מסובב אותה. הוא משתמש בכוח כדי לפתות את המלכה, להרוג את המלך ולתפוס את השלטון.\n\nגלאוקון שואל: מה יקרה אם ניתן טבעת כזאת לאדם הגון ולאדם מושחת? לפי הטיעון שהוא מציג, שניהם יתנהגו אותו דבר. <strong>אנשים נוהגים בצדק בעיקר מפחד להיענש</strong>, ואם נסיר את הפחד, גם אדם הגון יתפתה לעשות עוול.\n\nאבל גלאוקון לא בהכרח מאמין בטיעון הזה. הוא מציג אותו כדי לאתגר את סוקרטס להוכיח ש<strong>צדק טוב כשלעצמו</strong>, ולא רק בגלל התגמולים שהוא מביא.\n\nסוקרטס משיב בהמשך הספר שצדק הוא לא רק ציות לחוקים חיצוניים, אלא גם <strong>סדר פנימי בנפש</strong>, שבו השכל מכוון את התאוות והכעס, ולא להפך. לכן מי שעושה עוול <strong>פוגע בנפש של עצמו</strong>, גם אם איש לא יתפוס אותו. הוא אולי מרוויח כסף או כוח, אבל מאבד משהו חשוב יותר: את ההרמוניה הפנימית שמאפשרת חיים טובים.",
+              contentEn: "In The Republic, Plato describes a conversation between Glaucon and Socrates. Glaucon tells a story called \"<strong>the Ring of Gyges</strong>\": a shepherd finds a gold ring that makes him invisible when he turns it. He uses the power to seduce the queen, kill the king and seize power.\n\nGlaucon asks: what if we gave such a ring to a decent person and to a corrupt person? According to the argument he presents, both would act the same. <strong>People act justly mainly because they fear being punished</strong>, and if we remove the fear, even a decent person will be tempted to act unjustly.\n\nBut Glaucon does not necessarily believe this argument. He presents it to challenge Socrates to prove that <strong>justice is good in itself</strong>, and not only because of the rewards it brings.\n\nLater in the book, Socrates replies that justice is not only obedience to external laws, but also <strong>an inner order in the soul</strong>, in which reason guides the appetites and anger, and not the other way around. So a person who acts unjustly <strong>harms his own soul</strong>, even if no one ever catches him. He may gain money or power, but he loses something more important: the inner harmony that makes a good life possible."
+            },
+            {
+              type: "depth",
+              title: "העומק שמאחורי הרעיון",
+              titleEn: "The Depth Behind the Idea",
+              content: "האם התשובה הזאת משכנעת? אפשר לטעון שאדם מושחת יכול להצליח, ליהנות מחייו ואפילו להרגיש מצוין עם עצמו. אפלטון צריך להסביר למה הסדר הפנימי חשוב יותר מההצלחות האלה.\n\nועכשיו, חזרה למשחק. טבעת גיגס מאפשרת לפגוע באנשים אמיתיים בלי עונש. במשחק, הדמויות שנפגעות אינן אנשים אמיתיים. לכן המשחק אינו בדיוק טבעת גיגס. אפשר לטעון שאין פסול בפגיעה בדמות ממוחשבת, כי אין לה תודעה והיא לא סובלת.\n\nאבל אפשר לשאול שאלה אחרת, בהשראת אפלטון: <strong>האם הבחירות שלנו, גם בלי קורבן אמיתי, מלמדות משהו עלינו?</strong>\n\nבדיאלוג הבא אריסטו יציע זווית נוספת: אולי המעשים שלנו לא רק מבטאים את האופי שלנו, אלא גם מעצבים אותו.",
+              contentEn: "Is this answer convincing? One can argue that a corrupt person may succeed, enjoy his life and even feel great about himself. Plato needs to explain why the inner order matters more than those successes.\n\nNow, back to the game. The Ring of Gyges makes it possible to harm real people without punishment. In a game, the characters who are harmed are not real people. So the game is not exactly the Ring of Gyges. One can argue that there is nothing wrong with harming a computer-generated character, because it has no consciousness and does not suffer.\n\nBut we can ask a different question, inspired by Plato: <strong>do our choices, even without a real victim, teach us something about ourselves?</strong>\n\nIn the next dialogue, Aristotle offers another angle: perhaps our actions do not only express our character, but also shape it."
+            },
+            {
+              type: "quiz",
+              question: "מה גלאוקון רוצה להראות באמצעות סיפור הטבעת?",
+              questionEn: "What does Glaucon want to show with the ring story?",
+              options: [
+                "שאנשים נעשים הגונים יותר כשיש להם כוח רב על אחרים",
+                "שאנשים אולי נוהגים בצדק בעיקר מפחד מעונש",
+                "שחוקים חסרי תועלת"
+              ],
+              optionsEn: [
+                "That people become more decent when they have power over others",
+                "That people may act justly mainly out of fear of punishment",
+                "That laws are useless"
+              ],
+              correctIndex: 1,
+              explanation: "גלאוקון מעלה את האפשרות שצדק נובע מפחד מעונש, ומאתגר את סוקרטס להסביר למה כדאי להיות צודק גם בלי הפחד הזה.",
+              explanationEn: "Glaucon raises the possibility that justice comes from fear of punishment, and challenges Socrates to explain why it is worth being just even without that fear."
+            },
+            {
+              type: "quiz",
+              question: "איך סוקרטס משיב לגלאוקון?",
+              questionEn: "How does Socrates respond to Glaucon?",
+              options: [
+                "מעשה לא צודק פוגע בנפש האדם, גם אם איש לא תפס אותו",
+                "כל אדם היה עושה עוול אם היה בטוח שירוויח מכך ולא ייתפס לעולם",
+                "אין משמעות לצדק כשהחוקים לא נאכפים"
+              ],
+              optionsEn: [
+                "An unjust act harms a person's soul, even if no one caught him",
+                "Every person would act unjustly if he were sure to profit from it and never be caught",
+                "Justice has no meaning when laws are not enforced"
+              ],
+              correctIndex: 0,
+              explanation: "לפי סוקרטס, צדק הוא גם סדר פנימי בנפש. מי שעושה עוול פוגע בסדר הזה, ולכן מפסיד גם בלי עונש חיצוני.",
+              explanationEn: "According to Socrates, justice is also an inner order in the soul. Whoever acts unjustly harms that order, and so loses something even without external punishment."
+            },
+            {
+              type: "quiz",
+              question: "מה ההבדל החשוב בין טבעת גיגס לבין פגיעה בדמות במשחק?",
+              questionEn: "What is the important difference between the Ring of Gyges and harming a character in a game?",
+              options: [
+                "בשני המקרים יש קורבן אמיתי",
+                "במשחק אי אפשר לעבור על כללים",
+                "בטבעת נפגעים אנשים אמיתיים, ובמשחק לא"
+              ],
+              optionsEn: [
+                "In both cases there is a real victim",
+                "In a game it is impossible to break rules",
+                "With the ring real people are harmed, in a game they are not"
+              ],
+              correctIndex: 2,
+              explanation: "טבעת גיגס מאפשרת לפגוע באנשים אמיתיים. במשחק עולה שאלה אחרת: האם מעשה יכול להיות בעייתי גם בלי קורבן אמיתי?",
+              explanationEn: "The Ring of Gyges makes it possible to harm real people. In a game a different question arises: can an act be morally problematic even without a real victim?"
+            },
+            {
+              type: "quiz_summary"
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "אריסטו: האם מה שאנחנו עושים הופך אותנו למי שאנחנו?",
+          titleEn: "Aristotle: Does What We Do Make Us Who We Are?",
+          thinker: "אריסטו",
+          thinkerId: "aristotle",
+          sections: [
+            {
+              type: "idea",
+              title: "הרעיון של היום",
+              titleEn: "Today's Idea",
+              content: "בדיאלוג הקודם ראינו שלפי אפלטון צדק טוב לנפש גם בלי פחד מעונש. <strong>אריסטו</strong>, תלמידו, הדגיש ש<strong>המעשים שלנו מעצבים את האופי שלנו</strong>.\n\nאם אנחנו משחקים שעות במשחק שבו גונבים ונלחמים, האם זה רק בידור, או שזה משפיע עלינו?",
+              contentEn: "In the previous dialogue we saw that, according to Plato, justice is good for the soul even without fear of punishment. <strong>Aristotle</strong>, his student, emphasized that <strong>our actions shape our character</strong>.\n\nIf we spend hours in a game where we steal and fight, is it just entertainment, or does it affect us?"
+            },
+            {
+              type: "source",
+              title: "קטע מקור",
+              titleEn: "Source Passage",
+              quote: "\"אנו נעשים צודקים על ידי עשיית מעשים צודקים, מתונים על ידי מעשים מתונים, ואמיצים על ידי מעשים אמיצים.\"",
+              quoteEn: "\"We become just by doing just acts, temperate by doing temperate acts, brave by doing brave acts.\"",
+              attr: "אריסטו, \"האתיקה הניקומאכית\", ספר ב', המאה הרביעית לפנה\"ס",
+              attrEn: "Aristotle, Nicomachean Ethics, Book II, fourth century BCE"
+            },
+            {
+              type: "explanation",
+              title: "הסבר",
+              titleEn: "Explanation",
+              content: "לפי אריסטו, <strong>האופי שלנו מתעצב דרך מעשים חוזרים</strong>. כמו שנעשים נגנים דרך נגינה, כך נעשים אמיצים דרך מעשים אמיצים. מי שרוצה להיות נדיב לא יסתפק בידיעה שנדיבות היא דבר טוב. הוא צריך לתרגל נתינה, עד שהיא תהפוך לחלק מהאופי שלו.\n\nלכן אריסטו הדגיש את חשיבות ההרגלים שנרכשים בילדות. אבל חזרה אוטומטית לא מספיקה: כדי לפתח מידה טובה צריך <strong>לפעול גם מתוך הבנה ובחירה</strong>. האם זה חל גם על פעולות במשחק מחשב?\n\nאצל אריסטו יש גם רעיון שמצביע לכיוון ההפוך. ב\"פואטיקה\" הוא כתב שטרגדיה, מחזה מיוון העתיקה שעוסק בסבל ובאסונות, מעוררת חמלה ופחד ומביאה לתהליך שנקרא <strong>קתרזיס</strong>. משמעות המושג שנויה במחלוקת: יש מפרשים אותו כפורקן רגשי, ואחרים כטיהור או הבהרה של הרגשות. לפי פרשנות הפורקן, צפייה בטרגדיה מאפשרת לחוות רגשות עזים ולפרוק אותם בלי לפעול לפיהם במציאות.\n\nהאם גם משחק אלים יכול לפעול כך? חשוב להדגיש: <strong>אריסטו לא טען שאלימות מדומיינת מפחיתה תוקפנות</strong>.",
+              contentEn: "According to Aristotle, <strong>our character is formed through repeated actions</strong>. Just as people become musicians by playing music, people become brave by doing brave acts. Someone who wants to be generous will not settle for knowing that generosity is good. He must practice giving, until it becomes part of his character.\n\nThis is why Aristotle stressed the habits we acquire in childhood. But automatic repetition is not enough: to develop a virtue one must also <strong>act with understanding and choice</strong>. Does this apply to actions in a computer game?\n\nAristotle also has an idea that points the other way. In the Poetics he wrote that tragedy, a kind of play from ancient Greece that deals with human suffering and disasters, arouses pity and fear and brings about a process called <strong>catharsis</strong>. The meaning of the term is disputed: some interpret it as an emotional release, others as a purification or clarification of the emotions. According to the release interpretation, watching a tragedy lets us feel intense emotions and discharge them without acting on them in reality.\n\nMight a violent game work the same way? It is important to stress: <strong>Aristotle did not claim that imagined violence reduces aggression</strong>."
+            },
+            {
+              type: "depth",
+              title: "העומק שמאחורי הרעיון",
+              titleEn: "The Depth Behind the Idea",
+              content: "שני הרעיונות מציעים אפשרויות שונות. לפי תורת ההרגלים, פעולות חוזרות מחזקות נטיות. לפי פרשנות אחת של הקתרזיס, חוויה בדיונית דווקא מאפשרת לעבד רגשות. אבל יש הבדל בין טרגדיה למשחק: <strong>בטרגדיה אנחנו צופים, ובמשחק אנחנו פועלים ומחליטים</strong>.\n\nועדיין, <strong>פעולה במשחק אינה שקולה לפעולה במציאות</strong>. מי ששודד בנק במשחק לא בהכרח מתרגל תכונות של שודד. ייתכן שהוא מתרגל מיומנויות משחק. לכן אי אפשר להסיק מאריסטו שמשחקים אלימים יוצרים אנשים אלימים. לשם כך צריך מחקר פסיכולוגי.\n\nהשאלה שנותרת: אילו הרגלים, אם בכלל, אנחנו מטפחים במשחק?\n\nבדיאלוג הבא נגוין יציע זווית אחרת: אולי מה שאנחנו עושים במשחק בכלל לא משקף את הרצונות שלנו במציאות.",
+              contentEn: "The two ideas offer different possibilities. According to the theory of habits, repeated actions strengthen tendencies. According to one interpretation of catharsis, a fictional experience may actually help us process emotions. But there is a difference between tragedy and a game: <strong>in a tragedy we watch, while in a game we act and make decisions</strong>.\n\nStill, <strong>an action in a game is not equivalent to an action in reality</strong>. Someone who robs a bank in a game is not necessarily practicing the traits of a robber. He may be practicing game skills. So we cannot conclude from Aristotle that violent games create violent people. That requires psychological research.\n\nThe question that remains: which habits, if any, do we cultivate in a game?\n\nIn the next dialogue, Nguyen offers another angle: perhaps what we do in a game does not reflect our desires in reality at all."
+            },
+            {
+              type: "quiz",
+              question: "לפי אריסטו, איך מתפתח האופי שלנו?",
+              questionEn: "According to Aristotle, how does our character develop?",
+              options: [
+                "בעיקר דרך הבנת חוקים מוסריים",
+                "האופי נקבע בלידה ואי אפשר לשנות אותו",
+                "דרך מעשים והרגלים שחוזרים על עצמם"
+              ],
+              optionsEn: [
+                "Mainly by understanding moral rules",
+                "It is fixed at birth and cannot be changed",
+                "Through actions and habits repeated over time"
+              ],
+              correctIndex: 2,
+              explanation: "אריסטו טוען שמידות אופי נרכשות דרך פעילות חוזרת. לא מספיק לדעת מהו אומץ, צריך גם להתנסות במעשים אמיצים.",
+              explanationEn: "Aristotle holds that virtues of character are acquired through repeated activity. It is not enough to know what courage is, one must also practice brave acts."
+            },
+            {
+              type: "quiz",
+              question: "מה אפשר לומר על הקתרזיס של אריסטו?",
+              questionEn: "What can be said about Aristotle's idea of catharsis?",
+              options: [
+                "הוא מוכיח שמשחקים אלימים מפחיתים תוקפנות",
+                "משמעותו המדויקת שנויה במחלוקת",
+                "הוא קובע שאסור לצפות באלימות"
+              ],
+              optionsEn: [
+                "It proves that violent games reduce aggression",
+                "Its exact meaning is disputed",
+                "It states that watching violence is forbidden"
+              ],
+              correctIndex: 1,
+              explanation: "אריסטו קישר טרגדיה לחמלה, לפחד ולקתרזיס. יש כמה פרשנויות, ואי אפשר להסיק ממנו שאלימות במשחקים משחררת תוקפנות.",
+              explanationEn: "Aristotle linked tragedy to pity, fear and catharsis. There are several interpretations, and we cannot conclude from it that violence in games releases aggression."
+            },
+            {
+              type: "quiz",
+              question: "למה אי אפשר להסיק מתורת ההרגלים שמשחקים אלימים בהכרח מגבירים אלימות?",
+              questionEn: "Why can't we conclude from the theory of habits that violent games necessarily increase violence?",
+              options: [
+                "כי פעולה במשחק לא בהכרח שקולה לפעולה במציאות",
+                "כי לפי אריסטו הרגלים נוצרים רק בילדות",
+                "כי לפי אריסטו, אמנות ובדיון אינם משפיעים כלל על בני האדם שחווים אותם"
+              ],
+              optionsEn: [
+                "Because an action in a game is not necessarily equivalent to an action in reality",
+                "Because according to Aristotle habits form only in childhood",
+                "Because according to Aristotle, art and fiction never have any real effect on the people who experience them"
+              ],
+              correctIndex: 0,
+              explanation: "תורת ההרגלים מעלה שאלה על השפעת המשחק, אבל לא עונה עליה. צריך לבדוק מה בדיוק מתרגלים במשחק.",
+              explanationEn: "The theory of habits raises a question about the effect of games, but does not answer it. We need to check what exactly is being practiced in a game."
+            },
+            {
+              type: "quiz_summary"
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: "נגוין: האם מה שאנחנו עושים במשחק משקף את מי שאנחנו?",
+          titleEn: "Nguyen: Does What We Do in a Game Reflect Who We Are?",
+          thinker: "ק. ת'י נגוין",
+          thinkerId: "nguyen",
+          sections: [
+            {
+              type: "idea",
+              title: "הרעיון של היום",
+              titleEn: "Today's Idea",
+              content: "בדיאלוג הקודם ראינו שלפי אריסטו מעשים חוזרים עשויים לעצב את האופי. אבל האם שחקן שנהנה לשדוד בנקים ב-GTA רוצה לעשות זאת גם במציאות?\n\nהפילוסוף העכשווי <strong>סי תי נגוין</strong> (C. Thi Nguyen) מציע דרך אחרת לחשוב על כך.",
+              contentEn: "In the previous dialogue we saw that, according to Aristotle, repeated actions may shape our character. But does a player who enjoys robbing banks in GTA want to do it in reality too?\n\nThe contemporary philosopher <strong>C. Thi Nguyen</strong> offers another way to think about this."
+            },
+            {
+              type: "source",
+              title: "קטע מקור",
+              titleEn: "Source Passage",
+              quote: "\"אני מאמץ לעצמי עניין זמני בניצחון, כדי שיהיה לי מאבק.\"",
+              quoteEn: "\"I take on a temporary interest in winning for the sake of having a struggle.\"",
+              attr: "סי תי נגוין, Games: Agency as Art, 2020",
+              attrEn: "C. Thi Nguyen, Games: Agency as Art, 2020"
+            },
+            {
+              type: "explanation",
+              title: "הסבר",
+              titleEn: "Explanation",
+              content: "לפי נגוין, <strong>משחקים הם סוג מיוחד של אמנות</strong>: הם מאפשרים לנו להתנסות בדרכי פעולה שונות, דרך אימוץ מטרות וכללים שלא בהכרח חשובים לנו מחוץ למשחק.\n\nלמשל, בשחמט אנחנו מנסים להכריע את היריב במט. אבל אנחנו לא משחקים כי אכפת לנו מהמלך. אנחנו משחקים בגלל ההנאה מהאתגר.\n\nנגוין מבחין בין <strong>המטרה בתוך המשחק לבין הסיבה שבגללה אנחנו משחקים</strong>. כדי ליהנות מהאתגר, אנחנו מאמצים זמנית מטרה שאינה חשובה לנו כשלעצמה. הוא קורא לזה \"<strong>סוכנות זמנית</strong>\": במשחק אנחנו פועלים לפי מטרות שאינן בהכרח אלה שמנחות אותנו בחיי היומיום.\n\nזה לא אומר שאנחנו אדישים לתוצאה. להפך: אפשר להתאמץ מאוד להשיג מטרה שמרגע שנפסיק לשחק כבר לא תעניין אותנו.",
+              contentEn: "According to Nguyen, <strong>games are a special kind of art</strong>: they let us try out different ways of acting, by adopting goals and rules that do not necessarily matter to us outside the game.\n\nIn chess, for example, we try to checkmate the opponent. But we do not play because we care about the king. We play because we enjoy the challenge.\n\nNguyen distinguishes between <strong>the goal inside the game and the reason we play</strong>. To enjoy the challenge, we temporarily adopt a goal that is not important to us in itself. He calls this \"<strong>temporary agency</strong>\": in a game we act according to goals that are not necessarily those that guide us in everyday life.\n\nThis does not mean we are indifferent to the result. On the contrary: we may try very hard to reach a goal that stops mattering to us the moment we stop playing."
+            },
+            {
+              type: "depth",
+              title: "העומק שמאחורי הרעיון",
+              titleEn: "The Depth Behind the Idea",
+              content: "נחזור ל-GTA. שחקן שמנסה לשדוד בנק עשוי ליהנות מתכנון השוד, מהמרדף ומהניסיון להצליח במשימה, בלי לרצות להיות שודד במציאות. <strong>הרצון לשדוד בנק במשחק אינו זהה לרצון לשדוד בנק באמת</strong>.\n\nאריסטו מזמין אותנו לבחון איך פעולות חוזרות מעצבות אופי. נגוין מדגיש שמטרות המשחק לא בהכרח מבטאות את הערכים שלנו מחוצה לו. עם זאת, הוא לא שולל שמשחקים ישפיעו על האופי שלנו.\n\nאפשר להקשות: אולי אנשים בוחרים דווקא ב-GTA כי הם נהנים לגנוב, להרוג ולעבור על חוקים בלי השלכות. אז האלימות היא לא רק אמצעי לאתגר, אלא חלק מהסיבה לשחק. ועדיין, <strong>הנאה מפנטזיה אלימה אינה כמו רצון לפגוע באנשים</strong>. אפשר ליהנות מלגלם פושע בלי לרצות להיות פושע.\n\nאבל השאלה המוסרית נשארת: גם אם איננו רוצים לפגוע באנשים, האם עצם ההנאה מדמיון של פגיעה אומרת משהו עלינו?\n\nבדיאלוג הבא ניטשה ופרויד יציעו אפשרות נוספת: אולי אנחנו באמת נהנים מהאלימות במשחק, ואולי אין בהנאה הזאת בהכרח פסול.",
+              contentEn: "Back to GTA. A player trying to rob a bank may enjoy planning the heist, the chase and the attempt to succeed at the mission, without wanting to be a robber in reality. <strong>The wish to rob a bank in a game is not the same as the wish to rob a bank for real</strong>.\n\nAristotle invites us to examine how repeated actions shape character. Nguyen stresses that the goals of a game do not necessarily express our values outside it. Still, he does not rule out that games affect our character.\n\nOne can object: perhaps people choose GTA precisely because they enjoy stealing, killing and breaking rules without consequences. Then the violence is not only a means to a challenge, but part of the reason to play. Still, <strong>enjoying a violent fantasy is not the same as wanting to hurt people</strong>. A person can enjoy playing a criminal without wanting to be one.\n\nBut the moral question remains: even if we do not want to hurt people, does the very enjoyment of imagining it say something about us?\n\nIn the next dialogue, Nietzsche and Freud offer another possibility: perhaps we really do enjoy the violence in the game, and perhaps there is nothing necessarily wrong with that enjoyment."
+            },
+            {
+              type: "quiz",
+              question: "מהי ההבחנה המרכזית של נגוין בין המטרה במשחק לבין הסיבה שמשחקים?",
+              questionEn: "What is Nguyen's main distinction between the goal in a game and the reason we play?",
+              options: [
+                "אפשר לאמץ מטרה במשחק רק כדי ליהנות מההתמודדות",
+                "המטרה במשחק היא תמיד בדיוק מה שרוצים להשיג גם במציאות",
+                "במשחקים אין מטרות אמיתיות"
+              ],
+              optionsEn: [
+                "We can adopt a goal in a game just to enjoy the struggle",
+                "The goal in a game is always exactly what we want to achieve in reality as well",
+                "In games there are no real goals"
+              ],
+              correctIndex: 0,
+              explanation: "לפי נגוין, אפשר לאמץ מטרות זמניות שלא חשובות לנו כשלעצמן, כמו לרצות לנצח בשחמט כדי ליהנות מהאתגר.",
+              explanationEn: "According to Nguyen, we can adopt temporary goals that do not matter to us in themselves, like wanting to win at chess in order to enjoy the challenge."
+            },
+            {
+              type: "quiz",
+              question: "שחקן נהנה במיוחד ממשימות שוד ב-GTA. מה אפשר להסיק לפי נגוין?",
+              questionEn: "A player especially enjoys robbery missions in GTA. What can we conclude, according to Nguyen?",
+              options: [
+                "שיש לו נטייה לא מוסרית",
+                "שהמשחק מלמד אותו ששוד הוא מוסרי",
+                "שאולי הוא נהנה מהאתגר, בלי רצון לשדוד במציאות"
+              ],
+              optionsEn: [
+                "That he has an immoral tendency",
+                "That the game teaches him that robbery is moral",
+                "That he may enjoy the challenge, without wanting to rob in reality"
+              ],
+              correctIndex: 2,
+              explanation: "אפשר לאמץ מטרות שונות במסגרת משחק. רצון להשיג מטרה במשחק אינו בהכרח רצון להשיגה במציאות.",
+              explanationEn: "We can adopt different goals inside a game. Wanting to reach a goal in a game is not necessarily wanting to reach it in reality."
+            },
+            {
+              type: "quiz",
+              question: "איך הרעיון של נגוין קשור לתורת ההרגלים של אריסטו?",
+              questionEn: "How does Nguyen's idea relate to Aristotle's theory of habits?",
+              options: [
+                "הוא מוכיח שאריסטו טעה ושמשחקים לא משפיעים על האופי",
+                "הוא מזכיר שהמטרות והפעולות במשחק שונות מאלה בחיים, ולכן אי אפשר להסיק מהן ישירות על האופי",
+                "הוא מסכים שכל פעולה במשחק מעצבת אופי כמו פעולה במציאות"
+              ],
+              optionsEn: [
+                "It proves Aristotle was wrong and games do not affect character",
+                "It reminds us that goals and actions in a game differ from those in life, so we cannot conclude directly from them about character",
+                "It agrees that every action in a game shapes character just like an action in reality"
+              ],
+              correctIndex: 1,
+              explanation: "נגוין עוזר להבחין בין פעולה במשחק לפעולה במציאות, בלי לשלול שמשחקים משפיעים עלינו.",
+              explanationEn: "Nguyen helps us distinguish between an action in a game and an action in reality, without ruling out that games affect us."
+            },
+            {
+              type: "quiz_summary"
+            }
+          ]
+        },
+        {
+          id: 4,
+          title: "ניטשה ופרויד: האם צריך להתבייש ביצרים שלנו?",
+          titleEn: "Nietzsche and Freud: Should We Be Ashamed of Our Instincts?",
+          thinker: "פרידריך ניטשה",
+          thinkerId: "nietzsche",
+          sections: [
+            {
+              type: "idea",
+              title: "הרעיון של היום",
+              titleEn: "Today's Idea",
+              content: "בדיאלוג הקודם ראינו שלפי נגוין, הנאה ממעשים אלימים במשחק לא מעידה בהכרח על רצון לבצע אותם במציאות. אבל אולי אנחנו בוחרים ב-GTA דווקא כי אנחנו נהנים להיות אלימים בלי השלכות? ואם כן, האם זה בהכרח רע?\n\nהפילוסוף <strong>פרידריך ניטשה</strong> והפסיכואנליטיקאי <strong>זיגמונד פרויד</strong> מציעים דרכים מעניינות לחשוב על כך.",
+              contentEn: "In the previous dialogue we saw that, according to Nguyen, enjoying violent acts in a game does not necessarily show a wish to carry them out in reality. But perhaps we choose GTA precisely because we enjoy being violent without consequences? And if so, is that necessarily bad?\n\nThe philosopher <strong>Friedrich Nietzsche</strong> and the psychoanalyst <strong>Sigmund Freud</strong> offer interesting ways to think about this."
+            },
+            {
+              type: "source",
+              title: "קטע מקור",
+              titleEn: "Source Passage",
+              quote: "\"האדם ... למד להתבייש בכל יצריו.\"",
+              quoteEn: "\"Man ... has learned to be ashamed of all his instincts.\"",
+              attr: "פרידריך ניטשה, \"לגנאלוגיה של המוסר\", מאמר שני, סעיף 7, 1887",
+              attrEn: "Friedrich Nietzsche, On the Genealogy of Morality, Essay II, Section 7, 1887"
+            },
+            {
+              type: "explanation",
+              title: "הסבר",
+              titleEn: "Explanation",
+              content: "ניטשה חשב שתוקפנות ואכזריות הן חלק מההיסטוריה של טבע האדם. לדבריו, בעבר אנשים נהנו ממעשי אכזריות בלי בושה, ו<strong>המוסר המודרני</strong> לימד אותנו לראות ביצרים האלה משהו פסול. הוא שאל: האם אנחנו באמת צריכים להתבייש בכל היצרים שלנו?\n\nלטענתו, כשהחברה אוסרת עלינו לבטא דחפים מסוימים, <strong>הם לא נעלמים</strong>. לפעמים הם מופנים פנימה, נגד האדם עצמו, ותורמים לרגשות אשמה וייסורי מצפון. ניטשה גם הציע שדחפים של אכזריות יכולים לקבל ביטוי מעודן יותר, למשל בדמיון ובאמנות.\n\nרעיון דומה מופיע אצל פרויד. בספרו \"<strong>תרבות בלא נחת</strong>\" (1930) הוא טען שתוקפנות היא חלק מהמערך הדחפי של האדם. כדי לאפשר חיים משותפים, התרבות מחייבת אותנו לרסן אותה. אבל לריסון יש מחיר: חלק מהתוקפנות מופנה כלפי העצמי דרך <strong>האני העליון</strong> (סופר-אגו), הרשות הנפשית שמבקרת ושופטת אותנו, ותורם לרגשות אשמה. כלומר, הניסיון להיות מוסריים עלול בעצמו לגרום לנו סבל.",
+              contentEn: "Nietzsche thought that aggression and cruelty are part of the history of human nature. In his view, people once enjoyed acts of cruelty without shame, and <strong>modern morality</strong> taught us to see these instincts as wrong. He asked: do we really need to be ashamed of all our instincts?\n\nHe argued that when society forbids us to express certain impulses, <strong>they do not disappear</strong>. Sometimes they turn inward, against the person himself, and contribute to guilt and pangs of conscience. Nietzsche also suggested that impulses of cruelty can find a more refined expression, for example in imagination and art.\n\nA similar idea appears in Freud. In <strong>Civilization and Its Discontents</strong> (1930) he argued that aggression is part of the human drives. To make life together possible, culture requires us to restrain it. But restraint has a price: part of the aggression is turned against the self through the <strong>superego</strong>, the part of the mind that criticizes and judges us, and contributes to guilt. In other words, the attempt to be moral may itself cause us suffering."
+            },
+            {
+              type: "depth",
+              title: "העומק שמאחורי הרעיון",
+              titleEn: "The Depth Behind the Idea",
+              content: "נחזור ל-GTA. אולי ההנאה מהמשחק אינה רק הנאה מאתגר, כפי שהציע נגוין, אלא גם מהאפשרות לתת בפנטזיה ביטוי לדחפים אלימים שקיימים בנו. האם צריך להתבייש בכך?\n\nבהשראת ניטשה ופרויד אפשר לטעון שעצם קיומם של דחפים תוקפניים <strong>לא הופך אותנו לאנשים רעים, אלא פשוט לאנשים</strong>. יש הבדל בין להרגיש דחף, ליהנות מדמיון של מימושו, לבין לפגוע באדם אמיתי.\n\nאבל צריך להיזהר: השניים לא טענו שכל ביטוי של תוקפנות ראוי, והם לא הוכיחו שפריקת יצרים במשחק מפחיתה אלימות במציאות.\n\nנותרת שאלה פילוסופית: גם אם אנחנו מכירים ביצרים האלימים שלנו ולא מממשים אותם, האם יש משהו פסול בעצם ההנאה מהם?\n\nבדיאלוג הבא מיל ישאל שאלה אחרת: גם אם ההנאה הזאת פסולה, האם מותר לחברה לאסור אותה?",
+              contentEn: "Back to GTA. Perhaps the enjoyment of the game is not only enjoyment of a challenge, as Nguyen suggested, but also of the chance to give fantasy expression to violent impulses that exist in us. Should we be ashamed of that?\n\nInspired by Nietzsche and Freud, one can argue that the very existence of aggressive impulses <strong>does not make us bad people, only people</strong>. There is a difference between feeling an impulse, enjoying imagining it fulfilled, and hurting a real person.\n\nBut we must be careful: the two did not claim that every expression of aggression is acceptable, and they did not prove that venting instincts in a game reduces violence in reality.\n\nA philosophical question remains: even if we acknowledge our violent impulses and do not act on them, is there something wrong with enjoying them?\n\nIn the next dialogue, Mill asks a different question: even if this enjoyment is wrong, is society permitted to forbid it?"
+            },
+            {
+              type: "quiz",
+              question: "איזו טענה של ניטשה רלוונטית לדיון ביצרים אלימים?",
+              questionEn: "Which claim of Nietzsche is relevant to the discussion of violent instincts?",
+              options: [
+                "תוקפנות היא בעיקר תוצאה של משחקים אלימים, ולכן צריך לאסור אותם",
+                "המוסר עלול לגרום לנו להתבייש ביצרים שהם חלק מטבע האדם",
+                "כל ביטוי של תוקפנות הוא מוסרי"
+              ],
+              optionsEn: [
+                "Aggression is mainly the result of playing violent games, so such games should be banned",
+                "Morality may make us ashamed of instincts that are part of human nature",
+                "Every expression of aggression is moral"
+              ],
+              correctIndex: 1,
+              explanation: "ניטשה ביקר מוסר שמלמד להתבייש ביצרים, והצביע על המחיר הנפשי של הפניית הדחפים נגד עצמנו.",
+              explanationEn: "Nietzsche criticized a morality that teaches us to be ashamed of our instincts, and pointed to the psychological price of turning impulses against ourselves."
+            },
+            {
+              type: "quiz",
+              question: "לפי פרויד, איך ריסון התוקפנות עלול לגרום לסבל נפשי?",
+              questionEn: "According to Freud, how can restraining aggression cause psychological suffering?",
+              options: [
+                "הוא מבטל את התוקפנות ופוגע ביכולת להרגיש",
+                "התוקפנות קיימת רק אצל מי שלא מבחין בין טוב לרע",
+                "חלק מהתוקפנות מופנה כלפי העצמי דרך האני העליון ותורם לרגשות אשמה"
+              ],
+              optionsEn: [
+                "It cancels aggression and harms the ability to feel",
+                "Aggression exists only in people who cannot tell good from bad",
+                "Part of the aggression is turned against the self through the superego and adds to guilt"
+              ],
+              correctIndex: 2,
+              explanation: "התרבות מחייבת לרסן תוקפנות, אבל חלק ממנה מופנה פנימה ותורם להתפתחות רגשות אשמה.",
+              explanationEn: "Culture requires us to restrain aggression, but part of it is turned inward and contributes to the development of guilt."
+            },
+            {
+              type: "quiz",
+              question: "אדם נהנה ב-GTA ממעשים אלימים, אבל לא רוצה לפגוע באיש במציאות. מה אפשר להסיק?",
+              questionEn: "A person enjoys violent acts in GTA, but does not want to hurt anyone in reality. What can we conclude?",
+              options: [
+                "הנאה מפנטזיה אלימה אינה פגיעה ממשית, אבל אפשר לשאול מה היא אומרת עלינו",
+                "ההנאה מוכיחה שהוא מסוכן לאחרים",
+                "משחק כזה בהכרח מפחית את התוקפנות שלו במציאות"
+              ],
+              optionsEn: [
+                "Enjoying a violent fantasy is not real harm, but we can ask what it says about us",
+                "The enjoyment proves he is dangerous to others",
+                "Such a game necessarily reduces his aggression in reality"
+              ],
+              correctIndex: 0,
+              explanation: "אפשר להכיר בדחפים תוקפניים בלי לממש אותם. אבל זה לא מוכיח שכל דרך לבטא אותם ראויה או מועילה.",
+              explanationEn: "We can acknowledge aggressive impulses without acting on them. But that does not prove that every way of expressing them is acceptable or useful."
+            },
+            {
+              type: "quiz_summary"
+            }
+          ]
+        },
+        {
+          id: 5,
+          title: "מיל: אם אף אחד לא נפגע, מה הבעיה?",
+          titleEn: "Mill: If No One Is Harmed, What Is the Problem?",
+          thinker: "ג'ון סטיוארט מיל",
+          thinkerId: "mill",
+          sections: [
+            {
+              type: "idea",
+              title: "הרעיון של היום",
+              titleEn: "Today's Idea",
+              content: "בדיאלוג הקודם ניטשה ופרויד ערערו על ההנחה שצריך להתבייש ביצרים תוקפניים. אבל נניח שאנחנו חושבים שיש משהו פסול בהנאה ממשחקים אלימים. האם מותר לחברה לאסור עלינו לשחק בהם?\n\n<strong>ג'ון סטיוארט מיל</strong>, פילוסוף בריטי מהמאה ה-19, מבחין בין שתי שאלות: <strong>האם מעשה הוא מוסרי, והאם מותר להגביל את החירות שלנו כדי למנוע אותו?</strong> מיל מתמקד בשנייה.",
+              contentEn: "In the previous dialogue, Nietzsche and Freud challenged the assumption that we should be ashamed of aggressive instincts. But suppose we think there is something wrong with enjoying violent games. Is society permitted to forbid us to play them?\n\n<strong>John Stuart Mill</strong>, a British philosopher of the nineteenth century, distinguishes between two questions: <strong>is an act moral, and is society permitted to restrict our freedom in order to prevent it?</strong> Mill focuses on the second."
+            },
+            {
+              type: "source",
+              title: "קטע מקור",
+              titleEn: "Source Passage",
+              quote: "\"המטרה היחידה שלשמה מותר להפעיל כוח, בצדק, כלפי חבר בקהילה מתורבתת, נגד רצונו, היא למנוע נזק לאחרים. טובתו שלו, הפיזית או המוסרית, אינה הצדקה מספקת.\"",
+              quoteEn: "\"The only purpose for which power can be rightfully exercised over any member of a civilized community, against his will, is to prevent harm to others. His own good, either physical or moral, is not a sufficient warrant.\"",
+              attr: "ג'ון סטיוארט מיל, \"על החירות\", פרק 1, 1859",
+              attrEn: "John Stuart Mill, On Liberty, Chapter 1, 1859"
+            },
+            {
+              type: "explanation",
+              title: "הסבר",
+              titleEn: "Explanation",
+              content: "מיל טען שכל אדם צריך להיות חופשי לקבוע איך לחיות, כל עוד מעשיו לא פוגעים באחרים. אפשר לנסות לשכנע אדם שהוא טועה, להתווכח איתו ואפילו לבקר את בחירותיו. אבל לפי מיל, העובדה שאנחנו חושבים שבחירותיו שגויות <strong>אינה מצדיקה כפייה</strong>. מתי כן מותר להגביל את חירותו? כשזה נחוץ כדי למנוע נזק לאחרים. לזה קוראים <strong>עיקרון הנזק</strong> (Harm Principle).\n\nלמשל, אדם מבלה את כל סוף השבוע במשחק מחשב. אנחנו יכולים לחשוב שהוא מבזבז את זמנו, אבל זו אינה סיבה לאסור עליו. ואם המשחק אלים במיוחד ומעורר בנו סלידה? <strong>הסלידה לא מוכיחה שמותר להגביל אותו</strong>.\n\nחשוב להבחין בין השאלה אם פעולה ראויה מוסרית לבין השאלה אם מותר לכפות על אדם להימנע ממנה. עיקרון הנזק עונה בעיקר על השנייה.",
+              contentEn: "Mill argued that every person should be free to decide how to live, as long as his actions do not harm others. We can try to persuade a person that he is wrong, argue with him and even criticize his choices. But according to Mill, thinking that his choices are mistaken <strong>does not justify coercion</strong>. When is it permitted to restrict his freedom? When it is necessary to prevent harm to others. This is called the <strong>Harm Principle</strong>.\n\nFor example, a person spends the whole weekend playing a computer game. We may think he is wasting his time, but that is not a reason to forbid him. And if the game is especially violent and disgusts us? <strong>The disgust does not prove that it is permitted to restrict him</strong>.\n\nIt is important to distinguish between the question of whether an act is morally acceptable and the question of whether it is permitted to force a person to avoid it. The Harm Principle mainly answers the second."
+            },
+            {
+              type: "depth",
+              title: "העומק שמאחורי הרעיון",
+              titleEn: "The Depth Behind the Idea",
+              content: "מיל קבע שהעיקרון לא חל באותו אופן על ילדים, ולכן אפשר להצדיק הגבלות שמגינות על קטינים.\n\nיש גם קושי נוסף: האם תמיד אפשר להבדיל בין מעשים שנוגעים רק לנו לבין מעשים שפוגעים באחרים? אדם שמקדיש למשחק את כל זמנו עשוי להזניח את ילדיו, ואז המשחק כבר לא נוגע רק לו. אבל <strong>לא כל השפעה עקיפה על אחרים מצדיקה הגבלה</strong>. צריך לבחון מהו הנזק, עד כמה הוא ממשי, והאם כפייה מוצדקת.\n\nומה אם יתברר שמשחקים אלימים מגבירים אלימות מחוץ למשחק? אז לפי מיל עשויה להתעורר הצדקה להגבלות. אבל <strong>הקשר הזה דורש מחקר</strong>, ואי אפשר להניח אותו רק כי המשחק אלים.\n\nמיל לא אומר אם משחק אלים ראוי או פסול. הוא שואל אם יש הצדקה לפגוע בחירות של אדם כדי למנוע ממנו לשחק.\n\nבדיאלוג הבא נכיר את \"דילמת הגיימר\" של מורגן לאק, ונחזור לשאלה המוסרית עצמה: האם יש מעשים וירטואליים שראוי לראות בהם פסולים גם בלי קורבן אמיתי?",
+              contentEn: "Mill stated that the principle does not apply in the same way to children, so restrictions that protect minors can be justified.\n\nThere is another difficulty: can we always distinguish between acts that concern only us and acts that harm others? A person who devotes all his time to a game may neglect his children, and then the game no longer concerns only him. But <strong>not every indirect effect on others justifies a restriction</strong>. We need to examine what the harm is, how real it is, and whether coercion is justified.\n\nAnd what if it turns out that violent games increase violence outside the game? Then, according to Mill, a justification for restrictions may arise. But <strong>this link requires research</strong>, and we cannot assume it just because the game is violent.\n\nMill does not tell us whether a violent game is acceptable or wrong. He asks whether there is a justification for violating a person's freedom to stop him from playing.\n\nIn the next dialogue we meet Morgan Luck's \"Gamer's Dilemma\" and return to the moral question itself: are there virtual acts that are wrong even without a real victim?"
+            },
+            {
+              type: "quiz",
+              question: "מהו עיקרון הנזק של מיל?",
+              questionEn: "What is Mill's Harm Principle?",
+              options: [
+                "מותר להגביל כל פעולה שרוב החברה רואה כלא מוסרית",
+                "אסור להגביל את חירותו של אדם בשום מצב",
+                "מותר להגביל אדם נגד רצונו רק כדי למנוע נזק לאחרים, ולא כדי להגן עליו מפני עצמו"
+              ],
+              optionsEn: [
+                "Any act that most of society sees as immoral may be restricted",
+                "A person's freedom may never be restricted",
+                "A person may be restricted against his will only to prevent harm to others, not to protect him from himself"
+              ],
+              correctIndex: 2,
+              explanation: "לפי מיל, טובתו של האדם אינה הצדקה מספקת לכפייה. הגבלת חירות דורשת מניעת נזק לאחרים.",
+              explanationEn: "According to Mill, a person's own good is not a sufficient justification for coercion. Restricting freedom requires preventing harm to others."
+            },
+            {
+              type: "quiz",
+              question: "איזו טענה מתאימה ביותר לעמדת מיל?",
+              questionEn: "Which claim best fits Mill's position?",
+              options: [
+                "גם אם פעילות נראית לנו לא מוסרית, לא בהכרח מותר לכפות על אחרים להימנע ממנה",
+                "אם פעילות לא מוסרית, מותר לאסור אותה",
+                "אם אדם נהנה מפעילות, אין הצדקה להגביל אותה"
+              ],
+              optionsEn: [
+                "Even if an activity seems immoral to us, we are not necessarily permitted to force others to avoid it",
+                "If an activity is immoral, it may be banned",
+                "If a person enjoys an activity, there is no justification to restrict it"
+              ],
+              correctIndex: 0,
+              explanation: "מיל מבחין בין ביקורת על פעולה לבין הצדקה לכפייה. אפשר להתנגד להתנהגות בלי לחשוב שמותר לאסור אותה.",
+              explanationEn: "Mill distinguishes between criticizing an act and justifying coercion. We can oppose a behavior without thinking it may be banned."
+            },
+            {
+              type: "quiz",
+              question: "מבוגר משחק במשחק אלים, והחברה סולדת ממנו. מה נדרש לפי מיל כדי להצדיק הגבלה?",
+              questionEn: "An adult plays a violent game, and society is disgusted by it. According to Mill, what is needed to justify restricting it?",
+              options: [
+                "להראות שרוב האנשים בחברה היו בוחרים לא לשחק בו, אילו ניתנה להם הבחירה",
+                "להראות שהמשחק גורם נזק ממשי לאחרים, ולא רק נתפס כפסול",
+                "להראות שהמשחק לא מועיל לשחקן"
+              ],
+              optionsEn: [
+                "To show that most people in society, if they were given the choice, would choose not to play it",
+                "To show that the game causes real harm to others, and not only that it is seen as wrong",
+                "To show that the game does not benefit the player"
+              ],
+              correctIndex: 1,
+              explanation: "סלידה חברתית או חוסר תועלת לא מספיקים. לפי עיקרון הנזק, צריך לבחון אם המשחק פוגע באחרים.",
+              explanationEn: "Social disgust or lack of benefit is not enough. According to the Harm Principle, we need to check whether the game harms others."
+            },
+            {
+              type: "quiz_summary"
+            }
+          ]
+        },
+        {
+          id: 6,
+          title: "מורגן לאק: האם יש מעשים פסולים גם בעולם וירטואלי?",
+          titleEn: "Morgan Luck: Are There Wrong Acts Even in a Virtual World?",
+          thinker: "מורגן לאק",
+          thinkerId: "morgan-luck",
+          sections: [
+            {
+              type: "idea",
+              title: "הרעיון של היום",
+              titleEn: "Today's Idea",
+              content: "עד עכשיו שאלנו מה המעשים במשחק אומרים עלינו, איך הם משפיעים עלינו, והאם מותר להגביל אותם. עכשיו נשאל על המעשים עצמם: כשאנחנו פוגעים בדמות ממוחשבת שאינה מסוגלת לסבול, האם המעשה יכול להיות פסול בכל זאת?\n\nהפילוסוף <strong>מורגן לאק</strong> מציג דילמה שמאתגרת את התשובה הפשוטה \"זה רק משחק\".",
+              contentEn: "So far we asked what acts in a game say about us, how they affect us, and whether society may restrict them. Now we ask about the acts themselves: when we harm a computer-generated character who cannot suffer, can the act still be wrong?\n\nThe philosopher <strong>Morgan Luck</strong> presents a dilemma that challenges the simple answer \"it's just a game.\""
+            },
+            {
+              type: "source",
+              title: "קטע מקור",
+              titleEn: "Source Passage",
+              quote: "\"רצח וירטואלי, יש שיטענו, אינו בלתי אתי יותר מלקיחת רגלי במשחק שחמט.\"",
+              quoteEn: "\"A virtual murder, some might argue, is no more unethical than taking a pawn in a game of chess.\"",
+              attr: "מורגן לאק, The Gamer's Dilemma, 2009",
+              attrEn: "Morgan Luck, \"The Gamer's Dilemma,\" 2009"
+            },
+            {
+              type: "explanation",
+              title: "הסבר",
+              titleEn: "Explanation",
+              content: "לאק הבחין ב<strong>פער בשיפוטים שלנו</strong>. רבים לא רואים בעיה מוסרית בהריגת דמות בדיונית במשחק, אבל מזדעזעים ממשחק שמדמה פגיעה מינית בקטינים, גם כשהדמויות בדיוניות לגמרי. אם הריגה במשחק מותרת כי אין קורבן אמיתי, למה לא לומר זאת גם על המקרה השני? גם שם אין קורבן ממשי.\n\nזוהי \"<strong>דילמת הגיימר</strong>\": עלינו למצוא הבדל מוסרי רלוונטי בין שתי הפעולות, או לשקול מחדש לפחות אחד מהשיפוטים שלנו. לאק לא קובע ששתי הפעולות מותרות או אסורות. <strong>הוא דורש שנצדיק את ההבחנה ביניהן</strong>.",
+              contentEn: "Luck noticed <strong>a gap in our judgments</strong>. Many people see no moral problem in killing a fictional character in a game, but are shocked by a game that simulates sexual harm to minors, even when the characters are entirely fictional. If killing in a game is permitted because there is no real victim, why not say the same about the second case? There too, there is no real victim.\n\nThis is the \"<strong>Gamer's Dilemma</strong>\": we must find a relevant moral difference between the two acts, or reconsider at least one of our judgments. Luck does not say that both acts are permitted or forbidden. <strong>He demands that we justify the distinction between them</strong>."
+            },
+            {
+              type: "depth",
+              title: "העומק שמאחורי הרעיון",
+              titleEn: "The Depth Behind the Idea",
+              content: "במאמר מאוחר יותר, מ-2022, הציע לאק פתרון אפשרי: <strong>יש מעשים חמורים כל כך</strong> שהתייחסות קלילה אליהם כבידור עלולה להיות פסולה גם בלי קורבן אמיתי. חומרתו של מעשה קשורה, בין היתר, להקשר החברתי וההיסטורי שלו, למשל לקשר שלו לדיכוי של קבוצות מוחלשות.\n\nהפילוסופים תומאס מונטפיורי ופול פורמוסה הציעו אפשרות אחרת: אולי ההבדל בתגובות שלנו אינו מוסרי, אלא נובע <strong>ממוסכמות וטאבו</strong>. התרגלנו לראות הריגה במשחקים, ומעשים אחרים מזעזעים אותנו. אבל <strong>זעזוע אינו הוכחה לפסול מוסרי</strong>. ומצד שני, גם העובדה ששיפוט מושפע ממוסכמות אינה מוכיחה שאין הבדל מוסרי אמיתי.\n\nחשוב גם ההקשר בתוך המשחק: האם הוא מציג את המעשה באופן ביקורתי, מעודד הנאה מהאכזריות, או משתמש בו כחלק מאתגר בדיוני? יצירות בדיוניות מציגות מעשים מזעזעים גם כדי לבקר אותם. <strong>השאלה היא לא רק מה מוצג, אלא גם איך ולשם מה</strong>.\n\nלכן \"זה רק משחק\" אינה תשובה מספקת לכל שאלה מוסרית, וגם \"זה מזעזע אותי\" אינה תשובה מספקת.\n\nבדיאלוג הסיכום נחזור לשאלה: האם זה רק משחק?",
+              contentEn: "In a later paper, from 2022, Luck suggested a possible solution: <strong>some acts are so grave</strong> that treating them lightly as entertainment may be wrong even without a real victim. The gravity of an act is related, among other things, to its social and historical context, for example its link to the oppression of vulnerable groups.\n\nThe philosophers Thomas Montefiore and Paul Formosa suggested another possibility: perhaps the difference in our reactions is not moral, but comes from <strong>convention and taboo</strong>. We have grown used to seeing killing in games, while other acts shock us. But <strong>shock is not proof of moral wrong</strong>. On the other hand, the fact that our judgment is shaped by convention does not prove that there is no real moral difference.\n\nThe context inside the game matters too: does it present the act critically, encourage enjoying the cruelty itself, or use it as part of a fictional challenge? Works of fiction also show shocking acts in order to criticize them. <strong>The question is not only what is shown, but also how and for what purpose</strong>.\n\nSo \"it's just a game\" is not a sufficient answer to every moral question, and neither is \"it shocks me.\"\n\nIn the summary dialogue we return to the question: is it just a game?"
+            },
+            {
+              type: "quiz",
+              question: "מהי הבעיה המרכזית ב\"דילמת הגיימר\"?",
+              questionEn: "What is the main problem raised by the \"Gamer's Dilemma\"?",
+              options: [
+                "איך להצדיק שיפוט מוסרי שונה של פעולות וירטואליות, כשבשתיהן אין קורבן אמיתי",
+                "למה משחקים אלימים פופולריים יותר",
+                "האם משחקים אלימים גורמים לתוקפנות במציאות"
+              ],
+              optionsEn: [
+                "How to justify judging virtual acts differently, when neither has a real victim",
+                "Why violent games are more popular",
+                "Whether violent games cause aggression in reality"
+              ],
+              correctIndex: 0,
+              explanation: "לאק מאתגר אותנו למצוא הבדל מוסרי רלוונטי, ולא להסתפק בכך שמעשה אחד מזעזע יותר.",
+              explanationEn: "Luck challenges us to find a relevant moral difference, and not to settle for the fact that one act shocks us more."
+            },
+            {
+              type: "quiz",
+              question: "מהו הפתרון המאוחר שהציע לאק?",
+              questionEn: "What is the later solution Luck suggested?",
+              options: [
+                "כל פעולה במשחק מותרת, כי אין קורבן אמיתי",
+                "יש מעשים חמורים כל כך שאסור להתייחס אליהם בקלות ראש כבידור, גם כשהם בדיוניים",
+                "כל מעשה שמזעזע אותנו הוא בהכרח לא מוסרי"
+              ],
+              optionsEn: [
+                "Every act in a game is permitted, because there is no real victim",
+                "Some acts are so grave that they should not be treated lightly as entertainment, even when fictional",
+                "Every act that shocks us is necessarily immoral"
+              ],
+              correctIndex: 1,
+              explanation: "לאק מציע שיחס קליל למעשה חמור במיוחד עשוי להיות פסול כשלעצמו, גם בלי פגיעה באדם אמיתי.",
+              explanationEn: "Luck suggests that a light attitude toward an especially grave act may be wrong in itself, even without harm to a real person."
+            },
+            {
+              type: "quiz",
+              question: "שני משחקים מציגים מעשה אלים דומה: אחד ביקורתי, והשני מעודד ליהנות מהאכזריות. מה אפשר לטעון?",
+              questionEn: "Two games show a similar violent act: one critically, the other encourages enjoying the cruelty. What can be argued?",
+              options: [
+                "אין הבדל מוסרי ביניהם, כי הדמויות בדיוניות",
+                "השני בהכרח לא מוסרי יותר, כי הוא מזעזע יותר את רוב האנשים שרואים אותו",
+                "ייתכן שיש הבדל מוסרי, כי ההקשר משפיע על משמעות המעשה"
+              ],
+              optionsEn: [
+                "There is no moral difference between them, because the characters are fictional",
+                "The second is necessarily more immoral, because it shocks more of the people who see it",
+                "There may be a moral difference, because context affects the meaning of the act"
+              ],
+              correctIndex: 2,
+              explanation: "ההקשר עשוי להיות רלוונטי גם בלי קורבן אמיתי, אבל עצם ההבדל בהצגה לא מוכיח מהו השיפוט הנכון.",
+              explanationEn: "Context may be relevant even without a real victim, but the difference in presentation alone does not prove what the right moral judgment is."
+            },
+            {
+              type: "quiz_summary"
+            }
+          ]
+        },
+        {
+          id: 7,
+          title: "סיכום: האם זה רק משחק?",
+          titleEn: "Summary: Is It Just a Game?",
+          thinker: "",
+          thinkerId: null,
+          sections: [
+            {
+              type: "idea",
+              title: "הרעיון של היום",
+              titleEn: "Today's Idea",
+              content: "דמיינו שאתם משחקים ב-GTA. גונבים מכונית, דורסים כמה דמויות ממוחשבות ובורחים מהמשטרה. אתם נהנים, ופתאום עולה שאלה: האם יש משהו פסול במה שעשיתם?\n\nלאורך הפרק הכרנו <strong>שש גישות</strong> שמאפשרות לחשוב על השאלה הזאת בדרכים שונות.",
+              contentEn: "Imagine you are playing GTA. You steal a car, run over a few computer-generated characters and escape from the police. You enjoy it, and suddenly a question arises: is there something wrong with what you did?\n\nThroughout the chapter we met <strong>six approaches</strong> that let us think about this question in different ways."
+            },
+            {
+              type: "explanation",
+              title: "חוזרים לרעיונות המרכזיים",
+              titleEn: "Back to the Main Ideas",
+              content: "<strong>אפלטון</strong> שאל אם יש סיבה להיות מוסריים גם כשאיש לא יכול להעניש אותנו. טבעת גיגס מלמדת שהשאלה אינה רק אם ניתפס, אלא גם מה המעשים שלנו אומרים עלינו. אבל אצל גיגס נפגעים אנשים אמיתיים, ובמשחק לא.\n\n<strong>אריסטו</strong> הדגיש שמעשים חוזרים מעצבים את האופי. בהשראתו אפשר לשאול אם גם הרגלי המשחק משפיעים עלינו, אף שלא ברור אם ובאיזו מידה פעולות בדיוניות מעצבות אופי.\n\n<strong>נגוין</strong> הזכיר לנו שהמטרות שאנחנו מאמצים במשחק אינן בהכרח הרצונות שמנחים אותנו במציאות. אפשר ליהנות משוד בנק וירטואלי בלי לרצות להיות שודדים אמיתיים.\n\n<strong>ניטשה ופרויד</strong> אפשרו לנו לשאול שאלה נוספת: אולי ההנאה מאלימות בדיונית נובעת גם מדחפים תוקפניים שקיימים בנו, ואם כן, האם צריך להתבייש בהם? עצם קיומו של דחף אינו זהה למימושו.\n\n<strong>מיל</strong> הבחין בין השאלה אם מעשה פסול לבין השאלה אם מותר לחברה לאסור אותו. גם אם משחק אלים בעייתי מבחינה מוסרית, לא בהכרח מוצדק להגביל את החירות לשחק בו.\n\nלבסוף, <strong>מורגן לאק</strong> החזיר אותנו למעשים הווירטואליים עצמם: האם הם יכולים להיות פסולים גם בלי קורבן אמיתי? דילמת הגיימר דורשת שנסביר למה אנחנו מקבלים פעולות וירטואליות מסוימות ומזדעזעים מאחרות.",
+              contentEn: "<strong>Plato</strong> asked whether there is a reason to be moral even when no one can punish us. The Ring of Gyges teaches that the question is not only whether we will be caught, but also what our actions say about us. But with Gyges real people are harmed, and in a game they are not.\n\n<strong>Aristotle</strong> stressed that repeated actions shape our character. Inspired by him, we can ask whether game habits also affect us, though it is unclear whether and how much fictional actions shape character.\n\n<strong>Nguyen</strong> reminded us that the goals we adopt in a game are not necessarily the desires that guide us in reality. One can enjoy a virtual bank robbery without wanting to be a real robber.\n\n<strong>Nietzsche and Freud</strong> let us ask another question: perhaps the enjoyment of fictional violence also comes from aggressive impulses that exist in us, and if so, should we be ashamed of them? The existence of an impulse is not the same as acting on it.\n\n<strong>Mill</strong> distinguished between the question of whether an act is wrong and the question of whether society may forbid it. Even if a violent game is morally problematic, restricting the freedom to play it is not necessarily justified.\n\nFinally, <strong>Morgan Luck</strong> brought us back to the virtual acts themselves: can they be wrong even without a real victim? The Gamer's Dilemma requires us to explain why we accept some virtual acts but are shocked by others."
+            },
+            {
+              type: "depth",
+              title: "אז מה המסקנה?",
+              titleEn: "So What Is the Conclusion?",
+              content: "אולי התשובה היא ש<strong>אין תשובה אחת</strong>.\n\nכשאנחנו שואלים אם פעולה במשחק היא מוסרית, <strong>כדאי להבחין בין כמה שאלות</strong>: האם היא פוגעת במישהו? האם היא משפיעה על האופי שלנו? מה היא אומרת על הרצונות שלנו? האם יש משהו פסול בעצם ההנאה ממנה? והאם יש הצדקה לאסור אותה? כדאי גם לבחון את ההקשר: אותו מעשה בדיוני יכול לקבל משמעות שונה במשחק שמבקר אותו ובמשחק שמעודד ליהנות ממנו.\n\nלכן <strong>\"זה רק משחק\" אינו בהכרח סוף הדיון המוסרי</strong>. אבל גם העובדה שמשהו במשחק מזעזע אותנו אינה מוכיחה שהוא פסול.\n\nבפעם הבאה שתשחקו ב-GTA, אולי לא תשנו את אופן המשחק שלכם. אבל ייתכן שתסתכלו עליו קצת אחרת.",
+              contentEn: "Perhaps the answer is that <strong>there is no single answer</strong>.\n\nWhen we ask whether an action in a game is moral, <strong>it helps to separate several questions</strong>: does it harm anyone? Does it affect our character? What does it say about our desires? Is there something wrong with enjoying it? And is there a justification to forbid it? It is also worth examining the context: the same fictional act can mean something different in a game that criticizes it and in a game that encourages enjoying it.\n\nSo <strong>\"it's just a game\" is not necessarily the end of the moral discussion</strong>. But the fact that something in a game shocks us does not prove it is wrong.\n\nNext time you play GTA, perhaps you will not change the way you play. But you may look at it a little differently."
+            },
+            {
+              type: "quiz",
+              question: "שחקן נהנה מאלימות ב-GTA, אבל מתנגד לאלימות במציאות. איזו טענה מתאימה לפרק?",
+              questionEn: "A player enjoys violence in GTA, but opposes violence in reality. Which claim fits the chapter?",
+              options: [
+                "ההנאה מוכיחה שהוא רוצה להיות אלים במציאות",
+                "ההנאה עשויה לנבוע מהאתגר או מפנטזיה, ואי אפשר להסיק ממנה ישירות על רצונותיו",
+                "מכיוון שהאלימות בדיונית, אין לה משמעות מוסרית"
+              ],
+              optionsEn: [
+                "The enjoyment proves he wants to be violent in reality",
+                "The enjoyment may come from the challenge or the fantasy, and we cannot conclude directly about his desires",
+                "Because the violence is fictional, it has no moral meaning"
+              ],
+              correctIndex: 1,
+              explanation: "נגוין מלמד שמטרות המשחק אינן בהכרח רצונות במציאות. אבל אריסטו ולאק מזכירים שעדיין יש שאלות מוסריות לשאול.",
+              explanationEn: "Nguyen teaches that goals in a game are not necessarily desires in reality. But Aristotle and Luck remind us that there are still moral questions to ask."
+            },
+            {
+              type: "quiz",
+              question: "אדם טוען: \"גם אם משחק פסול מוסרית, צריך לאפשר לשחק בו כל עוד לא פוגעים באחרים.\" לאיזו גישה זה קרוב?",
+              questionEn: "A person claims: \"Even if a game is morally wrong, people should be allowed to play it as long as they harm no one.\" Which approach is this closest to?",
+              options: [
+                "למיל, כי יש להבחין בין שיפוט מוסרי להצדקה להגבלת חירות",
+                "לאריסטו, כי האופי מתעצב בהרגלים",
+                "לאפלטון, כי צדק חשוב גם בלי ענישה"
+              ],
+              optionsEn: [
+                "Mill, because we must distinguish moral judgment from justifying a restriction on freedom",
+                "Aristotle, because character is shaped by habits",
+                "Plato, because justice matters even without punishment"
+              ],
+              correctIndex: 0,
+              explanation: "לפי עיקרון הנזק של מיל, העובדה שהתנהגות נחשבת פסולה אינה מספיקה כדי להצדיק איסור.",
+              explanationEn: "According to Mill's Harm Principle, the fact that a behavior is seen as wrong is not enough to justify banning it."
+            },
+            {
+              type: "quiz",
+              question: "שני משחקים מציגים פעולות בדיוניות שונות. אחד מקובל כבידור, והשני מזעזע. מה המסקנה?",
+              questionEn: "Two games show different fictional acts. One is accepted as legitimate entertainment, the other is shocking. What is the conclusion?",
+              options: [
+                "מה שמזעזע יותר הוא בהכרח לא מוסרי יותר",
+                "בלי קורבן אמיתי, שתי הפעולות מוסריות באותה מידה, ואין שום טעם להשוות ביניהן או לשפוט אותן",
+                "צריך לבדוק אם יש הבדל מוסרי רלוונטי, ולא להסתפק בהבדל בתגובות הרגשיות"
+              ],
+              optionsEn: [
+                "What shocks more is necessarily more immoral",
+                "Without a real victim, both acts are equally moral, so there is no real point in comparing them or judging either of them",
+                "We should check whether there is a relevant moral difference, and not settle for the difference in emotional reactions"
+              ],
+              correctIndex: 2,
+              explanation: "דילמת הגיימר מזמינה לבחון את ההצדקות לשיפוט המוסרי שלנו, ולא להסתפק בתחושות בטן.",
+              explanationEn: "The Gamer's Dilemma invites us to examine the justifications for our moral judgment, and not to settle for gut feelings."
+            },
+            {
+              type: "quiz_summary"
+            }
+          ]
+        }
+      ]
+    },
   ],
 };
