@@ -3794,7 +3794,9 @@
   #continue-bonus-card {
     margin: 0 0 20px;
     position: sticky;
-    top: var(--corpus-tb-measured, var(--corpus-tb-space, 64px));
+    /* +12 so the half-outside .cb-continue-x badge at top:-8 never
+       crosses the top bar's bottom edge when the card is pinned. */
+    top: calc(var(--corpus-tb-measured, var(--corpus-tb-space, 64px)) + 12px);
     z-index: 12;
   }
   .cb-continue {
@@ -3809,13 +3811,23 @@
     box-shadow: 0 4px 0 #D9690B;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    overflow: hidden;
+    /* overflow is `visible` so the round .cb-continue-x badge (which
+       sits at top:-8, inset-inline-end:-8) can poke half outside the
+       corner without being clipped. Previously overflow:hidden hid
+       the badge entirely and the X looked squeezed into the card. */
+    overflow: visible;
   }
   html[dir="rtl"] .cb-continue { padding: 12px 16px 12px 64px; }
   .cb-continue-art-wrap {
     flex: 0 0 44px;
     width: 44px; height: 44px;
     display: flex; align-items: center; justify-content: center;
+    /* Nudged inward + down so the inline-start round X badge
+       (top:-8, inset-inline-start:-8) doesn't overlap the chibi's
+       face. Applies in both LTR and RTL because inline-start flips
+       with direction. */
+    margin-inline-start: 6px;
+    margin-top: 6px;
   }
   .cb-continue-art {
     width: 44px; height: 44px;
@@ -3863,14 +3875,49 @@
   }
   .cb-continue-play:active { transform: translateY(calc(-50% + 2px)); box-shadow: 0 1px 0 #D9690B; }
   .cb-continue-x {
+    /* Small round badge, half outside the card's top corner.
+       24pt white circle, 1.5px light border, subtle shadow, 12pt X
+       icon. 36pt invisible tap area via padding, offset -8 top / -8
+       inset-inline-end so it pokes into both axes outside the card's
+       border box. .cb-continue's overflow is `visible` (above) so
+       the badge isn't clipped. In HE it ends up top-left; in EN
+       top-right. Sticky-collision guard lives on #continue-bonus-card
+       below: the sticky top gets +12pt so the badge never crosses
+       the top bar bottom when pinned. */
     position: absolute;
-    top: 6px;
-    inset-inline-end: 60px;
-    width: 24px; height: 24px;
-    background: none; border: none; padding: 0;
-    color: var(--text-2);
+    top: -8px;
+    /* Opposite top corner from the play button. inset-inline-start
+       lands top-left in LTR (EN) and top-right in RTL (HE) — neither
+       layout overlaps the play button, which always sits at the
+       inline-end side. */
+    inset-inline-start: -8px;
+    /* 36pt tap target — 24pt circle + 6pt padding each side. */
+    width: 36px; height: 36px;
+    padding: 6px;
+    background: transparent;
+    border: none;
+    color: transparent; /* the padding isn't paintable; keep only the inner circle visible */
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
+    z-index: 3;
+    /* Child pseudo paints the visible 24pt circle + X icon. */
+  }
+  .cb-continue-x::before {
+    content: '';
+    position: absolute;
+    top: 6px; left: 6px;
+    width: 24px; height: 24px;
+    background: var(--surface, #fff);
+    border: 1.5px solid #E5E5EA;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(42, 18, 102, 0.18);
+    pointer-events: none;
+  }
+  .cb-continue-x svg {
+    position: relative;
+    width: 12px; height: 12px;
+    color: var(--text-2, #5A5370);
+    z-index: 1;
   }
 
   /* Retired home bonus button — the dedicated brain button now lives
@@ -5646,7 +5693,14 @@
     .sk-m.sk-bounce, .sk-dot.sk-pop, .sk-m.sk-shake,
     .sk-halo.sk-flare > .sk-heroflame, .sk-sheet-crest { animation: none !important; }
     .sk-spark { display: none; }
-    .sk-sheet, .sk-sheet-dim { animation: none; }
+    /* Cancel the slide-up animation AND snap the final transform /
+       opacity so the sheet actually lands on-screen for users with
+       Reduce Motion enabled. Without the explicit resets the initial
+       `transform: translateY(105%)` (streak-v7 scope) + `opacity: 0`
+       (dim) stayed in place and the sheet never appeared. */
+    .sk-sheet, .sk-sheet-dim { animation: none !important; }
+    .sk-sheet     { transform: none !important; }
+    .sk-sheet-dim { opacity: 1 !important; }
   }
   @keyframes sk-bounce {
     0%, 100% { transform: scale(1); }
@@ -27539,7 +27593,11 @@
   .cb-reader-almost-out {
     display: none;
     position: fixed;
-    inset-inline: 50%;
+    /* Physical left:50% + translateX(-50%) centers consistently in
+       both LTR and RTL. `inset-inline:50%` pushed the pill off the
+       start edge in RTL (left side clipped off-screen). */
+    left: 50%;
+    right: auto;
     transform: translateX(-50%);
     width: max-content;
     max-width: calc(100vw - 32px);
@@ -27551,6 +27609,11 @@
     border-radius: 999px;
     color: #2F2150;
     font: 800 14px/1.2 'Nunito', system-ui, sans-serif;
+    text-align: center;
+    /* Wrap to at most 2 lines if the title + icon don't fit on one. */
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
     box-shadow: 0 3px 0 #E6E0F5;
     opacity: 0;
     transition: opacity .35s ease;
@@ -65677,7 +65740,9 @@ function _bonusLibRenderFeatured(subject, week, isEn) {
       // body" and route accordingly.
       '<button type="button" class="bl-ft-btn" data-bl-ft-start ' +
         'data-bl-subject="' + _esc(subject) + '" data-bl-week="' + week.id + '">' +
-        ctaLabel + ' →' +
+        /* RTL uses ← (left-arrow) so it sits AFTER the word visually
+           and points AWAY from it. LTR uses → after the word. */
+        ctaLabel + ' ' + (isEn ? '→' : '←') +
       '</button>' +
     '</div>' +
     (img ? '<img class="bl-ft-art" src="' + img + '" alt="" loading="lazy">' : '') +
@@ -66900,6 +66965,13 @@ function _skSheetOpen(tier, opts) {
     </div>
   `;
   document.body.appendChild(wrap);
+  // Add `.open` to the sheet so the shared `.sk-sheet:not(.open)`
+  // closed-sheet rule at :6589 (shared with .cb-sheet / .pth-sheet /
+  // .pf7-sheet, applies `transform:translateY(100%) !important;
+  // visibility:hidden !important`) stops matching. Without this the
+  // sheet rendered off-screen with visibility:hidden and the dim
+  // appeared alone — the exact symptom from the device readout.
+  wrap.querySelector('.sk-sheet').classList.add('open');
   // Hide the native iOS 26 tab bar while the sheet is up. The bar
   // overlay is a UIKit sibling above the WebView, so a web element
   // at bottom: 0 (the sheet lives at bottom of .sk-sheet-wrap) is
@@ -69159,7 +69231,20 @@ function renderProfileV7() {
       .then(r => r.json())
       .then(s => {
         const el = document.getElementById('pf7-build-stamp');
-        if (el && s && s.hash) el.textContent = 'build: ' + s.hash + ' · ' + (s.builtAt || '');
+        if (el && s && s.hash) {
+          // Format builtAt as YYYY-MM-DD HH:MM in local time so each
+          // install is distinguishable at a glance.
+          let t = s.builtAt || '';
+          try {
+            const d = new Date(s.builtAt);
+            if (!isNaN(d.getTime())) {
+              const pad = (n) => String(n).padStart(2, '0');
+              t = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) +
+                  ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+            }
+          } catch (_) {}
+          el.textContent = 'build: ' + s.hash + ' · ' + t;
+        }
       })
       .catch(() => {});
   } catch (_) {}
