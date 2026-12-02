@@ -3884,7 +3884,11 @@
      screen is redundant — the Continue card is the richer one and it
      already names the week. body.has-continue-bonus is toggled by
      renderContinueBonusCard. */
-  body.has-continue-bonus #screen-home.home-v7 .hv-chapter-bonus { display: none !important; }
+  /* Bonus chapters are reached only from the brain tab (Bonus library)
+     and the Home Continue Bonus card. The orange hero banner that used
+     to sit inside the Home journey has been retired per device feedback
+     — it duplicated the entry point the library already provides. */
+  #screen-home.home-v7 .hv-chapter-bonus { display: none !important; }
 
   /* Content clearance for the fixed global top bar + floating bottom
      pill. Top space = chev row + safe-area + 2px border; bottom space
@@ -27249,9 +27253,17 @@
   .cb-bulb-pill {
     display: none;
     align-items: center;
-    padding: 0 4px;
-    border-radius: 999px;
-    background: rgba(255,255,255,.55);
+    padding: 0;
+    /* Round halo centred on the bulb glyph. Previously `padding:0 4px`
+       + `border-radius:999px` + translucent bg produced a visible
+       rectangle at the top-bar size (36×28), which the device rendered
+       as a pink-ish square under the pink trial theme. The radial
+       halo tracks the bulb's shape and never looks angular. */
+    background:
+      radial-gradient(circle at 50% 50%,
+        rgba(255, 207, 122, 0.35) 0%,
+        rgba(255, 207, 122, 0.18) 48%,
+        rgba(255, 207, 122, 0) 72%);
     cursor: pointer;
     user-select: none;
     margin-inline-start: 2px;
@@ -27275,7 +27287,13 @@
     vertical-align: middle;
   }
   .cb-bulb-pill .cb-bulb svg { overflow: hidden; }
-  html.dark .cb-bulb-pill { background: rgba(43,36,70,.55); }
+  html.dark .cb-bulb-pill {
+    background:
+      radial-gradient(circle at 50% 50%,
+        rgba(255, 207, 122, 0.30) 0%,
+        rgba(255, 207, 122, 0.12) 50%,
+        rgba(255, 207, 122, 0) 72%);
+  }
   /* When bulbs are visible, shrink the top-bar stat gap so streak +
      XP + level + bulbs all fit the centre grid column without the
      signin button taking damage. Right-align within the column so
@@ -31533,8 +31551,105 @@ async function _configureRC(userId) {
       console.log('[RC] logged in as', userId);
     }
     _fetchOfferings();
+    // Make RC the source of truth. Pull fresh customerInfo and
+    // reflect it onto state.isPaid — dashboard-side promotional
+    // grants land this way even when the Supabase webhook hasn't
+    // fired (expired row + PROMOTIONAL event the handler ignores).
+    try { await _rcRefreshPaidStatus('configure'); } catch (_) {}
+    // Register the live listener once. Fires on purchase, restore,
+    // and any dashboard-side change RC pushes to the device.
+    _rcInstallCustomerInfoListener();
   } catch (e) {
     console.error('[RC] configure/logIn failed', e);
+  }
+}
+
+// RC paid-status reflection. Reads entitlements.active from a FRESH
+// getCustomerInfo call and updates state.isPaid when (and only when)
+// the call succeeds. NEVER downgrades the user on a network / RC
+// error — the previous value survives so an offline launch can't
+// strip premium. Caller tags the reason (configure | resume | event)
+// for logs. Returns true if the call succeeded, false otherwise.
+async function _rcRefreshPaidStatus(reason) {
+  const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
+  if (!P || typeof P.getCustomerInfo !== 'function') return false;
+  let info;
+  try {
+    info = await P.getCustomerInfo();
+  } catch (e) {
+    console.warn('[RC] getCustomerInfo failed (' + reason + '):', e && e.message);
+    return false;
+  }
+  _rcApplyCustomerInfo(info, reason);
+  return true;
+}
+
+function _rcApplyCustomerInfo(info, reason) {
+  try {
+    const ci = info && (info.customerInfo || info);
+    const active = (ci && ci.entitlements && ci.entitlements.active) || {};
+    const ent = active[PAYWALL_ENTITLEMENT_ID];
+    const nowPaid = !!ent;
+    const wasPaid = !!(state && state.isPaid);
+    console.log('[RC] customerInfo (' + reason + ') active=[' +
+      Object.keys(active).join(',') + '] isPaid=' + nowPaid + ' (was ' + wasPaid + ')');
+    if (!state) return;
+    // Mirror the entitlement metadata so downstream readers have the
+    // same shape they'd get from the Supabase subscription row.
+    if (nowPaid) {
+      state.isPaid = true;
+      state.subscription = state.subscription || {};
+      state.subscription.status      = 'active';
+      state.subscription.entitlement = PAYWALL_ENTITLEMENT_ID;
+      state.subscription.platform    = (ent.store || '').toLowerCase() || state.subscription.platform || null;
+      state.subscription.expiresAt   = ent.expirationDate || null;
+      state.subscription.periodType  = ent.periodType || ent.period_type || null;
+      state.subscription.willRenew   = ent.willRenew !== false;
+    } else if (wasPaid) {
+      // Only flip paid→free when RC says the entitlement is gone AND
+      // we got a successful response. Caller already guarded against
+      // network/RC errors.
+      state.isPaid = false;
+      if (state.subscription && state.subscription.status === 'active') {
+        state.subscription.status = 'expired';
+      }
+    }
+    try { saveStateLocal(); } catch (_) {}
+    if (nowPaid !== wasPaid) {
+      // Re-render the current screen so premium locks drop / bulb pill
+      // re-renders. _rcRerenderCurrent is idempotent on any screen.
+      _rcRerenderCurrent();
+    }
+  } catch (e) {
+    console.warn('[RC] applyCustomerInfo failed', e);
+  }
+}
+
+function _rcRerenderCurrent() {
+  try {
+    const cur = state && state.currentScreen;
+    if (cur === 'home' && typeof renderHome === 'function') renderHome();
+    else if (cur === 'bonus-library' && typeof renderBonusLibrary === 'function') renderBonusLibrary();
+    else if (cur === 'profile' && typeof renderProfileV7 === 'function') renderProfileV7();
+    else if (cur === 'pantheon' && typeof renderPantheon === 'function') renderPantheon();
+    try { if (typeof _cbRenderBulbPill === 'function') _cbRenderBulbPill(); } catch (_) {}
+    try { if (typeof _syncBonusContinueDot === 'function') _syncBonusContinueDot(); } catch (_) {}
+  } catch (_) {}
+}
+
+let _rcCustomerInfoListenerBound = false;
+function _rcInstallCustomerInfoListener() {
+  if (_rcCustomerInfoListenerBound) return;
+  const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
+  if (!P || typeof P.addCustomerInfoUpdateListener !== 'function') return;
+  try {
+    P.addCustomerInfoUpdateListener((info) => {
+      _rcApplyCustomerInfo(info, 'listener');
+    });
+    _rcCustomerInfoListenerBound = true;
+    console.log('[RC] customerInfo update listener installed');
+  } catch (e) {
+    console.warn('[RC] addCustomerInfoUpdateListener failed', e);
   }
 }
 
@@ -47452,6 +47567,10 @@ async function _wireActiveHourTracking() {
           // transition cross, or earned a badge since last launch
           // sees a current widget.
           try { _writeWidgetData(); } catch (_) {}
+          // RC refresh on every resume so a lifetime grant / restore
+          // on the web dashboard propagates without a cold launch.
+          // Guarded against errors inside _rcRefreshPaidStatus.
+          try { _rcRefreshPaidStatus('resume'); } catch (_) {}
           // Launch-scroll + popover on resume: when the user comes
           // back to the app and home is the active screen, re-anchor
           // to the next-up at 45% viewport and open the Start popover
