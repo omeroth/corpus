@@ -427,6 +427,23 @@ async function handleEvent(
 
   if (t === "INITIAL_PURCHASE" || t === "TRIAL_STARTED") {
     row = fullUpsert(e, e.period_type === "TRIAL" ? "trial" : "active", true);
+  } else if (t === "NON_RENEWING_PURCHASE") {
+    // Dashboard-granted promotional entitlements and lifetime grants
+    // (and consumable one-off purchases) all surface as this event.
+    // We only flip status to "active" when the entitlement RC sends
+    // matches ours — a consumable grant on an unrelated entitlement
+    // id shouldn't unlock the paywall. For a lifetime grant RC sends
+    // expiration_at_ms = null, which fullUpsert stores as
+    // current_period_end = null; the app treats status=active with a
+    // null end as perpetually active.
+    const ENT = "corpus_ideas_worth_knowing_premium";
+    if (Array.isArray(e.entitlement_ids) && e.entitlement_ids.includes(ENT)) {
+      row = fullUpsert(e, "active", false);
+    } else {
+      console.log("[rc-webhook] NON_RENEWING_PURCHASE for unrelated entitlement — dropped",
+        { event_id: e.id, entitlement_ids: e.entitlement_ids });
+      return { status: 200, body: { ok: true, type: t, action: "dropped-wrong-entitlement" } };
+    }
   } else if (t === "RENEWAL" || t === "TRIAL_CONVERTED" || t === "PRODUCT_CHANGE" || t === "SUBSCRIPTION_EXTENDED") {
     row = fullUpsert(e, "active", true);
   } else if (t === "BILLING_ISSUE") {
