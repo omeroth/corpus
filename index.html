@@ -3701,6 +3701,28 @@
     }
   }
 
+  /* Dark-mode bottom nav. Flatten the hard-coded whites into a single
+     #221D30 surface shared by the pill AND the brain circle so the
+     two don't fight; soften the indicator border, reset the inner
+     highlight (which read as a light-gray streak), and recolor
+     inactive icons to a muted purple-gray. Active icon keeps the
+     subject accent via var(--accent). */
+  html.dark .corpus-nav-pill {
+    background: #221D30;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+  html.dark .corpus-nav-indicator {
+    background: rgba(var(--accent-rgb, 123, 79, 212), 0.18);
+    border: 1px solid rgba(var(--accent-rgb, 123, 79, 212), 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  html.dark .bottom-nav-btn { color: #A9A3C2; }
+  html.dark .bottom-nav-btn svg { color: #A9A3C2; opacity: 0.9; }
+  html.dark .bottom-nav-btn.active,
+  html.dark .bottom-nav-btn.active svg,
+  html.dark .bottom-nav-btn.active .corpus-nav-lbl { color: var(--accent, #B49BFF); }
+
   /* Hide the floating bottom bar while ANY sheet/paywall/modal is
      open — body.sheet-open is driven by _corpusSheetStackPush/Pop.
      Slide down + fade; pointer-events dropped so taps don't leak. */
@@ -3744,25 +3766,27 @@
     overflow: hidden;
     transition: box-shadow 200ms ease;
   }
-  /* Dark mode — override the hard-coded white surface so the brain
-     button doesn't glow bright white against the near-black app bg.
-     Also soften the ambient shadow which reads as a halo on dark. */
+  /* Dark mode — match the bottom nav pill: single #221D30 surface,
+     thin 0.08 white border, same soft drop shadow so the two
+     elements read as one system. Dot borders flip to the same
+     surface so the red/orange pip blends into the brain circle. */
   html.dark .corpus-nav-round {
-    background: #2A2538;
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
+    background: #221D30;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   }
   html.dark .corpus-nav-round .corpus-nav-round-dot,
   html.dark .corpus-nav-round .corpus-nav-round-dot-continue {
-    border-color: #2A2538;
+    border-color: #221D30;
   }
   html.dark .corpus-nav-round.active {
     background:
       radial-gradient(circle at 50% 42%,
-        rgba(var(--accent-rgb, 123, 79, 212), 0.42) 0%,
-        #2A2538 70%);
+        rgba(var(--accent-rgb, 123, 79, 212), 0.40) 0%,
+        #221D30 70%);
     box-shadow:
-      0 0 0 2px rgba(var(--accent-rgb, 123, 79, 212), 0.42),
-      0 6px 22px rgba(0, 0, 0, 0.5);
+      0 0 0 2px rgba(var(--accent-rgb, 123, 79, 212), 0.36),
+      0 6px 20px rgba(0, 0, 0, 0.45);
   }
   /* Illustrated pink brain — same asset the old home floating bonus
      button used (./images/bonus-brain.svg, PNG fallback). Rendered at
@@ -27487,6 +27511,37 @@
     flex-shrink: 0;
   }
   html.cb-has-bulbs .cb-bulb-pill { display: inline-flex; }
+  /* Paid variant — same display logic so the pill occupies the same
+     grid slot in the top bar. The ∞ glyph lives inside the pill next
+     to the bulb; it's sized against the bulb height so the whole pill
+     stays visually contained in the original stat row. */
+  html.cb-paid-bulb .cb-bulb-pill { display: inline-flex; gap: 2px; }
+  .cb-bulb-pill.cb-paid-pill { background: none; }
+  .cb-bulb-pill .cb-bulb-inf,
+  .cb-reader-bulb.cb-paid-pill .cb-bulb-inf {
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-weight: 900;
+    /* 0.75× the 28px bulb slot. */
+    font-size: 21px;
+    line-height: 1;
+    color: #7C4DFF;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    user-select: none;
+  }
+  html[dir="rtl"] .cb-bulb-pill .cb-bulb-inf,
+  html[dir="rtl"] .cb-reader-bulb.cb-paid-pill .cb-bulb-inf {
+    font-family: 'Rubik', 'Nunito', system-ui, sans-serif;
+  }
+  html.dark .cb-bulb-pill .cb-bulb-inf,
+  html.dark .cb-reader-bulb.cb-paid-pill .cb-bulb-inf { color: #B89CFF; }
+  /* Reader-header slot: show the paid variant for paid/trial users
+     (parallel to html.cb-has-bulbs .cb-reader-bulb for free users). */
+  html.cb-paid-bulb .cb-reader-bulb { display: inline-flex; align-items: center; gap: 4px; }
+  /* Reader-header ∞ sits next to a 28×36 bulb cap — slightly larger
+     glyph to match the taller slot. */
+  .cb-reader-bulb.cb-paid-pill .cb-bulb-inf { font-size: 24px; }
   /* Mini pill bulbs — matched to the 30px top-bar stat icons (flame,
      star, badge). The three stat icons render at 28×28 (SVG tag
      width:30 but the <use href> paints tightly inside ~28×28 due to
@@ -27664,10 +27719,12 @@
   }
 
   /* Text-size capsule — floating +/- rail at the trailing edge, just
-     above the Back / Continue bar. Fades to 28% after 2s of no
-     interaction; any touch anywhere in the reader brings it back.
-     Reuses the existing changeTextSize + textSizeLevel path; no
-     second scale multiplier. */
+     above the Back / Continue bar. Resting state: opacity .3, no bg,
+     no border, no shadow — nearly invisible so it doesn't clutter the
+     page. Tap wakes it to full opacity + surface + shadow in 150ms;
+     stays "awake" for 2s after the last interaction then fades back.
+     Tap targets stay full-size in both states so the first tap on a
+     faded rail already applies the size change (no wake-up tap). */
   .cb-ts-rail {
     position: fixed; z-index: 480;
     /* Pin to the side edge (EN: right, HE: left via inset-inline-end).
@@ -27678,21 +27735,35 @@
     display: none;
     flex-direction: column;
     align-items: center;
-    background: #fff;
-    border: 2px solid #E6E0F5;
+    background: transparent;
+    border: 2px solid transparent;
     border-radius: 999px;
-    box-shadow: 0 6px 16px rgba(47, 33, 80, .12);
+    box-shadow: none;
     user-select: none;
-    opacity: 1;
-    transition: opacity .8s ease;
+    opacity: .3;
+    transition:
+      opacity 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease;
   }
   body.on-reader-v7 .cb-ts-rail { display: inline-flex; }
-  .cb-ts-rail.cb-faded { opacity: .28; }
+  .cb-ts-rail.cb-awake {
+    opacity: 1;
+    background: var(--surface, #fff);
+    border-color: #E6E0F5;
+    box-shadow: 0 6px 16px rgba(47, 33, 80, .12);
+  }
+  html.dark .cb-ts-rail.cb-awake {
+    background: #2A2538;
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  }
+  html.dark .cb-ts-rail i { background: rgba(255, 255, 255, 0.12); }
+  html.dark .cb-ts-rail button { color: #D4CFEF; }
   /* While the user is actively scrolling the reader, drop the capsule
-     out of the way so the vertical strip of text under it stays
-     readable. _cbTsBindActivity's scroll handler adds .cb-scrolling
-     on scroll and clears it a short idle after the last scroll event.
-     Independent of .cb-faded — the auto-fade timer still ticks. */
+     further out of the way so the vertical strip of text under it
+     stays readable. Overrides opacity regardless of awake state. */
   .cb-ts-rail.cb-scrolling { opacity: .25; }
   .cb-ts-rail button {
     width: 40px; height: 40px;
@@ -31658,16 +31729,25 @@ async function loadSubscription() {
       return;
     }
     state.subscription = data;
-    state.grandfathered = data.platform === 'grandfathered';
     // Gate on lifecycle status + period. NULL period = non-expiring
-    // (grandfathered uses infinity, treated as NULL here for JS date safety).
+    // (real legacy grandfathered users use timestamptz infinity, which
+    // the RC webhook stores as NULL here).
     const goodStatus  = data.status === 'active' || data.status === 'trial' || data.status === 'grace_period';
     const inPeriod    = !data.current_period_end
-                        || (new Date(data.current_period_end).getTime() > Date.now())
-                        // Grandfathered rows use timestamptz infinity; JS parses
-                        // that to a very large date, but be explicit.
-                        || state.grandfathered;
-    state.isPaid = goodStatus && inPeriod;
+                        || (new Date(data.current_period_end).getTime() > Date.now());
+    const alive       = goodStatus && inPeriod;
+    // The RC webhook writes platform='grandfathered' for EVERY
+    // PROMOTIONAL event (three-day comp, lifetime promo, etc.) —
+    // conflating real legacy grandfathered users with promo grants.
+    // Only trust the flag while the row is still alive; once the promo
+    // flips to status='expired' (or current_period_end has passed) we
+    // must demote. _isUserPaidOrTrialNow() short-circuits on this
+    // flag, so leaving it true on a dead row kept the UI paid forever
+    // across relaunches — observed on user 1919dac5… whose
+    // rc_promo_..._three_day row went status=expired + last-event
+    // CANCELLATION but the app still painted the paid bulb.
+    state.grandfathered = alive && data.platform === 'grandfathered';
+    state.isPaid = alive;
     // Real entitlement arrived — clear the post-purchase optimistic bridge
     // regardless of whether the DB row says paid or not (the DB row is
     // now authoritative either way).
@@ -31830,7 +31910,7 @@ function _rcApplyCustomerInfo(info, reason) {
       state.subscription.expiresAt   = ent.expirationDate || null;
       state.subscription.periodType  = ent.periodType || ent.period_type || null;
       state.subscription.willRenew   = ent.willRenew !== false;
-    } else if (wasPaid) {
+    } else if (wasPaid || (state && state.grandfathered)) {
       // Only flip paid→free when RC says the entitlement is gone AND
       // we got a successful response. Caller already guarded against
       // network/RC errors.
@@ -31838,6 +31918,18 @@ function _rcApplyCustomerInfo(info, reason) {
       if (state.subscription && state.subscription.status === 'active') {
         state.subscription.status = 'expired';
       }
+      // Also drop state.grandfathered unless the Supabase row is a
+      // REAL alive legacy grandfathered row (platform='grandfathered'
+      // AND status is alive AND period is open/NULL). The webhook
+      // writes platform='grandfathered' for every PROMOTIONAL event,
+      // so a cancelled promo leaves the flag true on its own —
+      // _isUserPaidOrTrialNow() would then keep painting paid forever.
+      const sub = state.subscription || {};
+      const subGood = sub.status === 'active' || sub.status === 'trial' || sub.status === 'grace_period';
+      const subInPeriod = !sub.current_period_end
+                         || new Date(sub.current_period_end).getTime() > Date.now();
+      const trulyGrandfathered = sub.platform === 'grandfathered' && subGood && subInPeriod;
+      if (!trulyGrandfathered) state.grandfathered = false;
     }
     try { saveStateLocal(); } catch (_) {}
     if (nowPaid !== wasPaid) {
@@ -48524,14 +48616,84 @@ function _cbBuildBulbSvg() {
 // Legacy const kept defined for any remaining references; new mount
 // path (_cbMountBulbInto) uses _cbBuildBulbSvg.
 const CB_BULB_SVG = '';
-// Visibility: pill is shown only for non-premium users (premium hides
-// it). The reader bulb is always mounted when the reader is open, but
-// paints as full+infinite for premium.
+// Visibility: the regular (draining) bulb pill is shown only for FREE
+// users. Paid + trial users get a separate "paid" variant: same bulb
+// shape and bolt, but a rainbow-gradient fill (#FFD25E → #FF8FB1 →
+// #9B6BFF) and an ∞ glyph beside the bulb — no count, no drain, no
+// low/empty states. _cbShouldShow() keeps the original "free only"
+// semantic; _cbShouldShowPaidBulb() gates the new paid variant.
 function _cbShouldShow() { return !_isUserPaidOrTrialNow(); }
+function _cbShouldShowPaidBulb() {
+  try { return !!(typeof _isUserPaidOrTrialNow === 'function' && _isUserPaidOrTrialNow()); }
+  catch(_) { return !!(state && state.isPaid); }
+}
 function _cbMountBulbInto(slotEl) {
   slotEl.innerHTML = _cbBuildBulbSvg();
   slotEl.classList.add('cb-bulb');
   slotEl.classList.remove('off');
+}
+// Paid-variant bulb SVG — same outline + bolt as _cbBuildBulbSvg, but
+// the inner fill is a rainbow linearGradient (#FFD25E → #FF8FB1 →
+// #9B6BFF, top-left to bottom-right) that stays fully painted (no
+// light rect, no clip animation, no low/empty gradient swap). The
+// bolt stays white with its deep-ink stroke, matching the free bulb's
+// bolt exactly.
+let _cbPaidBulbIdCounter = 0;
+function _cbBuildPaidBulbSvg() {
+  const id = ++_cbPaidBulbIdCounter;
+  const gradId = 'cb-pg-' + id;
+  const bulbPath = 'M50 4 C25 4 8 22 8 45 C8 60 16 70 25 78 C30 83 32 88 32 94 L68 94 C68 88 70 83 75 78 C84 70 92 60 92 45 C92 22 75 4 50 4 Z';
+  return '<svg viewBox="-6 -4 112 134" aria-hidden="true">'
+    + '<defs>'
+    +   '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1">'
+    +     '<stop offset="0"   stop-color="#FFD25E"/>'
+    +     '<stop offset="0.5" stop-color="#FF8FB1"/>'
+    +     '<stop offset="1"   stop-color="#9B6BFF"/>'
+    +   '</linearGradient>'
+    + '</defs>'
+    + '<path d="' + bulbPath + '" fill="url(#' + gradId + ')"/>'
+    + '<path d="M24 36 C27 25 34 18 44 15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/>'
+    + '<path d="M56 18 L32 54 L48 54 L43 82 L68 44 L52 44 L59 18 Z" fill="#fff" stroke="#2F1F66" stroke-width="4.5" stroke-linejoin="round"/>'
+    + '<path d="' + bulbPath + '" fill="none" stroke="#2F1F66" stroke-width="6.5" stroke-linejoin="round"/>'
+    + '<rect x="30" y="94" width="40" height="13" rx="5" fill="#7B4FD4" stroke="#2F1F66" stroke-width="5.5"/>'
+    + '<rect x="34" y="107" width="32" height="12" rx="5" fill="#7B4FD4" stroke="#2F1F66" stroke-width="5.5"/>'
+    + '</svg>';
+}
+function _cbMountPaidBulbInto(slotEl) {
+  slotEl.innerHTML = _cbBuildPaidBulbSvg();
+  slotEl.classList.add('cb-bulb');
+  slotEl.classList.add('cb-paid');
+  slotEl.classList.remove('off', 'cb-low', 'cb-empty');
+}
+// Paid pill content = <span class="cb-bulb"> + <span class="cb-bulb-inf">∞</span>.
+// The ∞ glyph is a separate inline span so the bulb slot can stay at
+// its existing 28×28 geometry; the pill's inline-flex gap handles
+// spacing. Idempotent — reuses existing children if present.
+function _cbPopulatePaidBulbPill(pill) {
+  pill.classList.add('cb-paid-pill');
+  let bulbSlot = pill.querySelector('.cb-bulb');
+  if (!bulbSlot || !bulbSlot.classList.contains('cb-paid')) {
+    pill.innerHTML = '';
+    bulbSlot = document.createElement('span');
+    pill.appendChild(bulbSlot);
+    _cbMountPaidBulbInto(bulbSlot);
+  }
+  if (!pill.querySelector('.cb-bulb-inf')) {
+    const inf = document.createElement('span');
+    inf.className = 'cb-bulb-inf';
+    inf.setAttribute('aria-hidden', 'true');
+    inf.textContent = '∞';
+    pill.appendChild(inf);
+  }
+  // Override the drain-sheet tap — paid users shouldn't see the
+  // meter sheet (nothing to meter). Show a transient toast instead.
+  pill.onclick = (e) => {
+    try { e && e.stopPropagation && e.stopPropagation(); } catch(_){}
+    try {
+      const isEn = state && state.lang === 'en';
+      _showToast(isEn ? 'Unlimited with Premium' : 'ללא הגבלה במנוי Premium');
+    } catch(_){}
+  };
 }
 // Set a single bulb slot's visible level (0..1). Applies to every
 // .light rect inside the slot via setAttribute; CSS owns the
@@ -48580,14 +48742,27 @@ function _cbSetLevel(slotEl, level) {
 function _cbRenderBulbPill() {
   if (typeof document === 'undefined') return;
   const html = document.documentElement;
-  const show = _cbShouldShow();
+  const show = _cbShouldShow();                  // free-user drain pill
+  const paid = _cbShouldShowPaidBulb();           // paid/trial glow pill
   html.classList.toggle('cb-has-bulbs', show);
+  html.classList.toggle('cb-paid-bulb',  paid);
   // Unified top bar: every screen now mounts a .cb-bulb-pill. Walk them
   // all so the same bulb state shows on home, pantheon, streak, bonus
   // library and profile without each screen rendering its own variant.
   const pills = document.querySelectorAll('.cb-bulb-pill');
   pills.forEach(pill => {
-    if (!show) { pill.innerHTML = ''; return; }
+    if (paid) {
+      pill.classList.remove('cb-low', 'cb-empty');
+      _cbPopulatePaidBulbPill(pill);
+      return;
+    }
+    if (!show) { pill.innerHTML = ''; pill.classList.remove('cb-paid-pill'); pill.onclick = null; return; }
+    // Free-user path: strip any stale paid variant then mount the draining bulb.
+    if (pill.classList.contains('cb-paid-pill')) {
+      pill.classList.remove('cb-paid-pill');
+      pill.innerHTML = '';
+      pill.onclick = null;  // restore the HTML attribute's _cbOpenSheet('topbar') handler
+    }
     let slot = pill.querySelector('.cb-bulb');
     if (!slot) {
       pill.innerHTML = '';
@@ -48617,6 +48792,32 @@ function _cbHideAlmostOut() {
 function _cbRenderReaderBulb() {
   const host = document.getElementById('cb-reader-bulb');
   if (!host) return;
+  // Paid + trial users get the rainbow-gradient bulb + ∞ glyph inside
+  // the same reader-header slot so the layout doesn't shift when a
+  // trial converts to paid (or vice-versa after a cancel).
+  if (_cbShouldShowPaidBulb()) {
+    host.classList.add('cb-paid-pill');
+    _cbPopulatePaidBulbPill(host);
+    // Paid bulb must NOT open the drain sheet; the sheet's content
+    // (meter, "FULL IN Xh Ym") makes no sense when the pool is
+    // infinite. Replace the click handler with a transient toast.
+    host.onclick = (e) => {
+      try { e && e.stopPropagation && e.stopPropagation(); } catch(_){}
+      try {
+        const isEn = state && state.lang === 'en';
+        _showToast(isEn ? 'Unlimited with Premium' : 'ללא הגבלה במנוי Premium');
+      } catch(_){}
+    };
+    return;
+  }
+  // Free-user path — mount the draining bulb + wire the drain sheet.
+  if (host.classList.contains('cb-paid-pill')) {
+    host.classList.remove('cb-paid-pill');
+    host.innerHTML = '';
+    // Restore the free-user tap → sheet handler. _renderReaderV7Chrome
+    // rebinds on every open, but this covers mid-session trial expiry.
+    host.onclick = () => { try { _cbOpenSheet('reader'); } catch(_){} };
+  }
   let slot = host.querySelector('.cb-bulb');
   if (!slot) { slot = document.createElement('span'); host.appendChild(slot); _cbMountBulbInto(slot); }
   const lv = _bulbLevel();
@@ -48959,41 +49160,39 @@ function _cbRenderSheet() {
 
 // ─── Text-size capsule (reader-only, fading +/-) ─────────────────────
 // Reuses the existing changeTextSize + textSizeLevel path — no second
-// scale multiplier. Fades to opacity .28 after 2s of inactivity;
-// _cbTsWake() brings it back to 1 and restarts the timer. _cbTsBindActivity
-// hooks pointerdown/scroll on the reader so any interaction wakes it.
+// scale multiplier. Rest state is opacity .3 with no surface / border /
+// shadow (class-free); _cbTsWake() adds .cb-awake to flip the rail to
+// opaque + surface + shadow for 2s after interaction. Tap targets stay
+// full-size in both states so the first tap on a faded rail already
+// applies the size change.
 let _cbTsFadeTimer = null;
 function _cbTsRail() { return document.getElementById('cb-ts-rail'); }
 function _cbTsWake() {
   const rail = _cbTsRail();
   if (!rail) return;
-  rail.classList.remove('cb-faded');
+  rail.classList.add('cb-awake');
   if (_cbTsFadeTimer) clearTimeout(_cbTsFadeTimer);
   _cbTsFadeTimer = setTimeout(() => {
     const r = _cbTsRail();
-    if (r) r.classList.add('cb-faded');
+    if (r) r.classList.remove('cb-awake');
   }, 2000);
 }
 function _cbTsTap(direction) {
   try { changeTextSize(direction); } catch (_) {}
   _cbTsWake();
 }
-// Mount activity listeners once per session. Scoped to the reader
-// so taps anywhere else in the app don't restart the timer.
-// Scrolling is special: while the user is actively scrolling, the
-// capsule drops to .cb-scrolling (opacity .25) so it doesn't block
-// the reading area; the class clears a short idle after the last
-// scroll event, at which point the normal auto-fade resumes.
+// Mount activity listeners once per session. Only interactions WITH
+// the rail wake it — per spec the resting state is opacity .3 and taps
+// elsewhere in the reader must not light it up. During scroll the rail
+// drops further to .cb-scrolling so the vertical strip of text under
+// it stays readable; the class clears a short idle after the last
+// scroll event. Scroll does NOT wake the rail (that would defeat the
+// resting state).
 let _cbTsActivityBound = false;
 let _cbTsScrollIdleTimer = null;
 function _cbTsBindActivity() {
   if (_cbTsActivityBound) return;
   _cbTsActivityBound = true;
-  const onEv = () => {
-    if (!document.body.classList.contains('on-reader-v7')) return;
-    if (document.body.classList.contains('cb-overlay-active')) return;
-    _cbTsWake();
-  };
   const onScroll = () => {
     if (!document.body.classList.contains('on-reader-v7')) return;
     if (document.body.classList.contains('cb-overlay-active')) return;
@@ -49003,21 +49202,17 @@ function _cbTsBindActivity() {
     _cbTsScrollIdleTimer = setTimeout(() => {
       const r = _cbTsRail();
       if (r) r.classList.remove('cb-scrolling');
-      // Scroll stop counts as activity: wake + restart the fade timer.
-      _cbTsWake();
     }, 220);
   };
-  // Capture-phase so taps inside cards still wake the rail.
-  window.addEventListener('pointerdown', onEv, true);
-  window.addEventListener('touchend', onEv, true);
   window.addEventListener('scroll', onScroll, true);
 }
 function _cbTsReset() {
   const rail = _cbTsRail();
   if (!rail) return;
-  rail.classList.remove('cb-faded');
+  rail.classList.remove('cb-awake');
   if (_cbTsFadeTimer) { clearTimeout(_cbTsFadeTimer); _cbTsFadeTimer = null; }
-  _cbTsWake();
+  // Start the reader with the rail faded; the user wakes it on first
+  // tap. No initial grace period — spec says resting is the default.
 }
 
 // ─── Bulb paywall entry point (commit 1: thin wrapper) ───────────────
@@ -49295,7 +49490,13 @@ function _isUserPaidOrTrialNow() {
   if (_isDevPremium()) return true;
   if (state && state.isPaid === true) return true;
   if (state && state.grandfathered === true) return true;
-  if (state && state.subscription && state.subscription.status === 'trial') return true;
+  // Trial branch — only trust status='trial' when the period hasn't
+  // ended. An expired-but-not-yet-synced trial row otherwise reads as
+  // paid forever, same shape as the grandfathered promo bug.
+  if (state && state.subscription && state.subscription.status === 'trial') {
+    const pe = state.subscription.current_period_end;
+    if (!pe || new Date(pe).getTime() > Date.now()) return true;
+  }
   const opt = state && state.subscriptionOptimistic;
   if (opt && opt.until && Date.parse(opt.until) > Date.now()) return true;
   return false;
@@ -50561,21 +50762,28 @@ function _hvScrollHapticTick() {
       fired = true;
     }
   }
-  // 2) Banner dock crossings
+  // 2) Banner dock crossings — chapter-boundary haptic. Light impact
+  // ('nav' = LIGHT) throttled separately at 400ms so rapid scroll
+  // through multiple chapters doesn't buzz on every boundary. Detect
+  // dock in EITHER direction (user scrolling up OR down past a
+  // chapter header) by tracking the docked flag's edge.
   const topbarH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--home-topbar-h')) || 64;
+  const canFireChapter = (now - _hvChapterBoundaryLastT) >= 400;
   for (const s of _hvScrollBannerState) {
     if (!s.el || !s.el.isConnected) continue;
     const r = s.el.getBoundingClientRect();
     const docked = Math.abs(r.top - topbarH) < 1.5;
     const edge = docked && !s.lastDocked;    // undock → dock only
     s.lastDocked = docked;                   // flag update always runs
-    if (edge && canFire && !fired) {
-      try { _haptic('box-tap', { tap: 1 }); } catch(_){}
+    if (edge && canFireChapter && !fired) {
+      try { _haptic('nav'); } catch(_){}
       _hvScrollLastHapticT = now;
+      _hvChapterBoundaryLastT = now;
       fired = true;
     }
   }
 }
+let _hvChapterBoundaryLastT = 0;
 // Refresh the per-element flags without firing — used by the early-exit
 // branches (programmatic scroll, overscroll, haptics off) so when they
 // stop blocking, the next real tick doesn't see a stale "I was below,
@@ -65945,6 +66153,15 @@ function renderBonusLibrary() {
       });
     } catch (_) {}
   });
+  // Wire library scroll haptics — fire a LIGHT impact each time a new
+  // subject section's sticky banner (`.bl-pth-section .pth-banner-sb`)
+  // docks under the top bar, same cadence as Home's chapter-boundary
+  // haptic. Programmatic scrolls (_blcProgrammaticScrollUntil) and the
+  // user's vibration toggle (state.hapticsEnabled) are both honoured
+  // inside _haptic. One global listener per session; bind-once guard
+  // below.
+  try { _blcBindSectionHapticScroll(); } catch(_) {}
+
   // Normalize chibi visible-height across all list + featured cards so
   // Spinoza (lots of transparent padding) and Kant (tight crop) appear
   // the same visual size. Target 52px tall inside the 62px list slot,
@@ -66234,6 +66451,43 @@ function _blcCloseCard(weekId) {
 }
 
 let _blcProgrammaticScrollUntil = 0;
+// Section-sticky haptic — mirror of Home's chapter-boundary buzz. One
+// scroll listener on window re-measures each visible .bl-pth-section's
+// sticky banner on every event, tracks the docked flag per section,
+// and fires _haptic('nav') on a undock→dock edge throttled at 400ms.
+// Programmatic scrolls (toggle-card scroll-to-next) are suppressed via
+// _blcProgrammaticScrollUntil.
+let _blcSectionHapticBound = false;
+let _blcSectionHapticLastT = 0;
+const _blcSectionDockedMap = new WeakMap();
+function _blcBindSectionHapticScroll() {
+  if (_blcSectionHapticBound) return;
+  _blcSectionHapticBound = true;
+  const onScroll = () => {
+    if (state && state.currentScreen !== 'bonus-library') return;
+    if (typeof state !== 'undefined' && state && state.hapticsEnabled === false) return;
+    if (Date.now() < (_blcProgrammaticScrollUntil || 0)) return;
+    const topbarH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--corpus-tb-measured')) || 110;
+    const now = Date.now();
+    const canFire = (now - _blcSectionHapticLastT) >= 400;
+    const banners = document.querySelectorAll('#screen-bonus-library .bl-pth-section .pth-banner-sb');
+    let fired = false;
+    for (const el of banners) {
+      if (!el || !el.isConnected) continue;
+      const r = el.getBoundingClientRect();
+      const docked = Math.abs(r.top - topbarH) < 1.5;
+      const wasDocked = _blcSectionDockedMap.get(el) === true;
+      _blcSectionDockedMap.set(el, docked);
+      if (docked && !wasDocked && canFire && !fired) {
+        try { _haptic('nav'); } catch(_){}
+        _blcSectionHapticLastT = now;
+        fired = true;
+      }
+    }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+}
+
 function _blcScrollNextIntoView(weekId) {
   weekId = String(weekId);
   requestAnimationFrame(() => {
