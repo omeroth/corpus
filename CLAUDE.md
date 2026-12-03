@@ -258,6 +258,16 @@ Both `npx cap sync ios` and `npx cap sync android` must run — never only one. 
 
 The same rule applies to any `cp index.html <installed-bundle>/public/index.html` hot-swap into a running simulator or emulator: hot-swap on **all platforms you intend to screenshot**, not just the one you're actively looking at. A hot-swap on iOS alone leaves Android on last session's bytes.
 
+### The build-to-device pipeline is non-optional
+
+**Every time** you build and install to a device after changing `index.html` or any web asset, the command chain is:
+
+```bash
+npm run sync-web && npx cap sync ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath ios/App/build -allowProvisioningUpdates
+```
+
+**Never skip `npx cap sync ios` between `sync-web` and `xcodebuild`.** `sync-web` only mirrors source files into `www/`; `npx cap sync ios` is what copies `www/` into `ios/App/App/public/`. Without it, xcodebuild bundles the previous build's `public/` directory and the install runs stale web code. The 2026-12-02 streak-debug-box incident lost two hours to this exact gap. Pre-install verification: `shasum -a 256 www/index.html ios/App/App/build/Build/Products/Debug-iphoneos/App.app/public/index.html` must return matching hashes; if not, you skipped a step.
+
 ---
 
 ## Hard constraints (apply to every task)

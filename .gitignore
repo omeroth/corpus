@@ -132,3 +132,6 @@ plugins/*/.swiftpm/
 
 # Gradle build output inside Capacitor plugins' android shim projects.
 plugins/*/android/build/
+
+# Local-only diag + screenshot scripts (Playwright shots, one-off probes).
+scripts/_*.mjs
