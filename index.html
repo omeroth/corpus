@@ -1010,9 +1010,21 @@
     padding-top: 110px; /* overridden per-screen below */
     padding-bottom: 80px;
   }
-  #screen-home .scroll-content { padding-top: 0; } /* global #screen-home rule now carries --corpus-tb-space */
+  /* The screen wrapper (#screen-home / -pantheon / -streak / -profile
+     / -bonus-library) carries the top-bar offset via
+     `padding-top: var(--corpus-tb-measured)` at :3932. The
+     .scroll-content inside only needs the mockup gap between the top
+     bar bottom and the first item (16pt). Previously the base
+     `.scroll-content { padding-top: 110px }` leaked through on some
+     devices and stacked on top of the measured screen padding, so
+     Home content started at ~225pt instead of ~137pt (topbar + 16).
+     The explicit 16pt override below kills that double-count across
+     every tab screen while giving a consistent mockup gap. */
+  #screen-home     .scroll-content,
   #screen-pantheon .scroll-content,
-  #screen-profile .scroll-content { padding-top: 0; } /* topbar is sticky/in-flow, no compensation needed */
+  #screen-profile  .scroll-content,
+  #screen-streak   .scroll-content,
+  #screen-bonus-library .scroll-content { padding-top: 16px; }
   /* Bottom padding matches #screen-home (line 4221) so the last content row
      clears the fixed practice-card + bottom-nav stack (~140–160px from the
      bottom edge, plus a comfortable gap). Single source of truth — the
@@ -3794,10 +3806,14 @@
   #continue-bonus-card {
     margin: 0 0 20px;
     position: sticky;
-    /* +12 so the half-outside .cb-continue-x badge at top:-8 never
-       crosses the top bar's bottom edge when the card is pinned. */
-    top: calc(var(--corpus-tb-measured, var(--corpus-tb-space, 64px)) + 12px);
+    top: var(--corpus-tb-measured, var(--corpus-tb-space, 64px));
     z-index: 12;
+    /* Opaque 16pt strip above matches the .scroll-content padding-top
+       gap so chapters scrolling past don't peek between the top bar
+       and the sticky card. Uses --bg (not --surface) so dark-mode
+       picks up the home background automatically. */
+    background: var(--bg);
+    box-shadow: 0 -16px 0 var(--bg);
   }
   .cb-continue {
     position: relative;
@@ -3811,23 +3827,19 @@
     box-shadow: 0 4px 0 #D9690B;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    /* overflow is `visible` so the round .cb-continue-x badge (which
-       sits at top:-8, inset-inline-end:-8) can poke half outside the
-       corner without being clipped. Previously overflow:hidden hid
-       the badge entirely and the X looked squeezed into the card. */
-    overflow: visible;
+    overflow: hidden;
   }
   html[dir="rtl"] .cb-continue { padding: 12px 16px 12px 64px; }
   .cb-continue-art-wrap {
     flex: 0 0 44px;
     width: 44px; height: 44px;
     display: flex; align-items: center; justify-content: center;
-    /* Nudged inward + down so the inline-start round X badge
-       (top:-8, inset-inline-start:-8) doesn't overlap the chibi's
-       face. Applies in both LTR and RTL because inline-start flips
+    /* Slide the chibi down and inward so the X at top:10 /
+       inset-inline-start:10 doesn't cover its face (chibi is on the
+       same inline-start side as the X). Inline-start margin flips
        with direction. */
-    margin-inline-start: 6px;
-    margin-top: 6px;
+    margin-inline-start: 36px;
+    margin-top: 18px;
   }
   .cb-continue-art {
     width: 44px; height: 44px;
@@ -3875,49 +3887,25 @@
   }
   .cb-continue-play:active { transform: translateY(calc(-50% + 2px)); box-shadow: 0 1px 0 #D9690B; }
   .cb-continue-x {
-    /* Small round badge, half outside the card's top corner.
-       24pt white circle, 1.5px light border, subtle shadow, 12pt X
-       icon. 36pt invisible tap area via padding, offset -8 top / -8
-       inset-inline-end so it pokes into both axes outside the card's
-       border box. .cb-continue's overflow is `visible` (above) so
-       the badge isn't clipped. In HE it ends up top-left; in EN
-       top-right. Sticky-collision guard lives on #continue-bonus-card
-       below: the sticky top gets +12pt so the badge never crosses
-       the top bar bottom when pinned. */
+    /* Plain X icon inside the card, no circle/border/shadow. 36pt
+       invisible tap area; icon drawn at 14pt via its inner SVG. In
+       EN this lands top-left; in HE top-right. Chibi lives on the
+       same side, so .cb-continue-art-wrap gets a margin-top below to
+       slide the chibi's face clear of the X. */
     position: absolute;
-    top: -8px;
-    /* Opposite top corner from the play button. inset-inline-start
-       lands top-left in LTR (EN) and top-right in RTL (HE) — neither
-       layout overlaps the play button, which always sits at the
-       inline-end side. */
-    inset-inline-start: -8px;
-    /* 36pt tap target — 24pt circle + 6pt padding each side. */
+    top: 10px;
+    inset-inline-start: 10px;
     width: 36px; height: 36px;
-    padding: 6px;
-    background: transparent;
+    padding: 0;
+    background: none;
     border: none;
-    color: transparent; /* the padding isn't paintable; keep only the inner circle visible */
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
+    color: var(--text-2, #5A5370);
     z-index: 3;
-    /* Child pseudo paints the visible 24pt circle + X icon. */
-  }
-  .cb-continue-x::before {
-    content: '';
-    position: absolute;
-    top: 6px; left: 6px;
-    width: 24px; height: 24px;
-    background: var(--surface, #fff);
-    border: 1.5px solid #E5E5EA;
-    border-radius: 50%;
-    box-shadow: 0 1px 3px rgba(42, 18, 102, 0.18);
-    pointer-events: none;
   }
   .cb-continue-x svg {
-    position: relative;
-    width: 12px; height: 12px;
-    color: var(--text-2, #5A5370);
-    z-index: 1;
+    width: 14px; height: 14px;
   }
 
   /* Retired home bonus button — the dedicated brain button now lives
@@ -6211,6 +6199,9 @@
     margin: 0 -18px;
     padding: 12px 18px 4px;
     background: var(--bg);
+    /* 16pt opaque strip above (hides the .scroll-content padding-top
+       area when the banner is docked and cards scroll past). */
+    box-shadow: 0 -16px 0 var(--bg);
   }
   #screen-bonus-library.bonus-lib-v1 .bl-cards { position: relative; z-index: 1; }
   #screen-bonus-library.bonus-lib-v1 .pth-banner {
@@ -19224,12 +19215,16 @@
 
   /* ── Scroll area ────────────────────────────────────────────── */
   #screen-home.home-v7 .scroll-content {
-    padding: 0 16px 180px 16px;
+    /* padding-top kept at 16pt (set by the unified
+       `.scroll-content { padding-top: 16px }` rule for tab screens).
+       Previously `padding: 0 16px 180px 16px` zeroed the top, then
+       `#home-levels { padding-top: 12px }` added its own — content
+       started at tb-bottom + 12 instead of the mockup's +16 gap. */
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-bottom: 180px;
   }
-  /* Device feedback spacing: 12px between the top bar and the first
-     scroll item (the .scroll-content already pads for the fixed top
-     bar via --home-topbar-h; this is the mockup gap on top of that). */
-  #screen-home.home-v7 #home-levels { padding-top: 12px; }
+  #screen-home.home-v7 #home-levels { padding-top: 0; }
 
   /* ── Bonus chapter (mockup values) ──────────────────────────── */
   /* Zero top margin — parent padding is the gap from the top bar.
@@ -19242,18 +19237,15 @@
     background: linear-gradient(135deg, #FFB547 0%, #FF8A1F 100%);
     border: none;
     border-radius: 16px;
-    box-shadow: 0 4px 0 #D9690B;
+    /* 3D bottom + opaque strip above (see .level-card above for the
+       composed-shadow pattern). */
+    box-shadow: 0 4px 0 #D9690B, 0 -16px 0 var(--bg);
     padding: 12px 14px;
     color: #FFFFFF;
-    /* icon-left + text-column flex-row to match the mockup. */
     display: flex;
     flex-direction: row;
     align-items: center;
     gap: 12px;
-    /* Docks under the top bar on scroll, exactly like the regular
-       chapter banners (.hv-chapter > .level-card). Same top offset,
-       same z-index, so the next chapter's banner pushes it up.
-       Offsets below any pinned Continue bonus card. */
     position: sticky;
     top: calc(var(--corpus-tb-measured, var(--corpus-tb-space, 64px)) + var(--continue-card-h, 0px));
     z-index: 10;
@@ -19401,7 +19393,10 @@
     color: #FFFFFF;
     border: none;
     border-radius: 16px;
-    box-shadow: 0 4px 0 var(--accent-lo, var(--accent-text));
+    /* Two shadows composed: the existing 3D bottom (accent-lo) + an
+       opaque 16pt strip above matching --bg so chapters scrolling
+       past don't peek between the top bar and the sticky banner. */
+    box-shadow: 0 4px 0 var(--accent-lo, var(--accent-text)), 0 -16px 0 var(--bg);
     padding: 12px 12px 12px 16px;
     display: flex; align-items: center; gap: 10px;
     cursor: default;
@@ -20514,11 +20509,22 @@
      below the top bar once it reaches that y. */
   #screen-pantheon.pantheon-v7 .pth-banner-sb {
     position: sticky;
-    top: var(--corpus-tb-space, 64px);
+    /* Dock FLUSH under the top bar — the measured var tracks the
+       real painted bottom of #corpus-topbar, including safe-area.
+       Previously `--corpus-tb-space` overshot by ~16pt on iOS so the
+       sticky docked 16pt below and cards scrolled visible in the
+       gap. The 16pt resting gap at scrollY 0 lives on .scroll-content
+       padding-top, not on the sticky offset. */
+    top: var(--corpus-tb-measured, var(--corpus-tb-space, 64px));
     z-index: 20;
     margin: 0 12px;
     padding-top: 12px;
-    background: linear-gradient(var(--bg) 75%, transparent);
+    /* Solid bg + a 16pt box-shadow strip above so scrolling content
+       is never visible between the top bar and the sticky header
+       (covers the .scroll-content padding-top gap). Dark mode picks
+       up var(--bg) automatically. */
+    background: var(--bg);
+    box-shadow: 0 -16px 0 var(--bg);
   }
   #screen-pantheon.pantheon-v7 .pth-banner {
     display: flex;
@@ -21722,8 +21728,8 @@
   html.dark body.on-streak-v7 { background: #15131F; }
   #screen-streak.streak-v7 { background: #FFFFFF; }
   html.dark #screen-streak.streak-v7 { background: #15131F; }
-  #screen-streak.streak-v7 .scroll-content { background: transparent; padding: 0 !important; overflow-x: hidden; }
-  #screen-streak.streak-v7 { overflow-x: hidden; }
+  #screen-streak.streak-v7 .scroll-content { background: transparent; padding: 16px 0 0 0 !important; overflow-x: clip; }
+  #screen-streak.streak-v7 { overflow-x: clip; }
   body.on-streak-v7 { overflow-x: hidden; }
   /* Beat the legacy #streak-screen rule (line ~4818): it sets
      display:flex, align-items:center and padding: 54px top. Under v7 the
@@ -21818,14 +21824,36 @@
   body.on-profile-v7 .stats-subheader-legacy,
   body.on-profile-v7 #practice-card { display: none !important; }
 
+  /* Bonus library has no need for the legacy "Next Up" practice card —
+     its own CTAs (library rows, Continue card) replace it. Matches the
+     !important hide pattern used by the v7 tab screens so a stale
+     inline display:block from renderHome can't leak through. */
+  body.on-bonus-library #practice-card { display: none !important; }
+
   body.on-profile-v7 { background: #FFFFFF; }
   html.dark body.on-profile-v7 { background: #15131F; }
-  #screen-profile.profile-v7 { background: #FFFFFF; overflow-x: hidden; }
+  /* `overflow-x: clip` instead of `hidden` — clip doesn't create a
+     scroll container, so #screen-profile stops being a nested
+     scroller. With `overflow: visible` on the implicit Y axis the
+     document owns the scroll, matching Home's model. Previously
+     `overflow-x: hidden` forced `overflow-y: auto` (hidden/auto
+     pair), turning #screen-profile into a 1097px scroll container
+     with a 852px inner viewport; its `.scroll-content` was a second
+     nested 852px scroller — the finger touch landed in the inner
+     one, which had 0pt scrollable room, and the gesture never
+     bubbled to the document. */
+  #screen-profile.profile-v7 { background: #FFFFFF; overflow-x: clip; }
   html.dark #screen-profile.profile-v7 { background: #15131F; }
   #screen-profile.profile-v7 .scroll-content {
     background: transparent;
-    padding: 0 16px 0 16px !important;
-    overflow-x: hidden;
+    padding: 16px 16px 0 16px !important;
+    /* `overflow-x: clip` + no Y-axis scroll container so the document
+       scrolls, same as Home. `height: auto` overrides the base
+       `height: 100vh` at :1045 which previously trapped the scroll
+       inside this element. */
+    overflow-x: clip;
+    overflow-y: visible !important;
+    height: auto !important;
   }
 
   /* v7 palette tokens — same set as pantheon/streak, scoped to profile
@@ -26806,11 +26834,13 @@
   }
   #screen-streak.streak-v7 .sk-badges-sb {
     position: sticky;
-    top: var(--corpus-tb-space, 64px);
+    /* Flush under the top bar — see pantheon rule for rationale. */
+    top: var(--corpus-tb-measured, var(--corpus-tb-space, 64px));
     z-index: 20;
     margin: 16px 12px 0;
     padding-top: 4px;
-    background: linear-gradient(var(--bg) 75%, transparent);
+    background: var(--bg);
+    box-shadow: 0 -16px 0 var(--bg);
   }
   #screen-streak.streak-v7 .sk-badges-banner {
     display: flex;
@@ -27308,16 +27338,13 @@
     display: none;
     align-items: center;
     padding: 0;
-    /* Round halo centred on the bulb glyph. Previously `padding:0 4px`
-       + `border-radius:999px` + translucent bg produced a visible
-       rectangle at the top-bar size (36×28), which the device rendered
-       as a pink-ish square under the pink trial theme. The radial
-       halo tracks the bulb's shape and never looks angular. */
-    background:
-      radial-gradient(circle at 50% 50%,
-        rgba(255, 207, 122, 0.35) 0%,
-        rgba(255, 207, 122, 0.18) 48%,
-        rgba(255, 207, 122, 0) 72%);
+    /* No background at all — the bulb glyph stands on its own.
+       Previously tried halo gradients (circle radial) and tinted
+       pills; on iOS the gradient sometimes repainted as a visible
+       rectangle under certain layers (device: "pink square behind
+       the bulb"). Transparent is the safe answer across every
+       bulb state (full / low / empty / trial). */
+    background: none;
     cursor: pointer;
     user-select: none;
     margin-inline-start: 2px;
@@ -27341,13 +27368,7 @@
     vertical-align: middle;
   }
   .cb-bulb-pill .cb-bulb svg { overflow: hidden; }
-  html.dark .cb-bulb-pill {
-    background:
-      radial-gradient(circle at 50% 50%,
-        rgba(255, 207, 122, 0.30) 0%,
-        rgba(255, 207, 122, 0.12) 50%,
-        rgba(255, 207, 122, 0) 72%);
-  }
+  html.dark .cb-bulb-pill { background: none; }
   /* When bulbs are visible, shrink the top-bar stat gap so streak +
      XP + level + bulbs all fit the centre grid column without the
      signin button taking damage. Right-align within the column so
@@ -27575,8 +27596,13 @@
   .cb-bulb .light { transition: y 2.2s cubic-bezier(.45,0,.2,1); }
   /* .cb-low — soft red breath via drop-shadow, 2.6s loop. Only
      applied when the live level is between 0 and the low threshold;
-     off at 0 (empty bulb doesn't glow). */
+     off at 0 (empty bulb doesn't glow). Scoped OUT of the top-bar
+     pill because the pill's `.cb-bulb { overflow: hidden }` clips
+     the drop-shadow to a 28×28 rectangle — on iOS that reads as a
+     pink square framing the icon. The reader + sheet meter bulbs
+     keep the glow because they have larger overflow-visible slots. */
   .cb-bulb.cb-low svg { animation: cb-breath 2.6s ease-in-out infinite; }
+  .cb-bulb-pill .cb-bulb.cb-low svg { animation: none; }
   @keyframes cb-breath {
     0%, 100% { filter: none; }
     50%      { filter: drop-shadow(0 0 6px rgba(255, 90, 90, .85)); }
@@ -44306,12 +44332,15 @@ function showScreen(id) {
     // Show practice-card on home/profile/pantheon (where "Next Up" makes sense), hide elsewhere.
     // Streak screen is excluded on purpose: its pinned-bottom "next goal" card
     // lives in the same slot and would collide with the floating practice-card.
+    // Use setProperty with !important on the hide branch so no body-class
+    // oversight can leak renderHome's stale inline display:block onto a
+    // non-populated screen (bonus library, reader, auth).
     const showPracticeCard = ['home', 'profile', 'pantheon'].includes(id);
     if (showPracticeCard) {
       // Only show if renderHome has populated content; otherwise leave the CSS default (none).
       if (pc.innerHTML.trim()) pc.style.display = 'block';
     } else {
-      pc.style.display = 'none';
+      pc.style.setProperty('display', 'none', 'important');
     }
   }
   // body.on-home-v7 — scope the home-v7 chrome rules (hide legacy
@@ -44323,6 +44352,7 @@ function showScreen(id) {
   document.body.classList.toggle('on-pantheon-v7', id === 'pantheon');
   document.body.classList.toggle('on-streak-v7',   id === 'streak');
   document.body.classList.toggle('on-profile-v7',  id === 'profile');
+  document.body.classList.toggle('on-bonus-library', id === 'bonus-library');
 
   // Global topbar: show on profile/pantheon/streak, hide on home (home-v7
   // uses its own #hv-topbar) / reader (has reader-topbar) / subject / auth
@@ -44364,6 +44394,28 @@ function showScreen(id) {
   // The home v7 stats live inside #hv-topbar — hidden/shown automatically
   // when #screen-home itself toggles. Just refresh the numbers here.
   if (id === 'home') updateStatsBar();
+  // Safety net: any legacy writer that stamped an inline
+  // padding-top on the active screen's .scroll-content (fixStatsPosition
+  // used to be the culprit; the function is now a no-op but a stale
+  // inline style could survive from a previous session or a future
+  // regression) is scrubbed here. Only touches .scroll-content inside
+  // a v7 screen so legacy pages that intentionally pad inline are
+  // left alone.
+  try {
+    const V7 = ['home-v7', 'pantheon-v7', 'streak-v7', 'profile-v7'];
+    const scr = document.getElementById('screen-' + id);
+    if (scr && V7.some(cls => scr.classList.contains(cls))) {
+      scr.querySelectorAll(':scope > .scroll-content, :scope > * > .scroll-content').forEach(sc => {
+        if (sc.style.paddingTop) sc.style.paddingTop = '';
+      });
+    }
+    // Bonus library uses its own top bar (no .scroll-content), but
+    // still protect the same path if a future refactor adds one.
+    if (id === 'bonus-library') {
+      const sc = document.querySelector('#screen-bonus-library .scroll-content');
+      if (sc && sc.style.paddingTop) sc.style.paddingTop = '';
+    }
+  } catch (_) {}
   requestAnimationFrame(fixStatsPosition);
 
   // R41 Finding 4 — on return to home, restore the saved window
@@ -50017,68 +50069,23 @@ function updateStatsBar() {
   writeLeaf('.hv-stat-level',  l);
 }
 
-function fixStatsPosition() {
-  document.querySelectorAll('.topbar').forEach(t => {
-    if (t.closest('#screen-profile') || t.closest('#screen-pantheon')) {
-      t.style.transform = 'none';
-    }
-  });
-  // Home-v7, pantheon-v7 and streak-v7 each own their own fixed top row
-  // (#hv-topbar / #hv-pantheon-topbar / #hv-streak-topbar) and compute
-  // their scroll-content padding-top from --home-topbar-h. The legacy
-  // stats positioning logic below would clobber that with a fallback
-  // (topbar.offsetHeight ? 54 + stats.offsetHeight ? 42 + 8 = 104px) —
-  // on pantheon that fallback silently wins because the pantheon
-  // override does NOT use !important, which is why the thinker row sits
-  // ~39px further down on pantheon than on streak. Skip the function
-  // entirely on all three v7 screens.
-  const id = state.currentScreen || 'home';
-  const screenEl = document.getElementById('screen-' + id);
-  const isV7Screen = !!(screenEl && (
-       screenEl.classList.contains('home-v7')
-    || screenEl.classList.contains('pantheon-v7')
-    || screenEl.classList.contains('streak-v7')
-    || screenEl.classList.contains('profile-v7')
-  ));
-  if (isV7Screen) return;
-  // Position the global stats-subheader directly under whatever topbar is currently visible.
-  // Pick the topbar that belongs to the active screen (or home's topbar by default).
-  let topbar = document.querySelector('#screen-' + id + ' .topbar') || document.querySelector('.topbar');
-  const stats = document.querySelector('.stats-subheader-legacy');
-  if (topbar && stats) {
-    // Fallback to 54 if offsetHeight is 0 (pre-layout on initial paint or reflow)
-    const topbarHeight = topbar.offsetHeight || 54;
-    stats.style.top = topbarHeight + 'px';
-    const scrollContent = document.querySelector('#screen-' + id + ' .scroll-content') || document.querySelector('.scroll-content');
-    if (scrollContent) {
-      const statsHeight = stats.offsetHeight || 42;
-      scrollContent.style.paddingTop = (topbarHeight + statsHeight + 8) + 'px';
-    }
-  }
-}
-
-// Re-run fixStatsPosition whenever <html>'s inline style changes — i.e. whenever
-// the safe-area insets get (re)injected. On iOS, Swift fires the injection in
-// AppDelegate.applicationDidBecomeActive at t, t+0.4s, t+1.0s — AFTER showScreen's
-// initial fixStatsPosition() runs at boot. Without this observer, the stats bar
-// pins to the stale topbar height (~41-54 px, before safe-area padding) and the
-// XP/streak content sits under the Dynamic Island. The observer catches each
-// inset injection and re-measures so the bar settles at the correct y (~100-113 px).
-// Symmetric: also catches the Android EdgeToEdge.getInsets() injection — harmless
-// there since that already runs before showScreen, but no-cost insurance.
-if (!window._safeAreaObserverInstalled) {
-  window._safeAreaObserverInstalled = true;
-  let _statsRafQueued = false;
-  const _safeAreaObs = new MutationObserver(() => {
-    if (_statsRafQueued) return;
-    _statsRafQueued = true;
-    requestAnimationFrame(() => {
-      _statsRafQueued = false;
-      try { fixStatsPosition(); } catch(e) {}
-    });
-  });
-  _safeAreaObs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
-}
+// fixStatsPosition + its _safeAreaObserver hook are RETIRED (2026-12-02).
+// Every active tab is v7 and hides `.stats-subheader-legacy` via a
+// `body.on-*-v7 .stats-subheader-legacy { display: none }` rule, so
+// positioning that element was already a no-op. The function's other
+// side effect — writing `scrollContent.style.paddingTop` based on a
+// synthetic `topbarHeight + statsHeight + 8` fallback — was the live
+// bug: on iOS the observer fires on every safe-area inset injection
+// (t / t+0.4s / t+1.0s). When state.currentScreen was non-v7 (boot,
+// auth, onboarding) the v7 gate failed, the fallback picked
+// document.querySelector('.scroll-content') — Home's — and stamped
+// an inline `padding-top: 104px` on it. That beat every CSS rule and
+// produced the ~100pt gap between the top bar and the first item on
+// Home. The stub `fixStatsPosition` below exists only so the three
+// remaining callers (showScreen, renderHome, and the safe-area
+// observer hook that's been removed) don't crash while the inline
+// JS is minified — it's a no-op.
+function fixStatsPosition() {}
 
 // Grandfathered-only backfill for bonusUnlockShown. Runs at the top of
 // renderHome (idempotent, cheap). Marks any subject where chapter 1 is
@@ -65500,7 +65507,11 @@ function renderContinueBonusCard() {
     try {
       const r = mount.getBoundingClientRect();
       if (r.height > 0) {
-        document.documentElement.style.setProperty('--continue-card-h', (r.height + 8) + 'px');
+        // 4pt accounts for the .cb-continue box-shadow (0 4px 0
+        // #D9690B) which paints below the rect but isn't included
+        // in getBoundingClientRect. +8 is the mockup gap between the
+        // card and the chapter banner.
+        document.documentElement.style.setProperty('--continue-card-h', (r.height + 4 + 8) + 'px');
       } else {
         document.documentElement.style.removeProperty('--continue-card-h');
       }
@@ -69001,6 +69012,31 @@ function _onHapticsToggle(ev) {
 function showProfileScreen() {
   updateBottomNav('profile');
   showScreen('profile');
+  // Drain any lingering _v7SheetLockScroll ref count. A streak
+  // badge sheet (or any v7 sheet) that opened earlier and got
+  // dismissed via screen-nav instead of its own close path leaves
+  // body.style.overflow='hidden' + position:fixed behind AND the
+  // `v7-sheet-open` body class (which carries `touch-action: none`
+  // at :26946 and blocks every finger scroll on the whole page).
+  // Idempotent when counter is 0.
+  try {
+    let guard = 8;
+    while (guard-- > 0 && (window._v7SheetLockCount || 0) > 0 && typeof _v7SheetUnlockScroll === 'function') {
+      _v7SheetUnlockScroll();
+    }
+  } catch (_) {}
+  // Belt + suspenders: if the body is still stuck in a scroll-lock
+  // shape despite the drain (counter reset via a bypass path leaves
+  // the inline style + class behind), hard-reset here.
+  try {
+    if (document.body.style.position === 'fixed') document.body.style.position = '';
+    if (document.body.style.overflow === 'hidden') document.body.style.overflow = '';
+    if (document.body.style.top) document.body.style.top = '';
+    if (document.body.style.width) document.body.style.width = '';
+    // `v7-sheet-open` carries `touch-action: none` — strip it so
+    // finger scrolling works on Profile.
+    document.body.classList.remove('v7-sheet-open');
+  } catch (_) {}
   renderProfile();     // populate legacy ids (harmless under v7 scope)
   renderProfileV7();   // v7 host; mirrors renderProfile data via shared helpers
   // v7 shared top bar: measure + bind resize so the sticky content pads
