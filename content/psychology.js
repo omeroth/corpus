@@ -4868,5 +4868,408 @@ const psychologyData = {
         ]},
       ],
     },
+    {
+      id: 'bonusPsy3',
+      title: 'האם כוח משנה אותנו?',
+      titleEn: 'Does Power Change Us?',
+      subtitle: 'חמישה רעיונות מהפסיכולוגיה על מה שכוח עושה לנו',
+      subtitleEn: 'Five psychology ideas on what power does to us',
+      isBonus: true,
+      xp: 100,
+      days: [
+        {
+          id: 0,
+          title: 'פתיחה: האם כוח משנה אותנו?',
+          titleEn: 'Opening: Does Power Change Us?',
+          thinker: '',
+          thinkerEn: '',
+          thinkerId: null,
+          xp: 0,
+          sections: [
+            {
+              type: 'idea',
+              title: 'על מה הפרק הזה?',
+              titleEn: 'What Is This Chapter About?',
+              content: 'ב-12 בנובמבר 2026 התפטר <strong>ג\'נסן הואנג</strong>, מנכ"ל אנבידיה, אחת מחברות הטכנולוגיה הגדולות בעולם, בעקבות דיווחים על התנהלותו האישית. חמישה ימים אחר כך הודיע יו"ר הדירקטוריון שהחברה לא מתכוונת להחזיר אותו לתפקיד. אבל ב-23 בנובמבר, אחד עשר ימים אחרי ההתפטרות, הודיעה החברה שהדירקטוריון שינה את החלטתו והחזיר את הואנג.\n\nהפרק הזה לא שופט את הואנג ולא מנסה לברר מה בדיוק קרה שם. הוא משתמש בסיפור כדי לשאול שאלה פסיכולוגית: <strong>האם כוח משנה את מי שמחזיק בו, או שהוא רק חושף מי היה מלכתחילה?</strong>\n\nכבר ב-1887 כתב ההיסטוריון הבריטי <strong>לורד אקטון</strong> ש"כוח נוטה להשחית, וכוח מוחלט משחית באופן מוחלט". אבל האם הפסיכולוגיה באמת תומכת בטענה הזאת?',
+              contentEn: 'On November 12, 2026, <strong>Jensen Huang</strong>, CEO of Nvidia, one of the largest technology companies in the world, resigned following reports about his personal conduct. Five days later, the chairman of the board announced that the company did not intend to bring him back. But on November 23, eleven days after the resignation, the company announced that the board had changed its decision and reinstated Huang.\n\nThis chapter does not judge Huang or try to find out exactly what happened there. It uses the story to ask a psychological question: <strong>does power change the person who holds it, or does it only reveal who they were all along?</strong>\n\nAs early as 1887, the British historian <strong>Lord Acton</strong> wrote that "power tends to corrupt, and absolute power corrupts absolutely." But does psychology really support that claim?'
+            },
+            {
+              type: 'explanation',
+              title: 'מה נחקור?',
+              titleEn: 'What Will We Explore?',
+              content: '• <strong>קיפניס</strong>: האם עצם קבלת הכוח משנה את היחס שלנו לאחרים? • <strong>זימבארדו</strong>: האם התפקיד שאנחנו ממלאים יכול לגרום לנו להתנהג בניגוד לאופי שלנו? • <strong>קלטנר</strong>: למה אנשים עלולים לאבד אמפתיה דווקא כשהם מקבלים כוח? • <strong>מילגרם</strong>: איך האנשים שסביב בעל הכוח מאפשרים לו להפעיל אותו? • <strong>כהנמן</strong>: למה בעלי כוח עלולים להיות בטוחים מדי בשיפוטים שלהם?\n\nלאורך הפרק נראה ש<strong>כוח הוא לא רק תכונת אישיות</strong>. הוא נוצר גם מהיחסים שלנו עם אחרים, מהציפיות שמופנות אלינו ומהמידע שאנחנו מקבלים.\n\nבסוף נחזור לשאלה שפתחנו בה: האם כוח משחית, חושף את האופי שלנו, או אולי עושה את שניהם?',
+              contentEn: '• <strong>Kipnis</strong>: Does the mere receiving of power change how we treat others? • <strong>Zimbardo</strong>: Can the role we play make us behave against our character? • <strong>Keltner</strong>: Why might people lose empathy precisely when they gain power? • <strong>Milgram</strong>: How do the people around a powerholder allow them to use it? • <strong>Kahneman</strong>: Why might powerholders be overconfident in their judgments?\n\nThroughout the chapter we will see that <strong>power is not only a personality trait</strong>. It also comes from our relationships with others, the expectations directed at us and the information we receive.\n\nAt the end we will return to the question we opened with: does power corrupt, reveal our character, or perhaps do both?'
+            },
+          ]
+        },
+        {
+          id: 1,
+          title: 'קיפניס: האם כוח משחית?',
+          titleEn: 'Kipnis: Does Power Corrupt?',
+          thinker: 'קיפניס',
+          thinkerEn: 'Kipnis',
+          thinkerId: 'kipnis',
+          xp: 50,
+          sections: [
+            {
+              type: 'idea',
+              title: 'הרעיון של היום',
+              titleEn: 'Today\'s Idea',
+              content: 'לורד אקטון טען שכוח נוטה להשחית. אבל על מה הטענה הזאת מבוססת?\n\nאקטון התבסס בעיקר על התבוננות בהיסטוריה. ב-1972 החליט הפסיכולוג <strong>דיוויד קיפניס</strong> לבדוק את השאלה בניסוי: מה קורה לאדם כשנותנים לו כוח על אנשים אחרים?',
+              contentEn: 'Lord Acton claimed that power tends to corrupt. But what is that claim based on?\n\nActon relied mainly on observing history. In 1972, the psychologist <strong>David Kipnis</strong> decided to test the question in an experiment: what happens to a person when they are given power over other people?'
+            },
+            {
+              type: 'source',
+              title: 'קטע מקור',
+              titleEn: 'Source Passage',
+              quote: '"לא נמצאה תמיכה בניבוי שהשליטה בכוח תעלה את הדימוי העצמי."',
+              quoteEn: '"No support was found for the prediction that the control of power would elevate self-esteem."',
+              attr: 'דיוויד קיפניס, Does Power Corrupt?, 1972',
+              attrEn: 'David Kipnis, Does Power Corrupt?, 1972'
+            },
+            {
+              type: 'explanation',
+              title: 'הסבר',
+              titleEn: 'Explanation',
+              content: 'קיפניס יצר במעבדה ארגון מדומה, ש-28 סטודנטים מילאו בו תפקידי ניהול. חלקם קיבלו <strong>כוח מוסדי</strong> על עובדים מדומים, כלומר כוח שנובע מהתפקיד עצמו, כמו היכולת לתגמל, להעניש או להשפיע על תנאי העבודה. כך ביקש לבדוק איך עצם ההחזקה בכוח משפיעה על היחס שלנו לאחרים.\n\nהתוצאות היו מעניינות. המשתתפים שקיבלו כוח ניסו להשפיע יותר על העובדים, <strong>העריכו פחות את העבודה שלהם</strong>, ויחסו את המאמץ שלהם להשפעה של המנהלים ולא למוטיבציה האישית של העובדים.\n\nדמיינו שני מנהלים שהעובדים שלהם סיימו משימה בהצלחה. הראשון חושב: "העובד שלי מוכשר ומשקיע". השני חושב: "העובד הצליח כי אני יודע להפעיל עליו את הסמכות שלי". לפי הממצאים, כוח עלול לגרום לנו <strong>לייחס לעצמנו יותר מההצלחה של אחרים</strong>, ולהם פחות.\n\nבעלי הכוח גם העדיפו לשמור <strong>מרחק פסיכולוגי</strong> מהעובדים. במובן מסוים, הם התחילו לראות בהם יותר אמצעי להשגת מטרות, ופחות אנשים עם רצונות ומניעים משלהם.\n\nהיה גם ממצא מפתיע: קיפניס ציפה שהכוח יעלה את הדימוי העצמי של המשתתפים, אבל <strong>ההשערה הזאת לא אוששה</strong>. כלומר, הכוח שינה את היחס לאחרים, בלי שבהכרח שינה את ההערכה העצמית.',
+              contentEn: 'Kipnis created a simulated organization in the lab, in which 28 students filled managerial roles. Some of them received <strong>institutional power</strong> over simulated workers, meaning power that comes from the role itself, such as the ability to reward, to punish or to influence working conditions. In this way he sought to examine how the mere holding of power affects our attitude toward others.\n\nThe results were interesting. The participants who received power tried to influence the workers more, <strong>valued their work less</strong>, and attributed the workers\' effort to the managers\' influence rather than to the workers\' own motivation.\n\nImagine two managers whose workers completed a task successfully. The first thinks: "My worker is talented and invested." The second thinks: "The worker succeeded because I know how to use my authority on him." According to the findings, power may lead us to <strong>credit ourselves with more of other people\'s success</strong>, and to credit them with less.\n\nThe participants with power also preferred to keep a <strong>psychological distance</strong> from the workers. In a sense, they began to see them more as a means to achieve goals, and less as people with wishes and motives of their own.\n\nThere was also a surprising finding: Kipnis expected power to raise the participants\' self-esteem, but <strong>this hypothesis was not confirmed</strong>. In other words, power changed the attitude toward others, without necessarily changing how the participants valued themselves.'
+            },
+            {
+              type: 'depth',
+              title: 'העומק שמאחורי הרעיון',
+              titleEn: 'The Depth Behind the Idea',
+              content: 'האם זה אומר שכוח משחית? צריך להיזהר. זה ניסוי מעבדה אחד, עם <strong>28 משתתפים בלבד</strong>. כוח בארגון מדומה אינו זהה לכוח של מנכ"ל, מפקד בצבא או מנהלת בית ספר.\n\nובכל זאת, הניסוי מציע אפשרות מעניינת: כוח עשוי לשנות את הדרך שבה אנחנו מפרשים את ההתנהגות של אחרים, גם בלי לשנות את הדימוי העצמי שלנו.\n\nיש כאן גם שאלה נוספת: אולי כוח לא משנה את האישיות, אלא רק מאפשר לנטיות שכבר קיימות להתבטא? מי שתמיד נטה לשלוט באחרים יפגין זאת בקלות רבה יותר כשיקבל סמכות. מי שמעריך שיתוף פעולה עשוי להשתמש באותו כוח כדי לעזור. שתי האפשרויות לא סותרות: <strong>כוח יכול גם להשפיע על ההתנהגות שלנו וגם לאפשר לתכונות קיימות להתבטא</strong>.\n\nבדיאלוג הבא נכיר אחד הניסויים המפורסמים בפסיכולוגיה, שביקש להראות עד כמה התפקיד שאנחנו ממלאים משפיע על ההתנהגות שלנו.',
+              contentEn: 'Does this mean that power corrupts? We must be careful. This was one lab experiment, with <strong>only 28 participants</strong>. Power in a simulated organization is not the same as the power held by a CEO, an army commander or a school principal.\n\nStill, the experiment suggests an interesting possibility: power may change the way we interpret other people\'s behavior, even without changing our self-image.\n\nThere is also another question here: perhaps power does not change personality, but only allows existing tendencies to show? Someone who always tended to dominate others will show it more easily when given authority. Someone who values cooperation may use the same power to help. The two possibilities are not contradictory: <strong>power can both affect our behavior and allow existing traits to be expressed</strong>.\n\nIn the next dialogue we meet one of the most famous experiments in psychology, which tried to show how much the role we play affects our behavior.'
+            },
+            {
+              type: 'quiz',
+              question: 'מנהל מקבל סמכות חדשה, ומתחיל לייחס את ההצלחות של העובדים בעיקר להנחיות שלו. איך אפשר להבין זאת לפי קיפניס?',
+              questionEn: 'A manager receives new authority, and begins to attribute his employees\' successes mainly to the instructions he gives them. How can we understand this according to Kipnis?',
+              options: ['קבלת כוח משפרת את יכולות הניהול', 'כוח עשוי לגרום לאדם להמעיט בחשיבות המניעים והיכולות של הכפופים לו', 'עובדים מצליחים רק כשמנהל מפעיל עליהם סמכות, ואף פעם לא בזכות עצמם ובכוחות עצמם'],
+              optionsEn: ['Receiving power improves management ability', 'Power may lead a person to downplay the motives and abilities of those under him', 'Employees succeed only when a manager exercises authority over them, never on their own'],
+              correctIndex: 1,
+              explanation: 'קיפניס מצא שבעלי כוח נטו לייחס את המאמץ של העובדים להשפעה שלהם עצמם, ולתת פחות משקל למוטיבציה של העובדים.',
+              explanationEn: 'Kipnis found that powerholders tended to attribute the workers\' effort to their own influence, and to give less weight to the workers\' motivation.'
+            },
+            {
+              type: 'quiz',
+              question: 'איזו טענה מתארת בצורה המדויקת ביותר את ממצאי קיפניס?',
+              questionEn: 'Which claim describes Kipnis\'s findings most accurately?',
+              options: ['הכוח שינה את היחס לאחרים, אבל לא נמצאה תמיכה בכך שהוא העלה את הדימוי העצמי', 'הכוח שיפר בבירור את הדימוי העצמי של המשתתפים, אבל לא השפיע בכלל על היחס שלהם לאחרים', 'הכוח שינה את האישיות של המשתתפים באופן קבוע'],
+              optionsEn: ['Power changed the attitude toward others, but no support was found that it raised self-esteem', 'Power clearly improved the participants\' self-esteem, but did not affect their attitude toward others', 'Power permanently changed the participants\' personality'],
+              correctIndex: 0,
+              explanation: 'נמצא שינוי ביחס של המשתתפים לעובדים, אבל ההשערה שהדימוי העצמי יעלה לא אוששה.',
+              explanationEn: 'A change was found in how the participants treated the workers, but the hypothesis that self-esteem would rise was not confirmed.'
+            },
+            {
+              type: 'quiz',
+              question: 'למה אי אפשר להסיק מהניסוי שכל אדם שמקבל כוח נעשה מושחת?',
+              questionEn: 'Why can\'t we conclude from the experiment that every person who receives power becomes corrupt?',
+              options: ['כי כוח לא משפיע כלל על התנהגות', 'כי הניסוי בדק רק דימוי עצמי', 'כי המחקר נערך בסביבה מדומה ובמדגם קטן, ולא מוכיח שההשפעה זהה אצל כולם'],
+              optionsEn: ['Because power does not affect behavior at all', 'Because the experiment tested only self-esteem', 'Because the study was done in a simulated setting with a small sample, and does not prove that the effect is the same for everyone'],
+              correctIndex: 2,
+              explanation: 'הניסוי מראה שכוח עשוי לשנות התנהגות, אבל לא שכל אדם יגיב אליו באותה צורה.',
+              explanationEn: 'The experiment shows that power may change behavior, but not that every person will react to it in the same way.'
+            },
+            { type: 'quiz_summary' }
+          ]
+        },
+        {
+          id: 2,
+          title: 'זימבארדו: האם התפקיד עושה את האדם?',
+          titleEn: 'Zimbardo: Does the Role Make the Person?',
+          thinker: 'זימבארדו',
+          thinkerEn: 'Zimbardo',
+          thinkerId: 'zimbardo',
+          xp: 50,
+          sections: [
+            {
+              type: 'idea',
+              title: 'הרעיון של היום',
+              titleEn: 'Today\'s Idea',
+              content: 'בדיאלוג הקודם ראינו שכוח עשוי לשנות את היחס שלנו לאחרים. אבל מה אם נלך רחוק יותר, ונכניס אנשים רגילים לסביבה שבה חלקם מקבלים כוח כמעט מוחלט על האחרים?\n\nב-1971 ניסה הפסיכולוג <strong>פיליפ זימבארדו</strong> לבדוק בדיוק את זה, ב"<strong>ניסוי הכלא של סטנפורד</strong>" (Stanford Prison Experiment), אחד הניסויים המפורסמים והשנויים במחלוקת בתולדות הפסיכולוגיה.',
+              contentEn: 'In the previous dialogue we saw that power may change our attitude toward others. But what if we go further, and place ordinary people in an environment where some of them receive almost absolute power over the others?\n\nIn 1971, the psychologist <strong>Philip Zimbardo</strong> tried to test exactly this, in the "<strong>Stanford Prison Experiment</strong>," one of the most famous and most disputed experiments in the history of psychology.'
+            },
+            {
+              type: 'source',
+              title: 'קטע מקור',
+              titleEn: 'Source Passage',
+              quote: '"מחקר פסיכולוגי על חיי כלא"',
+              quoteEn: '"Psychological study of prison life"',
+              attr: 'מתוך המודעה לגיוס משתתפים לניסוי הכלא של סטנפורד, 1971',
+              attrEn: 'From the ad recruiting participants for the Stanford Prison Experiment, 1971'
+            },
+            {
+              type: 'explanation',
+              title: 'הסבר',
+              titleEn: 'Explanation',
+              content: 'זימבארדו ועמיתיו הקימו כלא מדומה במרתף של בניין באוניברסיטת סטנפורד. מתוך כ-75 גברים שענו למודעת הגיוס נבחרו 24 משתתפים, ש<strong>חולקו באקראי</strong> לתפקידי שומרים ואסירים.\n\nהשומרים קיבלו מדים, אלות ומשקפי שמש כהים. האסירים קיבלו מספרים במקום שמות, וחלקם אף נעצרו בבתיהם בידי שוטרים אמיתיים, כחלק מההדמיה. כל המשתתפים ידעו שמדובר בניסוי, אבל החוקרים ניסו ליצור סביבה שדומה ככל האפשר ליחסי הכוח בכלא.\n\nהניסוי היה אמור להימשך שבועיים, אבל <strong>הופסק אחרי שישה ימים בלבד</strong>. כבר בימים הראשונים התחילו עימותים בין השומרים לאסירים. חלק מהשומרים השפילו את האסירים, הענישו אותם ושללו מהם תנאים בסיסיים.\n\nזימבארדו פירש את האירועים כעדות <strong>לעוצמה של המצב</strong>: אנשים רגילים, שלא נבחרו בגלל נטיות אכזריות, התחילו להתנהג באופן פוגעני אחרי שהוצבו בתפקיד של כוח. לפי הפרשנות שלו, הסיטואציה, הסביבה והתפקיד משפיעים על ההתנהגות שלנו יותר ממה שאנחנו נוטים לחשוב.',
+              contentEn: 'Zimbardo and his colleagues set up a simulated prison in the basement of a building at Stanford University. Out of about 75 men who answered a recruitment ad, 24 participants were selected and <strong>randomly assigned</strong> to the roles of guards and prisoners.\n\nThe guards received uniforms, batons and dark sunglasses. The prisoners received numbers instead of names, and some were even arrested at their homes by real police officers, as part of the simulation. All the participants knew it was an experiment, but the researchers tried to create an environment as similar as possible to the power relations in a prison.\n\nThe experiment was supposed to last two weeks, but was <strong>stopped after only six days</strong>. Already in the first days, conflicts began between the guards and the prisoners. Some of the guards humiliated the prisoners, punished them and deprived them of basic conditions.\n\nZimbardo interpreted the events as evidence of <strong>the power of the situation</strong>: ordinary people, who were not chosen for cruel tendencies, began to behave abusively after being placed in a role of power. According to his interpretation, the situation, the environment and the role affect our behavior more than we tend to think.'
+            },
+            {
+              type: 'depth',
+              title: 'העומק שמאחורי הרעיון',
+              titleEn: 'The Depth Behind the Idea',
+              content: 'כאן הסיפור מסתבך. במשך עשרות שנים הוצג הניסוי כהוכחה לכך שתפקידים חברתיים הופכים אנשים רגילים לאכזריים. אבל בדיקות מאוחרות יותר העלו בעיות משמעותיות בפרשנות הזאת.\n\nב-2019 פרסם החוקר <strong>תיבו לה-טקסייה</strong> ניתוח של מסמכים והקלטות מהניסוי, וטען שהשומרים לא פיתחו את ההתנהגות שלהם באופן ספונטני בלבד: הם קיבלו <strong>מהחוקרים מסרים והנחיות שעודדו התנהגות קשוחה</strong>.\n\nגם הגיוס עורר ביקורת. במחקר מ-2007 הראו <strong>תומאס קרנהאן וסם מקפרלנד</strong> שמודעה שמגייסת למחקר על "חיי כלא" עשויה למשוך אנשים עם מאפייני אישיות שונים ממודעה למחקר פסיכולוגי רגיל.\n\nלכן אולי לא נכון לומר שהתפקיד לבדו הפך אנשים רגילים לאכזריים. גם האישיות, הציפיות וההנחיות שקיבלו עשויות להסביר את ההתנהגות שלהם. וזו הבחנה חשובה: העובדה שהתנהגות מסוימת הופיעה בתוך ניסוי אינה מוכיחה שהחוקרים זיהו נכון את הסיבה לה.\n\nנניח שמנהל חדש מתחיל להתנהג בקשיחות כלפי העובדים. האם הכוח שינה אותו? אולי. אבל ייתכן שהוא מאמין שכך מצופה ממנהל, או שנמשך לתפקיד מלכתחילה כי הוא אוהב שליטה. הלקח הוא לא שלמצבים אין השפעה, אלא שכדי להבין אותה <strong>צריך לבחון גם את האדם וגם את הציפיות שמופנות אליו</strong>.\n\nבדיאלוג הבא נראה איך כוח משפיע על תשומת הלב שלנו לאחרים, גם בלי תפקידים קיצוניים.',
+              contentEn: 'Here the story gets complicated. For decades the experiment was presented as proof that social roles turn ordinary people cruel. But later examinations raised significant problems with this interpretation.\n\nIn 2019, the researcher <strong>Thibault Le Texier</strong> published an analysis of documents and recordings from the experiment, and argued that the guards did not develop their behavior only spontaneously: they received <strong>messages and instructions from the researchers that encouraged tough behavior</strong>.\n\nThe recruitment also drew criticism. In a 2007 study, <strong>Thomas Carnahan and Sam McFarland</strong> showed that an ad recruiting for a study of "prison life" may attract people with different personality traits than an ad for an ordinary psychological study.\n\nSo it may not be right to say that the role alone turned ordinary people cruel. Personality, expectations and the instructions they received may also explain their behavior. And this is an important distinction: the fact that a certain behavior appeared inside an experiment does not prove that the researchers identified its cause correctly.\n\nSuppose a new manager starts behaving harshly toward his employees. Did power change him? Perhaps. But he may also believe that this is how a manager is expected to behave, or he may have been drawn to the role in the first place because he likes control. The lesson is not that situations have no influence, but that to understand it <strong>we must examine both the person and the expectations directed at him</strong>.\n\nIn the next dialogue we will see how power affects our attention to others, even without extreme roles.'
+            },
+            {
+              type: 'quiz',
+              question: 'מה המסקנה המרכזית שזימבארדו ביקש להסיק מניסוי הכלא?',
+              questionEn: 'What was the main conclusion Zimbardo wanted to draw from the prison experiment?',
+              options: ['אנשים אכזריים תמיד בוחרים להיות שומרים', 'התנהגות אנושית נקבעת לגמרי על ידי האישיות, ולכן למצב אין השפעה של ממש', 'תפקידים ויחסי כוח עשויים לגרום לאנשים רגילים להתנהג באכזריות'],
+              optionsEn: ['Cruel people always choose to be guards', 'Human behavior is determined entirely by personality, so the situation has no real effect', 'Roles and power relations may lead ordinary people to behave cruelly'],
+              correctIndex: 2,
+              explanation: 'זימבארדו הדגיש את כוחו של המצב החברתי לעצב התנהגות, גם אצל אנשים שלא נחשבים אכזריים מלכתחילה.',
+              explanationEn: 'Zimbardo stressed the power of the social situation to shape behavior, even among people who are not seen as cruel to begin with.'
+            },
+            {
+              type: 'quiz',
+              question: 'למה ההנחיות שקיבלו השומרים מחלישות את הפרשנות המקורית של הניסוי?',
+              questionEn: 'Why do the instructions the guards received weaken the original interpretation of the experiment?',
+              options: ['כי הן מוכיחות שכל השומרים היו אכזריים קודם', 'כי ייתכן שההתנהגות של השומרים הושפעה מציפיות החוקרים, ולא רק מהתפקיד', 'כי הן מוכיחות שתפקידים לא משפיעים על התנהגות'],
+              optionsEn: ['Because they prove that all the guards were cruel beforehand', 'Because the guards\' behavior may have been influenced by the researchers\' expectations, and not only by the role', 'Because they prove that roles do not affect behavior'],
+              correctIndex: 1,
+              explanation: 'אם המשתתפים קיבלו מסרים שעודדו קשיחות, קשה להפריד בין ההשפעה של תפקיד השומר להשפעה של ההנחיות.',
+              explanationEn: 'If the participants received messages that encouraged toughness, it is hard to separate the effect of the guard role from the effect of the instructions.'
+            },
+            {
+              type: 'quiz',
+              question: 'מה מעלה הביקורת על אופן הגיוס של המשתתפים?',
+              questionEn: 'What does the criticism of how participants were recruited raise?',
+              options: ['שאולי האנשים שהתנדבו לניסוי היו שונים מראש מאנשים אחרים', 'שאי אפשר לחקור התנהגות אנושית במעבדה', 'שכל המשתתפים היו זהים באישיות'],
+              optionsEn: ['That perhaps the people who volunteered for the experiment were different from other people to begin with', 'That human behavior cannot be studied in a lab', 'That all the participants were identical in personality'],
+              correctIndex: 0,
+              explanation: 'אם נוסח המודעה מושך אנשים עם מאפיינים מסוימים, ייתכן שלאישיות היה תפקיד בתוצאות.',
+              explanationEn: 'If the wording of the ad attracts people with certain traits, personality may have played a role in the results.'
+            },
+            { type: 'quiz_summary' }
+          ]
+        },
+        {
+          id: 3,
+          title: 'קלטנר: למה אנשים מאבדים אמפתיה כשהם מקבלים כוח?',
+          titleEn: 'Keltner: Why Do People Lose Empathy When They Gain Power?',
+          thinker: 'קלטנר',
+          thinkerEn: 'Keltner',
+          thinkerId: 'keltner',
+          xp: 50,
+          sections: [
+            {
+              type: 'idea',
+              title: 'הרעיון של היום',
+              titleEn: 'Today\'s Idea',
+              content: 'עד עכשיו שאלנו אם כוח משחית ואם תפקידים משנים התנהגות. הפסיכולוג <strong>דאכר קלטנר</strong> מאוניברסיטת ברקלי מציע להתבונן בתהליך עצמו: מה משתנה באופן שבו אנחנו חושבים, מרגישים ופועלים כשיש לנו כוח?',
+              contentEn: 'So far we asked whether power corrupts and whether roles change behavior. The psychologist <strong>Dacher Keltner</strong> of the University of California, Berkeley suggests looking at the process itself: what changes in the way we think, feel and act when we have power?'
+            },
+            {
+              type: 'source',
+              title: 'קטע מקור',
+              titleEn: 'Source Passage',
+              quote: '"כוח הוא היכולת לחולל שינוי בעולם באמצעות השפעה על אחרים."',
+              quoteEn: '"Power is about making a difference in the world by influencing others."',
+              attr: 'דאכר קלטנר, פרדוקס הכוח, 2016',
+              attrEn: 'Dacher Keltner, The Power Paradox, 2016'
+            },
+            {
+              type: 'explanation',
+              title: 'הסבר',
+              titleEn: 'Explanation',
+              content: 'ב-2003 הציע קלטנר, יחד עם דבורה גרונפלד וקמרון אנדרסון, את <strong>תיאוריית ההתקרבות והעיכוב של כוח</strong>. לפי התיאוריה, תחושת כוח מגבירה את הנטייה שלנו להתקרב לתגמולים ולהזדמנויות, לפעול וליזום. תחושת חוסר כוח, לעומת זאת, מגבירה ערנות לסכנות, זהירות ועיכוב.\n\nדמיינו שני אנשים בישיבה. אחד הוא המנהל, שמרגיש בטוח במעמדו. השני הוא עובד חדש שחושש להגיד משהו שיובן לא נכון. המנהל עשוי לדבר בחופשיות, לזרוק רעיונות ולא לחשוב אם הם ירגיזו מישהו. העובד החדש ישקול כל מילה. שניהם באותה ישיבה, אבל <strong>הכוח משנה את מה שהם מרשים לעצמם</strong>, ואת מה שהם שמים לב אליו.\n\nמכאן מגיע רעיון שקלטנר מכנה "<strong>פרדוקס הכוח</strong>". לדבריו, אנשים משיגים כוח והשפעה דווקא בזכות תכונות כמו אמפתיה, שיתוף פעולה והגינות. אבל אחרי שהם מקבלים כוח, הם עלולים להפגין פחות מאותן תכונות. כך הכוח עלול לפגוע במוניטין שבזכותו קיבלו אותו מלכתחילה.',
+              contentEn: 'In 2003, Keltner, together with Deborah Gruenfeld and Cameron Anderson, proposed the <strong>approach/inhibition theory of power</strong>. According to the theory, a sense of power increases our tendency to approach rewards and opportunities, to act and to take initiative. A sense of powerlessness, on the other hand, increases alertness to dangers, caution and inhibition.\n\nImagine two people in a meeting. One is the manager, who feels secure in his position. The other is a new employee who is afraid of saying something that will be misunderstood. The manager may speak freely, throw out ideas and not think about whether they will annoy someone. The new employee will weigh every word. Both are in the same meeting, but <strong>power changes what they allow themselves to do</strong>, and what they pay attention to.\n\nFrom here comes an idea Keltner calls the "<strong>power paradox</strong>." According to him, people gain power and influence precisely thanks to traits such as empathy, cooperation and fairness. But after they receive power, they may show less of those same traits. In this way, power may damage the reputation that earned it in the first place.'
+            },
+            {
+              type: 'depth',
+              title: 'העומק שמאחורי הרעיון',
+              titleEn: 'The Depth Behind the Idea',
+              content: 'איך כוח עשוי להחליש אמפתיה? אפשרות אחת היא שבעל כוח צריך פחות לשים לב לרצונות של אחרים. מי שתלוי במנהל שלו חייב להבין מה המנהל רוצה. המנהל יכול לפעמים להשיג את מטרותיו גם בלי להבין מה העובד מרגיש.\n\nמחקר של <strong>אדם גלינסקי</strong> ועמיתיו מ-2006 מציע דוגמה. המשתתפים התבקשו לצייר את האות E על המצח שלהם. משתתפים שהוכנסו לתחושת כוח נטו יותר לצייר אותה כך שתיראה נכון להם עצמם, ולא לאדם שמביט בהם. כלומר, הם <strong>נטו פחות לאמץ באופן ספונטני את נקודת המבט של האחר</strong>.\n\nאבל חשוב להיזהר מהכללה. לא כל בעל כוח נעשה חסר אמפתיה, ולא כל מחקר בתחום הניב תוצאות יציבות. למשל, שחזור מ-2019 של מחקר על סוגים שונים של כוח מצא השפעות חלשות יותר מהמחקר המקורי, ולא הצליח לשחזר חלק מהן. לכן <strong>אי אפשר להסיק שכוח בהכרח מפחית אמפתיה</strong>. לכל היותר, יש ראיות שהוא עשוי לשנות את תשומת הלב שלנו, בתנאים מסוימים.\n\nקלטנר הציע להתמודד עם פרדוקס הכוח באמצעות טיפוח מכוון של אמפתיה, נתינה, הכרת תודה וסיפורים שמחברים בין אנשים. אולי כדאי לבעל כוח לשאול את עצמו לא רק "איך אני יכול להשפיע?", אלא גם "<strong>למי הפסקתי להקשיב מאז שקיבלתי את הכוח?</strong>"\n\nבדיאלוג הבא נעביר את המבט מהאדם שמחזיק בכוח אל האנשים שנענים לסמכות שלו.',
+              contentEn: 'How might power weaken empathy? One possibility is that a person with power needs to pay less attention to the wishes of others. Someone who depends on his manager must understand what the manager wants. The manager can sometimes achieve his goals without understanding what the employee feels.\n\nA 2006 study by <strong>Adam Galinsky</strong> and colleagues offers an example. Participants were asked to draw the letter E on their forehead. Participants who were put in a state of power tended more to draw it so that it would look right to themselves, and not to the person looking at them. In other words, they were <strong>less inclined to spontaneously adopt the other\'s point of view</strong>.\n\nBut it is important to avoid generalizing. Not every person with power becomes less empathic, and not every study in this field produced stable results. For example, a 2019 replication of a study on different kinds of power found weaker effects than the original study, and failed to replicate some of them. So <strong>we cannot conclude that power necessarily reduces empathy</strong>. At most, there is evidence that it may change our attention, under certain conditions.\n\nKeltner suggested dealing with the power paradox through deliberate cultivation of empathy, giving, gratitude and stories that connect people. Perhaps a powerholder should ask himself not only "how can I influence?" but also "<strong>whom have I stopped listening to since I received the power?</strong>"\n\nIn the next dialogue we turn our gaze from the person who holds power to the people who respond to his authority.'
+            },
+            {
+              type: 'quiz',
+              question: 'מהו "פרדוקס הכוח" של קלטנר?',
+              questionEn: 'What is Keltner\'s "power paradox"?',
+              options: ['אנשים משיגים כוח בזכות תכונות חברתיות חיוביות, אבל אחרי שהם מקבלים אותו הם מפגינים פחות מהן', 'אנשים חסרי כוח לא מסוגלים לגלות אמפתיה', 'בעלי כוח תמיד מאבדים את הכוח שלהם בסוף, כי האנשים שסביבם מפסיקים בהדרגה לסמוך עליהם ולתמוך בהם'],
+              optionsEn: ['People gain power thanks to positive social traits, but after receiving it they show less of them', 'Powerless people cannot show empathy', 'Powerful people always lose their power in the end, because the people around them gradually stop trusting them'],
+              correctIndex: 0,
+              explanation: 'לפי קלטנר, התנהגויות כמו שיתוף פעולה ואמפתיה מקדמות השפעה, אבל הכוח עצמו עלול להחליש אותן.',
+              explanationEn: 'According to Keltner, behaviors like cooperation and empathy advance influence, but power itself may weaken them.'
+            },
+            {
+              type: 'quiz',
+              question: 'בישיבה, מנהל מדבר בחופשיות ועובד חדש שוקל כל מילה. מה מסביר את ההבדל לפי קלטנר?',
+              questionEn: 'In a meeting, a manager speaks freely while a new employee weighs every word. What explains the difference according to Keltner?',
+              options: ['המנהל מנוסה יותר, ולכן חושש פחות', 'המנהל בטוח בעצמו מטבעו, והעובד חששן', 'למנהל יש יותר כוח, שמעודד פעולה, ולעובד יש פחות, מה שמגביר זהירות'],
+              optionsEn: ['The manager is more experienced, so he is less afraid', 'The manager is confident by nature, and the employee is anxious', 'The manager has more power, which encourages action, and the employee has less, which increases caution'],
+              correctIndex: 2,
+              explanation: 'כוח מגביר את הנטייה לפעול ולהתמקד בהזדמנויות, וחוסר כוח מגביר זהירות וחשש מהשלכות.',
+              explanationEn: 'Power increases the tendency to act and to focus on opportunities, and powerlessness increases caution and fear of consequences.'
+            },
+            {
+              type: 'quiz',
+              question: 'מה המסקנה המתאימה ביותר מהמחקר שבו המשתתפים ציירו E על המצח?',
+              questionEn: 'What is the most fitting conclusion from the study in which participants drew an E on their forehead?',
+              options: ['בעלי כוח לא מסוגלים להבין רגשות של אחרים', 'תחושת כוח עשויה להפחית את הנטייה לאמץ באופן ספונטני את נקודת המבט של אדם אחר', 'מי שמצייר את האות הפוך הוא בהכרח אנוכי'],
+              optionsEn: ['People with power cannot understand the feelings of others', 'A sense of power may reduce the tendency to spontaneously adopt another person\'s point of view', 'Someone who draws the letter backward is necessarily selfish'],
+              correctIndex: 1,
+              explanation: 'המשימה מדדה נטייה להתחשב באופן שבו האחר רואה את העולם. היא לא מוכיחה שבעלי כוח חסרי אמפתיה בכלל.',
+              explanationEn: 'The task measured the tendency to take into account how the other sees the world. It does not prove that powerholders lack empathy in general.'
+            },
+            { type: 'quiz_summary' }
+          ]
+        },
+        {
+          id: 4,
+          title: 'מילגרם: מי עוד אחראי כשלמישהו יש כוח?',
+          titleEn: 'Milgram: Who Else Is Responsible When Someone Has Power?',
+          thinker: 'מילגרם',
+          thinkerEn: 'Milgram',
+          thinkerId: 'milgram',
+          xp: 50,
+          sections: [
+            {
+              type: 'idea',
+              title: 'הרעיון של היום',
+              titleEn: 'Today\'s Idea',
+              content: 'עד עכשיו עסקנו בעיקר באנשים שמחזיקים בכוח. אבל כוח לא פועל בחלל ריק: כדי שסמכות תשפיע, אנשים אחרים צריכים להיענות לה.\n\nהפסיכולוג <strong>סטנלי מילגרם</strong> שאל שאלה מטרידה: עד כמה אנשים רגילים מוכנים לפגוע באדם אחר, רק כי בעל סמכות מורה להם?',
+              contentEn: 'So far we dealt mainly with people who hold power. But power does not operate in a vacuum: for authority to have an effect, other people need to respond to it.\n\nThe psychologist <strong>Stanley Milgram</strong> asked a disturbing question: how willing are ordinary people to hurt another person, just because an authority figure orders them to?'
+            },
+            {
+              type: 'source',
+              title: 'קטע מקור',
+              titleEn: 'Source Passage',
+              quote: '"26 נבדקים צייתו באופן מלא להוראות הניסוי, והפעילו את ההלם הגבוה ביותר במחולל."',
+              quoteEn: '"26 [subjects] obeyed the experimental commands fully, and administered the highest shock on the generator."',
+              attr: 'סטנלי מילגרם, Behavioral Study of Obedience, 1963',
+              attrEn: 'Stanley Milgram, Behavioral Study of Obedience, 1963'
+            },
+            {
+              type: 'explanation',
+              title: 'הסבר',
+              titleEn: 'Explanation',
+              content: 'בניסוי המפורסם של מילגרם השתתפו 40 גברים, שהתבקשו למלא תפקיד של "מורים" במחקר שהוצג להם כעוסק בלמידה. כל משתתף הקריא שאלות ל"תלמיד", והיה צריך להעניש אותו בהלם חשמלי בכל פעם שטעה. עוצמת ההלם אמורה הייתה לעלות בהדרגה, מ-15 ועד 450 וולט. אבל המשתתפים לא ידעו ש<strong>התלמיד היה שחקן</strong>, ושההלמים לא היו אמיתיים.\n\nככל שהניסוי התקדם, התלמיד מחה, צעק וביקש להפסיק. כשהמשתתפים היססו, החוקר הורה להם להמשיך, במשפטים כמו "הניסוי מחייב שתמשיך".\n\nהתוצאה הייתה מפתיעה ומטרידה: <strong>26 מתוך 40 המשתתפים</strong>, כלומר 65%, הגיעו לעוצמת ההלם המרבית. מילגרם ביקש להבין איך אנשים רגילים עלולים להשתתף במעשים קשים כשהם פועלים תחת סמכות. הוא הציע שבנסיבות מסוימות אדם עשוי לראות בעצמו מבצע של הוראות, ו<strong>להעביר את תחושת האחריות</strong> למי שנותן אותן.\n\nאבל לא כולם צייתו: <strong>14 מהמשתתפים הפסיקו</strong> לפני שהגיעו לעוצמה המרבית.',
+              contentEn: 'In Milgram\'s famous experiment, 40 men were asked to play the role of "teachers" in a study presented to them as being about learning. Each participant read questions to a "learner," and had to punish him with an electric shock every time he made a mistake. The intensity of the shock was supposed to rise gradually, from 15 to 450 volts. But the participants did not know that <strong>the learner was an actor</strong>, and that the shocks were not real.\n\nAs the experiment went on, the learner protested, screamed and asked to stop. When the participants hesitated, the researcher told them to continue, with sentences such as "The experiment requires that you continue."\n\nThe result was surprising and disturbing: <strong>26 of the 40 participants</strong>, that is 65%, reached the maximum shock intensity. Milgram sought to understand how ordinary people may take part in harsh acts when they act under authority. He suggested that in certain circumstances a person may see himself as an executor of instructions, and <strong>transfer the sense of responsibility</strong> to the one who gives them.\n\nBut not everyone obeyed: <strong>14 of the participants stopped</strong> before reaching the maximum intensity.'
+            },
+            {
+              type: 'depth',
+              title: 'העומק שמאחורי הרעיון',
+              titleEn: 'The Depth Behind the Idea',
+              content: 'האם הניסוי מוכיח שרוב האנשים יצייתו לכל הוראה? ממש לא. מילגרם ערך גרסאות שונות של הניסוי, ושיעורי הציות השתנו משמעותית לפי הנסיבות. למשל, כשהחוקר לא נכח בחדר, <strong>הציות ירד</strong>. כלומר, הציות לא תלוי רק באישיות של המציית. הוא תלוי גם בסביבה, בנוכחות של בעל הסמכות וביחסים בין המשתתפים.\n\nחוקרים מאוחרים יותר הציעו גם פרשנות אחרת: ייתכן שחלק מהמשתתפים המשיכו לא מתוך ציות עיוור, אלא כי <strong>הזדהו עם מטרות המחקר</strong> והאמינו שהם מסייעים למדע. ההבדל חשוב. אדם שמציית בניגוד לרצונו אינו בהכרח באותו מצב פסיכולוגי כמו אדם שמשתף פעולה כי הוא מאמין במטרה.\n\nעכשיו נחזור לשאלת הכוח. דמיינו מנהל שמתנהג באופן פוגעני כלפי עובד. אפשר לשאול אם הכוח השחית אותו, אבל כדאי לשאול גם: האם אחרים מאפשרים לו להמשיך? האם עובדים חוששים להתנגד? האם ההנהלה מעלימה עין? אין הכוונה להטיל אותה אחריות על בעל הכוח ועל מי שתלוי בו. לפעמים להתנגד לסמכות עולה מחיר ממשי, כמו אובדן עבודה.\n\nאבל הניסוי של מילגרם מזכיר לנו ש<strong>כוח הוא לא רק משהו שאדם מחזיק</strong>. הוא תלוי גם ביחסים ובמבנים חברתיים שמאפשרים לו להשפיע על אחרים.\n\nבדיאלוג האחרון נראה איך כוח משפיע לא רק על היחס לאחרים, אלא גם על הביטחון שלנו בשיפוטים של עצמנו.',
+              contentEn: 'Does the experiment prove that most people will obey any order? Not at all. Milgram ran different versions of the experiment, and obedience rates changed significantly depending on the circumstances. For example, when the researcher was not present in the room, <strong>obedience dropped</strong>. In other words, obedience does not depend only on the personality of the one who obeys. It also depends on the environment, on the presence of the authority and on the relations between the participants.\n\nLater researchers also suggested a different interpretation: some of the participants may have continued not out of blind obedience, but because they <strong>identified with the aims of the study</strong> and believed they were helping science. The difference matters. A person who obeys against his will is not necessarily in the same psychological state as a person who cooperates because he believes in the cause.\n\nNow let us return to the question of power. Imagine a manager who behaves abusively toward an employee. We can ask whether power corrupted him, but it is also worth asking: do others allow him to continue? Are employees afraid to object? Does management turn a blind eye? This is not meant to place the same responsibility on the powerholder and on those who depend on him. Sometimes opposing authority has a real price, such as losing a job.\n\nBut Milgram\'s experiment reminds us that <strong>power is not only something a person holds</strong>. It also depends on the relationships and social structures that allow it to influence others.\n\nIn the last dialogue we will see how power affects not only the attitude toward others, but also our confidence in our own judgments.'
+            },
+            {
+              type: 'quiz',
+              question: 'מה נמצא בגרסה המקורית והמפורסמת של ניסוי מילגרם?',
+              questionEn: 'What was found in the original, famous version of Milgram\'s experiment?',
+              options: ['אף משתתף לא המשיך אחרי שהתלמיד ביקש להפסיק', '26 מתוך 40 משתתפים המשיכו עד ההלם המרבי', 'כל המשתתפים המשיכו עד ההלם המרבי'],
+              optionsEn: ['No participant continued after the learner asked to stop', '26 of 40 participants continued up to the maximum shock', 'All the participants continued up to the maximum shock'],
+              correctIndex: 1,
+              explanation: '65% מהמשתתפים הגיעו ל-450 וולט בגרסה הזאת, אבל זה לא שיעור ציות קבוע בכל מצב.',
+              explanationEn: '65% of the participants reached 450 volts in that version, but this is not a fixed obedience rate in every situation.'
+            },
+            {
+              type: 'quiz',
+              question: 'למה חשוב ששיעורי הציות השתנו בין גרסאות הניסוי?',
+              questionEn: 'Why is it important that obedience rates changed between versions of the experiment?',
+              options: ['כי זה מצביע על כך שנסיבות חברתיות משפיעות על הנכונות של אנשים לציית', 'כי זה מוכיח שלציות אין קשר לאישיות', 'כי זה מוכיח שכל המשתתפים ידעו שההלמים לא אמיתיים'],
+              optionsEn: ['Because it shows that social circumstances affect people\'s willingness to obey', 'Because it proves that obedience has nothing to do with personality', 'Because it proves that all the participants knew the shocks were not real'],
+              correctIndex: 0,
+              explanation: 'שינוי בנוכחות החוקר ובתנאים אחרים השפיע על ההתנהגות, ולכן אי אפשר להסיק שאנשים מצייתים באותה מידה בכל מצב.',
+              explanationEn: 'A change in the researcher\'s presence and in other conditions affected behavior, so we cannot conclude that people obey to the same degree in every situation.'
+            },
+            {
+              type: 'quiz',
+              question: 'עובד מבצע הוראה בעייתית כי הוא מאמין שהיא נחוצה לטובת הארגון. מה מעלה המקרה הזה, לפי הביקורת על מילגרם?',
+              questionEn: 'An employee carries out a problematic instruction because he believes it is necessary for the good of the organization. What does this case raise, according to the criticism of Milgram?',
+              options: ['שהעובד בהכרח פטור מאחריות, כי הוא רק ביצע את מה שהארגון שבו הוא עובד ביקש ממנו לעשות', 'שהוראות של מנהלים הן תמיד מוצדקות', 'ששיתוף פעולה עם סמכות עשוי לנבוע גם מהזדהות עם המטרות שלה, ולא רק מציות עיוור'],
+              optionsEn: ['That the employee is necessarily exempt from responsibility, because he only carried out what the organization asked of him', 'That managers\' instructions are always justified', 'That cooperation with authority may also come from identification with its aims, and not only from blind obedience'],
+              correctIndex: 2,
+              explanation: 'לפי אחת הפרשנויות המאוחרות, חלק מהמשתתפים אולי פעלו מתוך אמונה במטרת המחקר. זה לא מבטל את השאלה המוסרית על האחריות שלהם.',
+              explanationEn: 'According to one of the later interpretations, some of the participants may have acted out of belief in the aim of the study. This does not cancel the moral question about their responsibility.'
+            },
+            { type: 'quiz_summary' }
+          ]
+        },
+        {
+          id: 5,
+          title: 'כהנמן: האם כוח גורם לנו להיות בטוחים מדי?',
+          titleEn: 'Kahneman: Does Power Make Us Overconfident?',
+          thinker: 'כהנמן',
+          thinkerEn: 'Kahneman',
+          thinkerId: 'kahneman',
+          xp: 50,
+          sections: [
+            {
+              type: 'idea',
+              title: 'הרעיון של היום',
+              titleEn: 'Today\'s Idea',
+              content: 'ראינו שכוח עשוי לשנות את היחס שלנו לאחרים, את תשומת הלב שלנו ואת האופן שבו אנשים נענים לסמכות שלנו. אבל מה קורה לדרך שבה אנחנו תופסים את עצמנו?\n\nאולי אחת הסכנות של כוח היא לא שהוא הופך אותנו לאנשים רעים, אלא שהוא גורם לנו להיות בטוחים מדי שאנחנו צודקים.',
+              contentEn: 'We saw that power may change our attitude toward others, our attention, and the way people respond to our authority. But what happens to the way we see ourselves?\n\nPerhaps one of the dangers of power is not that it makes us bad people, but that it makes us too sure that we are right.'
+            },
+            {
+              type: 'source',
+              title: 'קטע מקור',
+              titleEn: 'Source Passage',
+              quote: '"ביטחון הוא תחושה, המשקפת את הלכידות של המידע ואת הקלות שבה אנחנו מעבדים אותו."',
+              quoteEn: '"Confidence is a feeling, which reflects the coherence of the information and the cognitive ease of processing it."',
+              attr: 'דניאל כהנמן, לחשוב, מהר ולאט, 2011',
+              attrEn: 'Daniel Kahneman, Thinking, Fast and Slow, 2011'
+            },
+            {
+              type: 'explanation',
+              title: 'הסבר',
+              titleEn: 'Explanation',
+              content: 'ב-2006 פרסמו הפסיכולוגים <strong>קמרון אנדרסון ואדם גלינסקי</strong> חמישה מחקרים שבדקו את הקשר בין תחושת כוח, אופטימיות ונטילת סיכונים. הם מצאו שאנשים שחוו תחושת כוח גבוהה יותר היו <strong>אופטימיים יותר לגבי העתיד, ובחרו יותר באפשרויות מסוכנות</strong>.\n\nדמיינו שני מנהלים שצריכים לבחור בין השקעה בטוחה עם רווח מתון לבין השקעה מסוכנת עם פוטנציאל לרווח גדול. מנהל שמרגיש בעל כוח עשוי להתמקד בהזדמנות להצלחה ולהמעיט בחשיבות הסיכון. הוא לא בהכרח אוהב סכנה יותר. ייתכן שהוא פשוט מעריך אותה אחרת.\n\nאבל למה כוח יגרום לאדם להיות אופטימי יותר? כאן אפשר להיעזר ברעיונות של <strong>דניאל כהנמן</strong>, גם אם הוא עצמו לא חקר בניסוי הזה את ההשפעה של כוח. כהנמן הסביר שהביטחון שלנו בשיפוט אינו תמיד תוצאה של בדיקה מדויקת של הראיות. לפעמים הוא נובע מכך ש<strong>המידע שבידינו מתחבר לסיפור ברור ומשכנע</strong>. ככל שהסיפור נראה לנו הגיוני יותר, כך אנחנו בטוחים יותר שהוא נכון, גם אם חסר לנו מידע חשוב.',
+              contentEn: 'In 2006, the psychologists <strong>Cameron Anderson and Adam Galinsky</strong> published five studies that examined the link between a sense of power, optimism and risk taking. They found that people who experienced a higher sense of power were <strong>more optimistic about the future, and chose riskier options more</strong>.\n\nImagine two managers who need to choose between a safe investment with a moderate profit and a risky investment with the potential for a large profit. A manager who feels powerful may focus on the opportunity for success and downplay the risk. He does not necessarily like danger more. He may simply assess it differently.\n\nBut why would power make a person more optimistic? Here we can use the ideas of <strong>Daniel Kahneman</strong>, even though he himself did not study the effect of power in this experiment. Kahneman explained that our confidence in a judgment is not always the result of an accurate examination of the evidence. Sometimes it comes from the fact that <strong>the information we have fits together into a clear and convincing story</strong>. The more logical the story seems to us, the more sure we are that it is true, even if we lack important information.'
+            },
+            {
+              type: 'depth',
+              title: 'העומק שמאחורי הרעיון',
+              titleEn: 'The Depth Behind the Idea',
+              content: 'כהנמן כינה את הנטייה הזאת "<strong>מה שאתה רואה הוא כל מה שיש</strong>" (WYSIATI). הרעיון פשוט: כשאנחנו מגבשים שיפוט, אנחנו מתמקדים במידע שזמין לנו, ולא תמיד מביאים בחשבון מידע שאנחנו בכלל לא יודעים שחסר.\n\nעכשיו דמיינו מנכ"ל שמציג תוכנית עסקית חדשה. רוב האנשים בחדר מהנהנים, ומעטים מעזים להתנגד. המנכ"ל עשוי להסיק שהתוכנית מצוינת. אבל אולי העובדים שותקים כי הם חוששים לחלוק עליו? במקרה כזה הכוח לא בהכרח שיפר את יכולת השיפוט שלו. ייתכן שהוא יצר סביבה שבה <strong>פחות מידע ביקורתי מגיע אליו</strong>.\n\nחשוב לדייק: זה הסבר אפשרי לשילוב בין כוח לביטחון מופרז, ולא ממצא שכהנמן הוכיח ישירות לגבי בעלי כוח.',
+              contentEn: 'Kahneman called this tendency "<strong>What you see is all there is</strong>" (WYSIATI). The idea is simple: when we form a judgment, we focus on the information available to us, and do not always take into account information we do not even know is missing.\n\nNow imagine a CEO presenting a new business plan. Most people in the room nod, and few dare to object. The CEO may conclude that the plan is excellent. But perhaps the employees are silent because they are afraid to disagree with him? In such a case, power did not necessarily improve his ability to judge. He may have created an environment in which <strong>less critical information reaches him</strong>.\n\nIt is important to be precise: this is a possible explanation for the combination of power and overconfidence, not a finding that Kahneman proved directly about powerholders.'
+            },
+            {
+              type: 'explanation',
+              title: 'אז מה למדנו בפרק?',
+              titleEn: 'So What Did We Learn in the Chapter?',
+              content: '<strong>קיפניס</strong> הראה שכוח עשוי לשנות את היחס שלנו לאחרים. <strong>זימבארדו</strong> העלה את השאלה איך תפקידים וציפיות משפיעים על ההתנהגות. <strong>קלטנר</strong> הציע שכוח עשוי להגביר יוזמה אבל להפחית תשומת לב לאחרים. <strong>מילגרם</strong> הזכיר שסמכות תלויה גם בנכונות של אחרים להיענות לה. ולבסוף, המחקרים של אנדרסון וגלינסקי, יחד עם הרעיונות של כהנמן, עוזרים לחשוב על הקשר האפשרי בין כוח, אופטימיות וביטחון מופרז.\n\nאז האם כוח משנה אותנו? נראה שהוא בהחלט עשוי לשנות את ההתנהגות שלנו, את תשומת הלב שלנו ואת הדרך שבה אנחנו מעריכים מצבים. אבל <strong>ההשפעות לא זהות אצל כולם</strong>, והן תלויות גם באישיות ובסביבה.\n\nאולי השאלה החשובה ביותר לאדם בעל כוח היא לא "האם אני אדם טוב?", אלא: "<strong>מי סביבי מרגיש מספיק בטוח כדי להגיד לי שאני טועה?</strong>"',
+              contentEn: '<strong>Kipnis</strong> showed that power may change our attitude toward others. <strong>Zimbardo</strong> raised the question of how roles and expectations affect behavior. <strong>Keltner</strong> suggested that power may increase initiative but reduce attention to others. <strong>Milgram</strong> reminded us that authority also depends on the willingness of others to respond to it. And finally, the studies of Anderson and Galinsky, together with Kahneman\'s ideas, help us think about the possible link between power, optimism and overconfidence.\n\nSo does power change us? It seems that it may well change our behavior, our attention and the way we assess situations. But <strong>the effects are not the same for everyone</strong>, and they depend also on personality and environment.\n\nPerhaps the most important question for a powerholder is not "am I a good person?", but: "<strong>Who around me feels safe enough to tell me that I am wrong?</strong>"'
+            },
+            {
+              type: 'quiz',
+              question: 'מה מצאו אנדרסון וגלינסקי במחקרים על כוח ונטילת סיכונים?',
+              questionEn: 'What did Anderson and Galinsky find in their studies on power and risk taking?',
+              options: ['הכוח שיפר את היכולת להעריך הסתברויות במדויק, ולכן המשתתפים קיבלו החלטות טובות יותר', 'תחושת כוח גרמה לאנשים להימנע מכל סיכון', 'תחושת כוח נקשרה לאופטימיות רבה יותר ולנכונות גבוהה יותר לקחת סיכונים'],
+              optionsEn: ['Power improved people\'s ability to estimate probabilities accurately, so they made better decisions', 'A sense of power made people avoid any risk', 'A sense of power was linked to greater optimism and a greater willingness to take risks'],
+              correctIndex: 2,
+              explanation: 'נמצא קשר בין תחושת כוח לאופטימיות ולנטילת סיכונים, אבל זה לא אומר שהערכת הסיכונים הייתה מדויקת יותר.',
+              explanationEn: 'A link was found between a sense of power, optimism and risk taking, but this does not mean that risk assessment was more accurate.'
+            },
+            {
+              type: 'quiz',
+              question: 'מנהל בטוח בהחלטה שלו כי כל המשתתפים בישיבה הסכימו איתו. למה כהנמן היה מציע לו להיזהר?',
+              questionEn: 'A manager is sure of his decision because everyone at the meeting agreed with him. Why would Kahneman advise him to be careful?',
+              options: ['כי הסכמה קבוצתית תמיד מעידה על טעות', 'כי ביטחון עשוי לנבוע מסיפור שנראה משכנע, ולפעמים אנחנו לא יודעים שחסר לנו מידע', 'כי מנהלים לא מסוגלים לקבל החלטות טובות'],
+              optionsEn: ['Because group agreement always indicates a mistake', 'Because confidence may come from a story that seems convincing, and sometimes we do not know that information is missing', 'Because managers cannot make good decisions'],
+              correctIndex: 1,
+              explanation: 'תחושת ביטחון אינה ערובה לדיוק. ייתכן שהמנהל לא מביא בחשבון מידע שלא הוצג לו, אולי כי אחרים חששו להתנגד לו.',
+              explanationEn: 'A feeling of confidence is no guarantee of accuracy. The manager may not be taking into account information that was not presented to him, perhaps because others were afraid to oppose him.'
+            },
+            {
+              type: 'quiz',
+              question: 'איזו מסקנה מסכמת בצורה הטובה ביותר את הפרק?',
+              questionEn: 'Which conclusion best sums up the chapter?',
+              options: ['כוח עשוי לשנות את ההתנהגות ואת השיפוט שלנו, אבל ההשפעה תלויה גם באדם, בתפקיד ובאנשים שסביבו', 'כוח משחית כל אדם, בלי קשר לאישיות או לסביבה', 'כוח לא משנה את ההתנהגות בכלל, אלא רק חושף את האישיות שהייתה לאדם עוד הרבה לפני שקיבל אותו לידיו'],
+              optionsEn: ['Power may change our behavior and our judgment, but the effect depends also on the person, the role and the people around him', 'Power corrupts every person, regardless of personality or environment', 'Power does not change behavior at all, but only reveals the personality that the person already had long before receiving it'],
+              correctIndex: 0,
+              explanation: 'המחקרים מציעים כמה מנגנונים שבהם כוח עשוי להשפיע עלינו, אבל אין סיבה להניח שכל בעלי הכוח יגיבו אליו באותה צורה.',
+              explanationEn: 'The studies suggest several mechanisms through which power may affect us, but there is no reason to assume that all powerholders will react to power in the same way.'
+            },
+            { type: 'quiz_summary' }
+          ]
+        },
+      ],
+    },
   ],
 };

@@ -53343,6 +53343,10 @@ const CAROUSEL_ORDER = {
     // above (D3). D5 (Polymarket + Kalshi) is a no-thinker summary day
     // and quotes Surowiecki as the source author only. Three new ids.
     'galton', 'asch', 'festinger',
+    // bonusPsy3: Does Power Change Us? Kahneman (ch4) already listed above
+    // (D5). Four new debuts for the Power bonus: Kipnis (D1), Zimbardo
+    // (D2), Keltner (D3), Milgram (D4).
+    'kipnis', 'zimbardo', 'keltner', 'milgram',
   ],
 };
 
@@ -65756,6 +65760,7 @@ const _BONUS_LIB_CHIBIS = {
   bonusEcon3:  'thaler-sale',     // The Economics of Black Friday
   bonusEcon2:  'keynes-robot',    // Will AI Take Your Job?
   bonusEcon1:  'ricardo-oil',     // The Oil Crisis
+  bonusPsy3:   'zimbardo-power',  // Does Power Change Us?
   bonusPsy2:   'galton-ox',       // Can You Trust the Crowd?
   bonusPsy1:   'skinner-phone',   // Why It Is Hard to Disconnect
 };
@@ -65765,9 +65770,10 @@ const _BONUS_LIB_CHIBIS = {
 // back to the dialogue's thinker card via _bonusLibCardArtPath below.
 // Add missing filenames here so the library stops asking for them.
 const _BONUS_LIB_CHIBIS_MISSING = new Set([
-  // Empty — list poses whose webp isn't on disk yet. _bonusLibChibiPath
-  // returns '' for them so _bonusLibCardArtPath falls back to the
-  // thinker card named in the chibi id.
+  // Poses whose webp isn't on disk yet — _bonusLibChibiPath returns ''
+  // for them so _bonusLibCardArtPath falls back to the thinker card
+  // named in the chibi id (zimbardo-power → images/zimbardo.webp).
+  'zimbardo-power',
 ]);
 function _bonusLibChibiPath(weekId) {
   const pose = _BONUS_LIB_CHIBIS[weekId];
