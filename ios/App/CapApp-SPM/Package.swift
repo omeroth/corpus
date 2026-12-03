@@ -25,8 +25,7 @@ let package = Package(
         .package(name: "CorpusInstagramShare", path: "../../../plugins/corpus-instagram-share"),
         .package(name: "CorpusMetaEvents", path: "../../../plugins/corpus-meta-events"),
         .package(name: "CorpusReview", path: "../../../plugins/corpus-review"),
-        .package(name: "CorpusWidgetBridge", path: "../../../plugins/corpus-widget-bridge"),
-        .package(name: "CorpusTabbar", path: "../../../plugins/corpus-tabbar")
+        .package(name: "CorpusWidgetBridge", path: "../../../plugins/corpus-widget-bridge")
     ],
     targets: [
         .target(
@@ -47,8 +46,7 @@ let package = Package(
                 .product(name: "CorpusInstagramShare", package: "CorpusInstagramShare"),
                 .product(name: "CorpusMetaEvents", package: "CorpusMetaEvents"),
                 .product(name: "CorpusReview", package: "CorpusReview"),
-                .product(name: "CorpusWidgetBridge", package: "CorpusWidgetBridge"),
-                .product(name: "CorpusTabbar", package: "CorpusTabbar")
+                .product(name: "CorpusWidgetBridge", package: "CorpusWidgetBridge")
             ]
         )
     ]

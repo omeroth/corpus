@@ -36,6 +36,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         ApplicationDelegate.shared.initializeSDK()
         ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
 
+        // Build stamp — print git hash + build time from the bundled
+        // www/build-stamp.json. Lets us prove on-device which bundle
+        // this install is running.
+        if let url = Bundle.main.url(forResource: "build-stamp", withExtension: "json", subdirectory: "public"),
+           let data = try? Data(contentsOf: url),
+           let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+            let hash = (obj["hash"] as? String) ?? "?"
+            let builtAt = (obj["builtAt"] as? String) ?? "?"
+            NSLog("[CorpusBuild] hash=%@ builtAt=%@", hash, builtAt)
+        } else {
+            NSLog("[CorpusBuild] stamp missing")
+        }
+
         // Re-inject safe-area insets when the device rotates so the layout
         // adapts (e.g. notch shifts to the side in landscape).
         NotificationCenter.default.addObserver(
