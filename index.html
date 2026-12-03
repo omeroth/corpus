@@ -48685,15 +48685,32 @@ function _cbPopulatePaidBulbPill(pill) {
     inf.textContent = '∞';
     pill.appendChild(inf);
   }
-  // Override the drain-sheet tap — paid users shouldn't see the
-  // meter sheet (nothing to meter). Show a transient toast instead.
-  pill.onclick = (e) => {
+}
+// Single click handler per bulb host (top bar pill + reader bulb).
+// Bound ONCE via addEventListener so re-renders from paid→free→paid
+// transitions never leave the element without a handler (inline
+// onclick attributes get wiped the moment `.onclick = null` runs, and
+// that's exactly how the launch-cached-paid → RC-demotes-to-free flow
+// nuked the top-bar sheet tap). The handler dispatches on each click
+// by _isUserPaidOrTrialNow(), so the behaviour tracks live state
+// without the renderer having to rewire anything.
+function _cbBulbClickHandler(from) {
+  return (e) => {
     try { e && e.stopPropagation && e.stopPropagation(); } catch(_){}
-    try {
-      const isEn = state && state.lang === 'en';
-      _showToast(isEn ? 'Unlimited with Premium' : 'ללא הגבלה במנוי Premium');
-    } catch(_){}
+    if (typeof _isUserPaidOrTrialNow === 'function' && _isUserPaidOrTrialNow()) {
+      try {
+        const isEn = state && state.lang === 'en';
+        _showToast(isEn ? 'Unlimited with Premium' : 'ללא הגבלה במנוי Premium');
+      } catch(_){}
+      return;
+    }
+    try { _cbOpenSheet(from); } catch(_){}
   };
+}
+function _cbEnsureBulbHandler(el, from) {
+  if (!el || el.dataset.cbBulbHandlerBound === '1') return;
+  el.addEventListener('click', _cbBulbClickHandler(from));
+  el.dataset.cbBulbHandlerBound = '1';
 }
 // Set a single bulb slot's visible level (0..1). Applies to every
 // .light rect inside the slot via setAttribute; CSS owns the
@@ -48751,17 +48768,17 @@ function _cbRenderBulbPill() {
   // library and profile without each screen rendering its own variant.
   const pills = document.querySelectorAll('.cb-bulb-pill');
   pills.forEach(pill => {
+    _cbEnsureBulbHandler(pill, 'topbar');
     if (paid) {
       pill.classList.remove('cb-low', 'cb-empty');
       _cbPopulatePaidBulbPill(pill);
       return;
     }
-    if (!show) { pill.innerHTML = ''; pill.classList.remove('cb-paid-pill'); pill.onclick = null; return; }
+    if (!show) { pill.innerHTML = ''; pill.classList.remove('cb-paid-pill'); return; }
     // Free-user path: strip any stale paid variant then mount the draining bulb.
     if (pill.classList.contains('cb-paid-pill')) {
       pill.classList.remove('cb-paid-pill');
       pill.innerHTML = '';
-      pill.onclick = null;  // restore the HTML attribute's _cbOpenSheet('topbar') handler
     }
     let slot = pill.querySelector('.cb-bulb');
     if (!slot) {
@@ -48792,31 +48809,25 @@ function _cbHideAlmostOut() {
 function _cbRenderReaderBulb() {
   const host = document.getElementById('cb-reader-bulb');
   if (!host) return;
+  // Click is bound ONCE via addEventListener and dispatches on every
+  // tap by _isUserPaidOrTrialNow() — paid shows a toast, free opens
+  // the drain sheet. Means paid→free transitions never leave the host
+  // without a handler (the previous per-render `.onclick = …` reassign
+  // dropped the inline attribute's handler on the first paid paint
+  // and never restored it when RC demoted the user).
+  _cbEnsureBulbHandler(host, 'reader');
   // Paid + trial users get the rainbow-gradient bulb + ∞ glyph inside
   // the same reader-header slot so the layout doesn't shift when a
   // trial converts to paid (or vice-versa after a cancel).
   if (_cbShouldShowPaidBulb()) {
     host.classList.add('cb-paid-pill');
     _cbPopulatePaidBulbPill(host);
-    // Paid bulb must NOT open the drain sheet; the sheet's content
-    // (meter, "FULL IN Xh Ym") makes no sense when the pool is
-    // infinite. Replace the click handler with a transient toast.
-    host.onclick = (e) => {
-      try { e && e.stopPropagation && e.stopPropagation(); } catch(_){}
-      try {
-        const isEn = state && state.lang === 'en';
-        _showToast(isEn ? 'Unlimited with Premium' : 'ללא הגבלה במנוי Premium');
-      } catch(_){}
-    };
     return;
   }
-  // Free-user path — mount the draining bulb + wire the drain sheet.
+  // Free-user path — mount the draining bulb.
   if (host.classList.contains('cb-paid-pill')) {
     host.classList.remove('cb-paid-pill');
     host.innerHTML = '';
-    // Restore the free-user tap → sheet handler. _renderReaderV7Chrome
-    // rebinds on every open, but this covers mid-session trial expiry.
-    host.onclick = () => { try { _cbOpenSheet('reader'); } catch(_){} };
   }
   let slot = host.querySelector('.cb-bulb');
   if (!slot) { slot = document.createElement('span'); host.appendChild(slot); _cbMountBulbInto(slot); }
@@ -54032,10 +54043,10 @@ function _renderReaderV7Chrome(sections, currentIndex) {
   headerUnit.appendChild(phaseEl);
   headerUnit.appendChild(top);
   top.querySelector('#rd-close').onclick = () => { try { goBack(); } catch(_){} };
-  const bulbHost = top.querySelector('#cb-reader-bulb');
-  if (bulbHost) {
-    bulbHost.onclick = () => { try { _cbOpenSheet('reader'); } catch(_){} };
-  }
+  // Reader bulb host — click handler is bound ONCE via addEventListener
+  // inside _cbRenderReaderBulb's _cbEnsureBulbHandler. The reader chrome
+  // is rebuilt per open, so each new #cb-reader-bulb element goes
+  // through the ensurer when _cbRenderReaderBulb paints into it.
 }
 
 // v7 feedback bar — slides up from the viewport bottom. kind='ok' uses
@@ -70659,7 +70670,7 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
     <b id="stat-level" class="corpus-tb-num">1</b>
   </span>
   <span class="corpus-tb-bulb cb-bulb-pill" id="cb-bulb-pill" role="button"
-        tabindex="0" aria-label="Daily ideas remaining" onclick="_cbOpenSheet('topbar')"></span>
+        tabindex="0" aria-label="Daily ideas remaining"></span>
 </header>
 
 <!-- Floating bottom nav — Brilliant-style white pill with 4 icon+label
