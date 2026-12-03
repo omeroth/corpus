@@ -18419,23 +18419,19 @@
   @media (prefers-reduced-motion: reduce) {
     .pw-trial-cta.pw-busy::after { animation: none; border-top-color: #FFFFFF; }
   }
-  /* Generic in-button spinner for every OTHER paywall CTA + restore
-     button (modal, BF, plans sheet, bulb paywall). Shares the pw-cta-spin
-     keyframes above. Each button keeps its label in the DOM but renders
-     it transparent so the button height doesn't collapse while the
-     spinner is on. */
-  .paywall-cta.pw-busy, .paywall-bf-cta.pw-busy, .pb-cta.pw-busy,
-  .pw-trial-restore.pw-busy, .paywall-restore.pw-busy,
-  .paywall-bf-restore.pw-busy, .pb-restore.pw-busy, .pwv7-restore.pw-busy {
+  /* Shared `.pay-busy` structural marker — spinner + "label is in the
+     DOM but transparent so the button height doesn't collapse" treatment
+     that works on ANY button regardless of its brand class. Applied to
+     the SPECIFIC button the user tapped by _applyPaywallPurchasingState
+     (siblings only get disabled). The legacy `.pw-busy` class tracks the
+     same state 1:1 so any other CSS that selected it keeps working. */
+  .pay-busy, .pw-busy {
     position: relative;
     color: transparent !important;
-    pointer-events: none;
+    pointer-events: none !important;
     cursor: default;
   }
-  .paywall-cta.pw-busy::after, .paywall-bf-cta.pw-busy::after,
-  .pb-cta.pw-busy::after, .pw-trial-restore.pw-busy::after,
-  .paywall-restore.pw-busy::after, .paywall-bf-restore.pw-busy::after,
-  .pb-restore.pw-busy::after, .pwv7-restore.pw-busy::after {
+  .pay-busy::after, .pw-busy::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -18446,26 +18442,29 @@
     border-top-color: #FFFFFF;
     animation: pw-cta-spin 0.7s linear infinite;
   }
-  /* Restore buttons are typically underlined text on the paywall bg
-     (no fill) — spinner stroke uses the surface's text color so the
-     ring is visible against the backdrop regardless of theme. */
-  .pw-trial-restore.pw-busy::after, .paywall-restore.pw-busy::after,
-  .paywall-bf-restore.pw-busy::after, .pb-restore.pw-busy::after,
-  .pwv7-restore.pw-busy::after {
+  /* Text-link / restore buttons sit directly on the paywall surface
+     with no solid fill — swap the ring to a surface-text color so the
+     spinner is visible against the backdrop in both themes. */
+  .pay-busy.paywall-restore::after,       .pw-busy.paywall-restore::after,
+  .pay-busy.paywall-bf-restore::after,    .pw-busy.paywall-bf-restore::after,
+  .pay-busy.pw-trial-restore::after,      .pw-busy.pw-trial-restore::after,
+  .pay-busy.pb-restore::after,            .pw-busy.pb-restore::after,
+  .pay-busy.pwv7-restore::after,          .pw-busy.pwv7-restore::after,
+  .pay-busy.pw-trial-viewall::after,      .pw-busy.pw-trial-viewall::after {
     border-color: rgba(0,0,0,.18);
     border-top-color: var(--text, #1E1538);
   }
-  html.dark .pw-trial-restore.pw-busy::after, html.dark .paywall-restore.pw-busy::after,
-  html.dark .paywall-bf-restore.pw-busy::after, html.dark .pb-restore.pw-busy::after,
-  html.dark .pwv7-restore.pw-busy::after {
+  html.dark .pay-busy.paywall-restore::after,    html.dark .pw-busy.paywall-restore::after,
+  html.dark .pay-busy.paywall-bf-restore::after, html.dark .pw-busy.paywall-bf-restore::after,
+  html.dark .pay-busy.pw-trial-restore::after,   html.dark .pw-busy.pw-trial-restore::after,
+  html.dark .pay-busy.pb-restore::after,         html.dark .pw-busy.pb-restore::after,
+  html.dark .pay-busy.pwv7-restore::after,       html.dark .pw-busy.pwv7-restore::after,
+  html.dark .pay-busy.pw-trial-viewall::after,   html.dark .pw-busy.pw-trial-viewall::after {
     border-color: rgba(255,255,255,.22);
     border-top-color: var(--text, #F1EEFF);
   }
   @media (prefers-reduced-motion: reduce) {
-    .paywall-cta.pw-busy::after, .paywall-bf-cta.pw-busy::after,
-    .pb-cta.pw-busy::after, .pw-trial-restore.pw-busy::after,
-    .paywall-restore.pw-busy::after, .paywall-bf-restore.pw-busy::after,
-    .pb-restore.pw-busy::after, .pwv7-restore.pw-busy::after { animation: none; }
+    .pay-busy::after, .pw-busy::after { animation: none; }
   }
   /* View-all-plans link: dim + lock while purchasing. */
   .pw-trial-viewall:disabled,
@@ -27634,7 +27633,12 @@
   .cb-sheet.open { transform: none; }
   .cb-sheet-grab {
     width: 44px; height: 5px; border-radius: 9px;
-    background: #E0DAEE; margin: 0 auto 10px;
+    /* Subject-tinted — picks up --accent-tint-strong from the theme
+       applied to <html> (philosophy lilac / economics light blue /
+       psychology light orange). Because the sheet reads from live CSS
+       vars at paint time, switching subject while the sheet is closed
+       is reflected the next time it opens — no re-render needed. */
+    background: var(--accent-tint-strong, #E0DAEE); margin: 0 auto 10px;
   }
   .cb-sheet-top {
     display: flex; align-items: center; justify-content: space-between;
@@ -27665,11 +27669,16 @@
   }
   .cb-sheet-meter .fill {
     height: 100%; border-radius: 99px;
-    background: #FFC800;
+    /* Subject-tinted charging bar — philosophy purple / economics blue /
+       psychology orange. Falls back to the original yellow if the CSS
+       var is somehow missing (old WKWebView without theme classes). */
+    background: var(--accent, #FFC800);
     transition: width 1.2s cubic-bezier(.45, 0, .2, 1);
   }
   .cb-sheet-meter.cb-low .fill { background: #FF5A5A; }
-  .cb-sheet-meter.cb-full .fill { background: #7B4FD4; }
+  /* Full state used a hardcoded purple; now follows the subject accent
+     for consistency with the charging bar below full. */
+  .cb-sheet-meter.cb-full .fill { background: var(--accent, #7B4FD4); }
   .cb-sheet-meter .cap { width: 36px; height: 44px; flex-shrink: 0; }
   .cb-sheet-meter .cap .cb-bulb { width: 36px; height: 44px; }
   .cb-sheet-card {
@@ -27683,10 +27692,21 @@
     overflow: hidden;
   }
   .cb-sheet-card.cb-super {
-    border-color: #C9B8F7; box-shadow: 0 4px 0 #A993EE;
+    /* PLUS card chrome — subject-tinted border + 3D shadow. Soft
+       border uses --accent-soft-border (already defined per subject),
+       3D drop uses --accent so the card reads in the live subject
+       colour instead of the previous purple-only lilac + mauve pair. */
+    border-color: var(--accent-soft-border, #C9B8F7);
+    box-shadow: 0 4px 0 var(--accent, #A993EE);
   }
   .cb-sheet-card-band {
-    background: linear-gradient(90deg, var(--accent, #7B4FD4) 0%, var(--accent-hi, #9B6FF0) 60%, #E3A6C8 100%);
+    /* PLUS header band — gradient from the subject accent to its
+       lighter tint (accent-tint-strong). Replaces the old
+       accent→undefined-accent-hi→pink stack that resolved to a
+       purple-pink smear regardless of subject. */
+    background: linear-gradient(90deg,
+      var(--accent, #7B4FD4) 0%,
+      var(--accent-tint-strong, #D8C4FF) 100%);
     color: #fff;
     font-weight: 900; font-style: italic;
     letter-spacing: 2px; padding: 6px 16px;
@@ -27957,7 +27977,9 @@
   .paywall-bulb-shell .pb-hero {
     position: relative;
     margin: 0 -20px;
-    padding: calc(env(safe-area-inset-top, 0px) + 12px) 0 18px;
+    /* +22px padding-top vs the baseline so the raised bulb
+       (top: -14px + ~24px bulb crown) still clears the status bar. */
+    padding: calc(env(safe-area-inset-top, 0px) + 34px) 0 18px;
     background: var(--pb-hero);
     display: flex; justify-content: center; align-items: flex-end;
   }
@@ -27975,22 +27997,29 @@
     display: block;
     filter: drop-shadow(0 6px 0 rgba(47, 33, 80, .08));
   }
-  /* Empty bulb floats at the top-right of the thinker's head. In RTL
-     the rotation mirrors; inset-inline-end swaps sides automatically. */
+  /* Empty bulb — pulled OFF the thinker's face. Previously `top: 6px;
+     inset-inline-end: -26px` painted the bulb directly over the head
+     (worried Socrates, Smith, Freud all have the same crown position).
+     Now floats to the upper-outside corner of the thinker-wrap with a
+     negative `top` so it hovers above the head's crown, and a wider
+     negative `inset-inline-end` so it sits beside the shoulder rather
+     than on the hairline. Slightly smaller (48×60) so even the widest
+     thinker head can't be covered. Hero padding-top below absorbs the
+     raised bulb. */
   .paywall-bulb-shell .pb-bulb {
     position: absolute;
-    top: 6px;
-    inset-inline-end: -26px;
-    width: 58px; height: 72px;
-    transform: rotate(12deg);
+    top: -14px;
+    inset-inline-end: -42px;
+    width: 48px; height: 60px;
+    transform: rotate(14deg);
     overflow: hidden;
     pointer-events: none;
   }
   html[dir="rtl"] .paywall-bulb-shell .pb-bulb {
-    transform: rotate(-12deg);
+    transform: rotate(-14deg);
   }
   .paywall-bulb-shell .pb-bulb .cb-bulb {
-    width: 58px; height: 72px;
+    width: 48px; height: 60px;
     display: block;
   }
   /* Headline below the hero. */
@@ -28159,10 +28188,12 @@
   /* 375×667 compact (iPhone SE) — shrink the thinker + tighten paddings
      so the whole shell fits without scroll. */
   @media (max-height: 700px) {
-    .paywall-bulb-shell .pb-hero { padding: calc(env(safe-area-inset-top, 0px) + 8px) 0 6px; }
+    .paywall-bulb-shell .pb-hero { padding: calc(env(safe-area-inset-top, 0px) + 22px) 0 6px; }
     .paywall-bulb-shell .pb-thinker { height: 112px; }
-    .paywall-bulb-shell .pb-bulb { width: 42px; height: 52px; top: 6px; inset-inline-end: calc(50% - 60px); }
-    .paywall-bulb-shell .pb-bulb .cb-bulb { width: 42px; height: 52px; }
+    /* Compact SE: same off-face placement, scaled down. Bulb hovers
+       above the shoulder, outside the head's hairline. */
+    .paywall-bulb-shell .pb-bulb { width: 38px; height: 48px; top: -10px; inset-inline-end: -32px; }
+    .paywall-bulb-shell .pb-bulb .cb-bulb { width: 38px; height: 48px; }
     .paywall-bulb-shell .pb-h { font-size: 19px; margin: 6px 4px 6px; }
     .paywall-bulb-shell .pb-pill { padding: 5px 12px; font-size: 12px; margin-bottom: 8px; }
     .paywall-bulb-shell .pb-chk { font-size: 13.5px; gap: 5px; margin: 2px 2px 8px; }
@@ -32333,6 +32364,21 @@ let _paywallSelectedPkg = 'yearly';   // 'monthly' | 'yearly' — visual state o
 let _paywallPurchasing = false;       // gate against double-taps mid-purchase
 let _paywallRestoring  = false;       // same gate for the restore-purchases button
 let _paywallBusyTimer  = 0;            // 30s safety timer: force-restore button on hang
+// The specific button the user tapped — spinner mounts here, siblings
+// get only disabled. Captured synchronously on tap because async RC
+// round-trips lose document.activeElement by the time they resolve.
+let _paywallBusyButton = null;
+function _paywallResolveBusyButton(evOrEl) {
+  if (evOrEl && evOrEl.nodeType === 1) return evOrEl;
+  const tgt = evOrEl && (evOrEl.currentTarget || evOrEl.target);
+  if (tgt && tgt.closest) {
+    const btn = tgt.closest('button, [role="button"]');
+    if (btn) return btn;
+  }
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === 'BUTTON' || ae.getAttribute('role') === 'button')) return ae;
+  return null;
+}
 // Which DOM subtree the paywall is currently painting into. Set by
 // showPaywall (modal mode → #modal-paywall) and by _onbV2PreparePaywall
 // (onboarding mode → #onb-v2-paywall). _renderPaywall + _selectPaywallPackage
@@ -33393,6 +33439,12 @@ function _renderPaywallBulb() {
           : 'מתחדש ב־' + activePriceStr + renewSuffix + '. אפשר לבטל בכל רגע.');
   }
   if (restoreEl) restoreEl.textContent = isEn ? 'Restore purchases' : 'שחזור רכישות';
+  // Re-apply busy state AFTER text writes above. _renderPaywallBulb
+  // runs on every re-render (including the one startPurchase triggers
+  // right after setting _paywallPurchasing=true), so without this call
+  // the spinner class gets wiped on bulb paywalls — the symptom was
+  // "unlock unlimited" / "start my free week" never showing a spinner.
+  try { _applyPaywallPurchasingState(_paywallActiveRoot); } catch(_){}
 }
 // Does the resolved RC package carry a free-phase intro offer?
 // iOS: product.introPrice.price === 0 AND billingPeriod exists.
@@ -33799,30 +33851,35 @@ function _installPaywallCtaPress(el) {
 // up by _renderPaywall after startPurchase sets it to true is reflected
 // uniformly across light + BF, main + sheet.
 function _applyPaywallPurchasingState(root) {
-  if (!root) return;
+  // Operates globally rather than per-root. Spinner mounts on the
+  // SPECIFIC button the user tapped (_paywallBusyButton, captured
+  // synchronously by startPurchase/restorePurchases); all other
+  // purchase + restore buttons on the page just dim+disable. Class is
+  // `.pay-busy` (a single structural marker), replacing the class-set
+  // approach that missed .pb-cta renders — _renderPaywallBulb paints
+  // the CTA text on every call and had never been wired to the
+  // purchasing state.
   const purchasing = !!_paywallPurchasing;
   const restoring  = !!_paywallRestoring;
   const anyBusy = purchasing || restoring;
-  // Purchase-triggering CTAs — spinner ONLY when the purchase is in
-  // flight, disabled while EITHER operation runs (so a tap during
-  // restore doesn't kick off a parallel purchase).
-  const CTA_SEL = '.pw-trial-cta, .pw-plans-cta, .paywall-cta, .paywall-bf-cta, .pb-cta';
-  root.querySelectorAll(CTA_SEL).forEach((btn) => {
-    btn.classList.toggle('pw-busy', purchasing);
+  // Document-wide — the bulb paywall's buttons live in #modal-paywall
+  // while the onboarding shell's live in #onb-v2-paywall; both are
+  // reachable from a single query, and visibility is already handled
+  // by their own show/hide classes.
+  const ALL_BTN_SEL = [
+    '.pw-trial-cta', '.pw-plans-cta', '.paywall-cta', '.paywall-bf-cta', '.pb-cta',
+    '.pw-trial-restore', '.paywall-restore', '.paywall-bf-restore', '.pb-restore', '.pwv7-restore',
+    '.pw-trial-viewall',
+  ].join(', ');
+  const busyEl = anyBusy ? _paywallBusyButton : null;
+  document.querySelectorAll(ALL_BTN_SEL).forEach((btn) => {
+    const isSpinnerTarget = !!busyEl && btn === busyEl;
+    btn.classList.toggle('pay-busy', isSpinnerTarget);
+    // Keep the legacy marker in sync so existing CSS blocks + any
+    // external observers (analytics selectors) still match.
+    btn.classList.toggle('pw-busy', isSpinnerTarget);
     btn.disabled = anyBusy;
-    if (purchasing) btn.classList.remove('pressed');
-  });
-  // Restore-triggering buttons — spinner when restore is in flight,
-  // disabled while EITHER runs.
-  const RESTORE_SEL = '.pw-trial-restore, .paywall-restore, .paywall-bf-restore, .pb-restore, .pwv7-restore';
-  root.querySelectorAll(RESTORE_SEL).forEach((btn) => {
-    btn.classList.toggle('pw-busy', restoring);
-    btn.disabled = anyBusy;
-  });
-  // View-all plans link — dim while either operation is active.
-  root.querySelectorAll('.pw-trial-viewall').forEach((btn) => {
-    btn.classList.toggle('pw-busy', anyBusy);
-    btn.disabled = anyBusy;
+    if (isSpinnerTarget) btn.classList.remove('pressed');
   });
 }
 // 30-second safety timer. If the native sheet never fires its
@@ -33834,6 +33891,7 @@ function _paywallArmBusyTimer() {
   _paywallBusyTimer = setTimeout(() => {
     if (_paywallPurchasing) _paywallPurchasing = false;
     if (_paywallRestoring)  _paywallRestoring  = false;
+    _paywallBusyButton = null;
     try { _renderPaywall(); } catch(_){}
   }, 30000);
 }
@@ -34360,7 +34418,11 @@ async function _signInRequiredGoogle() {
   });
 }
 
-async function startPurchase() {
+async function startPurchase(evOrBtn) {
+  // Capture the triggering button BEFORE any async hop. _renderPaywall
+  // runs after the busy flag flips and consults _paywallBusyButton to
+  // decide where to mount the spinner.
+  _paywallBusyButton = _paywallResolveBusyButton(evOrBtn);
   console.log('[Sub/purchase] startPurchase called — purchasing:', !!_paywallPurchasing,
               'currentUser:', currentUser && currentUser.email,
               'mode:', _paywallMode, 'selectedPkg:', _paywallSelectedPkg,
@@ -34616,12 +34678,14 @@ async function startPurchase() {
     }
   } finally {
     _paywallPurchasing = false;
+    _paywallBusyButton = null;
     _paywallClearBusyTimer();
     _renderPaywall();
   }
 }
 
-async function restorePurchases() {
+async function restorePurchases(evOrBtn) {
+  _paywallBusyButton = _paywallResolveBusyButton(evOrBtn);
   // Fire BEFORE the sign-in gate + plugin guard so every restore tap
   // is captured even when the call short-circuits — same rationale as
   // paywall_cta_tapped in startPurchase.
@@ -34700,6 +34764,7 @@ async function restorePurchases() {
     _showToast(isEn ? 'Restore failed. Try again.' : 'שחזור נכשל. נסו שוב.');
   } finally {
     _paywallRestoring = false;
+    _paywallBusyButton = null;
     _paywallClearBusyTimer();
     try { _renderPaywall(); } catch(_){}
   }
@@ -71566,8 +71631,8 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
         <div class="paywall-card-trial paywall-yearly-trial"></div>
       </button>
     </div>
-    <button type="button" class="nav-btn paywall-cta" onclick="startPurchase()"></button>
-    <button type="button" class="paywall-restore" onclick="restorePurchases()"></button>
+    <button type="button" class="nav-btn paywall-cta" onclick="startPurchase(event)"></button>
+    <button type="button" class="paywall-restore" onclick="restorePurchases(event)"></button>
     <p class="paywall-legal"></p>
     <div class="paywall-links">
       <a href="#" class="paywall-terms" onclick="event.preventDefault(); _openLegalUrl('terms');"></a>
@@ -71611,9 +71676,9 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
      <!-- Bottom group — anchored at the shell's bottom. -->
      <div class="pw-trial-bottomgroup">
        <p class="pw-trial-nocharge"></p>
-       <button type="button" class="pw-trial-cta" onclick="startPurchase()"></button>
+       <button type="button" class="pw-trial-cta" onclick="startPurchase(event)"></button>
        <div class="pw-trial-legal-row">
-         <button type="button" class="pw-trial-restore" onclick="restorePurchases()"></button>
+         <button type="button" class="pw-trial-restore" onclick="restorePurchases(event)"></button>
          <span class="pw-trial-sep">·</span>
          <a href="#" class="pw-trial-terms" onclick="event.preventDefault(); _openLegalUrl('terms');"></a>
          <span class="pw-trial-sep">·</span>
@@ -71676,10 +71741,10 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
          </div>
        </button>
      </div>
-     <button type="button" class="paywall-bf-cta" onclick="startPurchase()"></button>
+     <button type="button" class="paywall-bf-cta" onclick="startPurchase(event)"></button>
      <p class="paywall-bf-legal"></p>
      <div class="paywall-bf-legal-row">
-       <button type="button" class="paywall-bf-restore" onclick="restorePurchases()"></button>
+       <button type="button" class="paywall-bf-restore" onclick="restorePurchases(event)"></button>
        <span class="paywall-bf-sep">·</span>
        <a href="#" class="paywall-bf-terms" onclick="event.preventDefault(); _openLegalUrl('terms');"></a>
        <span class="paywall-bf-sep">·</span>
@@ -71725,7 +71790,7 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
            </div>
          </div>
        </button>
-       <button type="button" class="pw-plans-cta" onclick="startPurchase()"></button>
+       <button type="button" class="pw-plans-cta" onclick="startPurchase(event)"></button>
      </div>
    </div>
   </div>
@@ -72120,10 +72185,10 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
          pre-v7 flow still fires its handlers; .pop-v7 CSS repositions
          them into a single legal row under the CTA. -->
     <div class="pwv7-foot">
-      <button type="button" class="nav-btn paywall-cta" onclick="startPurchase()"></button>
+      <button type="button" class="nav-btn paywall-cta" onclick="startPurchase(event)"></button>
       <p class="paywall-legal"></p>
       <div class="pwv7-legal-row" aria-hidden="true">
-        <button type="button" class="pwv7-restore paywall-restore" onclick="restorePurchases()"></button>
+        <button type="button" class="pwv7-restore paywall-restore" onclick="restorePurchases(event)"></button>
         <span class="pwv7-sep">·</span>
         <a href="#" class="pwv7-legal-link paywall-terms" onclick="event.preventDefault(); _openLegalUrl('terms');"></a>
         <span class="pwv7-sep">·</span>
@@ -72190,10 +72255,10 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
           <span class="pb-badge" id="pb-monthly-badge"></span>
         </button>
       </div>
-      <button type="button" class="pb-cta" id="pb-cta" onclick="startPurchase()"></button>
+      <button type="button" class="pb-cta" id="pb-cta" onclick="startPurchase(event)"></button>
       <button type="button" class="pb-later" id="pb-later" onclick="_exitPaywall('finish_later')"></button>
       <p class="pb-legal" id="pb-legal"></p>
-      <button type="button" class="pb-restore" onclick="restorePurchases()"></button>
+      <button type="button" class="pb-restore" onclick="restorePurchases(event)"></button>
     </div>
     <!-- Black Friday theme subtree (sibling of .pwv7-foot). Only one close
          X stays wired: the existing .pwv7-x above the band — reused in BF
@@ -72249,10 +72314,10 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
           </div>
         </button>
       </div>
-      <button type="button" class="paywall-bf-cta" onclick="startPurchase()"></button>
+      <button type="button" class="paywall-bf-cta" onclick="startPurchase(event)"></button>
       <p class="paywall-bf-legal"></p>
       <div class="paywall-bf-legal-row">
-        <button type="button" class="paywall-bf-restore" onclick="restorePurchases()"></button>
+        <button type="button" class="paywall-bf-restore" onclick="restorePurchases(event)"></button>
         <span class="paywall-bf-sep">·</span>
         <a href="#" class="paywall-bf-terms" onclick="event.preventDefault(); _openLegalUrl('terms');"></a>
         <span class="paywall-bf-sep">·</span>
