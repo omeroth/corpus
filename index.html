@@ -3744,6 +3744,26 @@
     overflow: hidden;
     transition: box-shadow 200ms ease;
   }
+  /* Dark mode — override the hard-coded white surface so the brain
+     button doesn't glow bright white against the near-black app bg.
+     Also soften the ambient shadow which reads as a halo on dark. */
+  html.dark .corpus-nav-round {
+    background: #2A2538;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.5);
+  }
+  html.dark .corpus-nav-round .corpus-nav-round-dot,
+  html.dark .corpus-nav-round .corpus-nav-round-dot-continue {
+    border-color: #2A2538;
+  }
+  html.dark .corpus-nav-round.active {
+    background:
+      radial-gradient(circle at 50% 42%,
+        rgba(var(--accent-rgb, 123, 79, 212), 0.42) 0%,
+        #2A2538 70%);
+    box-shadow:
+      0 0 0 2px rgba(var(--accent-rgb, 123, 79, 212), 0.42),
+      0 6px 22px rgba(0, 0, 0, 0.5);
+  }
   /* Illustrated pink brain — same asset the old home floating bonus
      button used (./images/bonus-brain.svg, PNG fallback). Rendered at
      a size that matches the pill tab icons' visual weight. */
@@ -3816,40 +3836,72 @@
     box-shadow: 0 -16px 0 var(--bg);
   }
   .cb-continue {
+    /* Bonus accents (border, kicker, play button, 3D shadow, progress
+       fill) are driven by the BONUS's own subject — philosophy purple,
+       economics blue, psychology orange — not state.subject. The vars
+       default to the orange palette (legacy) and are overridden per
+       data-bl-subject below. */
+    --cb-accent:     #FF8A1F;
+    --cb-accent-lo:  #D9690B;
+    --cb-accent-rim: #FFC93C;
+    --cb-kicker:     #B88A00;
     position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
     padding: 12px 64px 12px 16px;
     background: var(--surface, #fff);
-    border: 1.5px solid #FFC93C;
+    border: 1.5px solid var(--cb-accent-rim);
     border-radius: 16px;
-    box-shadow: 0 4px 0 #D9690B;
+    box-shadow: 0 4px 0 var(--cb-accent-lo);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     overflow: hidden;
   }
+  .cb-continue[data-bl-subject="philosophy"] {
+    --cb-accent:     #7C4DFF;
+    --cb-accent-lo:  #5631C9;
+    --cb-accent-rim: #B9A3FF;
+    --cb-kicker:     #4A2BA1;
+  }
+  .cb-continue[data-bl-subject="economics"] {
+    --cb-accent:     #2E86DE;
+    --cb-accent-lo:  #1C64AE;
+    --cb-accent-rim: #9CCBF5;
+    --cb-kicker:     #1C4FA2;
+  }
+  .cb-continue[data-bl-subject="psychology"] {
+    --cb-accent:     #E8792B;
+    --cb-accent-lo:  #B85A17;
+    --cb-accent-rim: #F6BE8E;
+    --cb-kicker:     #B4560F;
+  }
   html[dir="rtl"] .cb-continue { padding: 12px 16px 12px 64px; }
   .cb-continue-art-wrap {
     flex: 0 0 44px;
-    width: 44px; height: 44px;
-    display: flex; align-items: center; justify-content: center;
-    /* Slide the chibi down and inward so the X at top:10 /
-       inset-inline-start:10 doesn't cover its face (chibi is on the
-       same inline-start side as the X). Inline-start margin flips
-       with direction. */
-    margin-inline-start: 36px;
-    margin-top: 18px;
+    /* Slot is 72×72 so the normalized chibi's ~64px visible character
+       fits with a touch of air. position:relative lets _chibiNormalize
+       absolutely position + translate the img so visible bbox centers.
+       Chibi is offset off the X (top-left in LTR, top-right in RTL)
+       via margin-inline-start. */
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 72px;
+    width: 72px; height: 72px;
+    margin-inline-start: 30px;
+    /* Keep the chibi vertically centered in the card — no top margin
+       now that the slot is tall enough for a ~64px character. */
   }
   .cb-continue-art {
-    width: 44px; height: 44px;
+    display: block;
+    width: 72px; height: 72px;
     object-fit: contain;
   }
   .cb-continue-art-none { background: var(--surface-2); border-radius: 10px; }
   .cb-continue-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .cb-continue-kicker {
     font-size: 10px; font-weight: 900; letter-spacing: 1.2px;
-    color: #B88A00;
+    color: var(--cb-kicker);
   }
   .cb-continue-title {
     font-size: 15px; font-weight: 900; color: var(--ink);
@@ -3868,7 +3920,7 @@
   }
   .cb-continue-prog-fill {
     height: 100%; width: 0;
-    background: #FFC93C;
+    background: var(--cb-accent);
     border-radius: 999px;
     transition: width 320ms ease;
   }
@@ -3878,14 +3930,14 @@
     top: 50%; transform: translateY(-50%);
     width: 44px; height: 44px;
     border-radius: 50%;
-    background: #FF8A1F;
+    background: var(--cb-accent);
     color: #FFFFFF;
     border: none;
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
-    box-shadow: 0 3px 0 #D9690B;
+    box-shadow: 0 3px 0 var(--cb-accent-lo);
   }
-  .cb-continue-play:active { transform: translateY(calc(-50% + 2px)); box-shadow: 0 1px 0 #D9690B; }
+  .cb-continue-play:active { transform: translateY(calc(-50% + 2px)); box-shadow: 0 1px 0 var(--cb-accent-lo); }
   .cb-continue-x {
     /* Plain X icon inside the card, no circle/border/shadow. 36pt
        invisible tap area; icon drawn at 14pt via its inner SVG. In
@@ -6109,9 +6161,15 @@
     font-weight: 900; border-radius: 12px; padding: 8px 18px; font-size: 14px;
     box-shadow: 0 3px 0 #B88A00; margin-top: 4px; }
   /* Chibi art — transparent, no frame or crop. Featured ~130px tall per
-     the mockup; aspect ratio comes from the asset itself. */
-  .bl-ft-art { height: 130px; align-self: flex-end;
-    object-fit: contain; background: transparent; }
+     the mockup. Wrapped in .bl-ft-art-slot (position:relative) so the
+     chibi-normalize utility can size + translate the img so the
+     character's visible height matches across all bonuses (Spinoza
+     vs Kant had very different transparent padding before). */
+  .bl-ft-art-slot { width: 110px; height: 130px; position: relative;
+    align-self: flex-end; flex: 0 0 110px; overflow: hidden;
+    background: transparent; }
+  .bl-ft-art { display: block; height: 130px; object-fit: contain;
+    background: transparent; }
 
   /* Subject-tinted backgrounds — scoped to the FEATURED Newest card
      only. Previously the bare .bl-sub-X selector leaked onto any
@@ -6247,8 +6305,12 @@
   .bl-card.bl-sub-philosophy { border-color: rgba(123,79,212,0.25); }
   .bl-card.bl-sub-economics  { border-color: rgba(37,99,235,0.25); }
   .bl-card.bl-sub-psychology { border-color: rgba(228,118,46,0.28); }
-  /* List-card chibi — ~62px tall per the mockup, transparent, no frame. */
-  .bl-card-art { width: 62px; height: 62px; flex: 0 0 62px;
+  /* List-card chibi — ~62px tall per the mockup, transparent, no frame.
+     Wrapped in .bl-card-art-slot so _chibiNormalize can size the img
+     to a consistent visible character height across bonuses. */
+  .bl-card-art-slot { width: 62px; height: 62px; flex: 0 0 62px;
+    position: relative; overflow: hidden; background: transparent; }
+  .bl-card-art { display: block; width: 62px; height: 62px;
     object-fit: contain; background: transparent; }
   .bl-card-art-none { }
   .bl-card-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -6258,7 +6320,24 @@
   .bl-prog { width: 100%; height: 6px; background: var(--surface-2);
     border-radius: 999px; margin-top: 4px; overflow: hidden; }
   .bl-prog-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+  /* Progress fill tracks the BONUS's own subject accent, not state.subject.
+     Without this, a psychology-mode user viewing a philosophy bonus would
+     see an orange progress bar on a purple card — the colors fight. */
+  .bl-card-wrap.bl-sub-philosophy .bl-prog-fill { background: #7C4DFF; }
+  .bl-card-wrap.bl-sub-economics  .bl-prog-fill { background: #2E86DE; }
+  .bl-card-wrap.bl-sub-psychology .bl-prog-fill { background: #E8792B; }
   .bl-prog-text { font-size: 11px; font-weight: 700; color: var(--text-2); margin-top: 2px; }
+  /* "N dialogues" — not-started state, no progress bar above it. */
+  .bl-prog-text.bl-prog-count { margin-top: 2px; color: var(--text-2); }
+  /* "Completed" — stroke color inherits from --cb-accent of parent; use
+     per-subject accent so psychology bonus's check is orange, etc. */
+  .bl-prog-text.bl-prog-done {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--accent, #7C4DFF);
+  }
+  .bl-card-wrap.bl-sub-philosophy .bl-prog-text.bl-prog-done { color: #5631C9; }
+  .bl-card-wrap.bl-sub-economics  .bl-prog-text.bl-prog-done { color: #1C64AE; }
+  .bl-card-wrap.bl-sub-psychology .bl-prog-text.bl-prog-done { color: #B85A17; }
   .bl-new-badge { position: absolute; top: -6px; inset-inline-end: 10px;
     background: #E53935; color: #fff; font-size: 10px; font-weight: 900;
     letter-spacing: 1px; padding: 3px 7px; border-radius: 999px;
@@ -6430,15 +6509,24 @@
     padding: 26px 0 16px;
   }
   /* Chibi beside the path — same role as Home's .hv-ch-thinker. Sits
-     absolutely at the inline-start edge, behind the nodes. */
-  .bl-exp-chibi {
+     absolutely at the inline-start edge, behind the nodes. The slot
+     reserves the painted area and clips any overflow so a scaled-up
+     chibi can't spill over a node; the img inside is positioned by
+     _chibiNormalize so the character's visible height matches across
+     all bonuses. */
+  .bl-exp-chibi-slot {
     position: absolute;
-    inset-inline-start: 4px;
-    top: 150px;
+    inset-inline-start: -8px;
+    top: 90px;
+    width: 140px; height: 180px;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .bl-exp-chibi {
+    display: block;
     width: 110px; height: auto;
     object-fit: contain;
-    pointer-events: none;
-    z-index: 1;
   }
   /* NO scaleX(-1) on bonus chibis — the 50% sale tag + any text on
      the illustration must read correctly in RTL. Position still
@@ -18306,6 +18394,54 @@
   @keyframes pw-cta-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) {
     .pw-trial-cta.pw-busy::after { animation: none; border-top-color: #FFFFFF; }
+  }
+  /* Generic in-button spinner for every OTHER paywall CTA + restore
+     button (modal, BF, plans sheet, bulb paywall). Shares the pw-cta-spin
+     keyframes above. Each button keeps its label in the DOM but renders
+     it transparent so the button height doesn't collapse while the
+     spinner is on. */
+  .paywall-cta.pw-busy, .paywall-bf-cta.pw-busy, .pb-cta.pw-busy,
+  .pw-trial-restore.pw-busy, .paywall-restore.pw-busy,
+  .paywall-bf-restore.pw-busy, .pb-restore.pw-busy, .pwv7-restore.pw-busy {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+    cursor: default;
+  }
+  .paywall-cta.pw-busy::after, .paywall-bf-cta.pw-busy::after,
+  .pb-cta.pw-busy::after, .pw-trial-restore.pw-busy::after,
+  .paywall-restore.pw-busy::after, .paywall-bf-restore.pw-busy::after,
+  .pb-restore.pw-busy::after, .pwv7-restore.pw-busy::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.35);
+    border-top-color: #FFFFFF;
+    animation: pw-cta-spin 0.7s linear infinite;
+  }
+  /* Restore buttons are typically underlined text on the paywall bg
+     (no fill) — spinner stroke uses the surface's text color so the
+     ring is visible against the backdrop regardless of theme. */
+  .pw-trial-restore.pw-busy::after, .paywall-restore.pw-busy::after,
+  .paywall-bf-restore.pw-busy::after, .pb-restore.pw-busy::after,
+  .pwv7-restore.pw-busy::after {
+    border-color: rgba(0,0,0,.18);
+    border-top-color: var(--text, #1E1538);
+  }
+  html.dark .pw-trial-restore.pw-busy::after, html.dark .paywall-restore.pw-busy::after,
+  html.dark .paywall-bf-restore.pw-busy::after, html.dark .pb-restore.pw-busy::after,
+  html.dark .pwv7-restore.pw-busy::after {
+    border-color: rgba(255,255,255,.22);
+    border-top-color: var(--text, #F1EEFF);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .paywall-cta.pw-busy::after, .paywall-bf-cta.pw-busy::after,
+    .pb-cta.pw-busy::after, .pw-trial-restore.pw-busy::after,
+    .paywall-restore.pw-busy::after, .paywall-bf-restore.pw-busy::after,
+    .pb-restore.pw-busy::after, .pwv7-restore.pw-busy::after { animation: none; }
   }
   /* View-all-plans link: dim + lock while purchasing. */
   .pw-trial-viewall:disabled,
@@ -32103,6 +32239,8 @@ async function _primeBfTrialEligibility() {
 let _paywallReturnTo = null;
 let _paywallSelectedPkg = 'yearly';   // 'monthly' | 'yearly' — visual state only
 let _paywallPurchasing = false;       // gate against double-taps mid-purchase
+let _paywallRestoring  = false;       // same gate for the restore-purchases button
+let _paywallBusyTimer  = 0;            // 30s safety timer: force-restore button on hang
 // Which DOM subtree the paywall is currently painting into. Set by
 // showPaywall (modal mode → #modal-paywall) and by _onbV2PreparePaywall
 // (onboarding mode → #onb-v2-paywall). _renderPaywall + _selectPaywallPackage
@@ -33570,16 +33708,46 @@ function _installPaywallCtaPress(el) {
 // uniformly across light + BF, main + sheet.
 function _applyPaywallPurchasingState(root) {
   if (!root) return;
-  const busy = !!_paywallPurchasing;
-  root.querySelectorAll('.pw-trial-cta, .pw-plans-cta').forEach((btn) => {
-    btn.classList.toggle('pw-busy', busy);
-    btn.disabled = busy;
-    if (busy) btn.classList.remove('pressed');
+  const purchasing = !!_paywallPurchasing;
+  const restoring  = !!_paywallRestoring;
+  const anyBusy = purchasing || restoring;
+  // Purchase-triggering CTAs — spinner ONLY when the purchase is in
+  // flight, disabled while EITHER operation runs (so a tap during
+  // restore doesn't kick off a parallel purchase).
+  const CTA_SEL = '.pw-trial-cta, .pw-plans-cta, .paywall-cta, .paywall-bf-cta, .pb-cta';
+  root.querySelectorAll(CTA_SEL).forEach((btn) => {
+    btn.classList.toggle('pw-busy', purchasing);
+    btn.disabled = anyBusy;
+    if (purchasing) btn.classList.remove('pressed');
   });
+  // Restore-triggering buttons — spinner when restore is in flight,
+  // disabled while EITHER runs.
+  const RESTORE_SEL = '.pw-trial-restore, .paywall-restore, .paywall-bf-restore, .pb-restore, .pwv7-restore';
+  root.querySelectorAll(RESTORE_SEL).forEach((btn) => {
+    btn.classList.toggle('pw-busy', restoring);
+    btn.disabled = anyBusy;
+  });
+  // View-all plans link — dim while either operation is active.
   root.querySelectorAll('.pw-trial-viewall').forEach((btn) => {
-    btn.classList.toggle('pw-busy', busy);
-    btn.disabled = busy;
+    btn.classList.toggle('pw-busy', anyBusy);
+    btn.disabled = anyBusy;
   });
+}
+// 30-second safety timer. If the native sheet never fires its
+// completion callback (rare but observed on sandbox hangs), clear the
+// busy state and re-render so the user can tap again instead of
+// staring at a frozen spinner. Replaces whatever timer was already set.
+function _paywallArmBusyTimer() {
+  try { clearTimeout(_paywallBusyTimer); } catch(_) {}
+  _paywallBusyTimer = setTimeout(() => {
+    if (_paywallPurchasing) _paywallPurchasing = false;
+    if (_paywallRestoring)  _paywallRestoring  = false;
+    try { _renderPaywall(); } catch(_){}
+  }, 30000);
+}
+function _paywallClearBusyTimer() {
+  try { clearTimeout(_paywallBusyTimer); } catch(_) {}
+  _paywallBusyTimer = 0;
 }
 function _renderPaywallPlansSheet() {
   const isEn = state.lang === 'en';
@@ -34142,6 +34310,7 @@ async function startPurchase() {
   }
 
   _paywallPurchasing = true;
+  _paywallArmBusyTimer();
   _renderPaywall();
   const _offeringId = (_paywallActiveOffering() && _paywallActiveOffering().identifier) || null;
   try { posthog.capture('paywall_purchase_started', {
@@ -34355,6 +34524,7 @@ async function startPurchase() {
     }
   } finally {
     _paywallPurchasing = false;
+    _paywallClearBusyTimer();
     _renderPaywall();
   }
 }
@@ -34376,8 +34546,12 @@ async function restorePurchases() {
   if (!currentUser) { _requestSignInForPurchase('restore'); return; }
   const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
   if (!P) return;
+  if (_paywallRestoring || _paywallPurchasing) return;
   const isEn = state.lang === 'en';
   try { posthog.capture('paywall_restore_tapped', { source: _paywallSource() }); } catch(e) {}
+  _paywallRestoring = true;
+  _paywallArmBusyTimer();
+  _renderPaywall();
   try {
     const info = await P.restorePurchases();
     // Same tripwire as startPurchase — surface every returned entitlement
@@ -34432,6 +34606,10 @@ async function restorePurchases() {
     }
   } catch (e) {
     _showToast(isEn ? 'Restore failed. Try again.' : 'שחזור נכשל. נסו שוב.');
+  } finally {
+    _paywallRestoring = false;
+    _paywallClearBusyTimer();
+    try { _renderPaywall(); } catch(_){}
   }
 }
 
@@ -65318,6 +65496,89 @@ function _bonusLibChibiPath(weekId) {
 // Only when THAT card is missing from the repo too do we fall back to
 // the first dialogue's thinker. Falls back further to '' if neither
 // yields a thinker id the THINKERS table knows.
+// Chibi size normalization. Different chibi assets have different
+// amounts of transparent padding around the character, so a 110px img
+// with one chibi can show a 100px-tall character while another shows
+// a 50px-tall one (Spinoza vs Kant). We measure each chibi's alpha
+// bbox once (cached per URL), then size + position the img inside its
+// container so the VISIBLE character height matches a target, with
+// the character centered in the slot. Runs async after image decode;
+// the img paints at its native size until measurement completes.
+const _chibiBboxCache = new Map();
+function _chibiMeasureBbox(url) {
+  if (!url) return Promise.resolve(null);
+  if (_chibiBboxCache.has(url)) return Promise.resolve(_chibiBboxCache.get(url));
+  const p = new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const W = img.naturalWidth, H = img.naturalHeight;
+        if (!W || !H) return resolve(null);
+        const canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, W, H).data;
+        let minX = W, minY = H, maxX = -1, maxY = -1;
+        // Alpha threshold 16 ignores feathered edges / anti-aliased
+        // fringe pixels so the bbox tracks the solid character body.
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            if (data[(y * W + x) * 4 + 3] > 16) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX < 0) return resolve(null);
+        resolve({ x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1, imgW: W, imgH: H });
+      } catch (_) { resolve(null); }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  }).then(b => { _chibiBboxCache.set(url, b); return b; });
+  _chibiBboxCache.set(url, p);
+  return p;
+}
+
+// Normalize a chibi image so its visible character is `targetVisibleH`
+// pixels tall and centered in `slotW × slotH`. The parent of `img` must
+// be position:relative (caller's responsibility — all three library
+// slots already are, as is .cb-continue-art-wrap). Writes
+// data-chibi-normalized="1" when done so repeated calls short-circuit.
+function _chibiNormalize(img, slotW, slotH, targetVisibleH) {
+  if (!img || img.dataset.chibiNormalized === '1') return;
+  const url = img.currentSrc || img.src || img.getAttribute('src');
+  if (!url) return;
+  const apply = (bbox) => {
+    if (!bbox || !bbox.h || !bbox.w) return;
+    // Scale the whole image so the bbox's rendered height equals
+    // targetVisibleH. imgH_rendered = targetVisibleH * (imgH / bbox.h).
+    const imgH = targetVisibleH * (bbox.imgH / bbox.h);
+    const imgW = imgH * (bbox.imgW / bbox.imgH);
+    const bcxFrac = (bbox.x + bbox.w / 2) / bbox.imgW;
+    const bcyFrac = (bbox.y + bbox.h / 2) / bbox.imgH;
+    const left = slotW / 2 - bcxFrac * imgW;
+    const top  = slotH / 2 - bcyFrac * imgH;
+    img.style.position = 'absolute';
+    img.style.width  = imgW + 'px';
+    img.style.height = imgH + 'px';
+    img.style.left   = left + 'px';
+    img.style.top    = top  + 'px';
+    img.style.maxWidth  = 'none';
+    img.style.maxHeight = 'none';
+    img.style.objectFit = 'initial';
+    img.dataset.chibiNormalized = '1';
+  };
+  const cached = _chibiBboxCache.get(url);
+  if (cached && !(cached instanceof Promise)) { apply(cached); return; }
+  _chibiMeasureBbox(url).then(apply);
+}
+
 function _bonusLibCardArtPath(subject, week) {
   const chibi = _bonusLibChibiPath(week && week.id);
   if (chibi) return chibi;
@@ -65483,6 +65744,17 @@ function renderContinueBonusCard() {
   const card = mount.querySelector('.cb-continue');
   const xBtn = mount.querySelector('.cb-continue-x');
   const play = mount.querySelector('.cb-continue-play');
+  // Normalize chibi — ~64px visible character inside the 72×72 slot,
+  // centered. Same bbox cache as the bonus library so no extra work on
+  // repeated renders.
+  try {
+    const chibiImg = mount.querySelector('.cb-continue-art-wrap .cb-continue-art');
+    if (chibiImg && chibiImg.tagName === 'IMG') {
+      const run = () => _chibiNormalize(chibiImg, 72, 72, 64);
+      if (chibiImg.complete && chibiImg.naturalWidth) run();
+      else chibiImg.addEventListener('load', run, { once: true });
+    }
+  } catch(_){}
   const openIt = () => _openLastBonusReader('continue_card');
   if (card) card.addEventListener('click', (e) => {
     if (e.target && e.target.closest && e.target.closest('.cb-continue-x')) return;
@@ -65673,6 +65945,20 @@ function renderBonusLibrary() {
       });
     } catch (_) {}
   });
+  // Normalize chibi visible-height across all list + featured cards so
+  // Spinoza (lots of transparent padding) and Kant (tight crop) appear
+  // the same visual size. Target 52px tall inside the 62px list slot,
+  // 110px inside the 130px featured slot.
+  try {
+    root.querySelectorAll('.bl-card-art-slot .bl-card-art').forEach(im => {
+      const run = () => _chibiNormalize(im, 62, 62, 52);
+      if (im.complete && im.naturalWidth) run(); else im.addEventListener('load', run, { once: true });
+    });
+    root.querySelectorAll('.bl-ft-art-slot .bl-ft-art').forEach(im => {
+      const run = () => _chibiNormalize(im, 110, 130, 110);
+      if (im.complete && im.naturalWidth) run(); else im.addEventListener('load', run, { once: true });
+    });
+  } catch(_){}
 
   // Wire chip clicks.
   root.querySelectorAll('.bl-chip').forEach(el => {
@@ -65702,14 +65988,20 @@ function renderBonusLibrary() {
         try { _blcStartBonusReader(sSubject, sWeekId); } catch(_){}
         return;
       }
-      _blcToggleCard(subject, weekId);
+      // Manual expand gets the same center-on-next-up scroll + auto-
+      // popover as the lastBonus / featured auto-open path, so the user
+      // never has to scroll to find the node they just tapped.
+      _blcToggleCard(subject, weekId, { scrollToNext: true });
     });
   });
 
   // Auto-open pending request first (home banner tap, reader return),
-  // falling back to lastBonus when no explicit request was made. A
-  // user returning from the reader lands on their path with the next
-  // node scrolled into view.
+  // falling back to lastBonus, then to the featured (current) bonus for
+  // the active subject so the user always lands on a path with the
+  // popover opened on the next-up node — same cadence as Home's auto-
+  // popover. Previously only (pending || lastBonus) was handled, which
+  // left a cold "tap brain → library" with nothing expanded and the
+  // popover never shown.
   requestAnimationFrame(() => {
     try {
       if (window._blcPendingOpen && window._blcPendingOpen.weekId) {
@@ -65723,6 +66015,19 @@ function renderBonusLibrary() {
         const subject = lb.subject || (typeof _subjectOfBonus === 'function' ? _subjectOfBonus(lb.weekId) : null);
         if (subject) {
           _blcToggleCard(subject, lb.weekId, { force: 'open', scrollToNext: true });
+          return;
+        }
+      }
+      // Fallback — the featured bonus the hero already surfaces. Guard
+      // against cases where the hero fell through to the subject's
+      // newest and the week isn't accessible (paywall-locked); skip
+      // auto-expand there so a locked path doesn't spring open.
+      if (featured && featured.week && featured.week.id) {
+        const subj = featured.subject;
+        const wid  = featured.week.id;
+        const locked = (typeof canAccessWeek === 'function') ? !canAccessWeek(subj, wid) : false;
+        if (!locked) {
+          _blcToggleCard(subj, wid, { force: 'open', scrollToNext: true });
         }
       }
     } catch(_){}
@@ -65756,7 +66061,7 @@ function _bonusLibRenderFeatured(subject, week, isEn) {
         ctaLabel + ' ' + (isEn ? '→' : '←') +
       '</button>' +
     '</div>' +
-    (img ? '<img class="bl-ft-art" src="' + img + '" alt="" loading="lazy">' : '') +
+    (img ? '<span class="bl-ft-art-slot"><img class="bl-ft-art" src="' + img + '" alt="" loading="lazy"></span>' : '') +
     '</div>'
   );
 }
@@ -65778,15 +66083,29 @@ function _bonusLibRenderCard(subject, week, isEn) {
   const locked = (typeof canAccessWeek === 'function') ? !canAccessWeek(subject, week.id) : false;
   const isNew = (typeof _BONUS_NEW_BADGE_IDS !== 'undefined' && _BONUS_NEW_BADGE_IDS.includes(week.id))
     && (typeof _shouldShowBonusNewBadge === 'function') && _shouldShowBonusNewBadge(week.id);
-  // Collapsed-card progress row: thin bar + "done/total" fraction.
-  // Previously hidden when done === 0 — now always rendered so the
-  // card height stays consistent and the empty bar signals "not yet
-  // started" rather than "no progress tracking". Still hidden for
-  // locked cards (showing 0/N on a padlocked card reads as noise).
-  const progressHtml = !locked ? (
-    '<div class="bl-prog"><div class="bl-prog-fill" style="width:' + pct + '%"></div></div>' +
-    '<div class="bl-prog-text">' + done + '/' + total + '</div>'
-  ) : '';
+  // Collapsed-card progress row has three states:
+  //   not started → no bar, just "N dialogues" / "N דיאלוגים"
+  //   in progress → thin accent bar (in the bonus's subject) + "k/N"
+  //   completed   → check + "Completed" / "הושלם"
+  // Locked cards show nothing (padlock + 0/N would read as noise).
+  let progressHtml = '';
+  if (!locked) {
+    if (done === 0) {
+      const label = isEn
+        ? (total === 1 ? '1 dialogue' : total + ' dialogues')
+        : (total === 1 ? 'דיאלוג אחד' : total + ' דיאלוגים');
+      progressHtml = '<div class="bl-prog-text bl-prog-count">' + label + '</div>';
+    } else if (done >= total) {
+      const label = isEn ? 'Completed' : 'הושלם';
+      progressHtml = '<div class="bl-prog-text bl-prog-done">'
+        + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+        + ' ' + label + '</div>';
+    } else {
+      progressHtml =
+        '<div class="bl-prog"><div class="bl-prog-fill" style="width:' + pct + '%"></div></div>' +
+        '<div class="bl-prog-text">' + done + '/' + total + '</div>';
+    }
+  }
   // Per the target design (bonus-expand-like-chapter.html), the card
   // IS the wrapper: header on top, expansion collapses/opens UNDER
   // the header inside the same bordered card with a light-gradient bg.
@@ -65797,7 +66116,7 @@ function _bonusLibRenderCard(subject, week, isEn) {
       // Header row — tap target, toggles expand/collapse.
       '<div class="bl-card-top"' +
       ' data-bl-open data-bl-subject="' + _esc(subject) + '" data-bl-week="' + week.id + '" role="button" tabindex="0">' +
-        (img ? '<img class="bl-card-art" src="' + img + '" alt="" loading="lazy">' : '<div class="bl-card-art bl-card-art-none"></div>') +
+        (img ? '<span class="bl-card-art-slot"><img class="bl-card-art" src="' + img + '" alt="" loading="lazy"></span>' : '<div class="bl-card-art bl-card-art-none"></div>') +
         '<div class="bl-card-body">' +
           '<b class="bl-card-title">' + _esc(title) + '</b>' +
           (namesLine ? '<span class="bl-card-thinkers">' + _esc(namesLine) + '</span>' : '') +
@@ -66000,7 +66319,7 @@ function _blcPopulateExpansion(exp, subject, weekId) {
   const img = _bonusLibCardArtPath(subject, week);
   exp.innerHTML =
     '<div class="bl-exp-inner" id="bl-exp-inner-' + weekId + '">' +
-      (img ? '<img class="bl-exp-chibi" src="' + img + '" alt="" aria-hidden="true">' : '') +
+      (img ? '<span class="bl-exp-chibi-slot"><img class="bl-exp-chibi" src="' + img + '" alt="" aria-hidden="true"></span>' : '') +
       '<div class="lesson-path-wrap hv-path-wrap open">' +
         '<div class="lesson-path hv-path" id="bl-exp-path-' + weekId + '"></div>' +
       '</div>' +
@@ -66016,12 +66335,28 @@ function _blcPopulateExpansion(exp, subject, weekId) {
     document.body.appendChild(pop);
   }
   _blcRenderNodes(week, subject);
-  // Dotted path line in the bonus amber tint — same call Home uses so
-  // the measurements land identically.
+  // Normalize the expansion chibi so its visible character height
+  // matches the other bonuses (~150px character inside a 180px slot).
+  // The slot (.bl-exp-chibi-slot) is overflow:hidden so an oversized
+  // chibi can't spill over the first node.
+  try {
+    const chibiImg = exp.querySelector('.bl-exp-chibi-slot .bl-exp-chibi');
+    if (chibiImg) {
+      const run = () => _chibiNormalize(chibiImg, 140, 180, 160);
+      if (chibiImg.complete && chibiImg.naturalWidth) run();
+      else chibiImg.addEventListener('load', run, { once: true });
+    }
+  } catch(_){}
+  // Dotted path line in the BONUS's own subject accent (muted) rather
+  // than the amber default — ties the path colour to philosophy purple /
+  // economics blue / psychology orange regardless of state.subject.
   const pathEl = document.getElementById('bl-exp-path-' + weekId);
   if (pathEl) {
+    const pathColor = subject === 'economics'  ? '#9CCBF5'
+                    : subject === 'psychology' ? '#F6BE8E'
+                    :                            '#B9A3FF'; // philosophy
     requestAnimationFrame(() => {
-      try { _hvDrawPathLine(pathEl, '#FFC98A'); _hvObservePath(pathEl, '#FFC98A'); } catch(_){}
+      try { _hvDrawPathLine(pathEl, pathColor); _hvObservePath(pathEl, pathColor); } catch(_){}
     });
   }
 }
