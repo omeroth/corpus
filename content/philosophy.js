@@ -4312,6 +4312,8 @@ const corpusData = {
           id: 1,
           title: "אפלטון: מה היית עושה אם היית בלתי נראה?",
           titleEn: "Plato: What Would You Do If You Were Invisible?",
+          shortTitle: "אם היית בלתי נראה?",
+          shortTitleEn: "If You Were Invisible?",
           thinker: "אפלטון",
           thinkerId: "plato",
           sections: [
@@ -4408,6 +4410,8 @@ const corpusData = {
           id: 2,
           title: "אריסטו: האם מה שאנחנו עושים הופך אותנו למי שאנחנו?",
           titleEn: "Aristotle: Does What We Do Make Us Who We Are?",
+          shortTitle: "האם המעשים מעצבים אותנו?",
+          shortTitleEn: "Do Actions Shape Us?",
           thinker: "אריסטו",
           thinkerId: "aristotle",
           sections: [
@@ -4504,6 +4508,8 @@ const corpusData = {
           id: 3,
           title: "נגוין: האם מה שאנחנו עושים במשחק משקף את מי שאנחנו?",
           titleEn: "Nguyen: Does What We Do in a Game Reflect Who We Are?",
+          shortTitle: "האם המשחק משקף אותנו?",
+          shortTitleEn: "Does the Game Reflect Us?",
           thinker: "ק. ת'י נגוין",
           thinkerId: "nguyen",
           sections: [
@@ -4600,6 +4606,8 @@ const corpusData = {
           id: 4,
           title: "ניטשה ופרויד: האם צריך להתבייש ביצרים שלנו?",
           titleEn: "Nietzsche and Freud: Should We Be Ashamed of Our Instincts?",
+          shortTitle: "להתבייש ביצרים?",
+          shortTitleEn: "Ashamed of Our Instincts?",
           thinker: "פרידריך ניטשה",
           thinkerId: "nietzsche",
           sections: [
@@ -4696,6 +4704,8 @@ const corpusData = {
           id: 5,
           title: "מיל: אם אף אחד לא נפגע, מה הבעיה?",
           titleEn: "Mill: If No One Is Harmed, What Is the Problem?",
+          shortTitle: "אם אף אחד לא נפגע?",
+          shortTitleEn: "If No One Is Harmed?",
           thinker: "ג'ון סטיוארט מיל",
           thinkerId: "mill",
           sections: [
@@ -4792,6 +4802,8 @@ const corpusData = {
           id: 6,
           title: "מורגן לאק: האם יש מעשים פסולים גם בעולם וירטואלי?",
           titleEn: "Morgan Luck: Are There Wrong Acts Even in a Virtual World?",
+          shortTitle: "פסול גם בעולם וירטואלי?",
+          shortTitleEn: "Wrong Even in a Virtual World?",
           thinker: "מורגן לאק",
           thinkerId: "morgan-luck",
           sections: [
@@ -4974,4 +4986,4 @@ const corpusData = {
       ]
     },
   ],
-};
+};;;;
