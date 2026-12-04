@@ -15397,47 +15397,10 @@
   .lesson-node.locked-lesson .lesson-label-title,
   .lesson-node.locked-lesson .lesson-label-sub { color: var(--text-muted); }
 
-  /* Fixed bottom practice card */
-  #practice-card {
-    position: fixed;
-    bottom: var(--bottom-nav-height);
-    bottom: calc(var(--bottom-nav-height) + var(--safe-bottom));
-    left: 50%; transform: translateX(-50%);
-    width: calc(100% - 32px); max-width: calc(480px - 32px);
-    z-index: 99; display: none; pointer-events: none;
-  }
-  .practice-card-inner {
-    background: var(--surface); border-radius: 20px;
-    padding: 12px 16px;
-    box-shadow: 0 -2px 0 var(--border), var(--shadow-lg);
-    border: 1.5px solid var(--border);
-    display: flex; align-items: center; gap: 12px;
-    cursor: pointer; pointer-events: all;
-    transition: background-color 350ms ease, border-color 350ms ease;
-  }
-  .practice-card-inner:active { transform: scale(0.98); }
-  .practice-card-text { flex: 1; min-width: 0; }
-  .practice-card-eyebrow {
-    font-size: 10px; font-weight: 800; letter-spacing: 0.1em;
-    color: var(--accent-text); text-transform: uppercase;
-    font-family: 'Nunito', 'Rubik', 'Assistant', sans-serif; margin-bottom: 2px;
-  }
-  .practice-card-title {
-    font-size: 14px; font-weight: 700; color: var(--ink);
-    line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .practice-card-sub { font-size: 11px; color: var(--text-2); margin-top: 2px; }
-  .practice-btn {
-    background: var(--accent); color: var(--on-accent);
-    border: none; border-radius: 999px;
-    padding: 10px 18px; font-size: 13px; font-weight: 800;
-    font-family: 'Nunito', 'Rubik', 'Assistant', sans-serif; cursor: pointer;
-    flex-shrink: 0;
-    box-shadow: 0 2px 0 var(--accent-dark);
-    white-space: nowrap;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .practice-btn:active { transform: scale(0.95); }
+  /* Legacy "Up next / הבא בתור" practice card was retired in favour of
+     Home's hv-popover + START bubble. All CSS removed; DOM element
+     deleted; renderHome no longer populates it. See grep audit for the
+     commit that wiped #practice-card, .practice-card-*, .practice-btn. */
 
   /* ===== Subject Select ===== */
   #screen-subject { background: var(--bg); direction: ltr; flex-direction: column; overflow: hidden; }
@@ -15552,8 +15515,6 @@
   body.on-subject-screen .stats-subheader { visibility: hidden; pointer-events: none; }
   body.drawer-open .bottom-nav,
   body.on-subject-screen .bottom-nav { visibility: hidden; pointer-events: none; }
-  body.drawer-open #practice-card,
-  body.on-subject-screen #practice-card { visibility: hidden; pointer-events: none; }
   /* Drawer toggle stays visible - it is #drawer-toggle-btn, not .topbar */
   #screen-subject { transition: transform 450ms cubic-bezier(0.4, 0, 0.2, 1), background-color 300ms ease; }
   .subj-logo, .subj-title, .subj-subtitle, .subj-card-tagline,
@@ -15586,7 +15547,6 @@
      Active: fast linear compression (0.08s) */
   .btn-press,
   .cc-a,
-  .practice-btn,
   .btn-hero-continue,
   .btn-reader-next,
   .next-lesson-btn,
@@ -15598,7 +15558,6 @@
   }
   .btn-press:active,
   .cc-a:active,
-  .practice-btn:active,
   .btn-hero-continue:active,
   .btn-reader-next:active,
   .next-lesson-btn:active,
@@ -19187,17 +19146,15 @@
      Home v7 — Duolingo-style winding path (home only).
      ═══════════════════════════════════════════════════════════════════ */
 
-  /* Hide the legacy global chrome on home. Non-home screens keep
-     using .topbar + .stats-subheader-legacy + practice-card. */
-  /* body.on-home-v7 — set by showScreen when home is active. #screen-home
-     lives inside #app, so the body-level .topbar / .stats-subheader-legacy
-     / #practice-card are NOT siblings of #screen-home — the `~` combinator
-     never fires. Scope through body instead. showScreen also writes inline
-     display:'' on the legacy chrome when it needs to be visible on
-     profile/pantheon; because no !important here, inline wins. */
+  /* Hide the legacy global chrome on home. body.on-home-v7 — set by
+     showScreen when home is active. #screen-home lives inside #app, so
+     the body-level .topbar / .stats-subheader-legacy are NOT siblings
+     of #screen-home — the `~` combinator never fires. Scope through
+     body instead. showScreen also writes inline display:'' on the
+     legacy chrome when it needs to be visible on profile/pantheon;
+     because no !important here, inline wins. */
   body.on-home-v7 .topbar,
-  body.on-home-v7 .stats-subheader-legacy,
-  body.on-home-v7 #practice-card { display: none; }
+  body.on-home-v7 .stats-subheader-legacy { display: none; }
   /* Hide the dormant thinker carousel + any pantheon-preview strip
      the renderer may still emit on home-v7 (the Pantheon tab replaces
      this surface). */
@@ -19207,11 +19164,6 @@
   /* Also hide the floating drawer chevron (its handler lives inside
      #hv-topbar now). */
   #drawer-toggle-btn[style*="display:none"] { display: none !important; }
-
-  /* Hard-hide the legacy "Next up" practice card on home-v7 regardless
-     of whatever inline style showScreen or practice-render code sets.
-     The START bubble + jump button replace it in v7. */
-  body.on-home-v7 #practice-card { display: none !important; }
 
   /* Home background: flat white (light) / near-black (dark), overriding
      the body's lavender gradient. Scoped to the home surfaces so the
@@ -20419,8 +20371,7 @@
   /* Hide the legacy global chrome on pantheon. The v7 top bar lives
      inside #screen-pantheon.pantheon-v7 and renders its own stats row. */
   body.on-pantheon-v7 .topbar,
-  body.on-pantheon-v7 .stats-subheader-legacy,
-  body.on-pantheon-v7 #practice-card { display: none !important; }
+  body.on-pantheon-v7 .stats-subheader-legacy { display: none !important; }
 
   /* Pantheon background: flat white (light) / near-black (dark). Matches
      home-v7. */
@@ -21910,8 +21861,7 @@
      so removing those classes reverts the screen to its v6 look.
      ═══════════════════════════════════════════════════════════════════ */
   body.on-streak-v7 .topbar,
-  body.on-streak-v7 .stats-subheader-legacy,
-  body.on-streak-v7 #practice-card { display: none !important; }
+  body.on-streak-v7 .stats-subheader-legacy { display: none !important; }
 
   body.on-streak-v7 { background: #FFFFFF; }
   html.dark body.on-streak-v7 { background: #15131F; }
@@ -22010,14 +21960,7 @@
      stay in their own blocks lower in this file.
      ═══════════════════════════════════════════════════════════════════ */
   body.on-profile-v7 .topbar,
-  body.on-profile-v7 .stats-subheader-legacy,
-  body.on-profile-v7 #practice-card { display: none !important; }
-
-  /* Bonus library has no need for the legacy "Next Up" practice card —
-     its own CTAs (library rows, Continue card) replace it. Matches the
-     !important hide pattern used by the v7 tab screens so a stale
-     inline display:block from renderHome can't leak through. */
-  body.on-bonus-library #practice-card { display: none !important; }
+  body.on-profile-v7 .stats-subheader-legacy { display: none !important; }
 
   body.on-profile-v7 { background: #FFFFFF; }
   html.dark body.on-profile-v7 { background: #15131F; }
@@ -27848,7 +27791,13 @@
     cursor: pointer;
   }
   html.cb-has-bulbs .cb-reader-bulb { display: inline-block; }
-  .cb-reader-bulb .cb-bulb { width: 28px; height: 36px; display: block; overflow: hidden; }
+  /* Reader bulb: slot must let the .cb-low drop-shadow breathe outside
+     the 28×36 glass box — overflow:hidden here was the cause of the
+     "pink square behind the bulb" when the drawer / subject picker
+     opened over the reader (the shadow got clipped to a flat square
+     on certain iOS WKWebView paint states). Overflow visible + size
+     still enforced on the img inside. */
+  .cb-reader-bulb .cb-bulb { width: 28px; height: 36px; display: block; overflow: visible; }
   /* 2.2s level sink (per spec). Scoped to every bulb surface. */
   .cb-bulb .light { transition: y 2.2s cubic-bezier(.45,0,.2,1); }
   /* .cb-low — soft red breath via drop-shadow, 2.6s loop. Only
@@ -29357,7 +29306,8 @@
   <!-- Fixed bottom practice card — hidden on home (home-v7 uses the
        START bubble + jump button instead). Still shown on profile +
        pantheon by showScreen. -->
-  <div id="practice-card"></div>
+  <!-- #practice-card element removed with the legacy "Up next" bar. -->
+
 
   <!-- Global stats subheader — on home it's hidden in favour of the
        stats block inside #hv-topbar. Still visible on profile +
@@ -30473,7 +30423,7 @@ function _haptic(kind, opts) {
     // in _readerBtnFire — skip it here. Disabled buttons don't fire (they
     // can't trigger a navigation).
     const cta = e.target.closest && e.target.closest(
-      '.onb-cta:not([disabled]), .onb-v7-btn:not([disabled]), .levelup-continue, .cc-a:not([disabled]), .dc-continue-btn, #chapter-continue-btn, .unlock-cta-btn, .practice-card-inner'
+      '.onb-cta:not([disabled]), .onb-v7-btn:not([disabled]), .levelup-continue, .cc-a:not([disabled]), .dc-continue-btn, #chapter-continue-btn, .unlock-cta-btn'
     );
     if (cta) {
       if (cta.id === 'reader-next-btn') return;
@@ -32837,6 +32787,11 @@ function _pwV7PopulateExtras() {
 }
 
 function showPaywall(opts) {
+  // Close the subject picker if it's painted over the UI — the
+  // paywall renders at z:1700 above everything but the picker's
+  // translateX/Y animation can leave stale body classes hiding
+  // top bar + stats behind the paywall.
+  try { if (typeof _closeAnySubjectPicker === 'function') _closeAnySubjectPicker(); } catch (_) {}
   // Master kill-switch — no-op when the paywall is disabled for this
   // release. canAccessWeek short-circuits above every call site so this
   // shouldn't be reachable, but defence in depth: any direct call, any
@@ -35802,8 +35757,6 @@ function _onbShowScreen(screenId) {
   if (nav) nav.style.display = 'none';
   const toggle = document.getElementById('drawer-toggle-btn');
   if (toggle) toggle.style.display = 'none';
-  const pc = document.getElementById('practice-card');
-  if (pc) pc.style.display = 'none';
   const target = document.getElementById(screenId);
   if (target) { target.style.display = 'flex'; target.classList.add('onb-active'); }
 }
@@ -44896,6 +44849,13 @@ function getLevelData(xp) {
 // ═══════════════════════════════════════════════════════════
 
 function showScreen(id) {
+  // Belt-and-braces drawer close on every screen change. The subject
+  // picker ships a translateX/Y animation that doesn't clean up its
+  // own body classes when we route past it (reader open, bonus
+  // library tap, paywall fire, sheet push); without this it stays
+  // painted over the new screen. closeDrawer is a no-op when the
+  // drawer isn't open — safe to call every time.
+  try { if (typeof _closeAnySubjectPicker === 'function') _closeAnySubjectPicker(); } catch (_) {}
   // Capture the screen we're coming from BEFORE the handful of
   // branches below mutate state.currentScreen. Used by the home-v7
   // launch-scroll hook at the end of this function to detect
@@ -44970,24 +44930,8 @@ function showScreen(id) {
   if (nav) nav.style.display = hideNavScreens.includes(id) ? 'none' : 'flex';
   const toggle = document.getElementById('drawer-toggle-btn');
   if (toggle) toggle.style.display = id === 'home' ? 'flex' : 'none';
-  const pc = document.getElementById('practice-card');
-  if (pc) {
-    // Show practice-card on home/profile/pantheon (where "Next Up" makes sense), hide elsewhere.
-    // Streak screen is excluded on purpose: its pinned-bottom "next goal" card
-    // lives in the same slot and would collide with the floating practice-card.
-    // Use setProperty with !important on the hide branch so no body-class
-    // oversight can leak renderHome's stale inline display:block onto a
-    // non-populated screen (bonus library, reader, auth).
-    const showPracticeCard = ['home', 'profile', 'pantheon'].includes(id);
-    if (showPracticeCard) {
-      // Only show if renderHome has populated content; otherwise leave the CSS default (none).
-      if (pc.innerHTML.trim()) pc.style.display = 'block';
-    } else {
-      pc.style.setProperty('display', 'none', 'important');
-    }
-  }
   // body.on-home-v7 — scope the home-v7 chrome rules (hide legacy
-  // topbar/stats/practice-card, apply the active-nav tile) ONLY
+  // topbar/stats, apply the active-nav tile) ONLY
   // while home is active. #screen-home is nested in #app, so the
   // body-level globals aren't its siblings; without this body class
   // the home-v7 CSS wouldn't match them at all.
@@ -49447,6 +49391,9 @@ function _cbCloseSheet() {
 const _corpusSheetStack = new Set();
 function _corpusSheetStackPush(token) {
   if (!token) return;
+  // Any sheet opening dismisses the subject picker so it doesn't hang
+  // over the sheet contents.
+  try { if (typeof _closeAnySubjectPicker === 'function') _closeAnySubjectPicker(); } catch (_) {}
   _corpusSheetStack.add(token);
   document.body.classList.add('sheet-open');
   try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(false); } catch (_) {}
@@ -52511,6 +52458,27 @@ function _hvBindTopbarResize() {
 // Replaces the full-page #screen-subject slide-down on home (the
 // legacy screen stays for the onboarding path + deep-link entries).
 let _hvSubjectSheetOpen = false;
+// Unified subject-picker close — covers both the legacy full-page
+// drawer (#screen-subject, openDrawer/closeDrawer) and the v7
+// home-screen sheet (#hv-subject-sheet, _hvToggleSubjectSheet). Called
+// from every navigation-away path (showScreen, openReader, showPaywall,
+// _corpusSheetStackPush) so neither variant can stay painted over the
+// next screen. Idempotent + silent when nothing is open.
+function _closeAnySubjectPicker() {
+  try {
+    if (typeof _hvSubjectSheetOpen !== 'undefined' && _hvSubjectSheetOpen
+        && typeof _hvToggleSubjectSheet === 'function') {
+      _hvToggleSubjectSheet(false);
+    }
+  } catch (_) {}
+  try {
+    if (typeof _drawerOpen !== 'undefined' && _drawerOpen
+        && typeof closeDrawer === 'function') {
+      _drawerAnimating = false;
+      closeDrawer();
+    }
+  } catch (_) {}
+}
 function _hvToggleSubjectSheet(force) {
   const sheet = document.getElementById('hv-subject-sheet');
   const back  = document.getElementById('hv-subject-backdrop');
@@ -53357,52 +53325,9 @@ function renderHome() {
       try { _hvWireScrollHaptics(); } catch(e) {}
     });
 
-    // Practice card (fixed bottom)
-    const pc = document.getElementById('practice-card');
-    if (pc) {
-      if (nextUpWeekId !== null) {
-        const nw = chapters.find(w => w.id === nextUpWeekId);
-        const nd = nw ? (nw.days || []).find(d => d.id === nextUpDayId) : null;
-        if (nw && nd) {
-          const hasStarted = Object.keys(state.completedDays || {}).length > 0;
-          const btnLabel = hasStarted ? (isEn ? 'Continue' : 'המשך') : (isEn ? 'Start' : 'התחל');
-          const dayTitle = isEn ? (nd.titleEn || nd.title) : nd.title;
-          const thinker = nd.thinker || '';
-          const wIdJs = typeof nw.id === 'string' ? `'${nw.id}'` : nw.id;
-          pc.style.display = 'block';
-          pc.innerHTML = `<div class="practice-card-inner" onclick="openReader(${wIdJs}, ${nd.id}, {entry:'continue'})">
-            <div class="practice-card-text">
-              <div class="practice-card-eyebrow">${isEn ? 'Next Up' : 'הבא בתור'}</div>
-              <div class="practice-card-title">${dayTitle}</div>
-              ${thinker ? `<div class="practice-card-sub">${thinker}</div>` : ''}
-            </div>
-            <button class="practice-btn" onclick="event.stopPropagation();openReader(${wIdJs}, ${nd.id}, {entry:'continue'})">${btnLabel} ${_CHEV_SVG}</button>
-          </div>`;
-        } else {
-          pc.style.display = 'none';
-        }
-      } else if (_anyLockedRemains) {
-        // Everything the user currently has access to is done, but paid
-        // chapters remain untouched. Show the paywall as the CTA rather
-        // than falsely claiming completion.
-        pc.style.display = 'block';
-        pc.innerHTML = `<div class="practice-card-inner" onclick="showPaywall({source:'practice-card-continue-corpus'})">
-          <div class="practice-card-text">
-            <div class="practice-card-eyebrow">${isEn ? 'Keep going' : 'המשיכו הלאה'}</div>
-            <div class="practice-card-title">${isEn ? 'Continue with Corpus' : 'המשיכו עם Corpus'}</div>
-          </div>
-          <button class="practice-btn" onclick="event.stopPropagation();showPaywall({source:'practice-card-continue-corpus'})">${isEn ? 'Unlock' : 'לפתיחה'} ${_CHEV_SVG}</button>
-        </div>`;
-      } else {
-        pc.style.display = 'block';
-        pc.innerHTML = `<div class="practice-card-inner" style="justify-content:center">
-          <div class="practice-card-text" style="text-align:center">
-            <div class="practice-card-eyebrow">✦ ${isEn ? 'Complete!' : 'הושלם!'}</div>
-            <div class="practice-card-title">${isEn ? "You've completed everything!" : 'סיימת הכל! 🎉'}</div>
-          </div>
-        </div>`;
-      }
-    }
+    // Legacy "Up next / הבא בתור" practice-card population removed. The
+    // home-v7 .hv-popover + START bubble + jump button surface the same
+    // "next lesson" CTA inline on the lesson path.
   } catch(e) { console.error('renderHome: levels error', e); }
 
   populateCarousel();
@@ -53824,6 +53749,11 @@ function _maybeClearLastBonus(week) {
 }
 
 function openReader(weekId, dayId, opts) {
+  // Close the subject picker if it's still painted over the UI so it
+  // doesn't float over the reader. showScreen's own close catches
+  // most cases, but this covers any openReader path that bypasses
+  // the showScreen route.
+  try { if (typeof _closeAnySubjectPicker === 'function') _closeAnySubjectPicker(); } catch (_) {}
   opts = opts || {};
   // R39c — classify the entry point so analytics can tell a chapter-
   // card tap from a deep link / reveal next-dialogue / carousel tap.
@@ -54909,7 +54839,20 @@ function toParas(text) {
     if (bulletCount >= 2) {
       const items = stripped.split(/\s*•\s+/).map(s => s.trim()).filter(Boolean);
       if (items.length >= 2) {
-        return '<ul class="r-bullets">' + items.map(it => '<li>' + it + '</li>').join('') + '</ul>';
+        // Auto-bold the "Name: " prefix when the source didn't wrap it
+        // in <strong> itself. Covers the Black Friday economics bonus
+        // D0 list (the authoring tool shipped the row names unbolded)
+        // without touching content files, and stays a no-op for every
+        // other bonus where the names are already wrapped. Looks for
+        // the first ":" (Latin) or "：" (fullwidth) in each row; only
+        // wraps if no <strong>/<b> already lives before it.
+        const boldedItems = items.map(raw => {
+          if (/<strong[\s>]/i.test(raw) || /<b[\s>]/i.test(raw)) return raw;
+          const m = raw.match(/^([^:：]{1,80})([:：])(\s*)(.*)$/s);
+          if (!m) return raw;
+          return '<strong>' + m[1] + '</strong>' + m[2] + m[3] + m[4];
+        });
+        return '<ul class="r-bullets">' + boldedItems.map(it => '<li>' + it + '</li>').join('') + '</ul>';
       }
     }
     return `<p>${p.replace(/\n/g, '</p><p>')}</p>`;
@@ -70639,12 +70582,10 @@ function openLevelJourney() {
   const topbar = document.querySelector('.topbar');
   const stats = document.querySelector('.stats-subheader-legacy');
   const bottomNav = document.querySelector('.bottom-nav');
-  const practiceCard = document.getElementById('practice-card');
   const drawerToggle = document.getElementById('drawer-toggle-btn');
   if (topbar) topbar.style.display = 'none';
   if (stats) stats.style.display = 'none';
   if (bottomNav) bottomNav.style.display = 'none';
-  if (practiceCard) practiceCard.style.display = 'none';
   if (drawerToggle) drawerToggle.style.display = 'none';
 
   // Scroll to current level after layout settles
