@@ -69,35 +69,12 @@
     }
   } catch (_) {}
 
-  // EARLY-BOOT debug trace. Runs at script-parse time, BEFORE any
-  // state loaders, before any onboarding resolver, before initUI. If
-  // the replay flags are missing here, they were cleared BY the
-  // replay helper itself (or by the WKWebView dropping the write
-  // before reload). If they're present here and null later, the
-  // blame sits with something between this point and the suspect
-  // readpoint. Writes inline (no helper call) so the flag survives
-  // even if later script execution bails.
-  try {
-    if (window.__CORPUS_DEBUG_BUILD === true) {
-      const t = new Date().toISOString().slice(11, 23);
-      const payload = {
-        at: 'EARLY',
-        debugBuild: true,
-        replay: localStorage.getItem('_corpus_replay_onboarding'),
-        forceWidget: localStorage.getItem('_corpus_force_widget_step'),
-        onbDone: localStorage.getItem('corpus_onboarding_done'),
-        resumeStep: localStorage.getItem('corpus_onboarding_step'),
-        widgetDecision: localStorage.getItem('corpus_onboarding_widget_decision'),
-        href: location && location.href,
-      };
-      const line = t + ' EARLY: ' + JSON.stringify(payload);
-      const raw = localStorage.getItem('_onb_dbg_log') || '';
-      const arr = raw ? raw.split('\n') : [];
-      arr.push(line);
-      while (arr.length > 40) arr.shift();
-      localStorage.setItem('_onb_dbg_log', arr.join('\n'));
-    }
-  } catch (_) {}
+  // One-shot cleanup of the retired onboarding-replay debug log.
+  // Previous builds kept a rolling log at localStorage._onb_dbg_log
+  // for the Profile debug panel. The panel + the writer are gone;
+  // wipe the leftover value once so it doesn't linger in installs
+  // upgraded from an instrumented bundle.
+  try { localStorage.removeItem('_onb_dbg_log'); } catch (_) {}
 
   // capture_pageview:false — the default (true) fires an initial $pageview
   // synchronously during posthog.init(), before the register() call below
@@ -23364,6 +23341,13 @@
      bottom nav stays hidden too (same body.sheet-open rule already
      applies via the celebration-stack push on openReader). */
   body.on-reader-v7 #corpus-topbar { display: none !important; }
+  /* Auth screen (sign-in / sign-up) is full-bleed and owns the top with
+     its own gradient band + close X. Hide the global top bar and the
+     legacy stats strip while #screen-auth is active so they don't paint
+     over the X. Mirrors the reader-v7 pattern above. */
+  body.on-auth-screen #corpus-topbar,
+  body.on-auth-screen #topbar,
+  body.on-auth-screen .stats-subheader-legacy { display: none !important; }
   #screen-reader.reader-v7 .rd-phase {
     position: absolute;
     top: calc(var(--safe-top, 0px) + 30px);
@@ -34823,6 +34807,11 @@ function _renderAuthTrio() {
 function showAuthScreen(opts) {
   document.getElementById('screen-auth').classList.add('active');
   document.getElementById('app').style.display = 'none';
+  // #corpus-topbar lives OUTSIDE #app (see :70911), so hiding #app
+  // doesn't reach it. Scope a body class so the global topbar +
+  // legacy stats strip get display:none via CSS (:23345). Removed in
+  // hideAuthScreen. Same pattern as body.on-reader-v7.
+  document.body.classList.add('on-auth-screen');
   const nav = document.getElementById('bottom-nav');
   if (nav) nav.style.display = 'none';
   if (state) state.currentScreen = 'auth';
@@ -34928,6 +34917,7 @@ function _localizeAuthScreen() {
 function hideAuthScreen() {
   document.getElementById('screen-auth').classList.remove('active');
   document.getElementById('app').style.display = '';
+  document.body.classList.remove('on-auth-screen');
   const nav = document.getElementById('bottom-nav');
   if (nav) nav.style.display = 'flex';
   // Round 16 — clear any lingering X dismiss handler so the next
@@ -37479,117 +37469,6 @@ function _onbMeasureLabelLeft(container) {
 // progress bar via _onbRenderProgress, and toggles the .onb-active
 // class on the step's DOM node. If the step's DOM id is null, treats
 // it as a partial-ladder ship — see the mitigation below.
-// ─── Replay debug strip ─────────────────────────────────────────────
-// Only mounts when both `_corpus_replay_onboarding` is set AND
-// __CORPUS_DEBUG_BUILD is true, so it never appears in Release. Fixed
-// strip at the top of every onboarding screen showing a ring buffer
-// of the last N step transitions + skip reasons so we can see WHY a
-// step is being skipped without a console.
-const _ONB_DBG_MAX = 12;
-const _onbDbgRing = [];
-function _onbDbgActive() {
-  // Log on every debug build — not only during a replay — so even a
-  // normal boot leaves a trail in the Profile panel. Keeps the log
-  // completely absent in Release (the WKUserScript that sets
-  // __CORPUS_DEBUG_BUILD is #if DEBUG only).
-  try { return window.__CORPUS_DEBUG_BUILD === true; }
-  catch (_) { return false; }
-}
-function _onbDbgInitialSnapshot() {
-  try {
-    const ls = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-    const paid = (typeof _isUserPaidOrTrialNow === 'function') ? _isUserPaidOrTrialNow() : null;
-    return {
-      replay: ls('_corpus_replay_onboarding'),
-      forceWidget: ls('_corpus_force_widget_step'),
-      debugBuild: window.__CORPUS_DEBUG_BUILD === true,
-      isUserPaidOrTrialNow: paid,
-      isPaid: !!(state && state.isPaid),
-      grandfathered: !!(state && state.grandfathered),
-      onbDone: ls('corpus_onboarding_done'),
-      resumeStep: ls('corpus_onboarding_step'),
-      flowVer: ls('corpus_onboarding_flow_version'),
-      widgetDecision: ls('corpus_onboarding_widget_decision'),
-      completedDays: Object.keys((state && state.completedDays) || {}).length,
-      nonDay0Completed: Object.keys((state && state.completedDays) || {}).filter(k => !k.endsWith('-0')).length,
-    };
-  } catch (_) { return null; }
-}
-function _onbDbgMount() {
-  if (!_onbDbgActive()) return;
-  if (document.getElementById('onb-dbg-strip')) return;
-  const el = document.createElement('div');
-  el.id = 'onb-dbg-strip';
-  el.style.cssText = [
-    'position: fixed', 'top: 0', 'left: 0', 'right: 0',
-    'z-index: 2147483000',
-    'background: rgba(10,10,20,.92)', 'color: #CDE7B0',
-    'font: 10px/1.25 ui-monospace, Menlo, monospace',
-    'padding: 6px 8px', 'max-height: 45vh', 'overflow-y: auto',
-    'white-space: pre-wrap', 'pointer-events: auto',
-    'border-bottom: 1px solid rgba(255,255,255,.15)',
-    'direction: ltr', 'text-align: left',
-  ].join(';');
-  el.setAttribute('aria-hidden', 'true');
-  // Tap to collapse so it doesn't permanently block the first field of
-  // an onboarding screen. Collapsed state leaves a 2-char strip so the
-  // tester can reopen it.
-  el.addEventListener('click', () => {
-    const collapsed = el.dataset.collapsed === '1';
-    if (collapsed) { el.style.maxHeight = '45vh'; el.dataset.collapsed = '0'; }
-    else            { el.style.maxHeight = '14px'; el.dataset.collapsed = '1'; }
-  });
-  document.body.appendChild(el);
-  const snap = _onbDbgInitialSnapshot();
-  if (snap) {
-    _onbDbgRing.push('INIT ' + JSON.stringify(snap));
-    _onbDbgRender();
-  }
-}
-function _onbDbgRender() {
-  const el = document.getElementById('onb-dbg-strip');
-  if (!el) return;
-  el.textContent = _onbDbgRing.slice(-_ONB_DBG_MAX).join('\n');
-}
-// Persist every log line to localStorage so the Profile "Last
-// onboarding log" panel can show the full trace even after reloads,
-// screen changes, or a strip that disappeared before the user looked
-// at it. Keeps the last 40 entries (ring buffer, tail-wins).
-const _ONB_DBG_PERSIST_KEY = '_onb_dbg_log';
-const _ONB_DBG_PERSIST_MAX = 40;
-function _onbDbgPersistAppend(line) {
-  try {
-    const raw = localStorage.getItem(_ONB_DBG_PERSIST_KEY) || '';
-    const arr = raw ? raw.split('\n') : [];
-    arr.push(line);
-    while (arr.length > _ONB_DBG_PERSIST_MAX) arr.shift();
-    localStorage.setItem(_ONB_DBG_PERSIST_KEY, arr.join('\n'));
-  } catch (_) {}
-}
-// Bare-metal variant that writes to localStorage even when the
-// replay-active gate (_onbDbgActive) would normally suppress logging.
-// Used by the replay helper BEFORE the reload — at that point we
-// haven't yet reloaded with the flag persisted, so _onbDbgActive may
-// already be true (we set the flag first), but we still want to write
-// unconditionally so the record survives the reload.
-function _onbDbgForce(cat, msg) {
-  const t = new Date().toISOString().slice(11, 23);
-  const line = t + ' ' + cat + ': ' + (typeof msg === 'string' ? msg : JSON.stringify(msg));
-  _onbDbgPersistAppend(line);
-  try { console.log('[onbDbg] ' + line); } catch (_) {}
-}
-function _onbDbg(cat, msg) {
-  if (!_onbDbgActive()) return;
-  if (!document.getElementById('onb-dbg-strip')) _onbDbgMount();
-  const t = new Date().toISOString().slice(11, 23);
-  const line = t + ' ' + cat + ': ' + (typeof msg === 'string' ? msg : JSON.stringify(msg));
-  _onbDbgRing.push(line);
-  if (_onbDbgRing.length > _ONB_DBG_MAX * 3) _onbDbgRing.splice(0, _onbDbgRing.length - _ONB_DBG_MAX * 2);
-  _onbDbgRender();
-  _onbDbgPersistAppend(line);
-  try { console.log('[onbDbg] ' + line); } catch (_) {}
-}
-
 function _onbShowStep(n) {
   // Bound check is map-aware so satellite slots past _ONB_TOTAL_STEPS
   // (e.g. source at 37) remain reachable. A slot that's neither
@@ -37625,7 +37504,6 @@ function _onbShowStep(n) {
       && !_replayOnShow
       && typeof _isUserPaidOrTrialNow === 'function'
       && _isUserPaidOrTrialNow()) {
-    try { _onbDbg('showStep35', 'paid short-circuit before prepare → _onbComplete'); } catch (_) {}
     _onbComplete();
     return;
   }
@@ -37721,7 +37599,6 @@ function _onbShowStep(n) {
 // here. Satellite slots that live past _ONB_TOTAL_STEPS but DO exist
 // in _ONB_STEP_TO_ID (source at 37) remain reachable.
 function _onbAdvanceStep(from, to, patch) {
-  _onbDbg('ADV', from + '→' + to);
   if (patch && typeof patch === 'object') {
     Object.assign(state.onbAnswers, patch);
     try { saveStateLocal(); } catch(e) {}
@@ -37731,10 +37608,7 @@ function _onbAdvanceStep(from, to, patch) {
   // a target past _ONB_TOTAL_STEPS that isn't in the registry
   // completes (slot 36), one that IS in the registry proceeds (slot
   // 37 = source).
-  if (to > _ONB_TOTAL_STEPS && _ONB_STEP_TO_ID[to] === undefined) {
-    _onbDbg('ADV', 'to>' + _ONB_TOTAL_STEPS + ' and no registry entry → _onbComplete');
-    _onbComplete(); return;
-  }
+  if (to > _ONB_TOTAL_STEPS && _ONB_STEP_TO_ID[to] === undefined) { _onbComplete(); return; }
   _onbShowStep(to);
 }
 
@@ -37746,7 +37620,6 @@ function _onbAdvanceStep(from, to, patch) {
 // walkthrough fire even though the user already completed day 1 in
 // step 15 (the normal eligibility gate would block them).
 function _onbComplete() {
-  _onbDbg('COMPLETE', 'called');
   const today = _streakDay();
   state.onbAnswers = state.onbAnswers || {};
   state.onbAnswers.completedAt = today;
@@ -38187,14 +38060,9 @@ async function _onbV2PrepareWidget() {
   if (screen && typeof _onbV7Acc === 'function') _onbV7Acc(screen);
   const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const isIos = isNative && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios';
-  _onbDbg('widget', 'enter isIos=' + isIos
-    + ' replay=' + localStorage.getItem('_corpus_replay_onboarding')
-    + ' force=' + localStorage.getItem('_corpus_force_widget_step')
-    + ' persisted=' + localStorage.getItem('corpus_onboarding_widget_decision'));
   if (!isIos) {
     try { localStorage.setItem('corpus_onboarding_widget_decision', 'skip'); } catch (_) {}
     try { _phCapture('onboarding_widget_step', { decision: 'skip', reason: 'non_ios' }); } catch (_) {}
-    _onbDbg('widget', 'skip: non_ios → 31→32');
     _onbAdvanceStep(31, 32);
     return;
   }
@@ -38205,7 +38073,6 @@ async function _onbV2PrepareWidget() {
   try { decision = localStorage.getItem('corpus_onboarding_widget_decision'); } catch (_) {}
   if (decision === 'skip') {
     try { _phCapture('onboarding_widget_step', { decision: 'skip', reason: 'persisted' }); } catch (_) {}
-    _onbDbg('widget', 'skip: persisted=skip → 31→32');
     _onbAdvanceStep(31, 32);
     return;
   }
@@ -38269,12 +38136,10 @@ async function _onbV2PrepareWidget() {
     const res = result.res || {};
     const installed = !!res.installed;
     const supported = !(res.supported === false);
-    _onbDbg('widget', 'plugin resolved installed=' + installed + ' supported=' + supported);
     if (supported && installed) {
       try { localStorage.setItem('corpus_onboarding_widget_decision', 'skip'); } catch (_) {}
       try { _phCapture('widget_prompt_auto_skipped', { source: 'onboarding_step31', reason: 'installed' }); } catch (_) {}
       try { _phCapture('onboarding_widget_step', { decision: 'skip', reason: 'installed' }); } catch (_) {}
-      _onbDbg('widget', 'skip: plugin installed=true → 31→32');
       _onbAdvanceStep(31, 32);
       return;
     }
@@ -38333,26 +38198,6 @@ window.__corpusResetOnboarding = function () {
 // provides belt-and-braces defence by also deleting the key.
 if (window.__CORPUS_DEBUG_BUILD === true) {
   window.__corpusReplayOnboardingAsNewUser = function () {
-    // Start a FRESH log for this replay session (previous replay's
-    // entries aren't interesting once the tester asks for another
-    // round). Then write the trigger + pre-reload snapshot before we
-    // actually reload so the first thing the Profile panel shows after
-    // the reload is "I was triggered".
-    try { localStorage.removeItem(_ONB_DBG_PERSIST_KEY); } catch (_) {}
-    try {
-      const paid = (typeof _isUserPaidOrTrialNow === 'function') ? _isUserPaidOrTrialNow() : null;
-      if (typeof _onbDbgForce === 'function') _onbDbgForce('REPLAY-HELPER', {
-        debugBuild: window.__CORPUS_DEBUG_BUILD === true,
-        isUserPaidOrTrialNow: paid,
-        isPaid: !!(typeof state !== 'undefined' && state && state.isPaid),
-        grandfathered: !!(typeof state !== 'undefined' && state && state.grandfathered),
-        onbDoneBefore: localStorage.getItem('corpus_onboarding_done'),
-        resumeStepBefore: localStorage.getItem('corpus_onboarding_step'),
-        widgetDecisionBefore: localStorage.getItem('corpus_onboarding_widget_decision'),
-        completedDays: Object.keys((typeof state !== 'undefined' && state && state.completedDays) || {}).length,
-        nonDay0Completed: Object.keys((typeof state !== 'undefined' && state && state.completedDays) || {}).filter(k => !k.endsWith('-0')).length,
-      });
-    } catch (_) {}
     // Order matters: remove the onboarding markers FIRST so nothing we
     // write afterwards gets clobbered by a stale "already done" guard.
     // Then SET the two replay flags LAST, immediately before the
@@ -38366,21 +38211,7 @@ if (window.__CORPUS_DEBUG_BUILD === true) {
     if (typeof state !== 'undefined' && state) state.onbAnswers = {};
     try { localStorage.setItem('_corpus_replay_onboarding', '1'); } catch (_) {}
     try { localStorage.setItem('_corpus_force_widget_step', '1'); } catch (_) {}
-    // Verify the two flags survived the setItem round-trip BEFORE the
-    // reload. If the WKWebView's localStorage backing silently dropped
-    // the write (quota, iOS 17 storage policy, etc.) the readback will
-    // report null and we'll see it in the next replay's REPLAY-HELPER
-    // tail line — before the reload wipes the page context.
-    let verifyReplay = null, verifyForce = null;
-    try { verifyReplay = localStorage.getItem('_corpus_replay_onboarding'); } catch (_) {}
-    try { verifyForce  = localStorage.getItem('_corpus_force_widget_step');  } catch (_) {}
-    try {
-      if (typeof _onbDbgForce === 'function') _onbDbgForce('REPLAY-HELPER', 'tail: verifyReplay=' + verifyReplay
-        + ' verifyForce=' + verifyForce
-        + ' onbDone=' + localStorage.getItem('corpus_onboarding_done')
-        + ' — reloading in 60ms');
-    } catch (_) {}
-    console.log('[__corpusReplayOnboardingAsNewUser] flags set verifyReplay=' + verifyReplay + '; reloading.');
+    console.log('[__corpusReplayOnboardingAsNewUser] flags set; reloading.');
     // Small delay so WKWebView's localStorage backing has a frame to
     // flush the setItem writes to its on-disk store before the page is
     // torn down. Observed on-device: synchronous reload directly after
@@ -38604,13 +38435,7 @@ function _onbV2PreparePaywall() {
   // without touching their RevenueCat entitlement.
   let replayOn = false;
   try { replayOn = localStorage.getItem('_corpus_replay_onboarding') === '1'; } catch (_) {}
-  const isPaidNow = (typeof _isUserPaidOrTrialNow === 'function' && _isUserPaidOrTrialNow());
-  _onbDbg('paywall', 'enter replay=' + replayOn
-    + ' isUserPaidOrTrialNow=' + isPaidNow
-    + ' state.isPaid=' + !!(state && state.isPaid)
-    + ' state.grandfathered=' + !!(state && state.grandfathered));
-  if (!replayOn && isPaidNow) {
-    _onbDbg('paywall', 'skip: isPaidOrTrial && !replay → _onbComplete');
+  if (!replayOn && typeof _isUserPaidOrTrialNow === 'function' && _isUserPaidOrTrialNow()) {
     try { _onbComplete(); } catch (_) {}
     return;
   }
@@ -39348,7 +39173,6 @@ function _onbV2CtaReviews() {
   // v11 slot numbering (was 33→34/36 under v4 numbering, broken since):
   //   32 reviews → 33 trial  (TRIAL_ENABLED)
   //   32 reviews → 35 paywall (TRIAL_ENABLED off)
-  _onbDbg('reviews', 'TRIAL_ENABLED=' + TRIAL_ENABLED + ' → ' + (TRIAL_ENABLED ? 33 : 35));
   _onbAdvanceStep(32, TRIAL_ENABLED ? 33 : 35);
 }
 
@@ -40153,7 +39977,6 @@ function _onbV2PrepareTrial() {
   if (mid) mid.style.visibility = 'hidden';
   if (cta) cta.style.visibility = 'hidden';
   _primeOnbTrialEligibility().then(() => {
-    _onbDbg('trial', 'eligibility=' + _onbTrialEligibility);
     // Replay override: during a debug replay we always paint the
     // trial intro + reminder promise so the tester can preview them,
     // regardless of the RevenueCat eligibility probe. This is DISPLAY
@@ -40172,12 +39995,8 @@ function _onbV2PrepareTrial() {
           resolved: _onbTrialEligibility,
         });
       } catch (_) {}
-      _onbDbg('trial', 'skip 33→35: ineligible');
       _onbAdvanceStep(33, 35);
       return;
-    }
-    if (replayPreviewTrial && _onbTrialEligibility !== 'eligible') {
-      _onbDbg('trial', 'replay override: painting trial step despite ineligible probe');
     }
     // Eligible → paint the promise.
     const fig = document.getElementById('onb-v7-trialintro-fig');
@@ -41098,17 +40917,6 @@ function startNewUserOnboarding() {
     flowVersion: _resumeFlowVersion,
     booted: _onboardingBooted,
   });
-  // Mount the replay debug strip as early as possible when the replay
-  // flag is on, so even an immediate jump-to-home path below surfaces
-  // in the ring buffer before the home screen takes over.
-  try { if (typeof _onbDbgMount === 'function') _onbDbgMount(); } catch (_) {}
-  _onbDbg('start', {
-    localCompletionCount: _localCompletionCount,
-    hasOnbDone: _hasOnbDone,
-    resumeStep: _resumeStep,
-    flowVersion: _resumeFlowVersion,
-    booted: _onboardingBooted,
-  });
   // Existing user or already-done onboarding → home. Silent guest entry
   // so the onboarding_auth_choice event fires (once-per-install gated
   // inside _enterAsGuestSilent). Replay override forces the flow back
@@ -41116,7 +40924,6 @@ function startNewUserOnboarding() {
   // prior reads still wants to see the full onboarding).
   const _replayForce = (function(){ try { return localStorage.getItem('_corpus_replay_onboarding') === '1'; } catch (_) { return false; } })();
   if (!_replayForce && (_hasOnbDone || _localCompletionCount > 0)) {
-    _onbDbg('start', 'short-circuit → home (hasOnbDone=' + _hasOnbDone + ' completion=' + _localCompletionCount + ')');
     _enterAsGuestSilent();
     if (state.currentScreen !== 'reader') {
       renderHome();
@@ -63719,11 +63526,6 @@ async function enterAppState(user) {
 }
 
 function enterAppUi() {
-  try { if (typeof _onbDbg === 'function') _onbDbg('enterAppUi', {
-    currentScreen: state && state.currentScreen,
-    replay: localStorage.getItem('_corpus_replay_onboarding'),
-    onbDone: localStorage.getItem('corpus_onboarding_done'),
-  }); } catch (_) {}
   // Round 11 — refresh the widget snapshot on every app-enter so a
   // progress reset / fresh install picks up the real next-up lesson +
   // thinker. Previously the widget could linger on the pre-reset blob
@@ -64132,24 +63934,6 @@ function _bindCorpusNativeTabBar() {
 
 function initUI() {
   try {
-    // Replay-debug: record whether the replay flag survived the
-    // reload triggered by __corpusReplayOnboardingAsNewUser. Written
-    // unconditionally to the persisted log so it shows up in the
-    // Profile panel; the gated `_onbDbg` wouldn't fire yet because
-    // the active check depends on `__CORPUS_DEBUG_BUILD` being set
-    // by the WKUserScript — which runs atDocumentStart, so by the
-    // time initUI executes the flag is already in place.
-    try {
-      if (typeof _onbDbgForce === 'function') _onbDbgForce('BOOT', {
-        at: 'initUI',
-        debugBuild: window.__CORPUS_DEBUG_BUILD === true,
-        replay: localStorage.getItem('_corpus_replay_onboarding'),
-        forceWidget: localStorage.getItem('_corpus_force_widget_step'),
-        onbDone: localStorage.getItem('corpus_onboarding_done'),
-        resumeStep: localStorage.getItem('corpus_onboarding_step'),
-        widgetDecision: localStorage.getItem('corpus_onboarding_widget_decision'),
-      });
-    } catch (_) {}
     try { _bindCorpusNativeTabBar(); } catch (_) {}
     // R39c — refresh PostHog person properties once on boot so a
     // user who signs in on a new device gets their progress-based
@@ -70192,8 +69976,13 @@ function renderProfileV7() {
       </button>
     </div>`;
 
-  const account = isGuest ? '' : `
-    <button type="button" class="pf7-out" id="pf7-out">${T('Sign out', 'התנתקות')}</button>
+  // Guests see a Sign in row in the same slot/style as Sign out so
+  // the user who just signed out has a one-tap way back in. Delete
+  // account is only meaningful for signed-in users — omit entirely
+  // for guests.
+  const account = isGuest
+    ? `<button type="button" class="pf7-out pf7-out-signin" id="pf7-out">${T('Sign in', 'התחברות')}</button>`
+    : `<button type="button" class="pf7-out" id="pf7-out">${T('Sign out', 'התנתקות')}</button>
     <div class="pf7-links">
       <button type="button" class="pf7-del" id="pf7-del">${T('Delete account', 'מחיקת חשבון')}</button>
     </div>`;
@@ -70204,20 +69993,8 @@ function renderProfileV7() {
   // sync-web into /build-stamp.json; rendered inside the Profile v7
   // layout so it's always visible without disturbing other screens.
   const stampLine = `<div class="pf7-stamp" style="font-size:11px;color:var(--text-muted,#9C97B5);text-align:center;padding:4px 0 14px;" id="pf7-build-stamp">build: …</div>`;
-  // Onboarding debug log panel (debug builds only). Mirrors the last
-  // 40 entries from localStorage._onb_dbg_log so a replay test can be
-  // inspected after the fact without a console. Scrollable, monospace,
-  // with a Clear button. Install HTML stub always; the fill routine
-  // below short-circuits on Release.
-  const dbgPanel = `<div class="pf7-onb-dbg" id="pf7-onb-dbg" style="display:none;margin:0 0 20px;padding:10px 12px;background:var(--surface-2,#2B2537);color:var(--text,#EDE7FB);border:1px solid var(--border,#4A4458);border-radius:12px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <div style="font-size:11px;font-weight:700;color:var(--text-2,#B7AEDA);letter-spacing:.5px;">LAST ONBOARDING LOG</div>
-        <button type="button" id="pf7-onb-dbg-clear" style="font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--border,#4A4458);background:transparent;color:var(--text,#EDE7FB);cursor:pointer;">Clear</button>
-      </div>
-      <pre id="pf7-onb-dbg-pre" style="margin:0;max-height:260px;overflow:auto;font:10px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;color:var(--text,#EDE7FB);direction:ltr;text-align:left;"></pre>
-    </div>`;
 
-  host.innerHTML = identity + guestSub + levelCard + shareCard + settingsLabel + settings + privacyCard + account + version + stampLine + dbgPanel;
+  host.innerHTML = identity + guestSub + levelCard + shareCard + settingsLabel + settings + privacyCard + account + version + stampLine;
   try {
     fetch('build-stamp.json', { cache: 'no-store' })
       .then(r => r.json())
@@ -70286,31 +70063,6 @@ function renderProfileV7() {
     }
   } catch (_) {}
 
-  // Debug-only "Last onboarding log" panel. Reveal + fill when the
-  // debug-build flag is set AND the persisted ring buffer has
-  // anything in it. Release bundles (no WKUserScript injection) keep
-  // the panel hidden entirely.
-  try {
-    if (window.__CORPUS_DEBUG_BUILD === true) {
-      const panel = document.getElementById('pf7-onb-dbg');
-      const pre   = document.getElementById('pf7-onb-dbg-pre');
-      const clearBtn = document.getElementById('pf7-onb-dbg-clear');
-      const refresh = () => {
-        let raw = '';
-        try { raw = localStorage.getItem('_onb_dbg_log') || ''; } catch (_) {}
-        if (!raw) { if (panel) panel.style.display = 'none'; return; }
-        if (panel) panel.style.display = '';
-        if (pre) pre.textContent = raw;
-      };
-      refresh();
-      if (clearBtn) clearBtn.onclick = () => {
-        try { localStorage.removeItem('_onb_dbg_log'); } catch (_) {}
-        if (pre) pre.textContent = '';
-        if (panel) panel.style.display = 'none';
-      };
-    }
-  } catch (_) {}
-
   // Animate the XP bar after insertion so the width transition fires.
   requestAnimationFrame(() => setTimeout(() => {
     const f = document.getElementById('pf7-xpf');
@@ -70351,7 +70103,9 @@ function renderProfileV7() {
     };
   });
   const outBtn = document.getElementById('pf7-out');
-  if (outBtn) outBtn.onclick = () => _pfV7OpenConfirmSheet('signout');
+  if (outBtn) outBtn.onclick = isGuest
+    ? () => _pfV7StartSignIn()
+    : () => _pfV7OpenConfirmSheet('signout');
   const delBtn = document.getElementById('pf7-del');
   if (delBtn) delBtn.onclick = () => _pfV7OpenConfirmSheet('delete');
 }
@@ -70432,6 +70186,87 @@ function _pfV7OpenJourney() {
   window._pfV7Journey = wrap;
 }
 
+// Guest → Sign in from Profile. Reuses the same auth screen the
+// topbar + onboarding use (Apple/Google/email via showAuthScreen),
+// then routes back to Profile once the auth-state subscriber's
+// enterApp finishes the RC logIn + Supabase progress pull.
+// Progress merge rule on login: field-wise never-overwrite — max
+// for xp/streak, union for completed_days / unlocked_thinkers /
+// chapter_complete_shown / active_dates, prefer-local for
+// appearance + daily_reminder. See loadProgressFromSupabase at
+// :31379. Guest-side xp/completedDays are preserved by the max/
+// union semantics; nothing overwrites them.
+function _pfV7StartSignIn() {
+  let sub = null;
+  let mo = null;
+  let signedIn = false;
+  const cleanup = () => {
+    try { sub && sub.unsubscribe(); } catch (_) {} sub = null;
+    try { mo && mo.disconnect(); } catch (_) {} mo = null;
+  };
+  try {
+    if (typeof sb !== 'undefined' && sb && sb.auth && typeof sb.auth.onAuthStateChange === 'function') {
+      const r = sb.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' && session && session.user) {
+          signedIn = true;
+          cleanup();
+          // enterApp runs on a setTimeout(0) macrotask (see :64754)
+          // and includes RC logIn + progress pull. Give it a beat,
+          // then re-show Profile IF the user is still parked on
+          // Profile or the auth screen — if they've navigated away
+          // (e.g. background refresh landed while they were on home)
+          // we don't yank them. Second re-render at 2500 ms catches
+          // xp/level data that lands after the first paint.
+          setTimeout(() => {
+            const cur = state && state.currentScreen;
+            if (cur !== 'profile' && cur !== 'auth') return;
+            try { showProfileScreen(); } catch (_) {}
+          }, 500);
+          setTimeout(() => {
+            const cur = state && state.currentScreen;
+            if (cur !== 'profile') return;
+            try { renderProfileV7(); } catch (_) {}
+          }, 2500);
+        }
+      });
+      sub = r && r.data && r.data.subscription;
+    }
+    // Watch the auth screen for closure without a SIGNED_IN. The X
+    // button and enterAsGuest both land in hideAuthScreen which strips
+    // `.active` from #screen-auth. Without this, a user who cancels
+    // leaves our subscriber armed — a later sign-in from anywhere
+    // else (topbar, onboarding) would yank them into Profile, and
+    // repeated cancels would pile up subscribers.
+    const authEl = document.getElementById('screen-auth');
+    if (authEl && typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(() => {
+        if (signedIn) return;
+        if (!authEl.classList.contains('active')) {
+          // If the auth-error pane has visible text, the user was
+          // in an actual failure state (provider rejected, network
+          // error surfaced inline, etc.). Pure cancels clear the
+          // field, so this distinguishes failure from cancel.
+          let failureText = '';
+          try {
+            const errEl = document.getElementById('auth-error');
+            if (errEl && errEl.textContent) failureText = errEl.textContent.trim();
+          } catch (_) {}
+          cleanup();
+          if (failureText) {
+            try { _showToast((state && state.lang === 'en') ? 'Sign in failed. Try again.' : 'ההתחברות נכשלה. נסו שוב.'); } catch (_) {}
+          }
+        }
+      });
+      mo.observe(authEl, { attributes: true, attributeFilter: ['class'] });
+    }
+  } catch (_) {}
+  try { _openAuthFromTopbar(); }
+  catch (e) {
+    cleanup();
+    try { _showToast((state && state.lang === 'en') ? 'Sign in failed. Try again.' : 'ההתחברות נכשלה. נסו שוב.'); } catch (_) {}
+  }
+}
+
 function _pfV7OpenConfirmSheet(kind) {
   _pfV7CloseConfirmSheet();
   const isDelete = kind === 'delete';
@@ -70453,9 +70288,14 @@ function _pfV7OpenConfirmSheet(kind) {
 
   const wrap = document.createElement('div');
   wrap.className = 'pf7-sheet-wrap';
+  // Inline the structural positioning so the sheet appears even if the
+  // body.on-profile-v7 scope the shared CSS relies on has been stripped
+  // (e.g. a stray screen toggle between sheet open and paint). Visual
+  // rules (dim bg, slide animation, button style) still come from CSS.
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:1700;pointer-events:none;';
   wrap.innerHTML = `
-    <div class="pf7-sheet-dim"></div>
-    <div class="pf7-sheet" role="dialog" aria-modal="true" aria-label="${title}">
+    <div class="pf7-sheet-dim" style="position:absolute;inset:0;pointer-events:auto;"></div>
+    <div class="pf7-sheet" role="dialog" aria-modal="true" aria-label="${title}" style="position:absolute;left:0;right:0;bottom:0;pointer-events:auto;">
       <button type="button" class="pf7-sheet-handle" aria-label="${cancelLbl}"></button>
       <div class="pf7-sheet-srow">
         <img class="pf7-sheet-thinker" src="./images/onb-thinkers/${slug}-worried.png" alt="" aria-hidden="true">
@@ -70472,6 +70312,13 @@ function _pfV7OpenConfirmSheet(kind) {
   `;
   document.body.appendChild(wrap);
   _v7SheetLockScroll();
+  // The shared `.pf7-sheet:not(.open)` guard at :6712 forces
+  // `transform: translateY(100%) !important; visibility: hidden !important`
+  // on every .pf7-sheet without the .open flag, so the slide-up animation
+  // can't pull it into view. Flip .open on next frame so the transition
+  // from hidden-below → visible fires cleanly.
+  const _sheetEl = wrap.querySelector('.pf7-sheet');
+  if (_sheetEl) requestAnimationFrame(() => _sheetEl.classList.add('open'));
 
   const close = () => _pfV7CloseConfirmSheet();
   wrap.querySelector('.pf7-sheet-dim').addEventListener('click', close);
