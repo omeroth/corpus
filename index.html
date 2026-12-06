@@ -3880,7 +3880,12 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 64px 12px 16px;
+    /* Symmetric 16px inline padding — play button is a flex child (see
+       .cb-continue-play below) so there is no need to reserve an
+       asymmetric inset for an absolutely-positioned button. */
+    padding: 12px 16px;
+    width: 100%;
+    box-sizing: border-box;
     background: var(--surface, #fff);
     border: 1.5px solid var(--cb-accent-rim);
     border-radius: 16px;
@@ -3907,7 +3912,8 @@
     --cb-accent-rim: #F6BE8E;
     --cb-kicker:     #B4560F;
   }
-  html[dir="rtl"] .cb-continue { padding: 12px 16px 12px 64px; }
+  /* RTL padding equals LTR now that the play button is a flex child. */
+  html[dir="rtl"] .cb-continue { padding: 12px 16px; }
   .cb-continue-art-wrap {
     flex: 0 0 44px;
     /* Slot is 72×72 so the normalized chibi's ~64px visible character
@@ -3956,9 +3962,11 @@
     transition: width 320ms ease;
   }
   .cb-continue-play {
-    position: absolute;
-    inset-inline-end: 10px;
-    top: 50%; transform: translateY(-50%);
+    /* Flex child, sits at the inline-end of the row INSIDE the card's
+       16px padding. Previously absolute-positioned which put the button
+       half outside the card's content box. */
+    position: static;
+    flex: 0 0 44px;
     width: 44px; height: 44px;
     border-radius: 50%;
     background: var(--cb-accent);
@@ -3967,8 +3975,9 @@
     display: flex; align-items: center; justify-content: center;
     cursor: pointer;
     box-shadow: 0 3px 0 var(--cb-accent-lo);
+    margin-inline-start: auto;
   }
-  .cb-continue-play:active { transform: translateY(calc(-50% + 2px)); box-shadow: 0 1px 0 var(--cb-accent-lo); }
+  .cb-continue-play:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cb-accent-lo); }
   .cb-continue-x {
     /* Plain X icon inside the card, no circle/border/shadow. 36pt
        invisible tap area; icon drawn at 14pt via its inner SVG. In
@@ -6573,7 +6582,19 @@
      popover's. The earlier z:20 was theoretically enough but the
      chibi still painted on top of the HE title on iOS — likely a
      paint-order quirk in WebKit when both live in the root stack. */
-  #blc-popover { z-index: 30; }
+  /* Inline bonus-library popover: sits in the flow between lesson
+     nodes inside the chapter path. Pushes subsequent nodes + the next
+     library cards down. Overrides the shared .hv-popover rules that
+     position:absolute + width:300px for the body-mounted case. */
+  #blc-popover {
+    position: static;
+    display: none;
+    width: 100%;
+    max-width: 320px;
+    margin: 12px auto;
+    animation: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.10);
+  }
 
   /* Ensure the path-wrap container is visible — Home's rules gate it
      on specific .hv-chapter ancestors. */
@@ -29626,6 +29647,16 @@
             </label>
           </div>
         </div>
+        <!-- Tester-only row: wipes state.hookAnswers (local + Supabase)
+             so the tester can replay ch1 dialogues from scratch. The row
+             is hidden by default; renderProfile reveals it when
+             window._hooksTester is true. -->
+        <div class="pf-reminder-section" id="pf-reset-hooks-row" style="display:none">
+          <button class="pf-reminder-row" id="pf-reset-hooks-btn" onclick="_resetHookAnswers()" style="background:transparent;border:0;width:100%;text-align:inherit;cursor:pointer;padding:0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-text);flex-shrink:0"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span id="pf-reset-hooks-label" style="flex:1">איפוס תשובות דיאלוג (tester)</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -30067,12 +30098,16 @@ body.on-teaser-screen .corpus-navw.bottom-nav,
 body.on-teaser-screen .cb-ts-rail,
 body.on-teaser-screen .stats-subheader-legacy,
 body.on-teaser-screen #drawer-toggle-btn { display: none !important; }
-body.hooks-test.on-hook-reader .cb-ts-rail { display: none !important; }
-/* After the chat completes the .on-hook-reader body class comes off,
-   but the chat DOM stays mounted inside #reader-content until the
-   next section advance. Keep the +/- rail hidden for as long as that
-   DOM is present so it can't overlap the guide bubbles column. */
-body.hooks-test:has(.hook-chat-open) .cb-ts-rail { display: none !important; }
+/* Rail stays visible during the opening chat. Overlap is prevented by
+   padding-inline-end on .hook-chat-open (see the rule below). */
+/* Reserve space on the rail's side of the opening chat so bubbles never
+   sit under the floating +/- text-size rail. Rail is 40px wide pinned
+   with 8px inline-end → 48px. Add 8px breathing room. The rail stays
+   visible for the opening (removed the display:none that used to
+   suppress it). */
+body.hooks-test:has(.hook-chat-open) #reader-content .hook-chat-open {
+  padding-inline-end: 56px;
+}
 /* Suppress the reader's built-in section-guide bubble (chibi + "Here's
    today's big idea.") on the page where the hook chat lives. The chat
    already serves as the intro, so stacking the reader's own intro
@@ -30087,16 +30122,119 @@ body.hooks-test .hook-chat {
   padding-bottom: 10px;
   margin-bottom: 14px;
   font-family: 'Nunito', system-ui, sans-serif;
+  /* Keep bubble text aligned to the reading start so inherited
+     center/end rules from host screens (dc-stats, teaser) don't
+     drift the copy away from the chibi. */
+  text-align: start;
 }
 html[dir="rtl"] body.hooks-test .hook-chat {
   font-family: 'Rubik', 'Nunito', system-ui, sans-serif;
 }
-body.hooks-test .hook-chat-callback { margin-top: 18px; }
+body.hooks-test .hook-chat-callback { margin-top: 0; }
+
+/* ───────────────────────────────────────────────────────────────
+   #screen-callback — full-screen hook-callback shell. Opens when
+   the stats CTA is tapped on a day with a callback. Shares the
+   teaser's chrome rules (safe-area padding, no X, no topbar
+   buttons). The slide transitions pair with #dc-stats-screen to
+   match the RTL/LTR reading direction.
+   ─────────────────────────────────────────────────────────────── */
+body.hooks-test #screen-callback {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  height: 100vh; height: 100dvh;
+  z-index: 1650;
+  background-color: var(--bg, #F8F5FF);
+  display: flex; flex-direction: column;
+  color: var(--ink, #2A1266);
+  font-family: 'Nunito', system-ui, sans-serif;
+  padding: 0; overflow: hidden;
+}
+html[dir="rtl"] body.hooks-test #screen-callback {
+  font-family: 'Rubik', 'Nunito', system-ui, sans-serif;
+}
+html.dark body.hooks-test #screen-callback { background-color: var(--bg, #15131F); }
+body.hooks-test #screen-callback .scb-header {
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 20px 6px;
+  text-align: center;
+  flex: none;
+}
+body.hooks-test #screen-callback .scb-eye {
+  font-size: 12.5px; font-weight: 900;
+  color: var(--accent, #7C4DFF);
+  letter-spacing: .6px;
+  text-transform: uppercase;
+}
+body.hooks-test #screen-callback .scb-title {
+  font-size: 22px; font-weight: 900;
+  margin: 4px 0 10px;
+  color: var(--ink);
+}
+body.hooks-test #screen-callback .scb-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 20px 10px;
+  -webkit-overflow-scrolling: touch;
+}
+body.hooks-test #screen-callback .scb-footer {
+  flex: none;
+  border-top: 1px solid var(--border, #E5E5EA);
+  padding: 12px 18px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  background: var(--bg, #F8F5FF);
+}
+html.dark body.hooks-test #screen-callback .scb-footer {
+  background: var(--bg, #15131F);
+  border-top-color: var(--border-deep, #34304A);
+}
+body.hooks-test #screen-callback .scb-cta {
+  display: block;
+  width: 100%;
+  background: var(--accent, #7C4DFF);
+  color: #fff;
+  border: none;
+  border-radius: 16px;
+  padding: 15px;
+  font: 900 16px 'Nunito', system-ui, sans-serif;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  box-shadow: 0 4px 0 var(--accent-dark, #5631C9);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html[dir="rtl"] body.hooks-test #screen-callback .scb-cta {
+  font-family: 'Rubik', 'Nunito', system-ui, sans-serif;
+}
+body.hooks-test #screen-callback .scb-cta:active { transform: translateY(3px); box-shadow: none; }
+body.hooks-test #screen-callback .scb-cta.hook-locked {
+  opacity: .45; pointer-events: none;
+}
+
+/* Slide transitions. Stats slides out to the start (inline-start) side
+   while the callback slides in from the end (inline-end). About 450ms.
+   The direction follows the html[dir] so LTR slides left/right and
+   RTL slides right/left, matching the reading flow. */
+@keyframes scbStatsOutLtr { to { transform: translateX(-100%); opacity: 0; } }
+@keyframes scbStatsOutRtl { to { transform: translateX( 100%); opacity: 0; } }
+@keyframes scbInLtr      { from { transform: translateX( 100%); } to { transform: translateX(0); } }
+@keyframes scbInRtl      { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+html[dir="ltr"] body.hooks-test #dc-stats-screen.scb-leaving {
+  animation: scbStatsOutLtr 450ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+html[dir="rtl"] body.hooks-test #dc-stats-screen.scb-leaving {
+  animation: scbStatsOutRtl 450ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+html[dir="ltr"] body.hooks-test #screen-callback.scb-entering {
+  animation: scbInLtr 450ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+html[dir="rtl"] body.hooks-test #screen-callback.scb-entering {
+  animation: scbInRtl 450ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
 
 body.hooks-test .hook-who {
   margin-inline-start: 52px;
   margin-top: 6px; margin-bottom: -3px;
-  font-size: 11.5px; font-weight: 900;
+  font-size: 13.5px; font-weight: 900;
   color: var(--accent, #7C4DFF);
   animation: hookPop .3s both;
 }
@@ -30110,7 +30248,7 @@ body.hooks-test .hook-av {
 }
 body.hooks-test .hook-msg {
   position: relative;
-  max-width: 262px;
+  max-width: calc(100% - 50px);
   /* Default: guide-bubble (intro-screen) style — white with grey
      border + tail pointing at the chibi (inline-start side in both
      LTR and RTL). Per-speaker custom bg + border (Laches / Nicias)
@@ -30121,7 +30259,7 @@ body.hooks-test .hook-msg {
   border: 2px solid var(--hook-msg-border, #E5E5EA);
   border-radius: 14px;
   padding: 10px 12px;
-  font-weight: 700; font-size: 15.5px; line-height: 1.45;
+  font-weight: 700; font-size: 17.5px; line-height: 1.5;
 }
 body.hooks-test .hook-msg b {
   color: var(--accent-dark, var(--accent, #5631C9)); font-weight: 900;
@@ -30162,12 +30300,56 @@ body.hooks-test .hook-msg::after {
    square tail is visible under a tiny dots line and reads as noise. */
 body.hooks-test .hook-msg:has(.hook-typing)::before,
 body.hooks-test .hook-msg:has(.hook-typing)::after { opacity: 0; }
+/* Group consecutive same-speaker runs: only the LAST bubble in the
+   run shows the chibi + tail. Earlier bubbles reserve the chibi
+   width via visibility:hidden so the indent is preserved. */
+body.hooks-test .hook-ln.hook-chibi-hidden .hook-av { visibility: hidden; }
+body.hooks-test .hook-ln.hook-chibi-hidden .hook-msg::before,
+body.hooks-test .hook-ln.hook-chibi-hidden .hook-msg::after { display: none; }
+
+/* "New message" pill: shown when a bubble arrives below the visible
+   area of the chat's scroll parent. Tapping scrolls to the newest
+   message. Scoped to the hooks-test variant. */
+body.hooks-test .hook-newmsg-pill {
+  position: fixed;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 480;
+  background: var(--accent, #7C4DFF);
+  color: #fff;
+  border: 0; border-radius: 999px;
+  padding: 10px 18px; min-height: 40px;
+  font: 900 14px 'Rubik', 'Nunito', system-ui, sans-serif;
+  box-shadow: 0 4px 12px rgba(40, 20, 80, 0.25);
+  cursor: pointer;
+  opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+body.hooks-test .hook-newmsg-pill.show {
+  opacity: 1; pointer-events: auto;
+}
+
+/* Speaker bubbles anchor to the chibi edge in every chat surface.
+   User bubbles / chips keep their own-side alignment via the .hook-me
+   rules below. */
+body.hooks-test .hook-ln:not(.hook-me) { justify-content: flex-start; }
+
 body.hooks-test .hook-ln.hook-me { justify-content: flex-end; }
+/* LTR: user bubble + chip row + write-in sit on the visual LEFT so
+   the user's own answers mirror common chat-UX conventions in Latin
+   writing systems. RTL keeps flex-end (which is visual-left in RTL)
+   as it is. */
+html[dir="ltr"] body.hooks-test .hook-ln.hook-me { justify-content: flex-start; }
 body.hooks-test .hook-ln.hook-me .hook-msg {
   background: var(--accent, #7C4DFF); color: #fff;
   border: 0;
   border-radius: 20px 20px 6px 20px;
   box-shadow: 0 3px 0 var(--accent-dark, #5631C9);
+}
+/* Mirror the pointy corner to the bubble's inner (right) edge in LTR. */
+html[dir="ltr"] body.hooks-test .hook-ln.hook-me .hook-msg {
+  border-radius: 20px 20px 20px 6px;
 }
 body.hooks-test .hook-ln.hook-me .hook-msg b { color: #fff; }
 /* No tail on user bubbles — right-aligned accent pill, no chibi. */
@@ -30190,14 +30372,20 @@ body.hooks-test .hook-chips {
   justify-content: flex-end;
   margin-top: 8px;
 }
+html[dir="ltr"] body.hooks-test .hook-chips { justify-content: flex-start; }
 body.hooks-test .hook-chip {
   border: 2px solid var(--accent, #7C4DFF);
   color: var(--accent, #7C4DFF);
   background: var(--surface, #fff);
   border-radius: 999px;
   padding: 10px 16px;
-  font: 900 15px 'Rubik', 'Nunito', system-ui, sans-serif;
-  cursor: pointer; min-height: 44px;
+  font: 900 17px 'Rubik', 'Nunito', system-ui, sans-serif;
+  /* Text-align:start on every reply/write-in chip, including the ones
+     that wrap to 2+ lines. Overrides the <button> browser default
+     (text-align: center). Pairs with .hook-chat { text-align: start }
+     so bubble text + answer bubble + chips all share one rule. */
+  text-align: start;
+  cursor: pointer; min-height: 46px;
   box-shadow: 0 3px 0 var(--accent-rim, var(--accent, #B9A3FF));
   animation: hookPopIn .35s both;
   -webkit-tap-highlight-color: transparent;
@@ -30375,33 +30563,6 @@ body.hooks-test .teaser-lock small {
 body.hooks-test .teaser-lock .teaser-lock-text {
   font-size: 17px; font-weight: 900; margin-top: 4px;
   color: var(--ink);
-}
-
-body.hooks-test .teaser-push {
-  display: flex; gap: 10px; align-items: center;
-  margin-top: 14px;
-  background: rgba(245, 245, 250, .95);
-  border: 1px solid var(--border, #E5E5EA);
-  border-radius: 18px; padding: 10px 12px;
-  box-shadow: 0 8px 24px rgba(40, 30, 80, .12);
-  text-align: start;
-  animation: hookPopIn .35s both;
-}
-body.hooks-test .teaser-push-icon {
-  width: 38px; height: 38px; border-radius: 10px;
-  background: var(--accent, #7C4DFF); color: #fff;
-  font-weight: 900;
-  display: flex; align-items: center; justify-content: center;
-  flex: none;
-}
-body.hooks-test .teaser-push b {
-  display: block;
-  font-size: 12.5px; font-weight: 900;
-  color: var(--text-muted, #8A87A0);
-}
-body.hooks-test .teaser-push span {
-  font-size: 14.5px; font-weight: 800;
-  color: var(--ink, #2A1266);
 }
 
 body.hooks-test .hook-cta-row {
@@ -32109,6 +32270,11 @@ async function loadProgressFromSupabase() {
     // Placed as the LAST statement so a throw in any merge above leaves
     // the flag false and the guard blocks the subsequent push.
     _progressLoaded = true;
+    // Re-check the hooks-tester flag now that the user's completedDays /
+    // hookAnswers have merged. If the tester cohort is scoped by email
+    // (not just distinct_id), the flag evaluation may only land after
+    // identify + load complete.
+    try { if (typeof _hooksCheckTester === 'function') _hooksCheckTester(); } catch (_) {}
     // Widget: Supabase pull/merge just landed, so dailyStreak /
     // activeDates / completedDays reflect the server union. Push
     // the fresh blob so the widget shows the right state the first
@@ -50500,7 +50666,10 @@ function _playNextCelebration() {
       const chapter = getW().find(w => w.id === item.weekId);
       rendered = !!showChapterCompleteOverlay(chapter);
     } else if (item.type === 'bonus_unlock') {
-      rendered = !!showUnlockOverlay();
+      // Bonus chapters are open to everyone; the unlock overlay never
+      // plays. Swallow the queue item (rendered=false + the pop/retry
+      // below drops it) so no overlay mounts.
+      rendered = false;
     } else if (item.type === 'goal_met') {
       rendered = !!showGoalMetOverlay({
         goal: item.goal,
@@ -56236,14 +56405,31 @@ function _showDcStats(titleText, subtitleText, xpAmount, streakCount, onContinue
   // chapter_complete / bonus_unlock / goal_met) then drain from the thinker
   // card's OWN Next Dialogue and Back to Home buttons — wired inside
   // showThinkerCardScreen. Caller flags this path via onContinue.thinker=true.
+  // Label rule: whenever the stats screen is followed by a thinker-card
+  // reveal OR by a hook callback screen (which itself routes to the card
+  // / next-lesson), the CTA reads "Continue" / "המשך" — a neutral verb
+  // that doesn't commit to a specific next surface. The only case that
+  // keeps the explicit "Next Dialogue" is the vanilla hasNext path with
+  // no card and no callback (e.g. chapter-summary d7 → next lesson).
+  let _dcCallbackNext = false;
+  try {
+    const _dcDKeyPre = dayKey(state.currentWeek, state.currentDay, state.subject);
+    _dcCallbackNext = !!(typeof _hookCallbackNeeded === 'function' && _hookCallbackNeeded(_dcDKeyPre));
+  } catch (_) {}
   if (next.hasNext && onContinue.fn === closeCompleteModal) {
-    continueBtn.textContent = isEn ? 'Next Dialogue' : 'הדיאלוג הבא';
+    continueBtn.textContent = _dcCallbackNext
+      ? (isEn ? 'Continue' : 'המשך')
+      : (isEn ? 'Next Dialogue' : 'הדיאלוג הבא');
     continueBtn.onclick = _wrapWithQueuePlay(goToNextLesson);
     backHomeBtn.textContent = isEn ? 'Back to Home' : 'חזרה לבית';
     backHomeBtn.onclick = _wrapWithQueuePlay(closeCompleteModal);
     backHomeBtn.style.display = '';
   } else {
-    continueBtn.textContent = onContinue.label;
+    // Thinker-card branch (onContinue.thinker) or next-lesson-only branch.
+    // Either always gets "Continue" per the round-8 spec.
+    continueBtn.textContent = (onContinue.thinker || _dcCallbackNext)
+      ? (isEn ? 'Continue' : 'המשך')
+      : onContinue.label;
     // Thinker-card path: continueBtn runs onContinue.fn directly
     // (showThinkerCardScreen) so the thinker card's own buttons can
     // wrap the queue drain.
@@ -56257,6 +56443,9 @@ function _showDcStats(titleText, subtitleText, xpAmount, streakCount, onContinue
   const statsScreen = document.getElementById('dc-stats-screen');
   statsScreen.style.display = 'flex';
   document.getElementById('dc-thinker-screen').style.display = 'none';
+
+  // (Dialogue-hooks v2 callback mount moved to the END of _showDcStats
+  // so the v7 chibi + metrics-v7 tiles exist when the restructure runs.)
 
   // v7: thinker-celebrate at the top + 3 coloured tiles (XP, Accuracy,
   // Streak). Rebuilt on every open — the big #dc-xp-block is hidden by
@@ -56408,6 +56597,30 @@ function _showDcStats(titleText, subtitleText, xpAmount, streakCount, onContinue
       if (stats && stats.style.display !== 'none') _openMidChapterPaywall();
     }, 2800);
   }
+
+  // Dialogue-hooks v2 callback: when the current day has a callback,
+  // the stats screen's CTA opens a dedicated full-screen #screen-callback
+  // instead of going straight to the next item (thinker card / next
+  // lesson). The original handler is run after the callback's own CTA
+  // tap, so the downstream flow (celebration queue, thinker reveal) is
+  // unchanged. The stats CTA itself stays enabled — label + animations
+  // match control.
+  try {
+    const _dcDKey = dayKey(state.currentWeek, state.currentDay, state.subject);
+    if (typeof _hookCallbackNeeded === 'function' && _hookCallbackNeeded(_dcDKey)) {
+      const _dcCta = document.getElementById('dc-stats-continue');
+      if (_dcCta) {
+        const _origHandler = _dcCta.onclick;
+        _dcCta.onclick = (ev) => {
+          if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+          _hookShowCallbackScreen(_dcDKey, () => {
+            try { _origHandler && _origHandler.call(_dcCta, ev); }
+            catch (_) { try { _origHandler && _origHandler(); } catch (__) {} }
+          });
+        };
+      }
+    }
+  } catch (_) {}
 }
 
 // ── v7 thinker reveal (card / point / frame / diamond) ─────────────
@@ -58296,15 +58509,10 @@ function showThinkerCardScreen(thinker, chapter, day) {
   backBtn.textContent = isEn ? 'Back to Home' : 'חזרה לבית';
   backBtn.onclick = _wrapWithQueuePlay(closeCompleteModal);
 
-  // Dialogue-hooks v2 callback: render the hook chat under the dc-stats
-  // tiles when test variant + first completion + stored answer. Locks
-  // the Back button until the final ask is answered.
-  try {
-    const _dKey = dayKey(state.currentWeek, state.currentDay, state.subject);
-    if (typeof _hookCallbackNeeded === 'function' && _hookCallbackNeeded(_dKey)) {
-      _hookMountCallback(_dKey, backBtn);
-    }
-  } catch (_) {}
+  // (Dialogue-hooks v2 callback mount has moved to _showDcStats so it
+  // renders on the stats screen for every completion path — including
+  // the met-again thinker path that never reaches the legacy backBtn
+  // wiring here.)
 
   // v7: inject the Next dialogue + Share + Home CTA cluster at the
   // bottom of the thinker-card screen. Replaces the legacy #modal-next-btn
@@ -58329,25 +58537,51 @@ function showThinkerCardScreen(thinker, chapter, day) {
         const _isGated = true;
         const cta = document.createElement('div');
         cta.className = 'rd-cta' + (_isGated ? ' rv-cta-gated' : '');
-        const nextLine = nextInfo && nextInfo.hasNext
+        // Dialogue-hooks: when a teaser is pending for this day, replace
+        // the Next-dialogue / Share / Home cluster with a single primary
+        // "Continue" that opens the teaser, plus a secondary Share. The
+        // Home button is omitted so the user can't skip the teaser.
+        // Days without a teaser (e.g. d7 finale) keep the regular 3-button
+        // cluster.
+        let _hookTeasePending = false;
+        try {
+          _hookTeasePending = !!(typeof _hookShouldEnqueueTeaser === 'function'
+            && _hookShouldEnqueueTeaser(state.subject, state.currentWeek, state.currentDay));
+        } catch (_) {}
+        const nextLine = nextInfo && nextInfo.hasNext && !_hookTeasePending
           ? (isEn ? ('<small>' + (nextInfo.titleEn || nextInfo.title || '') + '</small>') : ('<small>' + (nextInfo.title || nextInfo.titleEn || '') + '</small>'))
           : '';
-        const primaryLabel = nextInfo && nextInfo.hasNext
-          ? (isEn ? 'Next Dialogue' : 'הדיאלוג הבא')
-          : (isEn ? 'Done' : 'סיום');
+        const primaryLabel = _hookTeasePending
+          ? (isEn ? 'Continue' : 'המשך')
+          : (nextInfo && nextInfo.hasNext
+              ? (isEn ? 'Next Dialogue' : 'הדיאלוג הבא')
+              : (isEn ? 'Done' : 'סיום'));
         const shareLabel = isEn ? 'Share' : 'שיתוף';
         const homeLabel = isEn ? 'Home' : 'בית';
         const ariaDis = _isGated ? ' aria-disabled="true"' : '';
-        cta.innerHTML = `
-          <button type="button" class="rd-btn-primary" id="rd-cta-next"${ariaDis}>${primaryLabel}${nextLine}</button>
-          <div class="rd-btn-row">
-            <button type="button" class="rd-btn-sec" id="rd-cta-share"${ariaDis}>${shareLabel}</button>
-            <button type="button" class="rd-btn-sec" id="rd-cta-home"${ariaDis}>${homeLabel}</button>
-          </div>
-        `;
+        cta.innerHTML = _hookTeasePending
+          ? `
+            <button type="button" class="rd-btn-primary" id="rd-cta-next"${ariaDis}>${primaryLabel}</button>
+            <div class="rd-btn-row">
+              <button type="button" class="rd-btn-sec" id="rd-cta-share"${ariaDis}>${shareLabel}</button>
+            </div>
+          `
+          : `
+            <button type="button" class="rd-btn-primary" id="rd-cta-next"${ariaDis}>${primaryLabel}${nextLine}</button>
+            <div class="rd-btn-row">
+              <button type="button" class="rd-btn-sec" id="rd-cta-share"${ariaDis}>${shareLabel}</button>
+              <button type="button" class="rd-btn-sec" id="rd-cta-home"${ariaDis}>${homeLabel}</button>
+            </div>
+          `;
         dcScreen.appendChild(cta);
         const _p = cta.querySelector('#rd-cta-next');
-        const _primary = nextInfo && nextInfo.hasNext ? _wrapWithQueuePlay(goToNextLesson) : _wrapWithQueuePlay(closeCompleteModal);
+        // The teaser-pending primary routes through the same _wrapWithQueuePlay
+        // path as Next Dialogue — the queue drain pre-empts into _hookShowTeaser
+        // when window._hookPendingTeaser is set (see finishDay). On teaser Done,
+        // the teaser's own "Next Dialogue" button navigates to the next lesson.
+        const _primary = nextInfo && nextInfo.hasNext
+          ? _wrapWithQueuePlay(goToNextLesson)
+          : _wrapWithQueuePlay(closeCompleteModal);
         if (_p) _p.onclick = _rvV7GuardedCta(_primary);
         const _s = cta.querySelector('#rd-cta-share');
         if (_s) _s.onclick = () => { try { shareThinker(thinker.id, state.subject); } catch(_){} };
@@ -60746,6 +60980,33 @@ function _readerBtnFire(btnId, isFinishFlag, via) {
     });
   } catch(e) {}
   if (btnId === 'reader-section-back-btn') { readerGoBack(); return; }
+  // Scroll-before-advance: on the main next/finish CTA, if the reader
+  // scroll parent isn't within 24px of the bottom, a tap smooth-scrolls
+  // to the next content block (first direct child below the current
+  // viewport) instead of advancing. Once the user has reached the
+  // bottom the tap behaves as before. Keeps users from skipping the
+  // idea card below the opening chat (or any long page) by hitting
+  // Continue while the next content is still off-screen.
+  try {
+    const _sa = document.querySelector('#screen-reader .reader-scroll-area');
+    if (_sa) {
+      const _dist = _sa.scrollHeight - _sa.scrollTop - _sa.clientHeight;
+      if (_dist > 24) {
+        const _top = _sa.scrollTop;
+        const _kids = Array.from(_sa.querySelectorAll('#reader-content > *'));
+        let _target = null;
+        for (const el of _kids) {
+          if (el.offsetTop > _top + 8) { _target = el.offsetTop; break; }
+        }
+        if (_target == null) _target = _sa.scrollHeight;
+        // Clamp so we don't jump past the scrollable range.
+        _target = Math.min(_target, _sa.scrollHeight - _sa.clientHeight);
+        _sa.scrollTo({ top: _target, behavior: 'smooth' });
+        _readerBtnClosing = false;
+        return;
+      }
+    }
+  } catch (_) {}
   if (isFinishFlag) finishDay(); else nextSection();
 }
 
@@ -64041,6 +64302,9 @@ async function enterAppState(user) {
         name: user.user_metadata?.full_name || user.user_metadata?.name || ''
       });
     } catch(e) {}
+    // Tester cohort is scoped by email in PostHog — recompute once the
+    // identified user's flag evaluation has landed.
+    try { if (typeof _hooksCheckTester === 'function') _hooksCheckTester(); } catch (_) {}
   }
   if (user) {
     state.userEmail = user.email || '';
@@ -65313,6 +65577,7 @@ function initUI() {
                 name:  session.user.user_metadata?.full_name,
               });
             } catch(e) {}
+            try { if (typeof _hooksCheckTester === 'function') _hooksCheckTester(); } catch (_) {}
           }
           // CRITICAL: every Supabase call below must run OUTSIDE the
           // onAuthStateChange callback. supabase-js holds its auth lock
@@ -67504,56 +67769,28 @@ function _blcOpenPopover(w, d, di, meta) {
 
 function _blcPositionPopover(pop, node) {
   if (!pop || !node) return;
-  // Body-mounted + position:fixed so the popover escapes .bl-exp's
-  // overflow:hidden (the height-transition container). Previously
-  // path-relative positioning clipped the title at the card edge.
-  if (pop.parentElement !== document.body) document.body.appendChild(pop);
-  pop.style.position = 'fixed';
-  // iOS 26 mobile Safari keeps .bl-popover's max-width small enough
-  // to fit two lines; the width + clamp here is enforced via CSS.
-  const nodeRect = node.getBoundingClientRect();
-  const popW = pop.offsetWidth || 285;
-  const popH = pop.offsetHeight || 130;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const topbarH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--corpus-tb-measured')) || 110;
-  const topLimit = topbarH + 24;
-  const bottomLimit = vh - 110;
-  const tailH = 10;
-  // Fix requirement: popover ALWAYS sits below the node with tail up
-  // (matches Home's popover placement). Only flip above if there's
-  // truly not enough room below AND there is room above.
-  const belowRoom = bottomLimit - nodeRect.bottom - tailH;
-  const aboveRoom = nodeRect.top - topLimit - tailH;
-  const placeBelow = belowRoom >= popH || !(aboveRoom >= popH);
-  // getBoundingClientRect returns visual-viewport coordinates; for a
-  // `position: fixed` element, `top` is interpreted relative to the
-  // LAYOUT viewport. On mobile WebKit the two can disagree by
-  // `visualViewport.offsetTop` (toolbars, pinch-zoom), which previously
-  // placed the popover ~17px above the node on scrolled pages.
-  const vvTop  = (window.visualViewport && window.visualViewport.offsetTop)  || 0;
-  const vvLeft = (window.visualViewport && window.visualViewport.offsetLeft) || 0;
-  const topPx = placeBelow
-    ? (nodeRect.bottom + tailH + vvTop)
-    : (nodeRect.top - popH - tailH + vvTop);
-  const nodeCenterVp = nodeRect.left + nodeRect.width / 2;
-  const leftPx = Math.max(12, Math.min(vw - popW - 12, nodeCenterVp - popW / 2)) + vvLeft;
-  pop.style.top  = topPx + 'px';
-  pop.style.left = leftPx + 'px';
-  const arrow = pop.querySelector('.hv-pop-arrow');
-  if (arrow) {
-    // placeBelow=true → arrow points UP toward the node above the
-    // popover. `hv-pop-arrow-up` (CSS at :19777) is what sets
-    // `top: -8px; transform: rotate(45deg)`. Previously only the
-    // `-down` modifier was emitted; the up variant had NO positioning
-    // modifier, so the arrow fell back to its default flow position
-    // and painted as a 14x14 purple square inside the title area.
-    arrow.className = 'hv-pop-arrow ' + (placeBelow ? 'hv-pop-arrow-up' : 'hv-pop-arrow-down');
-    // Keep the arrow pointing at the node even when the popover was
-    // clamped against the viewport edge.
-    const arrowLeftVp = nodeCenterVp - leftPx;
-    arrow.style.left = Math.max(12, Math.min(popW - 24, arrowLeftVp)) + 'px';
+  // Inline expansion: insert the popover directly AFTER the tapped
+  // node inside the path. The lesson nodes use CSS transform wind
+  // offsets, which do not affect layout, so an inline block between
+  // them pushes subsequent nodes (and any sibling library cards below
+  // the chapter row) down. Previous behaviour floated a fixed popover
+  // that overlapped the next cards.
+  const parent = node.parentElement;
+  if (parent && node.nextSibling !== pop) {
+    parent.insertBefore(pop, node.nextSibling);
   }
+  // Strip the fixed-position inline styles left over from the old
+  // viewport-math path so the element inherits the flow placement.
+  pop.style.position = '';
+  pop.style.top = '';
+  pop.style.left = '';
+  pop.style.width = '';
+  pop.style.maxWidth = '';
+  pop.style.transform = '';
+  // Hide the arrow — inline placement doesn't need a tail pointing at
+  // the node (it sits immediately below it in the same column).
+  const arrow = pop.querySelector('.hv-pop-arrow');
+  if (arrow) arrow.style.display = 'none';
 }
 
 function _blcClosePopover() {
@@ -69879,6 +70116,19 @@ try {
     const App = window.Capacitor.Plugins.App;
     App.addListener('backButton', () => {
       try {
+        // Layer 0a: dialogue-hooks callback screen. Must-answer flow —
+        // swallow back so the user can't bypass the callback.
+        if (document.getElementById('screen-callback')) {
+          if (typeof window._hookCallbackBack === 'function') window._hookCallbackBack();
+          return;
+        }
+        // Layer 0b: dialogue-hooks teaser. The teaser has no X affordance;
+        // back acts like tapping "Later" — first press enqueues the push
+        // preview, second press closes.
+        if (document.getElementById('screen-teaser') && typeof window._hookTeaserBack === 'function') {
+          window._hookTeaserBack();
+          return;
+        }
         // Layer 1: mid-animation reveal — do NOT skip the reward commit.
         //   R43: the shipping path is the legacy #dc-thinker-screen inside
         //   #modal-complete; the V8 #rv8 shell is dev-only now (fires
@@ -70067,6 +70317,16 @@ function renderProfile() {
   }
   const nameEl = document.getElementById('pf-name');
   if (nameEl) nameEl.textContent = fullName;
+  // Tester-only Settings row: visible when PostHog flag 'hooks-tester'
+  // is true for the current user (resolved into window._hooksTester).
+  try {
+    const resetRow = document.getElementById('pf-reset-hooks-row');
+    if (resetRow) {
+      resetRow.style.display = window._hooksTester ? '' : 'none';
+      const lbl = document.getElementById('pf-reset-hooks-label');
+      if (lbl) lbl.textContent = isEn ? 'Reset hook answers (tester)' : 'איפוס תשובות דיאלוג (tester)';
+    }
+  } catch (_) {}
   const emailEl = document.getElementById('pf-email');
   if (emailEl) emailEl.textContent = email;
   const sinceEl = document.getElementById('pf-since');
@@ -70933,6 +71193,34 @@ function _pfV7OpenConfirmSheet(kind) {
 // DIALOGUE HOOKS v2 — chat-based (philosophy ch1 · 'dialogue-hooks')
 // ═══════════════════════════════════════════════════════════════
 
+// Internal-tester override. Reads PostHog boolean flag 'hooks-tester'
+// and, when true, forces the test behaviour for THIS session only —
+// no persistence to state.hooksVariant, re-checked on every boot,
+// after sign-in identify, and after loadProgressFromSupabase.
+// Registers hooks_variant:'tester' so testers are filtered out of the
+// experiment analysis.
+async function _hooksCheckTester() {
+  try {
+    if (!(window.posthog && typeof posthog.onFeatureFlags === 'function')) return !!window._hooksTester;
+    await new Promise(resolve => {
+      const t = setTimeout(() => resolve(), 3000);
+      try { posthog.onFeatureFlags(() => { clearTimeout(t); resolve(); }); } catch (_) { resolve(); }
+    });
+    let isTester = false;
+    try {
+      if (typeof posthog.isFeatureEnabled === 'function') {
+        isTester = posthog.isFeatureEnabled('hooks-tester') === true;
+      }
+    } catch (_) {}
+    window._hooksTester = !!isTester;
+    if (isTester) {
+      try { if (posthog.register) posthog.register({ hooks_variant: 'tester' }); } catch (_) {}
+      try { document.body.classList.add('hooks-test'); } catch (_) {}
+    }
+    return isTester;
+  } catch (_) { return false; }
+}
+
 async function _hooksResolveVariant() {
   let hasState = false;
   try { hasState = !!state; } catch (_) { hasState = false; }
@@ -70940,6 +71228,12 @@ async function _hooksResolveVariant() {
     setTimeout(() => { try { _hooksResolveVariant(); } catch (_) {} }, 50);
     return 'control';
   }
+  // Tester override — session-only. Checked BEFORE the persisted-variant
+  // short-circuit so a tester with state.hooksVariant='excluded' still
+  // gets hooks once enrolled in the tester cohort.
+  try {
+    if (await _hooksCheckTester()) return 'test';
+  } catch (_) {}
   if (state && typeof state.hooksVariant === 'string' && state.hooksVariant) {
     try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: state.hooksVariant }); } catch (_) {}
     _hooksApplyBodyClass();
@@ -71022,11 +71316,45 @@ async function _hooksResolveVariant() {
   return 'control';
 }
 function _hooksApplyBodyClass() {
-  try { document.body.classList.toggle('hooks-test', state && state.hooksVariant === 'test'); } catch (_) {}
+  try {
+    const on = (state && state.hooksVariant === 'test') || window._hooksTester === true;
+    document.body.classList.toggle('hooks-test', !!on);
+  } catch (_) {}
+}
+// Tester-only reset: clears state.hookAnswers locally and pushes the
+// cleared map to Supabase so a replay of ch1 starts from scratch. Wired
+// to the Settings "Reset hooks answers" row (visibility controlled by
+// window._hooksTester via renderProfile).
+async function _resetHookAnswers() {
+  try {
+    if (!window._hooksTester) return;
+    const isEn = state.lang === 'en';
+    const ok = window.confirm(isEn
+      ? 'Clear all hook answers? You will replay chapter 1 from scratch.'
+      : 'לאפס את כל תשובות הדיאלוג? תתחילו מחדש בפרק 1.');
+    if (!ok) return;
+    state.hookAnswers = {};
+    try { saveStateLocal(); } catch (_) {}
+    try {
+      if (typeof sb !== 'undefined' && sb && currentUser && window._hookColumnAvailable === true) {
+        await sb.from('user_progress')
+          .update({ hook_answers: {} })
+          .eq('user_id', currentUser.id);
+      }
+    } catch (_) {}
+    try { _phCapture('hook_tester_reset', {}); } catch (_) {}
+    try {
+      const toastFn = window.showToast || (window.corpusToast && window.corpusToast.show);
+      if (toastFn) toastFn(isEn ? 'Hook answers cleared.' : 'התשובות אופסו.');
+    } catch (_) {}
+  } catch (_) {}
 }
 function _hooksActive() {
-  return !!(state && state.hooksVariant === 'test'
-    && window.DIALOGUE_HOOKS && window.HOOK_OPTIONS && window.HOOK_SPEAKERS && window.HOOK_UI);
+  const deps = !!(window.DIALOGUE_HOOKS && window.HOOK_OPTIONS && window.HOOK_SPEAKERS && window.HOOK_UI);
+  if (!deps) return false;
+  // Testers always get hooks regardless of state.hooksVariant.
+  if (window._hooksTester) return true;
+  return !!(state && state.hooksVariant === 'test');
 }
 function _hooksGetDay(dKey) {
   return (window.DIALOGUE_HOOKS && dKey) ? (DIALOGUE_HOOKS[dKey] || null) : null;
@@ -71060,7 +71388,15 @@ function _hookCloseSvg() {
 function _hookResolveLabel(answerKey) {
   if (!answerKey) return '';
   const ans = (state.hookAnswers || {})[answerKey];
-  if (!ans) return '';
+  if (!ans) {
+    // Tester fallback — fake option 0 so openings/callbacks/teasers can
+    // render on dialogues the tester hasn't actually answered yet.
+    if (window._hooksTester) {
+      const opts0 = (window.HOOK_OPTIONS && HOOK_OPTIONS[answerKey]) || [];
+      if (opts0.length) return _hookT(opts0[0]);
+    }
+    return '';
+  }
   if (ans.i === -1) {
     // Written answers get embedded in copy like `״{key}״.` — trim
     // trailing whitespace + trailing sentence punctuation so the
@@ -71153,18 +71489,27 @@ async function _hookChat(container, items, onDone, opts) {
       runToken.pending.resolve();
     }
   }, { passive: true });
-  const scrollEnd = () => {
+  // Chat scroll parent used by the "new message" pill. Falls back to
+  // window if none matches. No auto-scroll — the view stays where the
+  // user is; a pill appears when new content lands below the viewport.
+  const scrollParent = (() => {
     try {
-      const sc = container.closest('#reader-content, .hook-body, .dc-callback-host, .modal-complete-card, .hook-chat-host, #modal-complete .modal-box');
-      if (sc) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
-    } catch (_) {}
-  };
+      return container.closest('#reader-content, .hook-body, #dc-stats-screen, .modal-complete-card, .hook-chat-host, #modal-complete .modal-box')
+        || container.closest('#modal-complete');
+    } catch (_) { return null; }
+  })();
+  const pillState = _hookEnsurePill(container, scrollParent);
   let last = null;
+  // Last line from the current speaker-run that currently owns the
+  // chibi + tail. When a new bubble arrives from the same speaker we
+  // strip the chibi from this line and give it to the new line.
+  let lastSameSpeakerLn = null;
 
   async function bubble(speaker, text) {
     const sp = _hookSp(speaker);
     if (last !== speaker) {
       last = speaker;
+      lastSameSpeakerLn = null;
       const who = document.createElement('div');
       who.className = 'hook-who';
       if (sp.color) who.style.color = sp.color;
@@ -71184,10 +71529,19 @@ async function _hookChat(container, items, onDone, opts) {
     const styleAttr = styleParts.length ? (' style="' + styleParts.join(';') + '"') : '';
     ln.innerHTML = '<img class="hook-av" src="' + _hookEscape(chibi) + '" alt="" aria-hidden="true">' +
       '<div class="hook-msg"' + styleAttr + '><span class="hook-typing"><span></span><span></span><span></span></span></div>';
+    // Group consecutive same-speaker runs: the previous line in this
+    // run drops its chibi + tail so only the newest bubble shows them.
+    if (lastSameSpeakerLn) lastSameSpeakerLn.classList.add('hook-chibi-hidden');
     container.appendChild(ln);
-    scrollEnd();
+    lastSameSpeakerLn = ln;
+    _hookPillCheck(pillState);
     const lineKey = ++runToken.lineSeq;
-    const baseType = Math.min(1600, Math.max(700, 500 + text.replace(/<[^>]+>/g, '').length * 14));
+    // Slower pacing: typing indicator scales with the length of the
+    // outgoing message and sits inside a 1.2–3.0s window. Keeps short
+    // lines from blinking by in a hundred ms and long lines from
+    // feeling endless.
+    const chars = text.replace(/<[^>]+>/g, '').length;
+    const baseType = Math.min(3000, Math.max(1200, 600 + chars * 25));
     // Tap-to-skip: if a tap lands inside the chat during typing, the
     // current line reveals immediately AND the run shortens subsequent
     // typing delays to ~150ms. Chips + write-in are never auto-clicked.
@@ -71201,8 +71555,10 @@ async function _hookChat(container, items, onDone, opts) {
     }
     const msg = ln.querySelector('.hook-msg');
     msg.innerHTML = text;
-    await wait(runToken.skipAll ? 60 : 220);
-    scrollEnd();
+    _hookPillCheck(pillState);
+    // 400ms gap between consecutive messages so the user has a chance
+    // to read before the next bubble arrives.
+    await wait(runToken.skipAll ? 60 : 400);
   }
 
   async function ask(it) {
@@ -71226,7 +71582,7 @@ async function _hookChat(container, items, onDone, opts) {
       row.appendChild(w);
     }
     container.appendChild(row);
-    scrollEnd();
+    _hookPillCheck(pillState);
     return new Promise(resolve => {
       row.querySelectorAll('.hook-chip').forEach(b => {
         b.onclick = () => {
@@ -71256,7 +71612,6 @@ async function _hookChat(container, items, onDone, opts) {
             row.remove();
             resolve({ i: -1, text: t });
           };
-          scrollEnd();
         };
       });
     });
@@ -71280,20 +71635,29 @@ async function _hookChat(container, items, onDone, opts) {
             text_length: String(r.text || '').length,
           });
         } catch (_) {}
+        // Let the mounter react the moment this ask is stored — the
+        // callback uses this to unlock the stats CTA as soon as the
+        // final ask is answered (not after trailing bubbles finish).
+        try { if (typeof opts.onAnswer === 'function') opts.onAnswer(it.ask, r); } catch (_) {}
         const me = document.createElement('div');
         me.className = 'hook-ln hook-me';
         const prefix = r.i === -1 ? '✎ ' : '';
         me.innerHTML = '<div class="hook-msg">' + prefix + _hookEscape(r.text) + '</div>';
         container.appendChild(me);
         last = 'me';
-        scrollEnd();
-        await wait(300);
+        lastSameSpeakerLn = null;
+        _hookPillCheck(pillState);
+        await wait(400);
         const branch = (r.i === -1)
           ? (it.then && it.then.own)
           : (it.then && it.then[String(r.i)]);
         if (branch && branch.length) await run(branch);
       } else if (it.branch) {
-        const ans = (state.hookAnswers || {})[it.when];
+        let ans = (state.hookAnswers || {})[it.when];
+        // Tester fallback: when no stored answer exists for a branch
+        // dependency, pretend option 0 was chosen so the chat still
+        // renders a coherent flow. Normal users skip the branch.
+        if (!ans && window._hooksTester) ans = { i: 0, text: '', written: false };
         if (!ans) continue;
         const key = (ans.i === -1) ? 'own' : String(ans.i);
         const branch = it.cases && (it.cases[key] || it.cases.own);
@@ -71311,8 +71675,64 @@ async function _hookChat(container, items, onDone, opts) {
         if (ln.querySelector('.hook-typing')) ln.remove();
       });
     } catch (_) {}
+    try { _hookPillCheck(pillState); } catch (_) {}
     if (runToken.alive) { onDone && onDone(); }
   } catch (_) {}
+}
+// "New message" pill — shows when a new bubble lands below the
+// visible area of the chat's scroll parent. Tap scrolls to the
+// newest message. Scoped to one pill DOM per chat container.
+function _hookEnsurePill(container, scrollParent) {
+  const state = { container, scrollParent, el: null, onScroll: null };
+  const isEn = (window.state && window.state.lang === 'en');
+  const label = isEn ? 'New message ↓' : 'הודעה חדשה ↓';
+  const pill = document.createElement('button');
+  pill.type = 'button';
+  pill.className = 'hook-newmsg-pill';
+  pill.textContent = label;
+  pill.onclick = () => {
+    try {
+      const lastLn = container.querySelector('.hook-ln:last-of-type, .hook-chips:last-of-type, .hook-wbox:last-of-type');
+      if (lastLn && lastLn.scrollIntoView) lastLn.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    } catch (_) {}
+    pill.classList.remove('show');
+  };
+  document.body.appendChild(pill);
+  state.el = pill;
+  // Remove the pill if the chat container is detached.
+  const mo = new MutationObserver(() => {
+    if (!document.body.contains(container)) {
+      try { pill.remove(); } catch (_) {}
+      try { mo.disconnect(); } catch (_) {}
+      if (scrollParent && state.onScroll) {
+        try { scrollParent.removeEventListener('scroll', state.onScroll); } catch (_) {}
+      }
+    }
+  });
+  try { mo.observe(document.body, { childList: true, subtree: true }); } catch (_) {}
+  // Hide the pill once the user reaches the bottom.
+  const onScroll = () => {
+    if (!state.el) return;
+    const sp = scrollParent || document.scrollingElement || document.documentElement;
+    const atBottom = (sp.scrollHeight - sp.scrollTop - sp.clientHeight) < 24;
+    if (atBottom) state.el.classList.remove('show');
+  };
+  state.onScroll = onScroll;
+  if (scrollParent) scrollParent.addEventListener('scroll', onScroll, { passive: true });
+  return state;
+}
+function _hookPillCheck(state) {
+  if (!state || !state.el) return;
+  const container = state.container;
+  const sp = state.scrollParent || document.scrollingElement || document.documentElement;
+  const lastLn = container.querySelector('.hook-ln:last-of-type, .hook-chips:last-of-type, .hook-wbox:last-of-type');
+  if (!lastLn) { state.el.classList.remove('show'); return; }
+  const lr = lastLn.getBoundingClientRect();
+  const spRect = (state.scrollParent ? state.scrollParent.getBoundingClientRect() : { bottom: window.innerHeight });
+  // New content below the visible area of the scroll parent.
+  const belowView = lr.top > spRect.bottom - 16;
+  if (belowView) state.el.classList.add('show');
+  else state.el.classList.remove('show');
 }
 
 // Opening hook: inside reader section 0. Subject-agnostic — any
@@ -71320,10 +71740,13 @@ async function _hookChat(container, items, onDone, opts) {
 function _hookOpenNeeded(dKey) {
   const h = _hooksGetDay(dKey);
   if (!h || !Array.isArray(h.open) || !h.open.length) return false;
-  if (state.completedDays && state.completedDays[dKey]) return false;
   if (typeof state.currentSection === 'number' && state.currentSection > 0) return false;
   const br = state.bulbResume;
   if (br && br.subject === state.subject && br.weekId === state.currentWeek && br.dayId === state.currentDay) return false;
+  // Testers bypass the "first time only" rule so the opening re-plays on
+  // every open of every ch1 day, including replays of completed ones.
+  if (window._hooksTester) return true;
+  if (state.completedDays && state.completedDays[dKey]) return false;
   let lastAskKey = null;
   for (const it of h.open) { if (it && it.ask) lastAskKey = it.ask; }
   if (lastAskKey && state.hookAnswers && state.hookAnswers[lastAskKey]) return false;
@@ -71449,6 +71872,10 @@ function _hookCallbackNeeded(dKey) {
   if (!_hooksActive()) return false;
   const h = _hooksGetDay(dKey);
   if (!h || !Array.isArray(h.callback) || !h.callback.length) return false;
+  // Testers skip the dependency + "already answered" guards — the
+  // callback plays on every completion. Missing dependencies fall back
+  // to option 0 inside _hookResolveLabel / _hookChat's branch handler.
+  if (window._hooksTester) return true;
   const dependency = _hookCallbackDependency(h);
   if (!dependency) return false;
   const ans = (state.hookAnswers || {})[dependency];
@@ -71458,36 +71885,100 @@ function _hookCallbackNeeded(dKey) {
   if (lastAskKey && state.hookAnswers && state.hookAnswers[lastAskKey]) return false;
   return true;
 }
-function _hookMountCallback(dKey, continueBtn) {
+// Full-screen callback shell. Opens from the stats CTA when the current
+// day has a callback script; runs the chat with the shared typing /
+// pacing / grouping / pill behaviour, then its own fixed-footer CTA
+// (unlocked when the final ask is answered) fires onDone. onDone calls
+// the stats CTA's original handler so the downstream thinker-card /
+// queue flow stays identical to control.
+let _hookCallbackEl = null;
+function _hookTeardownCallback() {
+  if (_hookCallbackEl && _hookCallbackEl.parentNode) _hookCallbackEl.parentNode.removeChild(_hookCallbackEl);
+  _hookCallbackEl = null;
+  try { document.body.classList.remove('on-callback-screen'); } catch (_) {}
+  try { delete window._hookCallbackBack; } catch (_) { window._hookCallbackBack = null; }
+}
+function _hookShowCallbackScreen(dKey, onDone) {
   const h = _hooksGetDay(dKey);
-  if (!h || !h.callback) return;
-  const host = document.querySelector('#modal-complete .modal-box') || document.querySelector('.dc-stats') || document.querySelector('#modal-complete');
-  if (!host) return;
-  if (host.querySelector('.hook-chat-callback')) return;
-  const wrap = document.createElement('div');
-  wrap.className = 'hook-chat hook-chat-callback';
-  host.appendChild(wrap);
-  if (continueBtn) {
-    continueBtn.classList.add('hook-locked');
-    continueBtn.setAttribute('aria-disabled', 'true');
+  if (!h || !Array.isArray(h.callback) || !h.callback.length) {
+    try { onDone && onDone(); } catch (_) {}
+    return;
   }
+  const isEn = (state && state.lang === 'en');
+  const eyebrowCopy = isEn ? 'Before your card' : 'לפני הקלף';
+  const titleCopy   = isEn ? 'One more thing'    : 'עוד דבר אחד';
+  const ctaCopy     = isEn ? 'A new thinker awaits →' : 'הוגה חדש מחכה →';
+
+  // Mount shell.
+  const el = document.createElement('div');
+  el.id = 'screen-callback';
+  el.className = 'scb-entering';
+  el.innerHTML =
+    '<div class="scb-header">' +
+      '<div class="scb-eye"></div>' +
+      '<div class="scb-title"></div>' +
+    '</div>' +
+    '<div class="scb-body"><div class="hook-chat hook-chat-callback" id="scb-chat"></div></div>' +
+    '<div class="scb-footer">' +
+      '<button type="button" class="scb-cta hook-locked" id="scb-cta" aria-disabled="true"></button>' +
+    '</div>';
+  el.querySelector('.scb-eye').textContent = eyebrowCopy;
+  el.querySelector('.scb-title').textContent = titleCopy;
+  el.querySelector('#scb-cta').textContent = ctaCopy;
+  document.body.appendChild(el);
+  _hookCallbackEl = el;
+  try { document.body.classList.add('on-callback-screen'); } catch (_) {}
+  // Slide the stats screen out to the inline-start side in parallel
+  // with the callback sliding in from the inline-end side (~450ms).
+  const sScreen = document.getElementById('dc-stats-screen');
+  if (sScreen) sScreen.classList.add('scb-leaving');
+  setTimeout(() => {
+    try { if (sScreen) sScreen.classList.remove('scb-leaving'); } catch (_) {}
+    try { el.classList.remove('scb-entering'); } catch (_) {}
+  }, 480);
+
   try { _phCapture('hook_shown', { kind: 'callback', day: dKey }); } catch (_) {}
-  _hookChat(wrap, h.callback, () => {
-    if (continueBtn) {
-      continueBtn.classList.remove('hook-locked');
-      continueBtn.removeAttribute('aria-disabled');
-    }
-    let lastAskKey = null;
-    for (const it of h.callback) { if (it && it.ask) lastAskKey = it.ask; }
-    if (lastAskKey) {
-      const ans = (state.hookAnswers || {})[lastAskKey];
-      if (ans) {
-        try {
-          _phCapture('hook_callback', { day: dKey, key: lastAskKey, changed_mind: ans.i === 1 });
-        } catch (_) {}
+
+  // Footer CTA + lock mechanics. Locked until the FINAL ask in the
+  // callback script is answered (unlock is immediate on answer, not
+  // after trailing reaction bubbles finish playing).
+  const cta = el.querySelector('#scb-cta');
+  let _cbFinalAsk = null;
+  for (const it of h.callback) { if (it && it.ask) _cbFinalAsk = it.ask; }
+  const _unlockCta = () => {
+    if (!cta) return;
+    cta.classList.remove('hook-locked');
+    cta.removeAttribute('aria-disabled');
+  };
+  const _fireDone = () => {
+    _hookTeardownCallback();
+    try { onDone && onDone(); } catch (_) {}
+  };
+  cta.onclick = () => { if (!cta.classList.contains('hook-locked')) _fireDone(); };
+
+  // Android back: no-op. User must answer.
+  window._hookCallbackBack = () => {};
+
+  const chatHost = el.querySelector('#scb-chat');
+  const run = () => {
+    _hookChat(chatHost, h.callback, () => {
+      // onDone — safety net.
+      _unlockCta();
+      if (_cbFinalAsk) {
+        const ans = (state.hookAnswers || {})[_cbFinalAsk];
+        if (ans) {
+          try { _phCapture('hook_callback', { day: dKey, key: _cbFinalAsk, changed_mind: ans.i === 1 }); } catch (_) {}
+        }
       }
-    }
-  }, { dayKey: dKey, kind: 'callback' });
+    }, {
+      dayKey: dKey,
+      kind: 'callback',
+      onAnswer: (askKey) => { if (askKey && askKey === _cbFinalAsk) _unlockCta(); },
+    });
+  };
+  // Wait for the slide-in to settle before starting the chat so the
+  // typing-dots phase isn't hidden under the entrance animation.
+  setTimeout(run, 500);
 }
 
 // Teaser overlay.
@@ -71496,6 +71987,7 @@ function _hookTeardownTeaser() {
   if (_hookTeaserEl && _hookTeaserEl.parentNode) _hookTeaserEl.parentNode.removeChild(_hookTeaserEl);
   _hookTeaserEl = null;
   try { document.body.classList.remove('on-teaser-screen'); } catch (_) {}
+  try { delete window._hookTeaserBack; } catch (_) { window._hookTeaserBack = null; }
 }
 function _hookShouldEnqueueTeaser(subject, weekId, dayId) {
   if (!_hooksActive()) return false;
@@ -71522,9 +72014,7 @@ function _hookShowTeaser(dKey, onDone) {
   const el = document.createElement('div');
   el.id = 'screen-teaser';
   el.innerHTML =
-    '<div class="teaser-topbar" id="hook-tease-topbar">' +
-      '<button type="button" class="hook-close" aria-label="Close">' + _hookCloseSvg() + '</button>' +
-    '</div>' +
+    '<div class="teaser-topbar" id="hook-tease-topbar"></div>' +
     '<div class="hook-body">' +
       '<div class="hook-eye">' + _hookEscape(eyebrow) + '</div>' +
       '<div class="teaser-title">' + _hookEscape(title) + '</div>' +
@@ -71534,14 +72024,10 @@ function _hookShowTeaser(dKey, onDone) {
         '<small>' + _hookEscape(_hookT(HOOK_UI.lockTitle)) + '</small>' +
         '<div class="teaser-lock-text" id="hook-tease-lock-text"></div>' +
       '</div>' +
-      '<div class="teaser-push" style="display:none" id="hook-tease-push">' +
-        '<div class="teaser-push-icon">C</div>' +
-        '<div><b>Corpus</b><span id="hook-tease-push-body"></span></div>' +
-      '</div>' +
     '</div>' +
     '<div class="hook-cta-row">' +
       '<button type="button" class="hook-cta dis" id="hook-tease-next">' + _hookEscape(_hookT(HOOK_UI.chooseReply)) + '</button>' +
-      '<button type="button" class="hook-cta-sec" id="hook-tease-later" style="display:none">' + _hookEscape(_hookT(HOOK_UI.later)) + '</button>' +
+      '<button type="button" class="hook-cta-sec" id="hook-tease-home" style="display:none">' + _hookEscape(state.lang === 'en' ? 'Home' : 'בית') + '</button>' +
     '</div>';
   document.body.appendChild(el);
   _hookTeaserEl = el;
@@ -71562,13 +72048,16 @@ function _hookShowTeaser(dKey, onDone) {
   const chatHost = el.querySelector('#hook-tease-chat');
   const lockBox = el.querySelector('#hook-tease-lock');
   const lockText = el.querySelector('#hook-tease-lock-text');
-  const pushBox = el.querySelector('#hook-tease-push');
-  const pushBody = el.querySelector('#hook-tease-push-body');
   const nxt = el.querySelector('#hook-tease-next');
-  const later = el.querySelector('#hook-tease-later');
-  const closeBtn = el.querySelector('.hook-close');
+  const homeBtn = el.querySelector('#hook-tease-home');
   const closeAndDone = () => { _hookTeardownTeaser(); onDone && onDone(); };
-  if (closeBtn) closeBtn.onclick = closeAndDone;
+  const goHomeFromTeaser = () => {
+    try { _phCapture('teaser_home', { day: dKey }); } catch (_) {}
+    closeAndDone();
+    try { if (typeof goHome === 'function') goHome(); } catch (_) {}
+  };
+  // Android back = Home. No multi-step push preview to walk through.
+  window._hookTeaserBack = () => goHomeFromTeaser();
 
   _hookChat(chatHost, t.chat || [], () => {
     const lockStr = _hookFillTokens(_hookT(t.lock));
@@ -71589,16 +72078,9 @@ function _hookShowTeaser(dKey, onDone) {
         try { openReader(wId, dId, { entry: 'teaser-next' }); } catch (_) { onDone && onDone(); }
       } else { onDone && onDone(); }
     };
-    if (later) {
-      later.style.display = '';
-      later.onclick = () => {
-        try { _phCapture('teaser_later', { day: dKey }); } catch (_) {}
-        const pushCopy = _hookFillTokens(_hookT(t.push));
-        if (pushBody) pushBody.textContent = pushCopy;
-        if (pushBox) pushBox.style.display = '';
-        later.textContent = _hookT(HOOK_UI.pushPreview);
-        later.onclick = () => closeAndDone();
-      };
+    if (homeBtn) {
+      homeBtn.style.display = '';
+      homeBtn.onclick = goHomeFromTeaser;
     }
     setTimeout(() => {
       try { el.querySelector('.hook-body').scrollTo({ top: 9999, behavior: 'smooth' }); } catch (_) {}
