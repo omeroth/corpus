@@ -30050,7 +30050,399 @@
 </div>
 
 <style>
+/* ═══════════════════════════════════════════════════════════════
+   DIALOGUE HOOKS v2 — chat-based (philosophy ch1 · flag 'dialogue-hooks')
+   Control variant sees none of this. Every selector is scoped to
+   body.hooks-test so a stray class can't leak into the control cohort.
+═══════════════════════════════════════════════════════════════ */
 
+/* Hide the app chrome while any hook / teaser surface is active.
+   Opening chats render inside the reader (no body class) and inherit
+   the reader's own chrome-hide; the standalone teaser screen flips
+   body.on-teaser-screen so the global top bar / bottom nav / text
+   size rail disappear behind it. */
+body.on-teaser-screen #corpus-topbar,
+body.on-teaser-screen #bottom-nav,
+body.on-teaser-screen .corpus-navw.bottom-nav,
+body.on-teaser-screen .cb-ts-rail,
+body.on-teaser-screen .stats-subheader-legacy,
+body.on-teaser-screen #drawer-toggle-btn { display: none !important; }
+body.hooks-test.on-hook-reader .cb-ts-rail { display: none !important; }
+/* After the chat completes the .on-hook-reader body class comes off,
+   but the chat DOM stays mounted inside #reader-content until the
+   next section advance. Keep the +/- rail hidden for as long as that
+   DOM is present so it can't overlap the guide bubbles column. */
+body.hooks-test:has(.hook-chat-open) .cb-ts-rail { display: none !important; }
+/* Suppress the reader's built-in section-guide bubble (chibi + "Here's
+   today's big idea.") on the page where the hook chat lives. The chat
+   already serves as the intro, so stacking the reader's own intro
+   underneath just repeats the beat. Scope is #reader-content which
+   only holds the current section, so later sections keep their guide
+   as today. Control variant (no .hook-chat-open) is untouched. */
+body.hooks-test:has(.hook-chat-open) #reader-content .rd-guide { display: none !important; }
+
+/* ── Chat container ──────────────────────────────────────────── */
+body.hooks-test .hook-chat {
+  display: flex; flex-direction: column; gap: 7px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  font-family: 'Nunito', system-ui, sans-serif;
+}
+html[dir="rtl"] body.hooks-test .hook-chat {
+  font-family: 'Rubik', 'Nunito', system-ui, sans-serif;
+}
+body.hooks-test .hook-chat-callback { margin-top: 18px; }
+
+body.hooks-test .hook-who {
+  margin-inline-start: 52px;
+  margin-top: 6px; margin-bottom: -3px;
+  font-size: 11.5px; font-weight: 900;
+  color: var(--accent, #7C4DFF);
+  animation: hookPop .3s both;
+}
+body.hooks-test .hook-ln {
+  display: flex; gap: 8px; align-items: flex-end;
+  animation: hookPopIn .38s cubic-bezier(.2, .9, .3, 1.3) both;
+}
+body.hooks-test .hook-av {
+  height: 52px; width: 44px; flex: none;
+  object-fit: contain; object-position: bottom;
+}
+body.hooks-test .hook-msg {
+  position: relative;
+  max-width: 262px;
+  /* Default: guide-bubble (intro-screen) style — white with grey
+     border + tail pointing at the chibi (inline-start side in both
+     LTR and RTL). Per-speaker custom bg + border (Laches / Nicias)
+     is applied inline by the chat engine via CSS variables so the
+     tail inherits the same colour via background:inherit. */
+  background: var(--hook-msg-bg, var(--surface, #FFFFFF));
+  color: var(--ink, #2A1266);
+  border: 2px solid var(--hook-msg-border, #E5E5EA);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-weight: 700; font-size: 15.5px; line-height: 1.45;
+}
+body.hooks-test .hook-msg b {
+  color: var(--accent-dark, var(--accent, #5631C9)); font-weight: 900;
+}
+html.dark body.hooks-test .hook-msg {
+  --hook-msg-bg: #211E2E;
+  --hook-msg-border: #34304A;
+}
+/* Tail. Rotated square joined to the inline-start edge, inherits
+   background from the bubble so custom tints flow through. */
+body.hooks-test .hook-msg::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline-start: -7px;
+  width: 12px; height: 12px;
+  background: var(--hook-msg-bg, var(--surface, #FFFFFF));
+  border-left: 2px solid var(--hook-msg-border, #E5E5EA);
+  border-bottom: 2px solid var(--hook-msg-border, #E5E5EA);
+  transform: translateY(-50%) rotate(45deg);
+  z-index: 1;
+}
+html[dir="rtl"] body.hooks-test .hook-msg::before {
+  transform: translateY(-50%) rotate(-135deg);
+}
+/* Seamless tail joint. */
+body.hooks-test .hook-msg::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 7px);
+  inset-inline-start: -1px;
+  width: 2px; height: 14px;
+  background: var(--hook-msg-bg, var(--surface, #FFFFFF));
+  pointer-events: none;
+  z-index: 2;
+}
+/* Typing dots container clears the tail decoration — otherwise the
+   square tail is visible under a tiny dots line and reads as noise. */
+body.hooks-test .hook-msg:has(.hook-typing)::before,
+body.hooks-test .hook-msg:has(.hook-typing)::after { opacity: 0; }
+body.hooks-test .hook-ln.hook-me { justify-content: flex-end; }
+body.hooks-test .hook-ln.hook-me .hook-msg {
+  background: var(--accent, #7C4DFF); color: #fff;
+  border: 0;
+  border-radius: 20px 20px 6px 20px;
+  box-shadow: 0 3px 0 var(--accent-dark, #5631C9);
+}
+body.hooks-test .hook-ln.hook-me .hook-msg b { color: #fff; }
+/* No tail on user bubbles — right-aligned accent pill, no chibi. */
+body.hooks-test .hook-ln.hook-me .hook-msg::before,
+body.hooks-test .hook-ln.hook-me .hook-msg::after { display: none; }
+
+body.hooks-test .hook-typing {
+  display: inline-flex; gap: 5px; padding: 4px 2px;
+}
+body.hooks-test .hook-typing span {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent-rim, var(--accent, #B9A3FF));
+  animation: hookDots 1.1s infinite;
+}
+body.hooks-test .hook-typing span:nth-child(2) { animation-delay: .15s; }
+body.hooks-test .hook-typing span:nth-child(3) { animation-delay: .3s; }
+
+body.hooks-test .hook-chips {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+body.hooks-test .hook-chip {
+  border: 2px solid var(--accent, #7C4DFF);
+  color: var(--accent, #7C4DFF);
+  background: var(--surface, #fff);
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: 900 15px 'Rubik', 'Nunito', system-ui, sans-serif;
+  cursor: pointer; min-height: 44px;
+  box-shadow: 0 3px 0 var(--accent-rim, var(--accent, #B9A3FF));
+  animation: hookPopIn .35s both;
+  -webkit-tap-highlight-color: transparent;
+}
+body.hooks-test .hook-chip:active { transform: translateY(2px); box-shadow: none; }
+body.hooks-test .hook-chip-own { border-style: dashed; opacity: .9; }
+
+body.hooks-test .hook-wbox {
+  width: 100%;
+  background: var(--surface, #fff);
+  border: 2px solid var(--accent-rim, var(--accent, #B9A3FF));
+  border-radius: 16px; padding: 10px;
+  animation: hookPopIn .35s both;
+}
+body.hooks-test .hook-wbox textarea {
+  width: 100%; min-height: 64px;
+  border: 0; outline: 0; resize: none;
+  background: transparent;
+  font: 700 15px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: var(--ink);
+  direction: inherit;
+}
+body.hooks-test .hook-wrow {
+  display: flex; align-items: center; gap: 8px; margin-top: 2px;
+}
+body.hooks-test .hook-wrow small {
+  flex: 1; color: var(--text-muted, #8A87A0);
+  font-size: 11.5px; font-weight: 800;
+}
+body.hooks-test .hook-wsave {
+  background: var(--accent, #7C4DFF); color: #fff;
+  border: 0; border-radius: 12px;
+  padding: 8px 14px;
+  font: 900 14px 'Rubik', 'Nunito', system-ui, sans-serif;
+  box-shadow: 0 3px 0 var(--accent-dark, #5631C9);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body.hooks-test .hook-wsave[disabled] {
+  background: var(--bar, #ECEAF7); color: var(--text-muted, #8A87A0);
+  box-shadow: 0 3px 0 var(--border, #E5E5EA);
+  cursor: not-allowed;
+}
+
+body.hooks-test .hook-chat-open { margin-bottom: 12px; }
+/* Collapse page content during the opening chat so the chat sits at
+   the top of the reader viewport instead of floating above an empty
+   band. A short fade-in (hook-reveal) replaces the collapsed state
+   when the chat completes. */
+body.hooks-test .hook-content-hidden {
+  display: none !important;
+}
+body.hooks-test .hook-reveal {
+  animation: hookReveal .35s ease both;
+}
+@keyframes hookReveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+body.hooks-test #reader-next-btn.hook-locked,
+body.hooks-test .reader-next-btn.hook-locked {
+  opacity: .45; pointer-events: none;
+}
+
+body.hooks-test mark.hook-mark {
+  background: #FFE89A; color: inherit;
+  border-radius: 4px; padding: 0 3px;
+}
+body.hooks-test .hook-mark-tag {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11.5px; font-weight: 900;
+  color: var(--accent-dark, var(--accent, #5631C9));
+  background: var(--accent-bg, #F3EEFF);
+  border-radius: 7px; padding: 2px 7px;
+}
+
+body.hooks-test #screen-teaser {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  height: 100vh; height: 100dvh;
+  z-index: 450;
+  background-color: #F8F5FF;
+  background-color: var(--bg, #F8F5FF);
+  display: flex; flex-direction: column;
+  color: var(--ink, #2A1266);
+  font-family: 'Nunito', system-ui, sans-serif;
+  padding: 0; overflow: hidden;
+}
+html[dir="rtl"] body.hooks-test #screen-teaser {
+  font-family: 'Rubik', 'Nunito', system-ui, sans-serif;
+}
+html.dark body.hooks-test #screen-teaser { background-color: var(--bg, #15131F); }
+
+/* Teaser top-bar: opaque strip with the X inside. A bottom shadow
+   fades in when the body scrolls, so content underneath isn't visible
+   through the status-bar area and the X stays reachable. */
+body.hooks-test .teaser-topbar {
+  position: absolute; top: 0; left: 0; right: 0;
+  z-index: 3;
+  padding-top: env(safe-area-inset-top, 0px);
+  height: calc(env(safe-area-inset-top, 0px) + 54px);
+  background: var(--bg, #F8F5FF);
+  transition: box-shadow 220ms ease;
+  display: flex; align-items: center;
+}
+html.dark body.hooks-test .teaser-topbar { background: var(--bg, #15131F); }
+body.hooks-test .teaser-topbar.is-scrolled {
+  box-shadow: 0 2px 10px rgba(40, 20, 80, .08);
+}
+body.hooks-test .hook-close {
+  margin-inline-start: 14px;
+  width: 36px; height: 36px;
+  border: 0; background: transparent;
+  color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body.hooks-test .hook-close svg { width: 22px; height: 22px; }
+
+body.hooks-test .hook-body {
+  flex: 1; overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 58px) 20px 10px;
+  -webkit-overflow-scrolling: touch;
+}
+body.hooks-test .hook-eye {
+  font-size: 12.5px; font-weight: 900;
+  color: var(--accent, #7C4DFF);
+  letter-spacing: .6px;
+  text-align: center;
+}
+body.hooks-test .teaser-title {
+  font-size: 22px; font-weight: 900;
+  margin: 4px 0 10px; text-align: center;
+  color: var(--ink);
+}
+body.hooks-test .teaser-chibis {
+  display: flex; align-items: flex-end; justify-content: center;
+  margin: 10px 0 8px; gap: 2px;
+}
+body.hooks-test .teaser-chibis img {
+  height: 96px; width: auto;
+  animation: hookPopIn .35s both;
+}
+body.hooks-test .teaser-chibis img.mid {
+  height: 118px; margin: 0 -8px;
+  z-index: 2; position: relative;
+}
+
+body.hooks-test .teaser-lock {
+  position: relative;
+  border: 2.5px solid var(--accent-rim, var(--accent, #B9A3FF));
+  border-radius: 20px;
+  padding: 16px 14px 12px;
+  background: var(--accent-bg, #F3EEFF);
+  text-align: center;
+  margin: 28px 0 10px;
+  animation: hookPopIn .4s both;
+}
+body.hooks-test .teaser-lock::before {
+  content: ''; position: absolute;
+  top: -22px; left: 50%; margin-left: -22px;
+  width: 44px; height: 44px; border-radius: 13px;
+  background: #22C55E; box-shadow: 0 4px 0 #15803D;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 118 0v4'/></svg>");
+  background-repeat: no-repeat; background-position: center; background-size: 22px 22px;
+}
+body.hooks-test .teaser-lock small {
+  display: block; margin-top: 16px;
+  font-size: 12px; font-weight: 900;
+  color: var(--accent-dark, var(--accent, #5631C9));
+  letter-spacing: .5px;
+}
+body.hooks-test .teaser-lock .teaser-lock-text {
+  font-size: 17px; font-weight: 900; margin-top: 4px;
+  color: var(--ink);
+}
+
+body.hooks-test .teaser-push {
+  display: flex; gap: 10px; align-items: center;
+  margin-top: 14px;
+  background: rgba(245, 245, 250, .95);
+  border: 1px solid var(--border, #E5E5EA);
+  border-radius: 18px; padding: 10px 12px;
+  box-shadow: 0 8px 24px rgba(40, 30, 80, .12);
+  text-align: start;
+  animation: hookPopIn .35s both;
+}
+body.hooks-test .teaser-push-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--accent, #7C4DFF); color: #fff;
+  font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  flex: none;
+}
+body.hooks-test .teaser-push b {
+  display: block;
+  font-size: 12.5px; font-weight: 900;
+  color: var(--text-muted, #8A87A0);
+}
+body.hooks-test .teaser-push span {
+  font-size: 14.5px; font-weight: 800;
+  color: var(--ink, #2A1266);
+}
+
+body.hooks-test .hook-cta-row {
+  display: flex; flex-direction: column; gap: 8px;
+  margin: 8px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+body.hooks-test .hook-cta {
+  background: var(--accent, #7C4DFF); color: #fff;
+  border: 0; border-radius: 16px;
+  padding: 14px 16px; min-height: 50px;
+  font: 900 15.5px 'Rubik', 'Nunito', system-ui, sans-serif;
+  letter-spacing: .4px;
+  box-shadow: 0 4px 0 var(--accent-dark, #5631C9);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body.hooks-test .hook-cta:active { transform: translateY(3px); box-shadow: none; }
+body.hooks-test .hook-cta.dis {
+  background: var(--bar, #ECEAF7); color: var(--text-muted, #8A87A0);
+  box-shadow: 0 4px 0 var(--border, #E5E5EA);
+  cursor: default;
+}
+body.hooks-test .hook-cta-sec {
+  background: var(--surface, #fff); color: var(--accent, #7C4DFF);
+  border: 2px solid var(--accent, #7C4DFF); border-radius: 16px;
+  padding: 12px 16px; min-height: 48px;
+  font: 900 15px 'Rubik', 'Nunito', system-ui, sans-serif;
+  box-shadow: 0 3px 0 var(--accent-rim, var(--accent, #B9A3FF));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes hookPopIn {
+  from { opacity: 0; transform: translateY(10px) scale(.96); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes hookPop {
+  from { opacity: 0; transform: scale(.94); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes hookDots { 50% { opacity: 1; transform: translateY(-3px); } }
 </style>
 
 <!-- Subject content + thinker records. Loaded before the main inline block
@@ -30059,6 +30451,8 @@
      Order between the four files doesn't matter (no cross-refs at parse
      time); order relative to the main <script> below does. -->
 <script src="content/philosophy.js"></script>
+<script src="content/hooks.js"></script>
+<script src="content/hooks-psy-eco.js"></script>
 <script src="content/economics.js"></script>
 <script src="content/psychology.js"></script>
 <script src="content/thinkers.js"></script>
@@ -30460,6 +30854,12 @@ try {
     posthog.register({ app_version: APP_VERSION });
   }
 } catch(e) {}
+
+// Fire-and-forget variant resolution for the dialogue-hooks flag.
+// First evaluation waits up to 3s for PostHog flags to land; later
+// boots reuse the persisted value. Idempotent + non-blocking: any
+// openReader call before resolution lands falls through as control.
+try { if (typeof _hooksResolveVariant === 'function') { _hooksResolveVariant(); } } catch(e) {}
 
 const SUPABASE_URL = 'https://xcoikjoatcrjqxzykwlt.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhjb2lram9hdGNyanF4enlrd2x0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxMjc5NjYsImV4cCI6MjA4OTcwMzk2Nn0.5EhOsN9M4_kLYoRKO97dPGof8RN7PteXQrtKyx4CcKI';
@@ -31092,6 +31492,24 @@ async function syncProgressToSupabase() {
     console.warn('[Sync] push blocked — state owner mismatch', { state: state._ownerUserId, user: currentUser.id });
     return;
   }
+  // Dialogue-hooks column probe. Runs once per session, cached in
+  // window._hookColumnAvailable. Merging hook_answers into the main
+  // upsert below (vs. a separate upsert) means we never create a bare
+  // row with only hook_answers set, and never overwrite other columns.
+  // If the probe comes back ambiguous (network blip), we skip the
+  // field this sync and retry the probe next time.
+  if (window._hookColumnAvailable == null) {
+    try {
+      const probe = await sb.from('user_progress').select('hook_answers').limit(1);
+      if (!probe.error) window._hookColumnAvailable = true;
+      else {
+        const code = probe.error.code || probe.error.status;
+        if (code === '42703' || code === 'PGRST204' || /hook_answers/i.test(probe.error.message || '')) {
+          window._hookColumnAvailable = false;
+        }
+      }
+    } catch (_) { /* leave null; retry next sync */ }
+  }
   try {
     const completedDaysArr = Object.keys(state.completedDays);
     // last_active_at + last_subject are the re-engagement signals the
@@ -31099,7 +31517,7 @@ async function syncProgressToSupabase() {
     // touches last_active_at, so the trigger fires once per sync session
     // (preference upserts below don't disturb it). See
     // supabase/migrations/20260709210000_loops_progress.sql.
-    const { error } = await sb.from('user_progress').upsert({
+    const _basePayload = {
       user_id: currentUser.id,
       xp: state.xp,
       level: getLevel(state.xp),
@@ -31108,7 +31526,14 @@ async function syncProgressToSupabase() {
       unlocked_thinkers: state.unlockedThinkers,
       last_active_at: new Date().toISOString(),
       last_subject: state.subject || 'philosophy',
-    }, { onConflict: 'user_id' });
+    };
+    // Merge hook_answers into the main payload ONLY when the column
+    // is known to exist. Keeps the create-row path atomic — no bare
+    // row with just hook_answers can land in the DB.
+    if (window._hookColumnAvailable === true) {
+      _basePayload.hook_answers = state.hookAnswers || {};
+    }
+    const { error } = await sb.from('user_progress').upsert(_basePayload, { onConflict: 'user_id' });
     if (error) _reportSyncFailure('base', error);
   } catch(e) { _reportSyncFailure('base', e); }
   try {
@@ -31333,6 +31758,10 @@ async function syncProgressToSupabase() {
     }, { onConflict: 'user_id' });
     if (error) _reportSyncFailure('onboarding_answers', error);
   } catch(e) { _reportSyncFailure('onboarding_answers', e); }
+  // hook_answers is merged into the MAIN upsert above (gated on
+  // window._hookColumnAvailable). No separate isolated upsert, so a
+  // fresh user never ends up with a bare user_progress row that
+  // carries only hook_answers.
 }
 
 // Narrow "last_active_at" bump for the Loops re-engagement pipeline.
@@ -31621,6 +32050,33 @@ async function loadProgressFromSupabase() {
     if (_srvNps.submittedAt && !state.npsState.submittedAt) {
       state.npsState.submittedAt = _srvNps.submittedAt;
     }
+    // Dialogue-hooks answers merge — per-key, the newer `at` wins.
+    // Column may not exist yet in older environments; `data.hook_answers`
+    // is undefined → treated as empty and nothing merges. Pre-warm the
+    // column-availability cache from the load result so the next sync
+    // can skip the probe.
+    try {
+      if (data && Object.prototype.hasOwnProperty.call(data, 'hook_answers')) {
+        window._hookColumnAvailable = true;
+      }
+    } catch (_) {}
+    try {
+      const localHA = state.hookAnswers || {};
+      const srvHA = (data && data.hook_answers && typeof data.hook_answers === 'object') ? data.hook_answers : {};
+      const merged = {};
+      const keys = new Set(Object.keys(localHA).concat(Object.keys(srvHA)));
+      keys.forEach(k => {
+        const a = localHA[k], b = srvHA[k];
+        if (!a) merged[k] = b;
+        else if (!b) merged[k] = a;
+        else {
+          const ta = Date.parse(a.at || '') || 0;
+          const tb = Date.parse(b.at || '') || 0;
+          merged[k] = (tb > ta) ? b : a;
+        }
+      });
+      state.hookAnswers = merged;
+    } catch (_) {}
     // Onboarding answers merge — field-wise, prefer client non-empty.
     // Server row is a backup for reinstalls; the client's live answers
     // (or lack of them) are authoritative.
@@ -44224,6 +44680,14 @@ function defaultState() {
     widgetInstalledKnown: null,
     widgetStreakPromptShown: false,
 
+    // Dialogue hooks (philosophy ch1 v1). PostHog-flag gated; set once
+    // per install and never flipped. 'test' sees opening question /
+    // in-dialogue callout / closing teaser; 'control' is today's flow.
+    // hookAnswers: { [key]: { text, i, written, day, at } } — populated
+    // when the user answers an opening or a teaser.
+    hooksVariant: null,
+    hookAnswers: {},
+
     completedDays: {}, // { "1-1": true }
     unlockedThinkers: [],
     // thinkerTierSeen: { [thinkerId]: { bronze: true, silver: true, ... } }
@@ -48215,6 +48679,33 @@ async function _reconcileReminders(opts) {
   const now = new Date();
   // Resolve the actual fire-at HH:MM once: picker is per-user, not per-day.
   const fireTime = _effectiveReminderTime(r);
+  // Dialogue-hooks: personalize the FIRST scheduled slot's body when
+  // the user has a teaser answer for the next-uncompleted philosophy
+  // ch1 dialogue. Resolves ONCE per reconcile; all subsequent slots
+  // keep the random pool.
+  let personalizedBody = null;
+  let personalizedKey = null;
+  try {
+    const tease = (typeof _hookFindTeaseForNextIncomplete === 'function') ? _hookFindTeaseForNextIncomplete() : null;
+    if (tease && tease.tease && tease.tease.push) {
+      // v2 push copy: _hookFillTokens resolves {key} / {key|lc} tokens
+      // from HOOK_OPTIONS in the CURRENT state.lang, so a user who
+      // answered in HE and switches to EN gets the EN label.
+      let body = _hookFillTokens(_hookT(tease.tease.push));
+      // Truncate 60 chars by scanning for the longest {key} replacement
+      // — simplest after-the-fact fix: trim the whole body only if the
+      // key's resolved text is itself too long, since the surrounding
+      // copy is author-controlled.
+      const rawAnswer = _hookResolveLabel(tease.tease.key);
+      if (rawAnswer && rawAnswer.length > 60) {
+        const shortAnswer = rawAnswer.slice(0, 59) + '…';
+        body = body.split(rawAnswer).join(shortAnswer);
+      }
+      personalizedBody = body;
+      personalizedKey = tease.tease.key || null;
+    }
+  } catch (_) {}
+  let firstSlotUsed = false;
   for (let offset = 0; offset < windowDays; offset++) {
     const fireDate = _reminderFireDateFor(offset, fireTime);
     const streakDayFor = _streakDay(fireDate);
@@ -48225,7 +48716,14 @@ async function _reconcileReminders(opts) {
       await _cancelReminderId(id);
       continue;
     }
-    const body = _reminderCopy(lang).body;
+    let body;
+    if (!firstSlotUsed && personalizedBody) {
+      body = personalizedBody;
+      firstSlotUsed = true;
+      try { _phCapture('reminder_scheduled', { id, personalized: true, key: personalizedKey }); } catch (_) {}
+    } else {
+      body = _reminderCopy(lang).body;
+    }
     await _scheduleOneEvening(fireDate, id, body);
   }
   // Debug: report pending count on native for troubleshooting silent
@@ -49566,14 +50064,31 @@ function _promptModalActiveForCelebrations() {
 // original continuation (Thinker Card / closeCompleteModal / goToNextLesson).
 function _wrapWithQueuePlay(fn) {
   return function() {
-    const q = state.pendingCelebrations || [];
-    if (!q.length) { fn.apply(this, arguments); return; }
-    _pendingPostQueueFn = fn;
-    // Hide the day-complete modal so celebrations don't stack on top of it.
-    // Terminal handler will invoke fn (which may re-open modal-complete for
-    // the Thinker Card, or call closeCompleteModal to fire the prompt chain).
-    document.getElementById('modal-complete').classList.remove('active');
-    setTimeout(_playNextCelebration, 250);
+    const args = arguments, self = this;
+    const kick = () => {
+      const q = state.pendingCelebrations || [];
+      if (!q.length) { fn.apply(self, args); return; }
+      _pendingPostQueueFn = fn;
+      // Hide the day-complete modal so celebrations don't stack on top of it.
+      // Terminal handler will invoke fn (which may re-open modal-complete for
+      // the Thinker Card, or call closeCompleteModal to fire the prompt chain).
+      const mc = document.getElementById('modal-complete');
+      if (mc) mc.classList.remove('active');
+      setTimeout(_playNextCelebration, 250);
+    };
+    // Dialogue-hooks teaser pre-empts the queue. Fires AFTER the
+    // thinker card (we are in the post-card button callback) and
+    // BEFORE any queue items drain, so it never competes with the
+    // milestone overlay or gets trimmed by the queue cap.
+    if (window._hookPendingTeaser) {
+      const dk = window._hookPendingTeaser;
+      window._hookPendingTeaser = null;
+      const mc = document.getElementById('modal-complete');
+      if (mc) mc.classList.remove('active');
+      try { _hookShowTeaser(dk, kick); } catch (_) { kick(); }
+      return;
+    }
+    kick();
   };
 }
 
@@ -50005,6 +50520,14 @@ function _playNextCelebration() {
         onDismiss: _onCelebrationDismissed,
       });
       rendered = true;
+    } else if (item.type === 'teaser') {
+      // Dialogue-hooks closing teaser. Mounts #screen-teaser; onDone
+      // fires _onCelebrationDismissed so the next queue item (or
+      // home) follows naturally.
+      try {
+        _hookShowTeaser(item.dayKey, _onCelebrationDismissed);
+        rendered = true;
+      } catch (_) { rendered = false; }
     }
   } catch (e) {
     console.error('[celebration] render failed', item, e);
@@ -53877,6 +54400,13 @@ function openReader(weekId, dayId, opts) {
   try { if (window._corpusSetNativeTabBarVisible) window._corpusSetNativeTabBarVisible(false); } catch (_) {}
   const _sr = document.getElementById('screen-reader');
   if (_sr) _sr.classList.add('reader-v7');
+
+  // Dialogue hooks v2 are rendered INSIDE the reader page (chat at
+  // the top of section 0; existing page content is hidden until the
+  // chat completes). No overlay / pre-reader screen is inserted here;
+  // renderReader applies the gating via _hookOpenNeeded(). Control
+  // variant short-circuits inside renderReader.
+
   renderReader();
   showScreen('reader');
   animateScreen(document.getElementById('screen-reader'), 'anim-fade');
@@ -54284,6 +54814,23 @@ function _rdInjectGuideRow(card, secType) {
 function _showThinkerIntroIfNeeded(day, opts) {
   if (!day || !day.thinkerId) return;
   const force = !!(opts && opts.forceThinkerIntro);
+  // Dialogue-hooks v2 suppresses the intro for chapter 1 of each hook-
+  // enabled subject (test variant only). The dialogue goes straight to
+  // the reader; the opening chat renders in-place. We stamp
+  // _thinkerIntrosShown as if the intro had fired so later opens stay
+  // consistent. Not force — bonus D0 → D1 advance still gets its intro.
+  // Nothing besides DOM render + body scroll lock + settle haptic
+  // happens here; analytics / bulb / paywall gates all live in
+  // openReader and continue to run.
+  if (!force && typeof _hooksActive === 'function' && _hooksActive()
+      && state.currentWeek === 1) {
+    const dKey = (state.subject || 'philosophy') + '-1-' + state.currentDay;
+    if (window.DIALOGUE_HOOKS && DIALOGUE_HOOKS[dKey]) {
+      const key = _thinkerIntroKey(state.currentWeek, state.currentDay);
+      _thinkerIntrosShown[key] = true;
+      return;
+    }
+  }
   // Both gates below bypassed on the force path — used by the bonus D0→D1
   // advance to mark that transition regardless of whether the user has seen
   // the intro before. Force also SKIPS setting _thinkerIntrosShown so a
@@ -55086,6 +55633,12 @@ function renderReader() {
       if (n >= 3) setTimeout(() => _haptic('success'), 1350);
     }
   }
+  // Dialogue-hooks v2 post-render hook. Handles:
+  //   - Opening chat on section 0 (hides page content + disables Continue
+  //     until the chat finishes; then fades the content in).
+  //   - Day 1 explanation highlight on the first 'explanation' page.
+  // Control variant short-circuits inside _hookOnReaderRendered.
+  try { if (typeof _hookOnReaderRendered === 'function') _hookOnReaderRendered(); } catch (_) {}
 }
 
 // Try again: jumps to the first quiz section of the current dialogue and
@@ -57743,6 +58296,16 @@ function showThinkerCardScreen(thinker, chapter, day) {
   backBtn.textContent = isEn ? 'Back to Home' : 'חזרה לבית';
   backBtn.onclick = _wrapWithQueuePlay(closeCompleteModal);
 
+  // Dialogue-hooks v2 callback: render the hook chat under the dc-stats
+  // tiles when test variant + first completion + stored answer. Locks
+  // the Back button until the final ask is answered.
+  try {
+    const _dKey = dayKey(state.currentWeek, state.currentDay, state.subject);
+    if (typeof _hookCallbackNeeded === 'function' && _hookCallbackNeeded(_dKey)) {
+      _hookMountCallback(_dKey, backBtn);
+    }
+  } catch (_) {}
+
   // v7: inject the Next dialogue + Share + Home CTA cluster at the
   // bottom of the thinker-card screen. Replaces the legacy #modal-next-btn
   // + #modal-continue-btn (hidden by CSS). The queue-drain wrappers
@@ -58252,6 +58815,19 @@ function finishDay() {
       });
     }
   } catch (e) {}
+  // Dialogue-hooks teaser: fires AFTER the thinker card and BEFORE
+  // the celebration queue drains. NOT a queue item — enqueuing it
+  // alongside chapter_complete / level_up / goal_met risks the
+  // 6-item cap trimming it (slice(-6) drops oldest), and the queue
+  // "one winner" slot is explicitly reserved for the milestone
+  // overlay. Instead we stash the dayKey in window._hookPendingTeaser
+  // and let _wrapWithQueuePlay pre-empt the drain with the teaser.
+  try {
+    if (typeof _hookShouldEnqueueTeaser === 'function'
+        && _hookShouldEnqueueTeaser(state.subject, state.currentWeek, state.currentDay)) {
+      window._hookPendingTeaser = dayKey(state.currentWeek, state.currentDay, state.subject);
+    }
+  } catch (_) {}
   if (_bonusUnlockDue) {
     _newCelebrations.push({ type: 'bonus_unlock', subject: state.subject, enqueuedAt: _enqueuedAt });
     _queueWinnerType = 'bonus_unlock';
@@ -70352,6 +70928,672 @@ function _pfV7OpenConfirmSheet(kind) {
 
   window._pfV7Sheet = wrap;
 }
+
+// ═══════════════════════════════════════════════════════════════
+// DIALOGUE HOOKS v2 — chat-based (philosophy ch1 · 'dialogue-hooks')
+// ═══════════════════════════════════════════════════════════════
+
+async function _hooksResolveVariant() {
+  let hasState = false;
+  try { hasState = !!state; } catch (_) { hasState = false; }
+  if (!hasState) {
+    setTimeout(() => { try { _hooksResolveVariant(); } catch (_) {} }, 50);
+    return 'control';
+  }
+  if (state && typeof state.hooksVariant === 'string' && state.hooksVariant) {
+    try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: state.hooksVariant }); } catch (_) {}
+    _hooksApplyBodyClass();
+    return state.hooksVariant;
+  }
+  let gotReal = undefined;
+  try {
+    if (window.posthog && typeof posthog.onFeatureFlags === 'function') {
+      await new Promise(resolve => {
+        const t = setTimeout(() => { resolve(); }, 3000);
+        try {
+          posthog.onFeatureFlags(() => {
+            try {
+              const g = posthog.getFeatureFlag('dialogue-hooks');
+              if (g === 'test' || g === 'control') gotReal = g;
+            } catch (_) {}
+            clearTimeout(t); resolve();
+          });
+        } catch (_) { resolve(); }
+      });
+    }
+  } catch (_) {}
+  if (gotReal === 'test' || gotReal === 'control') {
+    state.hooksVariant = gotReal;
+    try { saveStateLocal(); } catch (_) {}
+    try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: gotReal }); } catch (_) {}
+    _hooksApplyBodyClass();
+    return gotReal;
+  }
+  try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: 'control' }); } catch (_) {}
+  return 'control';
+}
+function _hooksApplyBodyClass() {
+  try { document.body.classList.toggle('hooks-test', state && state.hooksVariant === 'test'); } catch (_) {}
+}
+function _hooksActive() {
+  return !!(state && state.hooksVariant === 'test'
+    && window.DIALOGUE_HOOKS && window.HOOK_OPTIONS && window.HOOK_SPEAKERS && window.HOOK_UI);
+}
+function _hooksGetDay(dKey) {
+  return (window.DIALOGUE_HOOKS && dKey) ? (DIALOGUE_HOOKS[dKey] || null) : null;
+}
+function _hookLang() { return (state && state.lang === 'en') ? 'en' : 'he'; }
+function _hookT(obj) {
+  if (obj == null) return '';
+  if (typeof obj === 'string') return obj;
+  const lang = _hookLang();
+  return obj[lang] || obj.he || obj.en || '';
+}
+function _hookLowerFirstEn(s) {
+  if (!s || typeof s !== 'string') return s;
+  if (_hookLang() !== 'en') return s;
+  const m = s.match(/^(<[^>]+>)?([A-Z])(.*)$/);
+  if (!m) return s;
+  return (m[1] || '') + m[2].toLowerCase() + m[3];
+}
+function _hookEscape(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function _hookInlineBold(s) {
+  return _hookEscape(s).replace(/&lt;b&gt;/g, '<b>').replace(/&lt;\/b&gt;/g, '</b>');
+}
+function _hookCloseSvg() {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+}
+
+function _hookResolveLabel(answerKey) {
+  if (!answerKey) return '';
+  const ans = (state.hookAnswers || {})[answerKey];
+  if (!ans) return '';
+  if (ans.i === -1) {
+    // Written answers get embedded in copy like `״{key}״.` — trim
+    // trailing whitespace + trailing sentence punctuation so the
+    // user's full stop doesn't double with the template's full stop.
+    return (ans.text || '').replace(/[\s\.,!?;:]+$/u, '');
+  }
+  const opts = (window.HOOK_OPTIONS && HOOK_OPTIONS[answerKey]) || [];
+  if (typeof ans.i === 'number' && ans.i >= 0 && ans.i < opts.length) {
+    return _hookT(opts[ans.i]);
+  }
+  return ans.text || '';
+}
+function _hookFillTokens(text) {
+  if (!text) return '';
+  let out = String(text);
+  out = out.replace(/\{([a-zA-Z_][a-zA-Z0-9_]*)(\|lc)?\}/g, (_m, key, mod) => {
+    if (key === 'other') {
+      const sucAns = (state.hookAnswers || {}).success;
+      const sucOpts = (window.HOOK_OPTIONS && HOOK_OPTIONS.success) || [];
+      let other = '';
+      if (sucAns && sucAns.i >= 0 && sucOpts.length) {
+        const match = sucOpts.find((o, k) => k !== sucAns.i);
+        other = match ? _hookT(match) : (sucOpts[0] ? _hookT(sucOpts[0]) : '');
+      } else if (sucOpts.length) {
+        other = _hookT(sucOpts[0]);
+      }
+      return mod === '|lc' ? _hookLowerFirstEn(other) : other;
+    }
+    let v = _hookResolveLabel(key);
+    if (mod === '|lc') v = _hookLowerFirstEn(v);
+    return v;
+  });
+  return out;
+}
+function _hookSp(speaker) {
+  return (window.HOOK_SPEAKERS && HOOK_SPEAKERS[speaker]) || (window.HOOK_SPEAKERS && HOOK_SPEAKERS['socrates']) || {};
+}
+function _hookSpName(speaker)  { return _hookT(_hookSp(speaker)); }
+
+function _hookStoreAnswer(key, i, text, written, dKey) {
+  if (!key) return;
+  if (!state.hookAnswers) state.hookAnswers = {};
+  state.hookAnswers[key] = {
+    i: (typeof i === 'number') ? i : -1,
+    text: String(text == null ? '' : text),
+    written: !!written,
+    day: dKey || '',
+    at: new Date().toISOString(),
+  };
+  try { saveStateLocal(); } catch (_) {}
+}
+
+// Promise helper: waits up to ms, but resolves early if runToken.skip
+// fires (set by a tap in the chat container). lineKey disambiguates
+// which line is currently pending so a stale tap doesn't reveal the
+// next line.
+function _hookWaitWithSkip(runToken, ms, lineKey) {
+  return new Promise(resolve => {
+    runToken.pending = { lineKey, resolve, done: false };
+    const timer = setTimeout(() => {
+      if (runToken.pending && runToken.pending.lineKey === lineKey && !runToken.pending.done) {
+        runToken.pending.done = true;
+        resolve();
+      }
+    }, ms);
+    runToken._cancelTimer = () => { clearTimeout(timer); };
+  });
+}
+
+// Chat engine. container, items, onDone, { dayKey, kind }.
+async function _hookChat(container, items, onDone, opts) {
+  opts = opts || {};
+  const dKey = opts.dayKey || '';
+  const runToken = { alive: true, skipAll: false, lineSeq: 0, pending: null };
+  container.__hookRun = runToken;
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  // Tap anywhere in the chat during a typing phase to reveal the
+  // current line immediately and shorten remaining delays in this run
+  // to ~150ms. Chips + write-in are NOT auto-answered. We only short-
+  // circuit the pending wait; the actual chip onclicks still require
+  // the user to tap them.
+  container.addEventListener('click', (e) => {
+    // Don't swallow the tap when it lands on an actual control.
+    const t = e.target;
+    if (t && (t.closest('.hook-chip') || t.closest('.hook-wbox') || t.closest('.hook-wsave'))) return;
+    runToken.skipAll = true;
+    if (runToken.pending && !runToken.pending.done) {
+      runToken.pending.done = true;
+      try { runToken._cancelTimer && runToken._cancelTimer(); } catch (_) {}
+      runToken.pending.resolve();
+    }
+  }, { passive: true });
+  const scrollEnd = () => {
+    try {
+      const sc = container.closest('#reader-content, .hook-body, .dc-callback-host, .modal-complete-card, .hook-chat-host, #modal-complete .modal-box');
+      if (sc) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+    } catch (_) {}
+  };
+  let last = null;
+
+  async function bubble(speaker, text) {
+    const sp = _hookSp(speaker);
+    if (last !== speaker) {
+      last = speaker;
+      const who = document.createElement('div');
+      who.className = 'hook-who';
+      if (sp.color) who.style.color = sp.color;
+      who.textContent = _hookSpName(speaker);
+      container.appendChild(who);
+    }
+    const ln = document.createElement('div');
+    ln.className = 'hook-ln';
+    const chibi = sp.chibi || '';
+    // Custom tint (Laches / Nicias) is applied via CSS variables so
+    // the ::before + ::after tail inherits the same colours. For
+    // speakers without a custom bg, the default guide-bubble style
+    // (white + grey border) from the base rule applies.
+    const styleParts = [];
+    if (sp.bg)    styleParts.push('--hook-msg-bg:'     + sp.bg);
+    if (sp.color) styleParts.push('--hook-msg-border:' + sp.color);
+    const styleAttr = styleParts.length ? (' style="' + styleParts.join(';') + '"') : '';
+    ln.innerHTML = '<img class="hook-av" src="' + _hookEscape(chibi) + '" alt="" aria-hidden="true">' +
+      '<div class="hook-msg"' + styleAttr + '><span class="hook-typing"><span></span><span></span><span></span></span></div>';
+    container.appendChild(ln);
+    scrollEnd();
+    const lineKey = ++runToken.lineSeq;
+    const baseType = Math.min(1600, Math.max(700, 500 + text.replace(/<[^>]+>/g, '').length * 14));
+    // Tap-to-skip: if a tap lands inside the chat during typing, the
+    // current line reveals immediately AND the run shortens subsequent
+    // typing delays to ~150ms. Chips + write-in are never auto-clicked.
+    const typeFor = runToken.skipAll ? 150 : baseType;
+    await _hookWaitWithSkip(runToken, typeFor, lineKey);
+    if (!runToken.alive) {
+      // Dead run — the bubble was never filled in. Drop the empty
+      // typing-dots bubble so no stray indicator stays visible.
+      try { ln.remove(); } catch (_) {}
+      return;
+    }
+    const msg = ln.querySelector('.hook-msg');
+    msg.innerHTML = text;
+    await wait(runToken.skipAll ? 60 : 220);
+    scrollEnd();
+  }
+
+  async function ask(it) {
+    const row = document.createElement('div');
+    row.className = 'hook-chips';
+    const choices = (window.HOOK_OPTIONS && HOOK_OPTIONS[it.options]) || [];
+    choices.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hook-chip';
+      b.dataset.i = String(i);
+      b.textContent = _hookT(o);
+      row.appendChild(b);
+    });
+    if (it.write) {
+      const w = document.createElement('button');
+      w.type = 'button';
+      w.className = 'hook-chip hook-chip-own';
+      w.dataset.i = '-1';
+      w.textContent = _hookT(HOOK_UI.writeIn);
+      row.appendChild(w);
+    }
+    container.appendChild(row);
+    scrollEnd();
+    return new Promise(resolve => {
+      row.querySelectorAll('.hook-chip').forEach(b => {
+        b.onclick = () => {
+          if (!runToken.alive) return;
+          const i = parseInt(b.dataset.i, 10);
+          if (i >= 0) {
+            row.remove();
+            resolve({ i, text: _hookT(choices[i]) });
+            return;
+          }
+          row.innerHTML =
+            '<div class="hook-wbox">' +
+              '<textarea maxlength="140" placeholder="' + _hookEscape(_hookT(HOOK_UI.placeholder)) + '"></textarea>' +
+              '<div class="hook-wrow">' +
+                '<small>' + _hookEscape(_hookT(HOOK_UI.writeNote)) + '</small>' +
+                '<button type="button" class="hook-wsave" disabled>' + _hookEscape(_hookT(HOOK_UI.save)) + '</button>' +
+              '</div>' +
+            '</div>';
+          const ta = row.querySelector('textarea');
+          const sv = row.querySelector('.hook-wsave');
+          try { ta.focus(); } catch (_) {}
+          ta.oninput = () => { sv.disabled = !ta.value.trim(); };
+          sv.onclick = () => {
+            if (!runToken.alive) return;
+            const t = (ta.value || '').trim();
+            if (!t) return;
+            row.remove();
+            resolve({ i: -1, text: t });
+          };
+          scrollEnd();
+        };
+      });
+    });
+  }
+
+  async function run(list) {
+    for (const it of (list || [])) {
+      if (!runToken.alive) return;
+      if (it.s) {
+        const text = _hookFillTokens(_hookT({ he: it.he, en: it.en }));
+        await bubble(it.s, text);
+      } else if (it.ask) {
+        const r = await ask(it);
+        if (!runToken.alive) return;
+        _hookStoreAnswer(it.ask, r.i, r.text, r.i === -1, dKey);
+        try {
+          _phCapture('hook_answered', {
+            kind: opts.kind || 'open',
+            key: it.ask, day: dKey,
+            option_index: r.i, written: r.i === -1,
+            text_length: String(r.text || '').length,
+          });
+        } catch (_) {}
+        const me = document.createElement('div');
+        me.className = 'hook-ln hook-me';
+        const prefix = r.i === -1 ? '✎ ' : '';
+        me.innerHTML = '<div class="hook-msg">' + prefix + _hookEscape(r.text) + '</div>';
+        container.appendChild(me);
+        last = 'me';
+        scrollEnd();
+        await wait(300);
+        const branch = (r.i === -1)
+          ? (it.then && it.then.own)
+          : (it.then && it.then[String(r.i)]);
+        if (branch && branch.length) await run(branch);
+      } else if (it.branch) {
+        const ans = (state.hookAnswers || {})[it.when];
+        if (!ans) continue;
+        const key = (ans.i === -1) ? 'own' : String(ans.i);
+        const branch = it.cases && (it.cases[key] || it.cases.own);
+        if (branch && branch.length) await run(branch);
+      }
+    }
+  }
+  try {
+    await run(items);
+    // Defensive sweep: remove any bubble that's still showing typing
+    // dots (e.g., a run that was killed between the wait resolve and
+    // the innerHTML swap). Guarantees onDone enters a clean DOM.
+    try {
+      container.querySelectorAll('.hook-ln').forEach(ln => {
+        if (ln.querySelector('.hook-typing')) ln.remove();
+      });
+    } catch (_) {}
+    if (runToken.alive) { onDone && onDone(); }
+  } catch (_) {}
+}
+
+// Opening hook: inside reader section 0. Subject-agnostic — any
+// dayKey that exists in DIALOGUE_HOOKS is eligible.
+function _hookOpenNeeded(dKey) {
+  const h = _hooksGetDay(dKey);
+  if (!h || !Array.isArray(h.open) || !h.open.length) return false;
+  if (state.completedDays && state.completedDays[dKey]) return false;
+  if (typeof state.currentSection === 'number' && state.currentSection > 0) return false;
+  const br = state.bulbResume;
+  if (br && br.subject === state.subject && br.weekId === state.currentWeek && br.dayId === state.currentDay) return false;
+  let lastAskKey = null;
+  for (const it of h.open) { if (it && it.ask) lastAskKey = it.ask; }
+  if (lastAskKey && state.hookAnswers && state.hookAnswers[lastAskKey]) return false;
+  return true;
+}
+function _hookMountOpening(dKey, items) {
+  const content = document.getElementById('reader-content');
+  if (!content) return;
+  // If a prior chat is still mounted (re-render during typing), kill
+  // its run token and drop the DOM so a new one takes over cleanly.
+  const stale = content.querySelector('.hook-chat-open');
+  if (stale) {
+    const t = stale.__hookRun;
+    if (t) {
+      t.alive = false;
+      try { t._cancelTimer && t._cancelTimer(); } catch (_) {}
+      if (t.pending && !t.pending.done) { t.pending.done = true; t.pending.resolve(); }
+    }
+    stale.remove();
+  }
+  const wrap = document.createElement('div');
+  wrap.className = 'hook-chat hook-chat-open';
+  content.insertAdjacentElement('afterbegin', wrap);
+  Array.from(content.children).forEach(ch => {
+    if (ch !== wrap) ch.classList.add('hook-content-hidden');
+  });
+  const btn = document.getElementById('reader-next-btn');
+  if (btn) { btn.classList.add('hook-locked'); btn.setAttribute('aria-disabled', 'true'); }
+  try { document.body.classList.add('on-hook-reader'); } catch (_) {}
+  try { _phCapture('hook_shown', { kind: 'open', day: dKey }); } catch (_) {}
+  _hookChat(wrap, items, () => {
+    Array.from(content.children).forEach(ch => {
+      if (ch !== wrap) {
+        ch.classList.remove('hook-content-hidden');
+        ch.classList.add('hook-reveal');
+      }
+    });
+    const btn2 = document.getElementById('reader-next-btn');
+    if (btn2) {
+      btn2.classList.remove('hook-locked');
+      btn2.removeAttribute('aria-disabled');
+      btn2.textContent = _hookT(HOOK_UI.continue);
+    }
+    try { document.body.classList.remove('on-hook-reader'); } catch (_) {}
+  }, { dayKey: dKey, kind: 'open' });
+}
+
+// Day 1 explanation highlight.
+function _hookApplyHighlight(dKey, hl) {
+  if (!hl || !hl.section || !hl.key) return;
+  const ans = (state.hookAnswers || {})[hl.key];
+  if (!ans || typeof ans.i !== 'number' || ans.i < 0) return;
+  const wk = getW().find(w => w && w.id === state.currentWeek);
+  const day = wk && wk.days && wk.days.find(d => d && d.id === state.currentDay);
+  if (!day) return;
+  const firstIdx = day.sections.findIndex(s => s && s.type === hl.section);
+  if (firstIdx !== state.currentSection) return;
+  const phrase = _hookT(hl.match[ans.i]);
+  if (!phrase) return;
+  const hasHow = state.hookAnswers && state.hookAnswers.how && state.hookAnswers.how.i === 1;
+  const tag = _hookT(hl.tag) + (hasHow ? _hookT(hl.tagHowAlways) : '') + '.';
+  const content = document.getElementById('reader-content');
+  if (!content || content.querySelector('mark.hook-mark')) return;
+  const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, null, false);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const tn of nodes) {
+    const hay = tn.nodeValue;
+    const idx = hay.toLowerCase().indexOf(phrase.toLowerCase());
+    if (idx < 0) continue;
+    const before = hay.slice(0, idx);
+    const match  = hay.slice(idx, idx + phrase.length);
+    const after  = hay.slice(idx + phrase.length);
+    const frag = document.createDocumentFragment();
+    if (before) frag.appendChild(document.createTextNode(before));
+    const mk = document.createElement('mark');
+    mk.className = 'hook-mark';
+    mk.textContent = match;
+    frag.appendChild(mk);
+    if (after) frag.appendChild(document.createTextNode(after));
+    tn.parentNode.replaceChild(frag, tn);
+    const para = mk.closest('p') || mk.parentElement;
+    if (para) {
+      const t = document.createElement('div');
+      t.className = 'hook-mark-tag';
+      t.textContent = tag;
+      para.appendChild(t);
+    }
+    break;
+  }
+}
+
+function _hookOnReaderRendered() {
+  if (!_hooksActive()) return;
+  const dKey = dayKey(state.currentWeek, state.currentDay, state.subject);
+  const h = _hooksGetDay(dKey);
+  if (!h) return;
+  if (state.currentSection === 0 && _hookOpenNeeded(dKey)) {
+    _hookMountOpening(dKey, h.open);
+  }
+  if (h.highlight) _hookApplyHighlight(dKey, h.highlight);
+}
+
+// Callback on dc-stats. Called from finishDay (after stats paints).
+// Dependency is derived from the callback script itself: the key of
+// the first {token} in the first line, OR the `when` key of the first
+// branch. Day 7's callback depends on day 1's answer (val / psy_measure
+// / eco_scarce) — which is exactly what the first line references.
+function _hookCallbackDependency(h) {
+  if (!h || !Array.isArray(h.callback) || !h.callback.length) return null;
+  for (const it of h.callback) {
+    if (!it) continue;
+    if (it.branch && it.when) return it.when;
+    if (it.s) {
+      const text = (it.he || '') + ' ' + (it.en || '');
+      const m = text.match(/\{([a-zA-Z_][a-zA-Z0-9_]*)(?:\|lc)?\}/);
+      if (m) return m[1];
+    }
+  }
+  return null;
+}
+function _hookCallbackNeeded(dKey) {
+  if (!_hooksActive()) return false;
+  const h = _hooksGetDay(dKey);
+  if (!h || !Array.isArray(h.callback) || !h.callback.length) return false;
+  const dependency = _hookCallbackDependency(h);
+  if (!dependency) return false;
+  const ans = (state.hookAnswers || {})[dependency];
+  if (!ans) return false;
+  let lastAskKey = null;
+  for (const it of h.callback) { if (it && it.ask) lastAskKey = it.ask; }
+  if (lastAskKey && state.hookAnswers && state.hookAnswers[lastAskKey]) return false;
+  return true;
+}
+function _hookMountCallback(dKey, continueBtn) {
+  const h = _hooksGetDay(dKey);
+  if (!h || !h.callback) return;
+  const host = document.querySelector('#modal-complete .modal-box') || document.querySelector('.dc-stats') || document.querySelector('#modal-complete');
+  if (!host) return;
+  if (host.querySelector('.hook-chat-callback')) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'hook-chat hook-chat-callback';
+  host.appendChild(wrap);
+  if (continueBtn) {
+    continueBtn.classList.add('hook-locked');
+    continueBtn.setAttribute('aria-disabled', 'true');
+  }
+  try { _phCapture('hook_shown', { kind: 'callback', day: dKey }); } catch (_) {}
+  _hookChat(wrap, h.callback, () => {
+    if (continueBtn) {
+      continueBtn.classList.remove('hook-locked');
+      continueBtn.removeAttribute('aria-disabled');
+    }
+    let lastAskKey = null;
+    for (const it of h.callback) { if (it && it.ask) lastAskKey = it.ask; }
+    if (lastAskKey) {
+      const ans = (state.hookAnswers || {})[lastAskKey];
+      if (ans) {
+        try {
+          _phCapture('hook_callback', { day: dKey, key: lastAskKey, changed_mind: ans.i === 1 });
+        } catch (_) {}
+      }
+    }
+  }, { dayKey: dKey, kind: 'callback' });
+}
+
+// Teaser overlay.
+let _hookTeaserEl = null;
+function _hookTeardownTeaser() {
+  if (_hookTeaserEl && _hookTeaserEl.parentNode) _hookTeaserEl.parentNode.removeChild(_hookTeaserEl);
+  _hookTeaserEl = null;
+  try { document.body.classList.remove('on-teaser-screen'); } catch (_) {}
+}
+function _hookShouldEnqueueTeaser(subject, weekId, dayId) {
+  if (!_hooksActive()) return false;
+  const dKey = dayKey(weekId, dayId, subject);
+  const h = _hooksGetDay(dKey);
+  return !!(h && h.tease);
+}
+function _hookShowTeaser(dKey, onDone) {
+  _hookTeardownTeaser();
+  const h = _hooksGetDay(dKey);
+  if (!h || !h.tease) { onDone && onDone(); return; }
+  const t = h.tease;
+  const title = _hookT(t.title);
+  // Always "Next dialogue" eyebrow — the finale TITLE is already
+  // "Chapter finale" / "סיום הפרק", so using finaleEyebrow here
+  // repeated the string twice. Only the NEXT button swaps label.
+  const eyebrow = _hookT(HOOK_UI.nextEyebrow);
+  const nextLabel = t.finale ? _hookT(HOOK_UI.toFinale) : _hookT(HOOK_UI.nextDialogue);
+  const imgs = (t.images || []).map((src, i) => {
+    const mid = (t.images.length === 3 && i === 1) ? 'mid' : '';
+    return '<img class="' + mid + '" src="' + _hookEscape(src) + '" alt="" aria-hidden="true">';
+  }).join('');
+
+  const el = document.createElement('div');
+  el.id = 'screen-teaser';
+  el.innerHTML =
+    '<div class="teaser-topbar" id="hook-tease-topbar">' +
+      '<button type="button" class="hook-close" aria-label="Close">' + _hookCloseSvg() + '</button>' +
+    '</div>' +
+    '<div class="hook-body">' +
+      '<div class="hook-eye">' + _hookEscape(eyebrow) + '</div>' +
+      '<div class="teaser-title">' + _hookEscape(title) + '</div>' +
+      (imgs ? '<div class="teaser-chibis">' + imgs + '</div>' : '') +
+      '<div class="hook-chat" id="hook-tease-chat"></div>' +
+      '<div class="teaser-lock" style="display:none" id="hook-tease-lock">' +
+        '<small>' + _hookEscape(_hookT(HOOK_UI.lockTitle)) + '</small>' +
+        '<div class="teaser-lock-text" id="hook-tease-lock-text"></div>' +
+      '</div>' +
+      '<div class="teaser-push" style="display:none" id="hook-tease-push">' +
+        '<div class="teaser-push-icon">C</div>' +
+        '<div><b>Corpus</b><span id="hook-tease-push-body"></span></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="hook-cta-row">' +
+      '<button type="button" class="hook-cta dis" id="hook-tease-next">' + _hookEscape(_hookT(HOOK_UI.chooseReply)) + '</button>' +
+      '<button type="button" class="hook-cta-sec" id="hook-tease-later" style="display:none">' + _hookEscape(_hookT(HOOK_UI.later)) + '</button>' +
+    '</div>';
+  document.body.appendChild(el);
+  _hookTeaserEl = el;
+  try { document.body.classList.add('on-teaser-screen'); } catch (_) {}
+  try { _phCapture('hook_shown', { kind: 'tease', day: dKey }); } catch (_) {}
+
+  // Fade the top-bar shadow in once the scrollable body passes a few
+  // pixels — matches the reader's own scrolled-chrome behaviour.
+  const bodyScroll = el.querySelector('.hook-body');
+  const topbar = el.querySelector('#hook-tease-topbar');
+  if (bodyScroll && topbar) {
+    const onScroll = () => {
+      topbar.classList.toggle('is-scrolled', bodyScroll.scrollTop > 4);
+    };
+    bodyScroll.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  const chatHost = el.querySelector('#hook-tease-chat');
+  const lockBox = el.querySelector('#hook-tease-lock');
+  const lockText = el.querySelector('#hook-tease-lock-text');
+  const pushBox = el.querySelector('#hook-tease-push');
+  const pushBody = el.querySelector('#hook-tease-push-body');
+  const nxt = el.querySelector('#hook-tease-next');
+  const later = el.querySelector('#hook-tease-later');
+  const closeBtn = el.querySelector('.hook-close');
+  const closeAndDone = () => { _hookTeardownTeaser(); onDone && onDone(); };
+  if (closeBtn) closeBtn.onclick = closeAndDone;
+
+  _hookChat(chatHost, t.chat || [], () => {
+    const lockStr = _hookFillTokens(_hookT(t.lock));
+    if (lockText) lockText.textContent = lockStr;
+    if (lockBox) lockBox.style.display = '';
+    nxt.classList.remove('dis');
+    nxt.textContent = nextLabel;
+    nxt.onclick = () => {
+      try { _phCapture('teaser_next', { day: dKey }); } catch (_) {}
+      const nextKey = t.next;
+      _hookTeardownTeaser();
+      const m = /^(\w+)-(\d+)-(\d+)$/.exec(nextKey || '');
+      if (m) {
+        const subj = m[1], wId = parseInt(m[2], 10), dId = parseInt(m[3], 10);
+        try {
+          if (subj !== state.subject && typeof setSubject === 'function') setSubject(subj);
+        } catch (_) {}
+        try { openReader(wId, dId, { entry: 'teaser-next' }); } catch (_) { onDone && onDone(); }
+      } else { onDone && onDone(); }
+    };
+    if (later) {
+      later.style.display = '';
+      later.onclick = () => {
+        try { _phCapture('teaser_later', { day: dKey }); } catch (_) {}
+        const pushCopy = _hookFillTokens(_hookT(t.push));
+        if (pushBody) pushBody.textContent = pushCopy;
+        if (pushBox) pushBox.style.display = '';
+        later.textContent = _hookT(HOOK_UI.pushPreview);
+        later.onclick = () => closeAndDone();
+      };
+    }
+    setTimeout(() => {
+      try { el.querySelector('.hook-body').scrollTo({ top: 9999, behavior: 'smooth' }); } catch (_) {}
+    }, 80);
+  }, { dayKey: dKey, kind: 'tease' });
+}
+
+function _hookFindTeaseForNextIncomplete() {
+  if (!_hooksActive()) return null;
+  // Discover every subject with ch1 hooks, then pick the candidate with
+  // the most recent answer `at`. Multi-subject users see the push for
+  // the subject they most recently progressed in.
+  const dkeys = Object.keys(window.DIALOGUE_HOOKS || {});
+  const subjects = new Set();
+  dkeys.forEach(k => {
+    const m = /^(\w+)-1-\d+$/.exec(k);
+    if (m) subjects.add(m[1]);
+  });
+  let best = null, bestAt = 0;
+  for (const subj of subjects) {
+    let nextKey = null;
+    for (let i = 1; i <= 7; i++) {
+      const k = subj + '-1-' + i;
+      if (!_hooksGetDay(k)) continue;
+      if (!(state.completedDays && state.completedDays[k])) { nextKey = k; break; }
+    }
+    if (!nextKey) continue;
+    for (let i = 1; i < 7; i++) {
+      const k = subj + '-1-' + i;
+      const h = _hooksGetDay(k);
+      if (!h || !h.tease) continue;
+      if (h.tease.next !== nextKey) continue;
+      const ans = (state.hookAnswers || {})[h.tease.key];
+      if (!ans) continue;
+      const at = Date.parse(ans.at || '') || 0;
+      if (at > bestAt) {
+        bestAt = at;
+        best = { teaseDayKey: k, tease: h.tease, answer: ans };
+      }
+    }
+  }
+  return best;
+}
+
 
 // === Level Journey screen ===
 function getCurrentLevelIndex() {
