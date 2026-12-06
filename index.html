@@ -70945,6 +70945,55 @@ async function _hooksResolveVariant() {
     _hooksApplyBodyClass();
     return state.hooksVariant;
   }
+  // Signed-in users: wait for Supabase progress merge before deciding.
+  // A returning user on a new device starts with empty completedDays
+  // locally; resolving before the merge would wrongly mark them 'test'
+  // on a flag-'test' assignment. If the merge never completes, behave
+  // as control without persisting so the next boot can resolve again.
+  // The auth-restore at boot is async; we probe localStorage for a
+  // stored Supabase session token to detect "returning signed-in user"
+  // even before currentUser is populated.
+  let _hooksLikelySignedIn = false;
+  try {
+    if (typeof currentUser !== 'undefined' && currentUser) _hooksLikelySignedIn = true;
+    if (!_hooksLikelySignedIn) {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && /^sb-.*-auth-token$/.test(k)) { _hooksLikelySignedIn = true; break; }
+      }
+    }
+  } catch (_) {}
+  try {
+    if (_hooksLikelySignedIn && !_progressLoaded) {
+      const waited = await new Promise(resolve => {
+        const start = Date.now();
+        const tick = () => {
+          if (_progressLoaded) return resolve(true);
+          if (Date.now() - start > 10000) return resolve(false);
+          setTimeout(tick, 100);
+        };
+        tick();
+      });
+      if (!waited) {
+        try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: 'control' }); } catch (_) {}
+        return 'control';
+      }
+    }
+  } catch (_) {}
+  // New-users-only gate: if the user already has any completed day in
+  // any subject, lock them into 'excluded' permanently and skip the
+  // flag read. 'excluded' behaves identically to 'control' downstream
+  // (every consumer checks === 'test').
+  try {
+    const cd = state && state.completedDays;
+    if (cd && typeof cd === 'object' && Object.keys(cd).length > 0) {
+      state.hooksVariant = 'excluded';
+      try { saveStateLocal(); } catch (_) {}
+      try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: 'excluded' }); } catch (_) {}
+      _hooksApplyBodyClass();
+      return 'excluded';
+    }
+  } catch (_) {}
   let gotReal = undefined;
   try {
     if (window.posthog && typeof posthog.onFeatureFlags === 'function') {
