@@ -27,7 +27,7 @@ const economicsData = {
             type: 'explanation',
             title: 'הסבר', titleEn: 'Explanation',
             content: 'המושג החזק ביותר שסמואלסון הציע הוא <strong>עלות אלטרנטיבית</strong>: לא מה שאתה משלם - אלא מה שאתה מוותר עליו.</p><p>תחשוב על אדם שמחליט ללמוד לתואר שני שנתיים. התשובה הנאיבית: שכר הלימוד עולה 80,000 שקלים. התשובה הסמואלסונית: אם היה מרוויח 200,000 שקלים בשנה - העלות האמיתית היא 480,000 שקלים.</p><p><strong>דוגמה מהחיים:</strong> חבר מציע לבוא לסרט. נראה שזה 50 שקלים על הכרטיס. אבל סמואלסון היה אומר: זה רק חלק. העלות האמיתית היא מה שלא תעשה באותן 3 שעות.</p><p><strong>כל "כן" הוא גם "לא".</strong>',
-            contentEn: 'The most powerful concept Samuelson offered is <strong>opportunity cost</strong>: not what you pay - but what you give up.</p><p>Think of a person who decides to study for a Master\'s degree for two years. The naive answer: tuition costs 80,000 shekels. The Samuelsonian answer: if they would have earned 200,000 shekels a year - the true cost is 480,000 shekels.</p><p><strong>A life example:</strong> A friend offers to come to a movie. It seems the cost is 50 shekels for the ticket. But Samuelson would say: that\'s only part. The real cost is what you won\'t do in those 3 hours.</p><p><strong>Every "yes" is also a "no."</strong>',
+            contentEn: 'The most powerful concept Samuelson offered is <strong>opportunity cost</strong>: not what you pay - but what you give up.</p><p>Think of a person who decides to study for a Master\'s degree for two years. The naive answer: tuition costs $80,000. The Samuelsonian answer: if they would have earned $200,000 a year - the true cost is $480,000.</p><p><strong>A life example:</strong> A friend offers to come to a movie. It seems the cost is $50 for the ticket. But Samuelson would say: that\'s only part. The real cost is what you won\'t do in those 3 hours.</p><p><strong>Every "yes" is also a "no."</strong>',
           },
           {
             type: 'depth',
@@ -52,11 +52,13 @@ const economicsData = {
             correctIndex: 0,
             explanation: 'סמואלסון הראה שמחסור אינו רק מחסור בכסף. לכל אחד יש משאב מוגבל אחד לפחות: זמן. אדם בן 30 שיש לו עוד כ-60 שנה לחיות חייב לבחור איך לבלות אותן - וכל בחירה היא ויתור. <strong>הבעיה הכלכלית קיימת בחיים של כל אדם, גם של מיליארדר.</strong>',
             explanationEn: 'Samuelson showed that scarcity is not just scarcity of money. Everyone has at least one limited resource: time. A 30-year-old with about 60 years left to live must choose how to spend them - and every choice is a forgoing. <strong>The economic problem exists in every person\'s life, even a billionaire\'s.</strong>',
+            short: 'גם לעשירים יש מחסור: לפחות בזמן.',
+            shortEn: 'Even the rich face scarcity: at least of time.',
           },
           {
             type: 'quiz',
             question: 'מנכ"ל מציע לעובדת מקצועית שכר של 30,000 שקלים בחודש בעבודה תובענית מאוד. היא מסרבת. עמית שלו אומר: "היא לא הגיונית - מי מסרב ל-30,000?" איך סמואלסון היה מסביר את ההחלטה שלה?',
-            questionEn: 'A CEO offers a professional woman a salary of 30,000 shekels a month in a very demanding job. She refuses. His colleague says: "She\'s not rational - who refuses 30,000?" How would Samuelson explain her decision?',
+            questionEn: 'A CEO offers a professional woman a salary of $30,000 a month in a very demanding job. She refuses. His colleague says: "She\'s not rational - who refuses 30,000?" How would Samuelson explain her decision?',
             options: [
               'היא לא הגיונית - צריך לקבל הצעות עם שכר טוב',
               'היא ערכה חישוב של עלות אלטרנטיבית: זמן, איכות חיים וערכים',
@@ -70,6 +72,8 @@ const economicsData = {
             correctIndex: 1,
             explanation: 'השכר הוא לא העלות היחידה - הוא הרווח. היא חשבה כמה הג\'וב הזה יעלה לה: שעות, סטרס, זמן שלא תהיה עם הילדים ופגיעה בבריאות. <strong>אם העלות האלטרנטיבית של ההזדמנות גבוהה מהרווח המוניטרי, ההחלטה הרציונלית היא לסרב.</strong>',
             explanationEn: 'The salary is not the only cost - it is the gain. She thought about what this job would cost her: hours, stress, time not with the children, and harm to her health. <strong>If the opportunity cost of the opportunity is greater than the monetary gain, the rational decision is to refuse.</strong>',
+            short: 'היא שקלה את העלות האלטרנטיבית: זמן, בריאות ומשפחה.',
+            shortEn: 'She weighed the opportunity cost: time, health and family.',
           },
           {
             type: 'quiz',
@@ -88,6 +92,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'ההגדרה של סמואלסון פתחה את הכלכלה לעולם רחב בהרבה ממסחר וכסף. כל בחירה היא כלכלית - כי כל בחירה כוללת ויתור. הזמן שלך, מערכות היחסים שלך והקריירה שלך - כולם דורשים בחירה תחת מחסור. <strong>כלכלה היא לא תחום של עסקים - היא מערכת חשיבה על החיים.</strong>',
             explanationEn: 'Samuelson\'s definition opened economics to a much broader world than commerce and money. Every choice is economic - because every choice includes a forgoing. Your time, your relationships, and your career - all require choice under scarcity. <strong>Economics is not a field of business - it is a system of thinking about life.</strong>',
+            short: 'כלכלה היא בחירה תחת מחסור, וזה כל החיים.',
+            shortEn: 'Economics is choice under scarcity, and that\'s all of life.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -137,11 +143,13 @@ const economicsData = {
             correctIndex: 1,
             explanation: 'סמית לא היה נאיבי. הוא כתב: "חברה לא יכולה להתקיים בלי צדק." אנוכיות תורמת לרווחה רק בתוך מסגרת של כללי משחק הוגנים, מערכת משפט שאוכפת חוזים ותחרות אמיתית. בלי אלה, אנוכיות הופכת להרסנית. <strong>סמית עצמו חשד במונופולים ודיבר על "נטיית הסוחרים להתאחד נגד הציבור".</strong>',
             explanationEn: 'Smith was not naive. He wrote: "Society cannot subsist without justice." Selfishness contributes to welfare only within a framework of fair rules, a legal system that enforces contracts, and real competition. Without these, selfishness becomes destructive. <strong>Smith himself was suspicious of monopolies and spoke of "merchants\' tendency to unite against the public".</strong>',
+            short: 'אינטרס עצמי עובד רק בתוך צדק ותחרות.',
+            shortEn: 'Self-interest works only within justice and competition.',
           },
           {
             type: 'quiz',
             question: 'ממשלה מחליטה לקבוע מחיר מקסימלי על לחם - 5 שקלים - כדי לעזור לעניים. הסוחרים אומרים שזה לא רווחי להם. איך סמית היה צופה את ההמשך?',
-            questionEn: 'A government decides to set a maximum price on bread - 5 shekels - to help the poor. The merchants say it is not profitable for them. How would Smith predict what follows?',
+            questionEn: 'A government decides to set a maximum price on bread - $5 - to help the poor. The merchants say it is not profitable for them. How would Smith predict what follows?',
             options: [
               'הסוחרים יקטינו את הייצור - ייווצר מחסור ושוק שחור',
               'הממשלה תצליח להוריד את המחיר בלי השלכות',
@@ -155,6 +163,8 @@ const economicsData = {
             correctIndex: 0,
             explanation: 'סמית היה אומר שכשמתערבים במנגנון המחיר, התוצאה לרוב הפוכה מהמתוכננת. אם אופה מפסיד על כל לחם - הוא יאפה פחות, וייווצר מחסור. אנשים יהיו מוכנים לשלם יותר בשוק השחור. <strong>במקום שלעניים יהיה לחם זול - לא יהיה להם לחם בכלל.</strong>',
             explanationEn: 'Smith would say that when one intervenes in the price mechanism, the result is usually the opposite of what was intended. If a baker loses on every loaf - he will bake less, and a shortage will form. People will be willing to pay more on the black market. <strong>Instead of the poor having cheap bread - they will have no bread at all.</strong>',
+            short: 'מחיר מקסימלי מוביל למחסור ולשוק שחור.',
+            shortEn: 'A price cap leads to shortages and a black market.',
           },
           {
             type: 'quiz',
@@ -173,6 +183,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'הסתירה היא רק לכאורה. סמית האמין שיש באדם שני כוחות: <strong>אמפתיה (שעובדת בקשרים אישיים) ואינטרס עצמי (שעובד בשוק האנונימי)</strong>. שני הספרים הם שני צדדים של אותה מטבע. סמית לא היה כלכלן מנותק - הוא היה פילוסוף מוסרי. נחזור לזה בפרק על המוסר.',
             explanationEn: 'The contradiction is only apparent. Smith believed man has two forces: <strong>empathy (which works in personal relations) and self-interest (which works in the anonymous market)</strong>. Both books are two sides of the same coin. Smith was not a detached economist - he was a moral philosopher. We will return to this in the chapter on morality.',
+            short: 'סמית ראה באדם גם אמפתיה וגם אינטרס עצמי.',
+            shortEn: 'Smith saw people as both empathetic and self-interested.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -222,6 +234,8 @@ const economicsData = {
             correctIndex: 0,
             explanation: 'מרקס היה היסטוריון. הוא ראה שלפני 500 שנה היה פיאודליזם, ולפני 2,000 שנה - עבדות. כל מערכת כלכלית נראתה למי שחי בה כ"הסדר הטבעי" - עד שהוחלפה. <strong>הקפיטליזם דומה: הוא התחיל עם המהפכה התעשייתית.</strong> לטעון שהוא נצחי זה לבלבל בין "מה שיש כרגע" ל"מה שחייב להיות תמיד".',
             explanationEn: 'Marx was a historian. He saw that 500 years ago there was feudalism, and 2,000 years ago - slavery. Every economic system seemed to those living in it as "the natural order" - until it was replaced. <strong>Capitalism is similar: it began with the Industrial Revolution.</strong> To claim it is eternal is to confuse "what exists now" with "what must always be."',
+            short: 'לקפיטליזם יש התחלה היסטורית, ואולי גם סוף.',
+            shortEn: 'Capitalism has a historical beginning, and maybe an end.',
           },
           {
             type: 'quiz',
@@ -240,6 +254,8 @@ const economicsData = {
             correctIndex: 1,
             explanation: 'מרקס לא טען שהשוק לא קיים או שכסף הוא "רע". הוא טען שסמית פספס משהו קריטי: <strong>המתמקחים אינם שווים מלכתחילה.</strong> בעל-ההון יכול לחכות; הפועל לא יכול. ולכן "ההסכמה החופשית" של הפועל לעבוד בתנאים גרועים אינה באמת חופשית. השוק לא יוצר אי-שוויון - <strong>הוא חושף ומנציח אי-שוויון שכבר קיים.</strong>',
             explanationEn: 'Marx did not claim the market doesn\'t exist or that money is "evil." He claimed Smith missed something critical: <strong>the bargainers are not equals to begin with.</strong> The capital-holder can wait; the worker cannot. Therefore the worker\'s "free agreement" to work under bad conditions is not really free. The market does not create inequality - <strong>it exposes and perpetuates inequality that already exists.</strong>',
+            short: 'בעל ההון יכול לחכות, הפועל לא. הם לא שווים.',
+            shortEn: 'The capitalist can wait, the worker can\'t. They\'re not equals.',
           },
           {
             type: 'quiz',
@@ -258,6 +274,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'זו הביקורת המרכזית של מרקס. <strong>החופש החוקי "לעזוב את העבודה" אינו חופש אמיתי כשאין לאדם מספיק הון כדי להמתין.</strong> הוא יחזור לעבוד באותם תנאים - או יגווע ברעב. "ההסכמה" שלו אינה אישור לתנאים - היא תוצאה של כורח כלכלי. סמית הניח חופש בחירה; מרקס הראה שהחופש הזה תיאורטי בלבד עבור מי שתלוי לחלוטין בשכר העבודה שלו.',
             explanationEn: 'This is Marx\'s central critique. <strong>The legal freedom "to leave the job" is not a real freedom when a person has not enough capital to wait.</strong> He will return to work under the same conditions - or starve. His "agreement" is not approval of the conditions - it is the result of economic compulsion. Smith assumed freedom of choice; Marx showed that this freedom is only theoretical for one who is fully dependent on their wage labor.',
+            short: 'חופש לעזוב הוא לא חופש כשהחלופה היא רעב.',
+            shortEn: 'Freedom to leave isn\'t freedom when the alternative is hunger.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -307,6 +325,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'קיינס הראה שאיזון של אבטלה גבוהה הוא איזון יציב - הוא לא מתפרק לבד. בלי התערבות, המשבר יכול להימשך שנים. ובמהלך השנים האלה, מיליוני אנשים חיים בעוני. <strong>הקלאסיקנים מציעים סבלנות; קיינס מציע פעולה.</strong>',
             explanationEn: 'Keynes showed that an equilibrium of high unemployment is a stable equilibrium - it does not break apart on its own. Without intervention, the crisis can last for years. And during those years, millions of people live in poverty. <strong>The classicals propose patience; Keynes proposes action.</strong>',
+            short: 'השוק יכול להיתקע, והמתנה פירושה שנים של סבל.',
+            shortEn: 'Markets can get stuck, and waiting means years of suffering.',
           },
           {
             type: 'quiz',
@@ -325,6 +345,8 @@ const economicsData = {
             correctIndex: 1,
             explanation: 'ההיגיון הקיינסיאני: כשפרטים פוחדים, הם חוסכים. כשכולם חוסכים, אף אחד לא קונה, ומפעלים מפטרים עובדים. <strong>המדינה היא הצרכן האחרון שיכול להזיז את הכלכלה.</strong> היא מוציאה - עובדים מקבלים שכר - הם קונים - מפעלים מייצרים. החוב הוא השקעה במנוע, לא ויתור.',
             explanationEn: 'The Keynesian logic: when individuals fear, they save. When everyone saves, no one buys, and factories fire workers. <strong>The state is the last consumer that can move the economy.</strong> It spends - workers receive wages - they buy - factories produce. Debt is investment in the engine, not a concession.',
+            short: 'כשכולם חוסכים, המדינה היא הקונה שמניע את הכלכלה.',
+            shortEn: 'When everyone saves, the state is the buyer that restarts the economy.',
           },
           {
             type: 'quiz',
@@ -343,6 +365,8 @@ const economicsData = {
             correctIndex: 0,
             explanation: 'קיינס לא ביטל את סמית. הוא הוסיף סייג חשוב: <strong>השוק עובד טוב - בזמנים רגילים. במשברים, הוא יכול להיכשל.</strong> ההצעה שלו אינה לבטל את השוק, אלא להוסיף לו מנגנון חירום. בזמנים טובים - תנו לשוק לעבוד. בזמני משבר - תנו למדינה להפעיל את הכלכלה. זוהי "הדרך השלישית" בין סמית למרקס.',
             explanationEn: 'Keynes did not abolish Smith. He added an important caveat: <strong>the market works well - in normal times. In crises, it can fail.</strong> His proposal is not to abolish the market, but to add to it an emergency mechanism. In good times - let the market work. In times of crisis - let the state activate the economy. This is the "third way" between Smith and Marx.',
+            short: 'השוק עובד רוב הזמן, אבל במשבר צריך התערבות.',
+            shortEn: 'Markets work most of the time, but crises need intervention.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -392,6 +416,8 @@ const economicsData = {
             correctIndex: 0,
             explanation: 'הטענה המרכזית של פרידמן: <strong>חופש כלכלי הוא הבסיס לחופש פוליטי.</strong> כשהמדינה שולטת באמצעי הפרנסה שלך - באיזו עבודה תעבוד ובאיזו דירה תגור - היא שולטת בחיים שלך, ואז גם חופש הביטוי שלך הופך לתיאורטי בלבד.',
             explanationEn: 'Friedman\'s central claim: <strong>economic freedom is the foundation of political freedom.</strong> When the state controls your means of livelihood - what job you\'ll work in and what apartment you\'ll live in - it controls your life, and then even your freedom of expression becomes merely theoretical.',
+            short: 'מי ששולט בפרנסה שלכם שולט בחיים שלכם.',
+            shortEn: 'Whoever controls your livelihood controls your life.',
           },
           {
             type: 'quiz',
@@ -410,6 +436,8 @@ const economicsData = {
             correctIndex: 1,
             explanation: 'פרידמן טען שגם המשבר הגדול נגרם בעיקר על ידי טעויות של הבנק המרכזי האמריקאי - ולא על ידי כשל מולד של השוק. <strong>ההתערבות הממשלתית, גם בכוונות טובות, יוצרת עיוותים שמחמירים את המצב.</strong> הפתרון אינו עוד התערבות - אלא כללים יציבים וקבועים שמאפשרים לשוק לתפקד.',
             explanationEn: 'Friedman argued that even the Great Depression was caused mainly by mistakes of the American central bank - not by an inherent failure of the market. <strong>Government intervention, even with good intentions, creates distortions that worsen the situation.</strong> The solution is not more intervention - but stable, fixed rules that allow the market to function.',
+            short: 'פרידמן: התערבות, גם בכוונה טובה, מחמירה את המצב.',
+            shortEn: 'Friedman: intervention, even well-meant, makes things worse.',
           },
           {
             type: 'quiz',
@@ -428,6 +456,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'זו המחלוקת הבסיסית ביותר. <strong>מרקס ראה את הפועל כמי שאין לו ברירה</strong> - מוכרח לעבוד או לרעוב. <strong>פרידמן ראה את הפועל כמי שיש לו אופציות</strong> הודות לתחרות בין מעסיקים, חופש לעזוב וחופש להתפתח. שני ההוגים מסתכלים על אותה מציאות בדיוק ורואים דברים הפוכים - וזהו לב הוויכוח הכלכלי-פוליטי של המאה ה-20.',
             explanationEn: 'This is the most basic dispute. <strong>Marx saw the worker as having no choice</strong> - forced to work or starve. <strong>Friedman saw the worker as having options</strong> thanks to competition between employers, freedom to leave, and freedom to develop. The two thinkers look at exactly the same reality and see opposite things - and this is the heart of the economic-political debate of the 20th century.',
+            short: 'מרקס ראה פועל בלי ברירה, פרידמן ראה פועל עם אפשרויות.',
+            shortEn: 'Marx saw a worker without choice, Friedman one with options.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -452,7 +482,7 @@ const economicsData = {
             type: 'explanation',
             title: 'הסבר', titleEn: 'Explanation',
             content: 'הרעיון המרכזי של סן הוא <strong>גישת היכולות</strong>. הוא הציע שנמדוד הצלחה כלכלית לא דרך מה שיש לאדם - אלא דרך מה שהוא יכול לעשות בפועל.</p><p>הכלכלה הקלאסית מודדת בעיקר GDP. כשהוא עולה, המדינה "מצליחה". אבל סן אומר שההסתכלות הזו מייצרת עיוורון. <strong>ה-GDP סופר כסף וייצור, אבל אינו סופר את היכולת הממשית של בני אדם לפעול.</strong></p><p><strong>דוגמה מהחיים:</strong> שני אנשים מקבלים 5,000 שקלים בחודש.</p><p>הראשון: צעיר בריא בעיר עם תחבורה ציבורית, חינוך חינם, בריאות ציבורית. הוא יכול לחיות, ללמוד, להתפתח.</p><p>השני: קשיש חולה בכפר נידח, בלי תחבורה ובלי בריאות נגישה. רוב כספו הולך על תרופות.</p><p><strong>שניהם מקבלים אותו סכום. אבל היכולות שלהם שונות לחלוטין.</strong>',
-            contentEn: 'Sen\'s central idea is the <strong>capabilities approach</strong>. He proposed that we measure economic success not through what a person has - but through what they can actually do.</p><p>Classical economics mainly measures GDP. When it rises, the country "succeeds." But Sen says this view creates blindness. <strong>GDP counts money and production, but does not count the actual capabilities of human beings to act.</strong></p><p><strong>A life example:</strong> Two people receive 5,000 shekels a month.</p><p>The first: a healthy young person in a city with public transportation, free education, public healthcare. He can live, study, develop.</p><p>The second: a sick elderly man in a remote village, without transportation or accessible healthcare. Most of his money goes to medicine.</p><p><strong>Both receive the same amount. But their capabilities are completely different.</strong>',
+            contentEn: 'Sen\'s central idea is the <strong>capabilities approach</strong>. He proposed that we measure economic success not through what a person has - but through what they can actually do.</p><p>Classical economics mainly measures GDP. When it rises, the country "succeeds." But Sen says this view creates blindness. <strong>GDP counts money and production, but does not count the actual capabilities of human beings to act.</strong></p><p><strong>A life example:</strong> Two people receive $5,000 a month.</p><p>The first: a healthy young person in a city with public transportation, free education, public healthcare. He can live, study, develop.</p><p>The second: a sick elderly man in a remote village, without transportation or accessible healthcare. Most of his money goes to medicine.</p><p><strong>Both receive the same amount. But their capabilities are completely different.</strong>',
           },
           {
             type: 'depth',
@@ -477,6 +507,8 @@ const economicsData = {
             correctIndex: 0,
             explanation: 'סן היה אומר שצמיחה כלכלית (עליית ה-GDP) היא כלי, לא יעד. <strong>אם המדינה צומחת אך היכולות הבסיסיות של חצי מאזרחיה אינן מתרחבות, הצמיחה לא הגיעה אליהם.</strong> המספרים היבשים שקריים - הם מסתירים את הכישלון של הפיתוח האנושי האמיתי.',
             explanationEn: 'Sen would say that economic growth (GDP growth) is a tool, not a goal. <strong>If a country grows but the basic capabilities of half its citizens are not expanding, the growth has not reached them.</strong> The dry numbers are misleading - they hide the failure of true human development.',
+            short: 'צמיחה היא כלי. בלי הרחבת יכולות, זה לא פיתוח.',
+            shortEn: 'Growth is a tool. Without wider capabilities, it isn\'t development.',
           },
           {
             type: 'quiz',
@@ -495,6 +527,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'זו התובנה המכוננת של סן: <strong>רעב אינו בעיה של ייצור, אלא בעיה של גישה ונגישות.</strong> האוכל היה קיים באסמים, אבל לאנשים לא הייתה יכולת לקנות אותו בגלל אינפלציה, אובדן מקומות עבודה והחרמה צבאית בריטית של אספקה וכלי תחבורה. זכאויות - היכולת החוקית והכלכלית לרכוש, לגדל או לקבל מזון - הן הקריטריון האמיתי, ולא נפח הייצור.',
             explanationEn: 'This is Sen\'s founding insight: <strong>famine is not a problem of production, but a problem of access.</strong> The food existed in granaries, but people had no ability to buy it because of inflation, loss of jobs, and British military confiscation of supplies and transportation. Entitlements - the legal and economic ability to purchase, grow, or receive food - are the real criterion, not the volume of production.',
+            short: 'האוכל היה קיים. לאנשים לא הייתה גישה אליו.',
+            shortEn: 'The food existed. People had no access to it.',
           },
           {
             type: 'quiz',
@@ -513,6 +547,8 @@ const economicsData = {
             correctIndex: 1,
             explanation: 'זו ההסתייגות המרכזית של סן: יש הבדל בין <strong>חופש פורמלי</strong> (המצב שבו החוק והשוק לא מונעים ממך משהו באופן רשמי) לבין <strong>חופש ממשי</strong> (המצב שבו יש לך את המשאבים, הבריאות וההשכלה לפעול). אדם רעב חופשי בשוק החופשי לקנות אוכל - אך אין לו חירות ממשית לבצע זאת כי אין לו כסף. <strong>חירות אמיתית דורשת בניית יכולות בסיסיות.</strong>',
             explanationEn: 'This is Sen\'s central caveat: there is a difference between <strong>formal freedom</strong> (the situation where law and the market do not officially prevent you from something) and <strong>actual freedom</strong> (the situation where you have the resources, health, and education to act). A hungry person is free in the free market to buy food - but he has no actual freedom to do so because he has no money. <strong>True freedom requires building basic capabilities.</strong>',
+            short: 'חופש על הנייר לא מספיק. צריך יכולת ממשית לפעול.',
+            shortEn: 'Freedom on paper isn\'t enough. You need the real ability to act.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -563,6 +599,8 @@ const economicsData = {
             correctIndex: 0,
             explanation: 'זו התובנה המרכזית של הפרק. <strong>השאלות הבסיסיות של הכלכלה הן ערכיות, גם אם הן נראות טכניות.</strong> "מה לייצר?" דורש החלטה אילו צרכים חשובים יותר. "איך לייצר?" דורש החלטה על תנאי עובדים. "עבור מי?" דורש החלטה על חלוקה הוגנת. <strong>אין דרך להתחמק מערכים - רק להסתיר אותם מאחורי נוסחאות.</strong>',
             explanationEn: 'This is the central insight of the chapter. <strong>The basic questions of economics are value-based, even if they look technical.</strong> "What to produce?" requires a decision about which needs are more important. "How to produce?" requires a decision about workers\' conditions. "For whom?" requires a decision about fair distribution. <strong>There is no way to escape values - only to hide them behind formulas.</strong>',
+            short: 'כל תשובה ל׳מה, איך ולמי׳ נשענת על ערכים.',
+            shortEn: 'Every answer to \'what, how, for whom\' rests on values.',
           },
           {
             type: 'quiz',
@@ -581,6 +619,8 @@ const economicsData = {
             correctIndex: 1,
             explanation: 'כל הוגי הפרק היו "מומחים". סמית, מרקס, קיינס, פרידמן, סן - כולם הסיקו מסקנות הפוכות מאותן עובדות. <strong>למה?</strong> כי הם החזיקו בערכים שונים. <strong>כשפוליטיקאי או מומחה אומר "זו ההמלצה הכלכלית" - שווה לשאול: על איזה ערכים היא מבוססת?</strong> פרידמן ימליץ להוריד מסים. סן ימליץ להגדיל השקעה בחינוך. אותה מציאות - מסקנות הפוכות.',
             explanationEn: 'All the thinkers in the chapter were "experts." Smith, Marx, Keynes, Friedman, Sen - all reached opposite conclusions from the same facts. <strong>Why?</strong> Because they held different values. <strong>When a politician or expert says "this is the economic recommendation" - it\'s worth asking: which values is it based on?</strong> Friedman would recommend lowering taxes. Sen would recommend increasing investment in education. Same reality - opposite conclusions.',
+            short: 'אין מומחה אובייקטיבי. כל המלצה נשענת על ערכים.',
+            shortEn: 'There\'s no objective expert. Every recommendation rests on values.',
           },
           {
             type: 'quiz',
@@ -599,6 +639,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'קיינס. <strong>הוא טען שהשוק יכול להישאר תקוע באבטלה גבוהה לאורך זמן</strong> - וההמתנה לתיקון עצמי משמעה בזבוז של חיי אדם. הפתרון שלו: כשהפרטים פוחדים והביקוש קורס, המדינה צריכה להוציא כסף ולעורר את הכלכלה. הגישה הזו שלטה ברוב המדינות המערביות אחרי מלחמת העולם השנייה - עד שפרידמן ערער עליה.',
             explanationEn: 'Keynes. <strong>He argued that the market can remain stuck in high unemployment for a long time</strong> - and waiting for self-correction means wasting human lives. His solution: when individuals fear and demand collapses, the state must spend money and stimulate the economy. This approach dominated most Western countries after World War II - until Friedman challenged it.',
+            short: 'קיינס: שווקים נתקעים, והמדינה צריכה להוציא כסף.',
+            shortEn: 'Keynes: markets get stuck, and the state must spend.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -630,7 +672,7 @@ const economicsData = {
             type: 'explanation',
             title: 'הסבר', titleEn: 'Explanation',
             content: 'סמית הבחין בין שני סוגי ערך:</p><p><strong>ערך-שימוש:</strong> כמה הדבר מועיל. מים שווים הרבה, יהלום שווה מעט.</p><p><strong>ערך-חליפין:</strong> באיזה מחיר ניתן להחליף אותו. מים שווים מעט, יהלום שווה הרבה.</p><p>הפרדוקס: <strong>שני הערכים סותרים זה את זה.</strong></p><p>סמית הציע תשובה: <strong>ערך-חליפין נקבע על ידי כמות העבודה שנדרשת כדי לייצר את הדבר.</strong> מים - קל להשיג, מעט עבודה, מחיר נמוך. יהלומים - צריך לחפור עמוק, לעבד, להוביל - הרבה עבודה, מחיר גבוה.</p><p><strong>דוגמה מהחיים:</strong> תחשוב על כוס קפה. היא לא חיונית. ובכל זאת - עולה 18 שקלים. למה? כי מאחוריה עומדים חקלאי שגידל את הפולים, סוחר שייבא, מפעל שקלה אותם, ועובד שהכין לך אותה בעמדה. <strong>המחיר משקף את כל העבודה הזו.</strong>',
-            contentEn: 'Smith distinguished between two types of value:</p><p><strong>Use-value:</strong> how useful something is. Water is worth a lot, a diamond is worth little.</p><p><strong>Exchange-value:</strong> at what price it can be exchanged. Water is worth little, a diamond is worth a lot.</p><p>The paradox: <strong>the two values contradict each other.</strong></p><p>Smith proposed an answer: <strong>exchange-value is determined by the amount of labor required to produce the item.</strong> Water - easy to obtain, little labor, low price. Diamonds - must be dug deep, processed, transported - much labor, high price.</p><p><strong>A life example:</strong> Think of a cup of coffee. It\'s not essential. And yet - it costs 18 shekels. Why? Because behind it stand a farmer who grew the beans, a trader who imported them, a factory that roasted them, and a worker who prepared it for you at the counter. <strong>The price reflects all this labor.</strong>',
+            contentEn: 'Smith distinguished between two types of value:</p><p><strong>Use-value:</strong> how useful something is. Water is worth a lot, a diamond is worth little.</p><p><strong>Exchange-value:</strong> at what price it can be exchanged. Water is worth little, a diamond is worth a lot.</p><p>The paradox: <strong>the two values contradict each other.</strong></p><p>Smith proposed an answer: <strong>exchange-value is determined by the amount of labor required to produce the item.</strong> Water - easy to obtain, little labor, low price. Diamonds - must be dug deep, processed, transported - much labor, high price.</p><p><strong>A life example:</strong> Think of a cup of coffee. It\'s not essential. And yet - it costs $18. Why? Because behind it stand a farmer who grew the beans, a trader who imported them, a factory that roasted them, and a worker who prepared it for you at the counter. <strong>The price reflects all this labor.</strong>',
           },
           {
             type: 'depth',
@@ -653,13 +695,15 @@ const economicsData = {
               'Because people love diamonds more than water'
             ],
             correctIndex: 1,
-            explanation: '<strong>ערך-חליפין, לפי סמית, נקבע על ידי כמות העבודה שנדרשת.</strong> מים זולים כי קל להשיג אותם; יהלומים יקרים כי צריך לחפור, לעבד ולהוביל. נדירות וטעם אישי - סמית לא ראה בהם את הגורם המכריע. החליטיות היא הכמות העבודה.',
+            explanation: '<strong>ערך-חליפין, לפי סמית, נקבע על ידי כמות העבודה שנדרשת.</strong> מים זולים כי קל להשיג אותם; יהלומים יקרים כי צריך לחפור, לעבד ולהוביל. נדירות וטעם אישי - סמית לא ראה בהם את הגורם המכריע. הגורם המכריע הוא כמות העבודה.',
             explanationEn: '<strong>Exchange-value, according to Smith, is determined by the amount of labor required.</strong> Water is cheap because it\'s easy to obtain; diamonds are expensive because they need to be dug, processed, and transported. Rarity and personal taste - Smith did not see them as the decisive factor. The deciding factor is the amount of labor.',
+            short: 'לפי סמית, הערך נקבע לפי כמות העבודה.',
+            shortEn: 'For Smith, value is set by the amount of labor.',
           },
           {
             type: 'quiz',
             question: 'תחשוב על אדם שמשקיע 100 שעות בעבודה לעצב פסל מחימר זול. בשוק, הפסל נמכר ב-50 שקלים. לפי תיאוריית ערך-העבודה של סמית, מה הבעיה?',
-            questionEn: 'Think of a person who invests 100 hours of work designing a sculpture from cheap clay. In the market, the sculpture sells for 50 shekels. According to Smith\'s labor theory of value, what is the problem?',
+            questionEn: 'Think of a person who invests 100 hours of work designing a sculpture from cheap clay. In the market, the sculpture sells for $50. According to Smith\'s labor theory of value, what is the problem?',
             options: [
               'הפסל אמור להיות שווה הרבה יותר - לפי כמות העבודה',
               'אין בעיה - שוק חופשי קובע מה ששוק חופשי קובע',
@@ -673,6 +717,8 @@ const economicsData = {
             correctIndex: 0,
             explanation: 'זו בדיוק החולשה בתיאוריה של סמית. <strong>אם ערך נקבע על ידי עבודה - אז 100 שעות עבודה צריכות לקבוע מחיר גבוה.</strong> אבל בשוק, אנשים פשוט לא מוכנים לשלם. זה רומז שיש משהו אחר שקובע ערך - והוא לא רק העבודה. כאן ייכנס לתמונה מרקס, ואחריו "המהפכה השולית".',
             explanationEn: 'This is precisely the weakness in Smith\'s theory. <strong>If value is determined by labor - then 100 hours of work should set a high price.</strong> But in the market, people simply aren\'t willing to pay. This hints that there is something else that determines value - and it\'s not just labor. This is where Marx will enter the picture, and after him "the marginal revolution."',
+            short: '100 שעות עבודה ונמכר ב-50: העבודה לבד לא קובעת ערך.',
+            shortEn: '100 hours of work, sold for $50: labor alone doesn\'t set value.',
           },
           {
             type: 'quiz',
@@ -691,6 +737,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'החבר מבטא את עמדת סמית - שערך טמון בחפץ עצמו, בעבודה שמושקעת בו. <strong>זו הייתה הגישה הדומיננטית במשך 100 שנה - עד "המהפכה השולית" של 1871, שהראתה שערך תלוי לא רק במה שמושקע, אלא גם בכמה אנשים רוצים את הדבר ברגע נתון.</strong> נגיע לזה בדיאלוג 3.',
             explanationEn: 'The friend expresses Smith\'s position - that value resides in the object itself, in the labor invested in it. <strong>This was the dominant approach for 100 years - until "the marginal revolution" of 1871, which showed that value depends not only on what is invested, but also on how much people want the item at a given moment.</strong> We\'ll get to this in Dialogue 3.',
+            short: 'זו עמדת סמית, אבל מאז 1871 יודעים שהיא לא מספיקה.',
+            shortEn: 'That\'s Smith\'s view, but since 1871 we know it\'s not enough.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -699,7 +747,7 @@ const economicsData = {
             type: 'idea',
             title: 'ערך עודף', titleEn: 'Surplus Value',
             content: 'מרקס לקח את תיאוריית ערך-העבודה של סמית - והפנה אותה כנגד הקפיטליזם עצמו.</p><p>ההיגיון שלו פשוט ואכזרי. אם <strong>ערך נוצר רק על ידי עבודה</strong> (כפי שסמית טען), אז המקור היחיד לערך במפעל הוא העובד.</p><p>המכונה? מישהו ייצר אותה - עבודה. החומרים? מישהו כרה והוביל אותם - עבודה. הבניין? מישהו בנה אותו - עבודה.</p><p><strong>הון, לעצמו, לא יוצר שום דבר. הוא רק עבודה מוקפאת מן העבר.</strong></p><p>אז למה הפועל מקבל 100 שקלים על יום עבודה - והמפעל גורף 500? <strong>מאיפה מגיעים ה-400 הנוספים?</strong></p><p>תשובת מרקס הייתה הפצצה הגדולה של הקפיטל: <strong>הם מגיעים מהפועל. מהעבודה שלו, שלא שולמה לו.</strong> זה ה"ערך העודף".',
-            contentEn: 'Marx took Smith\'s labor theory of value - and turned it against capitalism itself.</p><p>His logic is simple and ruthless. If <strong>value is created only by labor</strong> (as Smith claimed), then the only source of value in a factory is the worker.</p><p>The machine? Someone produced it - labor. The materials? Someone mined and transported them - labor. The building? Someone built it - labor.</p><p><strong>Capital, on its own, creates nothing. It is just frozen labor from the past.</strong></p><p>So why does the worker receive 100 shekels for a day\'s work - while the factory rakes in 500? <strong>Where do the additional 400 come from?</strong></p><p>Marx\'s answer was the great bombshell of Capital: <strong>they come from the worker. From his labor, which was not paid to him.</strong> This is "surplus value."',
+            contentEn: 'Marx took Smith\'s labor theory of value - and turned it against capitalism itself.</p><p>His logic is simple and ruthless. If <strong>value is created only by labor</strong> (as Smith claimed), then the only source of value in a factory is the worker.</p><p>The machine? Someone produced it - labor. The materials? Someone mined and transported them - labor. The building? Someone built it - labor.</p><p><strong>Capital, on its own, creates nothing. It is just frozen labor from the past.</strong></p><p>So why does the worker receive $100 for a day\'s work - while the factory rakes in 500? <strong>Where do the additional 400 come from?</strong></p><p>Marx\'s answer was the great bombshell of Capital: <strong>they come from the worker. From his labor, which was not paid to him.</strong> This is "surplus value."',
           },
           {
             type: 'source',
@@ -715,7 +763,7 @@ const economicsData = {
             type: 'explanation',
             title: 'הסבר', titleEn: 'Explanation',
             content: 'הקפיטליסט שילם <strong>את הערך של כוח-העבודה</strong> - כלומר, כמה עולה לפועל לחיות יום נוסף (אוכל, דיור, וכו\'). נניח: 100 שקלים.</p><p>אבל הפועל, כשהוא עובד, <strong>לא מייצר רק 100 שקלים של ערך.</strong> ב-3 שעות עבודה הוא כבר מכסה את ה-100 שלו. ובשאר היום - 5 שעות נוספות - הוא ממשיך לייצר ערך. <strong>הערך הזה הולך לקפיטליסט.</strong></p><p>זה ה"ערך העודף". <strong>רווח אינו "פרס על השקעה" - הוא עבודה לא משולמת.</strong></p><p><strong>דוגמה מהחיים:</strong> אתה עובד 8 שעות במחסן של אמזון. בשעה הראשונה אתה כבר ייצרת ערך שמכסה את היומון שלך. בשעות 2-8 - אתה ממשיך לייצר. הערך הזה - מאות אלפי דולרים ברבעון - הופך לרווח של בעלי המניות.',
-            contentEn: 'The capitalist paid <strong>the value of labor-power</strong> - meaning, how much it costs the worker to live one more day (food, housing, etc.). Let\'s say: 100 shekels.</p><p>But the worker, when working, <strong>doesn\'t produce only 100 shekels of value.</strong> In 3 hours of work he already covers his 100. And for the rest of the day - 5 additional hours - he continues to produce value. <strong>That value goes to the capitalist.</strong></p><p>This is "surplus value." <strong>Profit is not "a reward for investment" - it is unpaid labor.</strong></p><p><strong>A life example:</strong> You work 8 hours in an Amazon warehouse. In the first hour you already produced value that covers your daily wage. In hours 2-8 - you continue to produce. That value - hundreds of thousands of dollars per quarter - becomes profit for the shareholders.',
+            contentEn: 'The capitalist paid <strong>the value of labor-power</strong> - meaning, how much it costs the worker to live one more day (food, housing, etc.). Let\'s say: $100.</p><p>But the worker, when working, <strong>doesn\'t produce only $100 of value.</strong> In 3 hours of work he already covers his 100. And for the rest of the day - 5 additional hours - he continues to produce value. <strong>That value goes to the capitalist.</strong></p><p>This is "surplus value." <strong>Profit is not "a reward for investment" - it is unpaid labor.</strong></p><p><strong>A life example:</strong> You work 8 hours in an Amazon warehouse. In the first hour you already produced value that covers your daily wage. In hours 2-8 - you continue to produce. That value - hundreds of thousands of dollars per quarter - becomes profit for the shareholders.',
           },
           {
             type: 'depth',
@@ -740,6 +788,8 @@ const economicsData = {
             correctIndex: 0,
             explanation: 'מרקס היה מצביע על דבר אחד: <strong>המכונות, החומרים והבניין הם גם הם תוצר של עבודה - עבודה מוקפאת מן העבר.</strong> ההון לעצמו אינו יוצר שום דבר. רק העובד החי יוצר ערך חדש. <strong>לכן הרווח אינו פרס על "סיכון" או "השקעה" - הוא הפער בין מה שהעובד יצר לבין מה ששילמו לו.</strong>',
             explanationEn: 'Marx would point to one thing: <strong>the machines, materials, and building are also a product of labor - frozen labor from the past.</strong> Capital on its own creates nothing. Only the living worker creates new value. <strong>Therefore profit is not a reward for "risk" or "investment" - it is the gap between what the worker created and what was paid to him.</strong>',
+            short: 'גם ההון הוא עבודה מוקפאת. הרווח הוא עבודה שלא שולמה.',
+            shortEn: 'Capital is frozen labor too. Profit is unpaid labor.',
           },
           {
             type: 'quiz',
@@ -758,6 +808,8 @@ const economicsData = {
             correctIndex: 1,
             explanation: '<strong>המבנה לא השתנה - רק המיקום.</strong> ה"ערך העודף" שזורם לבעלים גדל, פשוט כי שלמים עכשיו פחות לעובדים. ו"ההסכמה החופשית" של הפועל הבנגלי? לפי מרקס, היא לא חופש אמיתי - הוא חתם כי האלטרנטיבה היא רעב.',
             explanationEn: '<strong>The structure has not changed - only the location.</strong> The "surplus value" flowing to the owners grew, simply because workers are now paid less. And the "free agreement" of the Bangladeshi worker? According to Marx, it is not real freedom - he signed because the alternative is starvation.',
+            short: 'הניצול לא נעלם, הוא רק עבר מקום.',
+            shortEn: 'The exploitation didn\'t vanish, it just moved.',
           },
           {
             type: 'quiz',
@@ -776,6 +828,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'הבסיס המתמטי של מרקס (תיאוריית ערך-העבודה) אכן נפל. <strong>אבל השאלה היותר עמוקה - מהיכן בא הרווח? - לא נפלה.</strong> היום כלכלנים בודקים את אותה שאלה בכלים אחרים: למה שכר העובדים בארה"ב לא עלה מ-1980 בעוד התפוקה גדלה פי 4? למה רווחי החברות הגדולות זינקו? <strong>מרקס פתח שאלה שעדיין מטרידה אותנו - גם אם התשובה שלו לא הייתה הכי מדויקת.</strong>',
             explanationEn: 'Marx\'s mathematical foundation (the labor theory of value) did fall. <strong>But the deeper question - where does profit come from? - did not fall.</strong> Today economists examine the same question with other tools: why have US wages not risen since 1980 while productivity grew fourfold? Why have profits of large companies soared? <strong>Marx opened a question that still troubles us - even if his answer was not the most accurate.</strong>',
+            short: 'התיאוריה נפלה, אבל השאלה ׳מאיפה בא הרווח?׳ נשארה.',
+            shortEn: 'The theory fell, but \'where does profit come from?\' remains.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -811,7 +865,7 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'חברה מציגה חולצה בחנות במחיר 100 שקלים. אותה חולצה בדיוק - אריג, גזרה, ייצור - נמכרת בחנות אחרת ב-500 שקלים, רק בגלל מותג יוקרה. לפי הגישה השולית, מי קובע מהו הערך האמיתי של החולצה?',
-            questionEn: 'A company displays a shirt in a store at 100 shekels. The exact same shirt - fabric, cut, production - is sold in another store for 500 shekels, just because of a luxury brand. According to the marginal approach, who determines the true value of the shirt?',
+            questionEn: 'A company displays a shirt in a store at $100. The exact same shirt - fabric, cut, production - is sold in another store for $500, just because of a luxury brand. According to the marginal approach, who determines the true value of the shirt?',
             options: [
               'הממשלה - שצריכה לפקח שמחירים לא יהיו מנופחים',
               'החולצה עצמה - לפי כמה עבודה הושקעה בייצורה',
@@ -820,11 +874,13 @@ const economicsData = {
             optionsEn: [
               'The government - which should regulate so that prices are not inflated',
               'The shirt itself - based on how much labor was invested in its production',
-              'The consumer - if someone is willing to pay 500, that is the true value for this moment'
+              'The consumer - if someone is willing to pay $500, that is the true value for this moment'
             ],
             correctIndex: 2,
             explanation: 'זה ליבת המהפכה השולית. <strong>ערך אינו תכונה של החולצה - הוא יחס בין הצרכן לחפץ.</strong> אם הצרכן מוכן לשלם 500 בגלל המותג - אז 500 הוא הערך, לרגע הזה. הגישה הזו רדיקלית: אין "מחיר אובייקטיבי" של החולצה. יש רק מה שמישהו מוכן לשלם תמורתה.',
-            explanationEn: 'This is the heart of the marginal revolution. <strong>Value is not a property of the shirt - it is a relation between the consumer and the object.</strong> If the consumer is willing to pay 500 because of the brand - then 500 is the value, for this moment. This approach is radical: there is no "objective price" of the shirt. There is only what someone is willing to pay for it.',
+            explanationEn: 'This is the heart of the marginal revolution. <strong>Value is not a property of the shirt - it is a relation between the consumer and the object.</strong> If the consumer is willing to pay $500 because of the brand - then $500 is the value, for this moment. This approach is radical: there is no "objective price" of the shirt. There is only what someone is willing to pay for it.',
+            short: 'ערך הוא לא תכונה של החולצה, אלא כמה מוכנים לשלם.',
+            shortEn: 'Value isn\'t in the shirt, it\'s what someone will pay.',
           },
           {
             type: 'quiz',
@@ -843,6 +899,8 @@ const economicsData = {
             correctIndex: 1,
             explanation: 'זה התרחיש הקלאסי של <strong>תועלת שולית פוחתת</strong>. ההמבורגר עצמו לא השתנה - היכולת שלך ליהנות ממנו כן. <strong>התועלת של היחידה הבאה תלויה בכמה כבר יש לך.</strong> אותו עיקרון מסביר למה כוס המים העשירית שווה פחות מהראשונה, ולמה השעה השלישית של עבודה נוספת ביום מעייפת יותר מהשעה הראשונה.',
             explanationEn: 'This is the classic scenario of <strong>diminishing marginal utility</strong>. The hamburger itself did not change - your ability to enjoy it did. <strong>The utility of the next unit depends on how much you already have.</strong> The same principle explains why the tenth glass of water is worth less than the first, and why the third hour of additional work in a day is more tiring than the first hour.',
+            short: 'תועלת שולית פוחתת: כל המבורגר נוסף שווה פחות.',
+            shortEn: 'Diminishing marginal utility: each extra burger is worth less.',
           },
           {
             type: 'quiz',
@@ -860,7 +918,9 @@ const economicsData = {
             ],
             correctIndex: 0,
             explanation: 'זו תובנה מתוחכמת. <strong>המהפכה השולית פתרה איך נקבע מחיר - לא איך מתחלק הרווח.</strong> גם אם מחיר חולצה הוא 500 שקלים כי הצרכן מוכן לשלם - עדיין נשארת השאלה: כמה מתוך ה-500 הולך לעובד שתפר, וכמה לבעלי המניות? <strong>שתי השאלות נפרדות, ושתיהן עדיין רלוונטיות בכלכלה המודרנית.</strong>',
-            explanationEn: 'This is a sophisticated insight. <strong>The marginal revolution solved how a price is determined - not how profit is distributed.</strong> Even if the price of a shirt is 500 shekels because the consumer is willing to pay - there still remains the question: how much of the 500 goes to the worker who sewed it, and how much to the shareholders? <strong>The two questions are separate, and both are still relevant in modern economics.</strong>',
+            explanationEn: 'This is a sophisticated insight. <strong>The marginal revolution solved how a price is determined - not how profit is distributed.</strong> Even if the price of a shirt is $500 because the consumer is willing to pay - there still remains the question: how much of the $500 goes to the worker who sewed it, and how much to the shareholders? <strong>The two questions are separate, and both are still relevant in modern economics.</strong>',
+            short: 'איך נקבע מחיר ואיך מתחלק הרווח הן שתי שאלות שונות.',
+            shortEn: 'How price is set and how profit is split are different questions.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -885,7 +945,7 @@ const economicsData = {
             type: 'explanation',
             title: 'הסבר', titleEn: 'Explanation',
             content: 'תחשוב על שוק הירקות.</p><p><strong>ביקוש:</strong> כמה אתה מוכן לשלם על מלפפון? אם הוא עולה 1 שקל - תקנה 5. אם 10 שקלים - תקנה אחד. אם 50 שקלים - לא תקנה בכלל. <strong>ככל שהמחיר עולה - אתה רוצה פחות.</strong> זה קו יורד.</p><p><strong>היצע:</strong> כמה החקלאי מוכן לייצר? אם הוא מקבל 1 שקל - לא משתלם לו, לא ייצר. אם 10 שקלים - ייצר כמות סבירה. אם 50 שקלים - ייצר כמה שיוכל. <strong>ככל שהמחיר עולה - הוא רוצה לייצר יותר.</strong> זה קו עולה.</p><p><strong>איפה תיסגר העסקה?</strong> במחיר שבו שני הקווים נפגשים. נגיד: 7 שקלים. <strong>במחיר הזה, הכמות שאתה רוצה לקנות שווה לכמות שהחקלאי רוצה למכור.</strong> שיווי משקל.',
-            contentEn: 'Think of the vegetable market.</p><p><strong>Demand:</strong> How much are you willing to pay for a cucumber? If it costs 1 shekel - you\'ll buy 5. If 10 shekels - you\'ll buy one. If 50 shekels - you won\'t buy at all. <strong>The higher the price - the less you want.</strong> This is a falling line.</p><p><strong>Supply:</strong> How much is the farmer willing to produce? If he gets 1 shekel - it\'s not worth it, he won\'t produce. If 10 shekels - he\'ll produce a reasonable amount. If 50 shekels - he\'ll produce as much as he can. <strong>The higher the price - the more he wants to produce.</strong> This is a rising line.</p><p><strong>Where will the deal close?</strong> At the price where the two lines meet. Let\'s say: 7 shekels. <strong>At this price, the quantity you want to buy equals the quantity the farmer wants to sell.</strong> Equilibrium.',
+            contentEn: 'Think of the vegetable market.</p><p><strong>Demand:</strong> How much are you willing to pay for a cucumber? If it costs $1 - you\'ll buy 5. If $10 - you\'ll buy one. If $50 - you won\'t buy at all. <strong>The higher the price - the less you want.</strong> This is a falling line.</p><p><strong>Supply:</strong> How much is the farmer willing to produce? If he gets $1 - it\'s not worth it, he won\'t produce. If $10 - he\'ll produce a reasonable amount. If $50 - he\'ll produce as much as he can. <strong>The higher the price - the more he wants to produce.</strong> This is a rising line.</p><p><strong>Where will the deal close?</strong> At the price where the two lines meet. Let\'s say: $7. <strong>At this price, the quantity you want to buy equals the quantity the farmer wants to sell.</strong> Equilibrium.',
           },
           {
             type: 'depth',
@@ -910,11 +970,13 @@ const economicsData = {
             correctIndex: 0,
             explanation: 'זו דוגמה קלאסית של שינוי במחיר. <strong>השריפות פגעו בייצור - קו ההיצע נסוג שמאלה (פחות עגבניות יוצעו בכל מחיר).</strong> הביקוש לא השתנה - אנשים עדיין רוצים עגבניות. <strong>כשקו ההיצע זז ונקודת המפגש משתנה - המחיר חייב לעלות.</strong> זה אותו עיקרון שמסביר למה דלק התייקר במלחמת אוקראינה, ולמה דירות יקרות באזורי ביקוש.',
             explanationEn: 'This is a classic example of a price change. <strong>The fires damaged production - the supply curve retreated to the left (fewer tomatoes offered at every price).</strong> Demand did not change - people still want tomatoes. <strong>When the supply curve moves and the meeting point shifts - the price must rise.</strong> This is the same principle that explains why fuel became more expensive in the Ukraine war, and why apartments are expensive in high-demand areas.',
+            short: 'ההיצע ירד והביקוש לא, אז המחיר עלה.',
+            shortEn: 'Supply fell while demand didn\'t, so the price rose.',
           },
           {
             type: 'quiz',
             question: 'חברה חדשה משיקה אפליקציה בחינם. עשרות אלפי משתמשים נרשמים. אחרי שנה, החברה גובה 50 שקלים לחודש. הרבה משתמשים נשארים בלי בעיה. מה זה אומר על הביקוש לאפליקציה?',
-            questionEn: 'A new company launches a free app. Tens of thousands of users sign up. After a year, the company charges 50 shekels a month. Many users stay without issue. What does this say about the demand for the app?',
+            questionEn: 'A new company launches a free app. Tens of thousands of users sign up. After a year, the company charges $50 a month. Many users stay without issue. What does this say about the demand for the app?',
             options: [
               'הביקוש שלהם רגיש מאוד למחיר - לכן הם נשארו',
               'הביקוש שלהם לא רגיש למחיר - הם רוצים אותה מאוד',
@@ -928,11 +990,13 @@ const economicsData = {
             correctIndex: 1,
             explanation: '<strong>כשמשתמשים נשארים גם אחרי שמחיר עולה - סימן שהביקוש שלהם "נוקשה".</strong> הם זקוקים לאפליקציה, או שאין להם תחליף. <strong>קו הביקוש שלהם הוא תלול - שינוי במחיר לא משפיע הרבה על כמות שהם רוצים.</strong> זה ההפך מ"ביקוש גמיש" - כשאנשים זזים מהר בין מוצרים בעקבות שינויי מחיר.',
             explanationEn: '<strong>When users stay even after the price rises - it\'s a sign that their demand is "rigid".</strong> They need the app, or have no alternative. <strong>Their demand curve is steep - a change in price doesn\'t affect much the quantity they want.</strong> This is the opposite of "elastic demand" - when people move quickly between products following price changes.',
+            short: 'הם נשארו כי הביקוש שלהם לא רגיש למחיר.',
+            shortEn: 'They stayed because their demand isn\'t price-sensitive.',
           },
           {
             type: 'quiz',
             question: 'חבר אומר: "אם הצרכנים היו מסרבים לקנות בייגלים ב-15 שקלים, המאפיות היו נאלצות להוריד מחיר." האם מרשל היה מסכים?',
-            questionEn: 'A friend says: "If consumers refused to buy bagels at 15 shekels, the bakeries would be forced to lower the price." Would Marshall agree?',
+            questionEn: 'A friend says: "If consumers refused to buy bagels at $15, the bakeries would be forced to lower the price." Would Marshall agree?',
             options: [
               'לא - מחיר נקבע רק על ידי היצרן',
               'כן - אבל רק אם הממשלה תתערב',
@@ -946,6 +1010,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'זה לב התיאוריה של מרשל. <strong>כוח הצרכן הוא לא ויכוח על מחיר אחד - הוא קולקטיבי.</strong> אם מספיק צרכנים מסרבים - קו הביקוש נסוג. <strong>נקודת המפגש זזה לכיוון מחיר נמוך יותר.</strong> זו הסיבה שחרמות צרכנים יכולים לעבוד, ולמה תחרות בין מאפיות מורידה מחירים.',
             explanationEn: 'This is the heart of Marshall\'s theory. <strong>Consumer power is not a debate over a single price - it is collective.</strong> If enough consumers refuse - the demand curve retreats. <strong>The meeting point moves toward a lower price.</strong> This is why consumer boycotts can work, and why competition between bakeries lowers prices.',
+            short: 'כשמספיק צרכנים מסרבים, הביקוש יורד והמחיר איתו.',
+            shortEn: 'When enough consumers refuse, demand falls and price follows.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -970,7 +1036,7 @@ const economicsData = {
             type: 'explanation',
             title: 'הסבר', titleEn: 'Explanation',
             content: 'סנדל מזהה שתי בעיות מרכזיות עם הכנסת כל דבר לשוק.</p><p><strong>הראשונה: השוק לא ניטרלי.</strong> הוא משפיע על מה שהוא נוגע בו. תחשוב על תרומת דם. כשאנשים תורמים בלי תמורה - זה מעשה של נדיבות. אם תתחיל לשלם 100 שקלים על תרומה - <strong>התרומה תהפוך לעבודה.</strong> המשמעות שלה תשתנה. אנשים נדיבים אולי יפסיקו לתרום, כי "זה כבר לא אותו דבר".</p><p><strong>השנייה: שוק מחריף אי-שוויון.</strong> אם הכל הופך לסחורה - אם אפשר לקנות גישה לחינוך טוב יותר, בריאות טובה יותר, או פטור משירות צבאי - <strong>כסף הופך לא רק לאמצעי, אלא לכוח שמעצב את חייך כליל.</strong> מי שיש לו כסף יכול לקנות יותר. מי שאין לו - נדחק החוצה.</p><p><strong>דוגמה מהחיים:</strong> מקום נכים בחניון. חוקי, רק לבעלי תעודה. אבל בעיר אחת בארה"ב הציעו: שלם 50 דולר וחנה במקום הזה גם בלי תעודה. <strong>חוקי. רווחי. ובכל זאת - משהו פה לא בסדר.</strong> סנדל היה אומר: כסף לא היה צריך להיכנס לכאן.',
-            contentEn: 'Sandel identifies two main problems with bringing every thing into the market.</p><p><strong>First: the market is not neutral.</strong> It influences what it touches. Think of blood donation. When people donate without compensation - it is an act of generosity. If you start paying 100 shekels for a donation - <strong>the donation will turn into work.</strong> Its meaning will change. Generous people may stop donating, because "it\'s no longer the same thing."</p><p><strong>Second: the market amplifies inequality.</strong> If everything becomes a commodity - if you can buy access to better education, better healthcare, or exemption from military service - <strong>money becomes not just a means, but a force that shapes your entire life.</strong> Those who have money can buy more. Those who don\'t - get pushed out.</p><p><strong>A life example:</strong> A disabled parking spot. Legal, only for permit holders. But in one city in the US they proposed: pay $50 and park in that spot even without a permit. <strong>Legal. Profitable. And yet - something is wrong here.</strong> Sandel would say: money should not have entered here.',
+            contentEn: 'Sandel identifies two main problems with bringing every thing into the market.</p><p><strong>First: the market is not neutral.</strong> It influences what it touches. Think of blood donation. When people donate without compensation - it is an act of generosity. If you start paying $100 for a donation - <strong>the donation will turn into work.</strong> Its meaning will change. Generous people may stop donating, because "it\'s no longer the same thing."</p><p><strong>Second: the market amplifies inequality.</strong> If everything becomes a commodity - if you can buy access to better education, better healthcare, or exemption from military service - <strong>money becomes not just a means, but a force that shapes your entire life.</strong> Those who have money can buy more. Those who don\'t - get pushed out.</p><p><strong>A life example:</strong> A disabled parking spot. Legal, only for permit holders. But in one city in the US they proposed: pay $50 and park in that spot even without a permit. <strong>Legal. Profitable. And yet - something is wrong here.</strong> Sandel would say: money should not have entered here.',
           },
           {
             type: 'depth',
@@ -981,7 +1047,7 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'בית חולים מציע: "תרום כליה - תקבל 50,000 שקלים." מספר התורמים יורד באופן ניכר. למה, לפי סנדל?',
-            questionEn: 'A hospital offers: "Donate a kidney - receive 50,000 shekels." The number of donors drops significantly. Why, according to Sandel?',
+            questionEn: 'A hospital offers: "Donate a kidney - receive $50,000." The number of donors drops significantly. Why, according to Sandel?',
             options: [
               'הכנסת כסף שינתה את משמעות התרומה מ"מעשה של נדיבות" ל"עסקה כלכלית"',
               'הסכום נמוך מדי - צריך להציע יותר כסף',
@@ -994,7 +1060,9 @@ const economicsData = {
             ],
             correctIndex: 0,
             explanation: 'זו הליבה של סנדל. <strong>השוק לא ניטרלי - הוא משנה את משמעות הדבר שהוא נוגע בו.</strong> תרומה ללא תמורה מבטאת ערכים של נדיבות וסולידריות. כשהיא הופכת לעסקה ב-50,000 שקלים, היא מאבדת את האופי המוסרי שלה. <strong>תורמים שהיו עושים את זה מתוך ערכים - מפסיקים, כי "זה כבר לא אותו דבר".</strong>',
-            explanationEn: 'This is the heart of Sandel. <strong>The market is not neutral - it changes the meaning of the thing it touches.</strong> A donation without compensation expresses values of generosity and solidarity. When it becomes a 50,000-shekel transaction, it loses its moral character. <strong>Donors who would do it out of values - stop, because "it\'s no longer the same thing."</strong>',
+            explanationEn: 'This is the heart of Sandel. <strong>The market is not neutral - it changes the meaning of the thing it touches.</strong> A donation without compensation expresses values of generosity and solidarity. When it becomes a $50,000 transaction, it loses its moral character. <strong>Donors who would do it out of values - stop, because "it\'s no longer the same thing."</strong>',
+            short: 'הכסף הפך נדיבות לעסקה, ושינה את משמעות התרומה.',
+            shortEn: 'Money turned generosity into a deal and changed what giving means.',
           },
           {
             type: 'quiz',
@@ -1013,6 +1081,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'סנדל אינו נגד יעילות. <strong>הוא נגד מצב שבו כסף הופך לכוח שמעצב את החיים - כולל גישה לדרכים ציבוריות.</strong> כשמי שיש לו כסף מקבל גישה לנתיבים מהירים, ומי שאין לו תקוע - <strong>השוק לא רק מתחלק לפי כסף, הוא יוצר חוויית חיים שונה לחלוטין לעשירים ולעניים.</strong> וזה לא רק עניין יעילות, אלא עניין של ערכים אזרחיים.',
             explanationEn: 'Sandel is not against efficiency. <strong>He is against a situation where money becomes a force that shapes life - including access to public roads.</strong> When those with money get access to fast lanes, and those without are stuck - <strong>the market doesn\'t just divide by money, it creates a completely different life experience for the rich and the poor.</strong> And this is not just an efficiency matter, but a matter of civic values.',
+            short: 'סנדל לא חולק על היעילות, אלא על אי-השוויון שהיא יוצרת.',
+            shortEn: 'Sandel doesn\'t dispute efficiency, but the inequality it creates.',
           },
           {
             type: 'quiz',
@@ -1031,6 +1101,8 @@ const economicsData = {
             correctIndex: 1,
             explanation: 'סנדל בעצם משלב שני טיעונים. <strong>ראשית</strong> - בהמשך למרקס, "ההסכמה" של מי שאין לו ברירה אינה באמת חופשית. <strong>שנית</strong> - גם אם ההסכמה חופשית, יש דברים שעצם הכנסתם לשוק משנה את אופיים. <strong>שתי הביקורות עומדות יחד.</strong> אהבה הניתנת תמורת כסף - אולי הסכמה, אבל זה כבר לא אהבה. הצבעה הניתנת תמורת כסף - אולי הסכמה, אבל זה כבר לא דמוקרטיה.',
             explanationEn: 'Sandel essentially combines two arguments. <strong>First</strong> - following Marx, "the agreement" of one who has no choice is not really free. <strong>Second</strong> - even if the agreement is free, there are things whose mere entry into the market changes their character. <strong>Both critiques stand together.</strong> Love given for money - maybe agreement, but it\'s no longer love. A vote given for money - maybe agreement, but it\'s no longer democracy.',
+            short: 'גם ההסכמה לא תמיד חופשית, וגם השוק משנה את הדבר עצמו.',
+            shortEn: 'Consent isn\'t always free, and the market changes the thing itself.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -1055,7 +1127,7 @@ const economicsData = {
             type: 'explanation',
             title: 'הסבר', titleEn: 'Explanation',
             content: 'קהנמן וטברסקי גילו עשרות הטיות שיטתיות במוח האנושי. נראה שתיים מהחשובות.</p><p><strong>הראשונה: סלידה מהפסד.</strong> אני מציע לך משחק: זריקת מטבע. אם תזכה - תקבל 100 שקלים. אם תפסיד - תיתן לי 100 שקלים. תשחק?</p><p>רוב האנשים - לא. <strong>אבל מבחינה מתמטית, זה משחק הוגן.</strong> התוחלת היא אפס. למה מסרבים? כי הפסד של 100 שקלים כואב יותר משהרווח של 100 שקלים משמח. <strong>הפסד נראה כפול בערכו.</strong></p><p><strong>השנייה: אפקט העיגון.</strong> המוח לא מעריך מחיר באופן מוחלט - הוא משווה למשהו. בעיקר, <strong>למחיר הראשון שהוא ראה</strong>. אם נראה לך חולצה במחיר 199 שקלים, ואחר כך חולצה זהה ב-99 - השנייה תרגיש זול. <strong>גם אם 99 שקלים זה עדיין הרבה כסף לחולצה.</strong> המחיר הראשון הופך ל"עוגן".</p><p>זו לא חולשה אישית. <strong>אלה תכונות שיטתיות של המוח האנושי.</strong>',
-            contentEn: 'Kahneman and Tversky discovered dozens of systematic biases in the human brain. Let\'s look at two of the most important.</p><p><strong>First: loss aversion.</strong> I offer you a game: a coin toss. If you win - you receive 100 shekels. If you lose - you give me 100 shekels. Will you play?</p><p>Most people - won\'t. <strong>But mathematically, this is a fair game.</strong> The expected value is zero. Why do they refuse? Because losing 100 shekels hurts more than gaining 100 shekels feels good. <strong>Loss appears double its value.</strong></p><p><strong>Second: the anchoring effect.</strong> The brain doesn\'t evaluate price in absolute terms - it compares to something. Mostly, <strong>to the first price it saw.</strong> If you see a shirt priced at 199 shekels, and then the same shirt at 99 - the second will feel cheap. <strong>Even if 99 shekels is still a lot of money for a shirt.</strong> The first price becomes an "anchor."</p><p>This is not a personal weakness. <strong>These are systematic features of the human brain.</strong>',
+            contentEn: 'Kahneman and Tversky discovered dozens of systematic biases in the human brain. Let\'s look at two of the most important.</p><p><strong>First: loss aversion.</strong> I offer you a game: a coin toss. If you win - you receive $100. If you lose - you give me $100. Will you play?</p><p>Most people - won\'t. <strong>But mathematically, this is a fair game.</strong> The expected value is zero. Why do they refuse? Because losing $100 hurts more than gaining $100 feels good. <strong>Loss appears double its value.</strong></p><p><strong>Second: the anchoring effect.</strong> The brain doesn\'t evaluate price in absolute terms - it compares to something. Mostly, <strong>to the first price it saw.</strong> If you see a shirt priced at $199, and then the same shirt at 99 - the second will feel cheap. <strong>Even if $99 is still a lot of money for a shirt.</strong> The first price becomes an "anchor."</p><p>This is not a personal weakness. <strong>These are systematic features of the human brain.</strong>',
           },
           {
             type: 'depth',
@@ -1066,20 +1138,22 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'מסעדה מוסיפה לתפריט מנת יוקרה ב-450 שקלים, שכמעט אף אחד לא מזמין. בעקבותיה, המנה ב-180 שקלים - שלפני כן נראתה יקרה - פתאום מרגישה "סבירה". מה קורה כאן?',
-            questionEn: 'A restaurant adds a luxury dish to the menu priced at 450 shekels, that almost no one orders. Following that, the 180-shekel dish - which previously seemed expensive - suddenly feels "reasonable." What\'s happening here?',
+            questionEn: 'A restaurant adds a luxury dish to the menu priced at $450, that almost no one orders. Following that, the $180 dish - which previously seemed expensive - suddenly feels "reasonable." What\'s happening here?',
             options: [
               'אפקט עיגון - המנה ב-450 שקלים יצרה נקודת ייחוס שגרמה ל-180 להיראות זול',
               'אנשים פשוט אוהבים מנות יוקרה',
               'המסעדה הורידה את המחיר של המנה השנייה'
             ],
             optionsEn: [
-              'The anchoring effect - the 450-shekel dish created a reference point that made 180 seem cheap',
+              'The anchoring effect - the $450 dish created a reference point that made $180 seem cheap',
               'People just love luxury dishes',
               'The restaurant lowered the price of the second dish'
             ],
             correctIndex: 0,
             explanation: 'טכניקה קלאסית בתפריטים. <strong>המנה ב-450 שקלים לא נועדה להימכר - היא נועדה לשמש כעוגן.</strong> היא הופכת את כל שאר התפריט לזול יחסית. הצרכן חושב שהוא קונה "באמצע", אבל בעצם הוא קונה במחיר שהוגדר ככזה רק בגלל שהמסעדה הציבה עוגן גבוה במכוון. <strong>זה לא רמאות - אלה ניצול שיטתי של איך המוח האנושי עובד.</strong>',
-            explanationEn: 'A classic technique in menus. <strong>The 450-shekel dish wasn\'t meant to be sold - it was meant to serve as an anchor.</strong> It makes everything else on the menu relatively cheap. The consumer thinks they\'re buying "in the middle," but actually they\'re buying at a price that was defined as such only because the restaurant deliberately set a high anchor. <strong>This isn\'t fraud - it\'s systematic exploitation of how the human brain works.</strong>',
+            explanationEn: 'A classic technique in menus. <strong>The $450 dish wasn\'t meant to be sold - it was meant to serve as an anchor.</strong> It makes everything else on the menu relatively cheap. The consumer thinks they\'re buying "in the middle," but actually they\'re buying at a price that was defined as such only because the restaurant deliberately set a high anchor. <strong>This isn\'t fraud - it\'s systematic exploitation of how the human brain works.</strong>',
+            short: 'אפקט עיגון: המנה היקרה גרמה לשאר להיראות זולות.',
+            shortEn: 'Anchoring: the pricey dish made the rest look cheap.',
           },
           {
             type: 'quiz',
@@ -1097,7 +1171,9 @@ const economicsData = {
             ],
             correctIndex: 1,
             explanation: 'זו הביקורת המרכזית של הכלכלה ההתנהגותית על המהפכה השולית. <strong>"מוכן לשלם" אינו זהה ל"שווה לי".</strong> הצרכן מושפע מסלידה מהפסד, מעוגן, מ"מבצעים" שמייצרים תחושת דחיפות. <strong>הוא יכול לשלם 500 שקלים על משהו ששווה לו באמת 100, פשוט כי המוח שלו עובד עליו.</strong> השאלה היא לא רק "האם הסכים?" אלא "האם הסכים בצורה רציונלית?"',
-            explanationEn: 'This is the central critique of behavioral economics on the marginal revolution. <strong>"Willing to pay" is not the same as "worth to me."</strong> The consumer is influenced by loss aversion, by anchoring, by "deals" that create a sense of urgency. <strong>He can pay 500 shekels on something truly worth 100 to him, simply because his brain is being worked on.</strong> The question is not just "Did he agree?" but "Did he agree rationally?"',
+            explanationEn: 'This is the central critique of behavioral economics on the marginal revolution. <strong>"Willing to pay" is not the same as "worth to me."</strong> The consumer is influenced by loss aversion, by anchoring, by "deals" that create a sense of urgency. <strong>He can pay $500 on something truly worth $100 to him, simply because his brain is being worked on.</strong> The question is not just "Did he agree?" but "Did he agree rationally?"',
+            short: 'מה שמוכנים לשלם הוא לא בהכרח מה ששווה לנו.',
+            shortEn: 'What you\'re willing to pay isn\'t necessarily what it\'s worth to you.',
           },
           {
             type: 'quiz',
@@ -1116,6 +1192,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'קהנמן לא טען שצריך לבטל את השוק. <strong>הוא טען שצריך להבין את הצרכן טוב יותר.</strong> המסקנה האמיתית של הכלכלה ההתנהגותית היא דקה: השוק לא "לא הוגן" - אבל הוא יכול לנצל הטיות. <strong>התשובה אינה לבטל שוק, אלא לעצב מערכות בצורה שמפצה על ההטיות</strong> - למשל, ברירות מחדל שעוזרות לאנשים להחליט טוב יותר. <strong>השוק הוא כלי, וכמו כל כלי, הוא יכול להיות שימושי או מזיק.</strong>',
             explanationEn: 'Kahneman did not claim that we should abolish the market. <strong>He claimed that we need to understand the consumer better.</strong> The real conclusion of behavioral economics is subtle: the market isn\'t "unfair" - but it can exploit biases. <strong>The answer isn\'t to abolish the market, but to design systems in a way that compensates for biases</strong> - for example, default settings that help people decide better. <strong>The market is a tool, and like any tool, it can be useful or harmful.</strong>',
+            short: 'קהנמן לא אמר לבטל את השוק, אלא להבין את ההטיות.',
+            shortEn: 'Kahneman didn\'t say abolish markets, but understand our biases.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -1166,6 +1244,8 @@ const economicsData = {
             correctIndex: 0,
             explanation: 'זו התובנה המרכזית של הפרק. <strong>כשסמית אמר "ערך מגיע מעבודה" - הוא לא רק תיאר. הוא הצדיק את הקפיטליזם כשיטה ראויה.</strong> כשמרקס לקח את אותו רעיון לקיצון, הוא הוקיע את אותה שיטה. <strong>שאלות "טכניות" של ערך הן בעצם שאלות פוליטיות בתחפושת.</strong> אין דרך לדבר על כלכלה בלי לדבר על ערכים.',
             explanationEn: 'This is the central insight of the chapter. <strong>When Smith said "value comes from labor" - he didn\'t just describe. He justified capitalism as a worthy system.</strong> When Marx took the same idea to an extreme, he condemned the same system. <strong>"Technical" questions of value are actually political questions in disguise.</strong> There is no way to talk about economics without talking about values.',
+            short: 'כל תשובה ל׳מה זה ערך׳ היא גם עמדה על החברה.',
+            shortEn: 'Every answer to \'what is value\' is also a view of society.',
           },
           {
             type: 'quiz',
@@ -1184,6 +1264,8 @@ const economicsData = {
             correctIndex: 1,
             explanation: '<strong>הבסיס המתמטי של תיאוריית ערך-העבודה אכן נפל.</strong> אבל השאלות העמוקות שמרקס פתח - לא נפלו עם זה. <strong>למה שכר העובדים לא עולה כשהתפוקה גדלה? למה רווחי החברות הגדולות זינקו? למה אי-שוויון מתרחב?</strong> את השאלות האלה אנחנו עדיין שואלים היום - גם בלי לקבל את התיאוריה הספציפית של מרקס. <strong>לפעמים שאלה טובה שורדת תשובה רעה.</strong>',
             explanationEn: '<strong>The mathematical foundation of the labor theory of value did fall.</strong> But the deep questions Marx opened did not fall with it. <strong>Why don\'t workers\' wages rise when productivity grows? Why have the profits of large companies soared? Why is inequality expanding?</strong> These are the questions we still ask today - even without accepting Marx\'s specific theory. <strong>Sometimes a good question survives a bad answer.</strong>',
+            short: 'התיאוריה נפלה, אבל השאלות שלה עדיין נשאלות.',
+            shortEn: 'The theory fell, but its questions are still asked.',
           },
           {
             type: 'quiz',
@@ -1202,6 +1284,8 @@ const economicsData = {
             correctIndex: 2,
             explanation: 'זו תובנה חשובה. <strong>שניהם מתחילים מאותה נקודה - מה שצרכן מוכן לשלם הוא לא בהכרח מה ששווה לו.</strong> סנדל מסיבה מוסרית: יש דברים שעצם הכנסתם לשוק משחיתה אותם (אהבה, הצבעה, כליה). קהנמן מסיבה פסיכולוגית: הצרכן מושפע מהטיות שיטתיות (סלידה מהפסד, עיגון). <strong>שני הוגים מאוד שונים - אבל שניהם חולקים על הלב של הכלכלה הניאו-קלאסית: שהמחיר משקף תועלת אמיתית.</strong>',
             explanationEn: 'This is an important insight. <strong>Both start from the same point - what a consumer is willing to pay is not necessarily what it\'s worth to him.</strong> Sandel for a moral reason: there are things whose mere entry into the market corrupts them (love, voting, kidney). Kahneman for a psychological reason: the consumer is influenced by systematic biases (loss aversion, anchoring). <strong>Two very different thinkers - but both disagree with the heart of neo-classical economics: that the price reflects real utility.</strong>',
+            short: 'שניהם מפקפקים בכך שמחיר משקף ערך אמיתי.',
+            shortEn: 'Both doubt that price reflects true value.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -2235,7 +2319,7 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'בית קפה רוכש מכונת אספרסו ב-50,000 שקלים, וקופסה של פולי קפה ב-200 שקלים. שני הפריטים נדרשים לעסק. איך סמית היה מסווג כל אחד מהם?',
-            questionEn: 'A café acquires an espresso machine for 50,000 shekels, and a box of coffee beans for 200 shekels. Both items are required for the business. How would Smith classify each?',
+            questionEn: 'A café acquires an espresso machine for $50,000, and a box of coffee beans for $200. Both items are required for the business. How would Smith classify each?',
             options: [
               'שניהם הון חוזר - הם משתתפים בייצור',
               'המכונה הון קבוע (משמשת לאורך שנים), הפולים הון חוזר (מתחלפים בכל סבב ייצור)',
@@ -2253,7 +2337,7 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'בעל עסק קטן מתפאר: "השקעתי 200,000 שקלים ועכשיו אני מרוויח 30,000 בחודש." חבר אומר: "מאיפה בא הרווח הזה - מההון שלך או מהעבודה שלך?" איך סמית היה מתחיל לענות?',
-            questionEn: 'A small business owner boasts: "I invested 200,000 shekels and now I\'m earning 30,000 a month." A friend asks: "Where does that profit come from - from your capital or from your labor?" How would Smith begin to answer?',
+            questionEn: 'A small business owner boasts: "I invested $200,000 and now I\'m earning 30,000 a month." A friend asks: "Where does that profit come from - from your capital or from your labor?" How would Smith begin to answer?',
             options: [
               'הרווח כולו מההון - מי שהשקיע מקבל פרס על ההשקעה',
               'הרווח כולו מהעבודה - ההון רק "ישב" שם',
@@ -2546,7 +2630,7 @@ const economicsData = {
             type: 'explanation',
             title: 'הסבר', titleEn: 'Explanation',
             content: 'הרעיון של פיקטי פשוט, אבל יש לו השלכה דרמטית: <strong>אם יש לך הון, ההון עובד בשבילך. אם אין לך, אתה חייב לעבוד כדי לבנות הון.</strong></p><p>זה לא פילוסופיה - זו מתמטיקה.</p><p><strong>יוסי</strong> הוא עובד שכיר. הוא חוסך 50,000 שקלים בשנה. אחרי 20 שנה - מיליון שקלים. <strong>המיליון הזה הגיע מ-20 שנות עבודה.</strong></p><p><strong>דנה</strong> ירשה מיליון שקלים והשקיעה אותם בנדל"ן ומניות. <strong>המיליון של דנה - הון שמייצר עוד הון.</strong></p><p>עוברות 20 שנה. <strong>יוסי</strong> ממשיך לעבוד, ומגיע ל-2 מיליון. <strong>דנה</strong> לא עבדה - אבל ההון שלה גדל ב-7% בשנה, והיא עומדת על 4 מיליון.</p><p><strong>שניהם התחילו עם מיליון. אבל יוסי עבד 20 שנה כדי להכפיל. דנה לא עשתה כלום - והכפילה פי 4.</strong></p><p>זה לא בגלל ש"דנה חכמה יותר". זו פשוט המתמטיקה של <strong>r > g</strong>: <strong>תשואת ההון (7%) גבוהה מקצב הצמיחה של השכר (3%).</strong>',
-            contentEn: 'Piketty\'s idea is simple, but it has a dramatic implication: <strong>if you have capital, capital works for you. If you don\'t, you must work to build capital.</strong></p><p>This isn\'t philosophy - it\'s mathematics.</p><p><strong>Yossi</strong> is a salaried employee. He saves 50,000 shekels a year. After 20 years - one million shekels. <strong>That million came from 20 years of work.</strong></p><p><strong>Dana</strong> inherited one million shekels and invested them in real estate and stocks. <strong>Dana\'s million - capital that produces more capital.</strong></p><p>Twenty years pass. <strong>Yossi</strong> keeps working, reaches 2 million. <strong>Dana</strong> didn\'t work - but her capital grew at 7% per year, and she stands at 4 million.</p><p><strong>Both started with a million. But Yossi worked 20 years to double it. Dana did nothing - and quadrupled it.</strong></p><p>This isn\'t because "Dana is smarter." It\'s simply the mathematics of <strong>r > g</strong>: <strong>the rate of return on capital (7%) is higher than the rate of wage growth (3%).</strong>',
+            contentEn: 'Piketty\'s idea is simple, but it has a dramatic implication: <strong>if you have capital, capital works for you. If you don\'t, you must work to build capital.</strong></p><p>This isn\'t philosophy - it\'s mathematics.</p><p><strong>Yossi</strong> is a salaried employee. He saves $50,000 a year. After 20 years - one million dollars. <strong>That million came from 20 years of work.</strong></p><p><strong>Dana</strong> inherited one million dollars and invested them in real estate and stocks. <strong>Dana\'s million - capital that produces more capital.</strong></p><p>Twenty years pass. <strong>Yossi</strong> keeps working, reaches 2 million. <strong>Dana</strong> didn\'t work - but her capital grew at 7% per year, and she stands at 4 million.</p><p><strong>Both started with a million. But Yossi worked 20 years to double it. Dana did nothing - and quadrupled it.</strong></p><p>This isn\'t because "Dana is smarter." It\'s simply the mathematics of <strong>r > g</strong>: <strong>the rate of return on capital (7%) is higher than the rate of wage growth (3%).</strong>',
           },
           {
             type: 'depth',
@@ -3123,18 +3207,18 @@ const economicsData = {
             type: 'explanation',
             title: 'הסבר', titleEn: 'Explanation',
             content: 'אקווינס לא חשב שמחיר הוא רק עניין של היצע וביקוש. <strong>הוא חשב שמחיר הוא עניין של מוסר.</strong></p><p>הוא הבחין בין <strong>מחיר רגיל</strong> ל<strong>מחיר שמנצל מצוקה</strong>.</p><p><strong>מחיר רגיל:</strong> אופה במשך שלוש שעות מכין לחם. הוא קונה קמח, חשמל, ומקדיש זמן. הוא מבקש 10 שקלים, סכום שיכסה את העלויות וייתן לו רווח סביר. <strong>זה צודק.</strong></p><p><strong>מחיר שמנצל מצוקה:</strong> באותה שכונה, אחרי מלחמה, אין לחם בשום מקום. אופה אחד שורד. הוא מבקש 50 שקלים על אותו לחם. <strong>הוא יכול. אנשים ישלמו, כי אין ברירה.</strong> אבל לפי אקווינס, <strong>זה חטא.</strong> הוא מנצל את הצורך של החלשים.',
-            contentEn: 'Aquinas didn\'t think price was just a matter of supply and demand. <strong>He thought price was a matter of morality.</strong></p><p>He distinguished between <strong>a regular price</strong> and <strong>a price that exploits distress.</strong></p><p><strong>A regular price:</strong> A baker spends three hours making bread. He buys flour, electricity, and dedicates time. He asks for 10 shekels, a sum that covers costs and gives him reasonable profit. <strong>This is just.</strong></p><p><strong>A price that exploits distress:</strong> In that same neighborhood, after a war, there is no bread anywhere. One baker survives. He asks 50 shekels for the same bread. <strong>He can. People will pay, because they have no choice.</strong> But according to Aquinas, <strong>this is a sin.</strong> He is exploiting the need of the weak.',
+            contentEn: 'Aquinas didn\'t think price was just a matter of supply and demand. <strong>He thought price was a matter of morality.</strong></p><p>He distinguished between <strong>a regular price</strong> and <strong>a price that exploits distress.</strong></p><p><strong>A regular price:</strong> A baker spends three hours making bread. He buys flour, electricity, and dedicates time. He asks for $10, a sum that covers costs and gives him reasonable profit. <strong>This is just.</strong></p><p><strong>A price that exploits distress:</strong> In that same neighborhood, after a war, there is no bread anywhere. One baker survives. He asks $50 for the same bread. <strong>He can. People will pay, because they have no choice.</strong> But according to Aquinas, <strong>this is a sin.</strong> He is exploiting the need of the weak.',
           },
           {
             type: 'depth',
             title: 'העומק שמאחורי הרעיון', titleEn: 'The Depth Behind the Idea',
             content: 'הרעיון של אקווינס נראה מיושן. בעולם של היום, מחיר הוא פשוט מה שצרכן מוכן לשלם וייצרן מוכן לקבל. סמית הראה זאת ב-1776, ג\'בונס ב-1871, מרשל ב-1890.</p><p>אבל אקווינס פתח שאלה שלא נסגרה. <strong>כשהשוק "צודק" טכנית, האם הוא צודק מוסרית?</strong></p><p>חברה שאיפשרה למחירי דירות לזנק פי שלוש בעשור היא חברה צודקת? תרופות שמצילות חיים ועולות מאות אלפי שקלים, צודק? מים שמופרטים במדבר באפריקה ונמכרים במחיר שהמקומיים לא יכולים לשלם, צודק?</p><p>זו השאלה שתלווה אותנו לכל הפרק. <strong>אקווינס פתח אותה לפני 750 שנה, והיא עדיין נשארה פתוחה.</strong>',
-            contentEn: 'Aquinas\'s idea seems outdated. In today\'s world, price is simply what a consumer is willing to pay and a producer is willing to receive. Smith showed this in 1776, Jevons in 1871, Marshall in 1890.</p><p>But Aquinas opened a question that has not been closed. <strong>When the market is "just" technically, is it just morally?</strong></p><p>A society that allowed housing prices to triple in a decade is a just society? Life-saving drugs that cost hundreds of thousands of shekels, just? Water that is privatized in the African desert and sold at a price the locals cannot pay, just?</p><p>This is the question that will accompany us throughout the chapter. <strong>Aquinas opened it 750 years ago, and it has remained open.</strong>',
+            contentEn: 'Aquinas\'s idea seems outdated. In today\'s world, price is simply what a consumer is willing to pay and a producer is willing to receive. Smith showed this in 1776, Jevons in 1871, Marshall in 1890.</p><p>But Aquinas opened a question that has not been closed. <strong>When the market is "just" technically, is it just morally?</strong></p><p>A society that allowed housing prices to triple in a decade is a just society? Life-saving drugs that cost hundreds of thousands of dollars, just? Water that is privatized in the African desert and sold at a price the locals cannot pay, just?</p><p>This is the question that will accompany us throughout the chapter. <strong>Aquinas opened it 750 years ago, and it has remained open.</strong>',
           },
           {
             type: 'quiz',
             question: 'חברת תרופות פיתחה תרופה חיונית להצלת חיים. עלות הייצור היא 100 שקלים לכדור. החברה מוכרת אותו ב-50,000 שקלים, כי חולים שצריכים אותו ישלמו כל מחיר. איך אקווינס היה מגיב?',
-            questionEn: 'A pharmaceutical company developed a life-saving drug. The production cost is 100 shekels per pill. The company sells it for 50,000 shekels, because patients who need it will pay any price. How would Aquinas respond?',
+            questionEn: 'A pharmaceutical company developed a life-saving drug. The production cost is $100 per pill. The company sells it for $50,000, because patients who need it will pay any price. How would Aquinas respond?',
             options: [
               'זה צודק, החברה השקיעה בפיתוח ומגיע לה רווח',
               'זה לא צודק, כי החברה מנצלת מצוקה רפואית, גם אם זה חוקי',
@@ -3183,7 +3267,7 @@ const economicsData = {
             ],
             correctIndex: 1,
             explanation: 'זו הביקורת המרכזית של אקווינס. <strong>אדם שגוסס לא באמת "מסכים" בחופשיות לשלם אלפי שקלים על תרופה.</strong> הסכמה במצב של מצוקה אינה הסכמה אמיתית. הוויכוח הזה ילווה את הפרק כולו, ובמיוחד את המחלוקת בין רולס לנוזיק.',
-            explanationEn: 'This is the central critique of Aquinas. <strong>A dying person doesn\'t really "agree" freely to pay thousands of shekels for a medicine.</strong> Agreement under conditions of distress is not real agreement. This debate will accompany the entire chapter, especially the disagreement between Rawls and Nozick.',
+            explanationEn: 'This is the central critique of Aquinas. <strong>A dying person doesn\'t really "agree" freely to pay thousands of dollars for a medicine.</strong> Agreement under conditions of distress is not real agreement. This debate will accompany the entire chapter, especially the disagreement between Rawls and Nozick.',
           },
           { type: 'quiz_summary' },
         ] },
@@ -3208,7 +3292,7 @@ const economicsData = {
             type: 'explanation',
             title: 'הסבר', titleEn: 'Explanation',
             content: 'הרעיון של פארטו נשמע פשוט, אבל יש לו השלכה מהותית.</p><p>נחשוב על חברה עם שני אנשים. <strong>לאסף יש 100,000 שקלים. לרון יש 100 שקלים.</strong> האם החלוקה הזו "יעילה" לפי פארטו?</p><p>התשובה המפתיעה: <strong>כן.</strong> היא יעילה. כי כדי לתת לרון יותר, נצטרך לקחת מאסף. <strong>זה ייטיב עם רון, אבל יזיק לאסף.</strong> ולכן, לפי פארטו, החלוקה הנוכחית אופטימלית.</p><p>מצד שני, מצב שבו לאסף יש 100,000 ולרון יש 50 שקלים, אבל יש 50 שקלים נוספים שיושבים בקופה ולא הולכים לאף אחד, <strong>זה לא יעיל.</strong> אפשר לתת את ה-50 לרון בלי להזיק לאסף.</p><p>ועכשיו אנחנו רואים את המגבלה של הרעיון. חלוקה שבה אדם אחד מחזיק בכל ההון, וכל האחרים עניים, היא "יעילה" לפי פארטו. אי אפשר לשפר אותה בלי שמישהו יפסיד.</p><p>זה גרם לפארטו להגיד דבר מהפכני: <strong>השאלה "האם זה צודק?" שונה מהשאלה "האם זה יעיל?". הכלכלן יכול לענות על השנייה. הראשונה היא לא העניין שלו.</strong>',
-            contentEn: 'Pareto\'s idea sounds simple, but it has a substantial implication.</p><p>Let\'s think about a society with two people. <strong>Asaf has 100,000 shekels. Ron has 100 shekels.</strong> Is this distribution "efficient" according to Pareto?</p><p>The surprising answer: <strong>yes.</strong> It\'s efficient. Because to give Ron more, we\'d have to take from Asaf. <strong>That would benefit Ron, but harm Asaf.</strong> Therefore, according to Pareto, the current distribution is optimal.</p><p>On the other hand, a situation where Asaf has 100,000 and Ron has 50 shekels, but there are an additional 50 shekels sitting in a fund and going to no one, <strong>this is not efficient.</strong> The 50 can be given to Ron without harming Asaf.</p><p>And now we see the limitation of the idea. A distribution where one person holds all the wealth, and everyone else is poor, is "efficient" according to Pareto. You can\'t improve it without someone losing.</p><p>This led Pareto to say something revolutionary: <strong>the question "is this just?" is different from the question "is this efficient?". The economist can answer the second. The first is not his concern.</strong>',
+            contentEn: 'Pareto\'s idea sounds simple, but it has a substantial implication.</p><p>Let\'s think about a society with two people. <strong>Asaf has $100,000. Ron has $100.</strong> Is this distribution "efficient" according to Pareto?</p><p>The surprising answer: <strong>yes.</strong> It\'s efficient. Because to give Ron more, we\'d have to take from Asaf. <strong>That would benefit Ron, but harm Asaf.</strong> Therefore, according to Pareto, the current distribution is optimal.</p><p>On the other hand, a situation where Asaf has 100,000 and Ron has $50, but there are an additional $50 sitting in a fund and going to no one, <strong>this is not efficient.</strong> The 50 can be given to Ron without harming Asaf.</p><p>And now we see the limitation of the idea. A distribution where one person holds all the wealth, and everyone else is poor, is "efficient" according to Pareto. You can\'t improve it without someone losing.</p><p>This led Pareto to say something revolutionary: <strong>the question "is this just?" is different from the question "is this efficient?". The economist can answer the second. The first is not his concern.</strong>',
           },
           {
             type: 'depth',
@@ -3322,7 +3406,7 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'מדינה מסוימת מאפשרת ליזמי הייטק להרוויח מיליארדי שקלים ולשלם מיסי חברה נמוכים, אך ורק בתנאי שהטכנולוגיה שלהם מייצרת אלפי מקומות עבודה חדשים ומממנת מערכת בריאות ציבורית מעולה לכלל האזרחים. כיצד רולס היה בוחן את אי-השוויון הכלכלי הזה?',
-            questionEn: 'A certain country allows tech entrepreneurs to earn billions of shekels and pay low corporate taxes, but only on the condition that their technology creates thousands of new jobs and finances an excellent public healthcare system for all citizens. How would Rawls examine this economic inequality?',
+            questionEn: 'A certain country allows tech entrepreneurs to earn billions of dollars and pay low corporate taxes, but only on the condition that their technology creates thousands of new jobs and finances an excellent public healthcare system for all citizens. How would Rawls examine this economic inequality?',
             options: [
               'המצב צודק, מכיוון שאי-השוויון הכלכלי מוצדק בכך שהוא משפר את מצבם של החלשים ביותר בחברה',
               'המצב אינו צודק, כיוון שרולס דרש שוויון מוחלט וקצבאות שוות לכל האזרחים ללא קשר לתרומתם',
@@ -3389,7 +3473,7 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'יזם צעיר פיתח אפליקציה מצליחה, ובתוך שנה צבר הון של מיליוני שקלים לאחר שמיליוני משתמשים בחרו מרצונם החופשי לשלם חמישה שקלים כדי להוריד אותה. כיצד רוברט נוזיק היה מגדיר את העושר של היזם לעומת שאר האוכלוסייה?',
-            questionEn: 'A young entrepreneur developed a successful app, and within a year accumulated wealth of millions of shekels after millions of users freely chose to pay five shekels to download it. How would Robert Nozick define the entrepreneur\'s wealth compared to the rest of the population?',
+            questionEn: 'A young entrepreneur developed a successful app, and within a year accumulated wealth of millions of dollars after millions of users freely chose to pay five dollars to download it. How would Robert Nozick define the entrepreneur\'s wealth compared to the rest of the population?',
             options: [
               'המצב צודק לחלוטין, כיוון שההון הושג בדרך היסטורית של בחירות חופשיות ומרצון של הצרכנים',
               'המצב אינו צודק, כיוון שהאי-שוויון שנוצר אינו תורם לשכבות החלשות בחברה',
@@ -3532,7 +3616,7 @@ const economicsData = {
             type: 'idea',
             title: 'יכולות אנושיות', titleEn: 'Human Capabilities',
             content: 'ראינו את רולס, נוזיק והייק חולקים על השאלה: <strong>איזו חלוקה צודקת?</strong></p><p><strong>אמרטיה סן הציע לשנות את השאלה לגמרי.</strong></p><p>סן, הכלכלן ההודי שזכה בנובל ב-1998, טען שכל הוויכוח הקודם פספס משהו מרכזי. <strong>הוא דיבר על מה אנשים מקבלים. אבל לא על מה הם יכולים לעשות.</strong></p><p>תחשוב על שני אנשים שקיבלו אותה משכורת, 10,000 שקלים. <strong>הראשון בריא, בעל השכלה, חי בעיר עם תחבורה ציבורית.</strong> השני סובל ממחלה כרונית, בלי השכלה, גר בכפר נידח. <strong>האם החלוקה ביניהם שווה?</strong></p><p>טכנית כן. <strong>בפועל לא.</strong> הראשון יכול לעבוד, ללמוד, להתחתן, לטייל. השני בקושי משלם את הוצאות הרפואה שלו.</p><p>מכאן הרעיון של סן: <strong>צדק נמדד לא במה שיש לך, אלא במה שאתה מסוגל לעשות.</strong> הוא קרא לזה <strong>"גישת היכולות"</strong>. השאלה החשובה היא: <strong>איזה חיים אדם יכול לחיות?</strong> לא: כמה כסף הוא מחזיק.</p><p>זה משנה הכל. כי <strong>הון הוא רק אמצעי, לא מטרה.</strong> המטרה היא חיים שאדם בוחר לחיות.',
-            contentEn: 'We saw Rawls, Nozick, and Hayek disagree on the question: <strong>which distribution is just?</strong></p><p><strong>Amartya Sen proposed to change the question entirely.</strong></p><p>Sen, the Indian economist who won the Nobel Prize in 1998, argued that the previous debate missed something central. <strong>It spoke about what people receive. But not about what they can do.</strong></p><p>Think about two people who received the same salary, 10,000 shekels. <strong>The first is healthy, educated, lives in a city with public transportation.</strong> The second suffers from a chronic illness, has no education, lives in a remote village. <strong>Is the distribution between them equal?</strong></p><p>Technically yes. <strong>In practice no.</strong> The first can work, study, marry, travel. The second barely pays his medical expenses.</p><p>From this comes Sen\'s idea: <strong>justice is measured not by what you have, but by what you are able to do.</strong> He called it <strong>"the capability approach."</strong> The important question is: <strong>what kind of life can a person live?</strong> Not: how much money does he hold.</p><p>This changes everything. Because <strong>wealth is just a means, not an end.</strong> The end is the life a person chooses to live.',
+            contentEn: 'We saw Rawls, Nozick, and Hayek disagree on the question: <strong>which distribution is just?</strong></p><p><strong>Amartya Sen proposed to change the question entirely.</strong></p><p>Sen, the Indian economist who won the Nobel Prize in 1998, argued that the previous debate missed something central. <strong>It spoke about what people receive. But not about what they can do.</strong></p><p>Think about two people who received the same salary, $10,000. <strong>The first is healthy, educated, lives in a city with public transportation.</strong> The second suffers from a chronic illness, has no education, lives in a remote village. <strong>Is the distribution between them equal?</strong></p><p>Technically yes. <strong>In practice no.</strong> The first can work, study, marry, travel. The second barely pays his medical expenses.</p><p>From this comes Sen\'s idea: <strong>justice is measured not by what you have, but by what you are able to do.</strong> He called it <strong>"the capability approach."</strong> The important question is: <strong>what kind of life can a person live?</strong> Not: how much money does he hold.</p><p>This changes everything. Because <strong>wealth is just a means, not an end.</strong> The end is the life a person chooses to live.',
           },
           {
             type: 'source',
@@ -3559,7 +3643,7 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'שני אזרחים במדינה מסוימת מקבלים מהממשלה קצבה חודשית זהה לחלוטין של 8,000 שקלים. האזרח הראשון הוא צעיר בריא ומשכיל, ואילו האזרח השני הוא קשיש סיעודי הזקוק לטיפול רפואי יקר סביב השעון. כיצד אמרטיה סן היה בוחן את מצבם הכלכלי?',
-            questionEn: 'Two citizens in a certain country receive an identical monthly allowance of 8,000 shekels from the government. The first citizen is a young, healthy and educated person, while the second citizen is an elderly bedridden person requiring expensive 24-hour medical care. How would Amartya Sen examine their economic situation?',
+            questionEn: 'Two citizens in a certain country receive an identical monthly allowance of $8,000 from the government. The first citizen is a young, healthy and educated person, while the second citizen is an elderly bedridden person requiring expensive 24-hour medical care. How would Amartya Sen examine their economic situation?',
             options: [
               'החלוקה אינה שוויונית או צודקת, כיוון שעל אף שהאמצעים הכספיים שווים, היכולת הממשית של השני לתרגם את הכסף לחיים בכבוד נמוכה בהרבה',
               'החלוקה צודקת לחלוטין, כיוון שברגע שהכסף שחולק הוא שווה, השוק החופשי יביא את שניהם לאותה נקודת יעילות',
@@ -4419,7 +4503,7 @@ const economicsData = {
               type: 'explanation',
               title: 'הסבר', titleEn: 'Explanation',
               content: 'המשפט נשמע טכני, והוא אומר שני דברים פשוטים.\n\nראשית, נקודת הייחוס. שני עובדים מקבלים אותה העלאה בדיוק, 500 שקל. הראשון לא ציפה לכלום, והוא מרוצה. השני ציפה ל-1500, והוא מאוכזב. בסוף החודש ייכנס לשניהם אותו סכום, והחוויה הפוכה. ו<strong>המודל הקלאסי אינו יכול להסביר את זה, כי הוא שואל רק כמה כסף יש בסוף, ולא ממה מודדים אותו</strong>.ושנית, האסימטריה. הציעו לאדם הימור בהטלת מטבע: בעץ הוא מרוויח 150, בפלי הוא מפסיד 100. מבחינה חישובית זו עסקה טובה. ורוב האנשים מסרבים.\n\nהם לא טועים בחשבון, <strong>הם פשוט מרגישים את ה-100 חזק יותר מה-150</strong>.\n\nוזה מסביר הרבה: למה קשה למכור מניה בהפסד, למה נאחזים במה שכבר הושקע, ו<strong>למה שינוי מרגיש מסוכן גם כשהוא משתלם</strong>.',
-              contentEn: 'The sentence sounds technical, and it says two simple things.\n\nFirst, the reference point. Two employees receive exactly the same raise, 500 shekels. The first expected nothing, and he is pleased. The second expected 1500, and he is disappointed. At the end of the month the same sum will land for both of them, and the experience is the opposite. And <strong>the classical model cannot explain this, because it asks only how much money there is at the end, and not what it is measured against</strong>.\n\nAnd second, the asymmetry. A person is offered a coin-flip gamble: on heads he gains 150, on tails he loses 100. Computationally this is a good deal. And most people refuse.\n\nThey are not making an arithmetic error, <strong>they simply feel the 100 more strongly than the 150</strong>.\n\nAnd this explains a great deal: why it is hard to sell a stock at a loss, why people cling to what has already been invested, and <strong>why change feels risky even when it pays</strong>.',
+              contentEn: 'The sentence sounds technical, and it says two simple things.\n\nFirst, the reference point. Two employees receive exactly the same raise, $500. The first expected nothing, and he is pleased. The second expected 1500, and he is disappointed. At the end of the month the same sum will land for both of them, and the experience is the opposite. And <strong>the classical model cannot explain this, because it asks only how much money there is at the end, and not what it is measured against</strong>.\n\nAnd second, the asymmetry. A person is offered a coin-flip gamble: on heads he gains 150, on tails he loses 100. Computationally this is a good deal. And most people refuse.\n\nThey are not making an arithmetic error, <strong>they simply feel the 100 more strongly than the 150</strong>.\n\nAnd this explains a great deal: why it is hard to sell a stock at a loss, why people cling to what has already been invested, and <strong>why change feels risky even when it pays</strong>.',
             },
             {
               type: 'depth',
@@ -4430,7 +4514,7 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'אדם מקבל העלאה של 500 שקל ומרגיש מאוכזב, כי ציפה ל-1500. מה זה ממחיש?',
-              questionEn: 'A person receives a raise of 500 shekels and feels disappointed, because he expected 1500. What does this illustrate?',
+              questionEn: 'A person receives a raise of $500 and feels disappointed, because he expected 1500. What does this illustrate?',
               options: ['שאנחנו שוקלים שינויים מנקודת ייחוס, ולא סכומים סופיים', 'שהוא אינו מעריך נכון את שווי הכסף שקיבל', 'שההעלאה למעשה הקטינה את הכנסתו החודשית'],
               optionsEn: ['That we weigh changes from a reference point, and not final sums', 'That he does not correctly assess the value of the money he received', 'That the raise in fact reduced his monthly income'],
               correctIndex: 0,
@@ -4486,7 +4570,7 @@ const economicsData = {
               type: 'depth',
               title: 'העומק שמאחורי הרעיון', titleEn: 'The Depth Behind the Idea',
               content: 'התופעה השנייה מופיעה בציטוט: חשבונאות מנטלית.\n\nבתיאוריה, כסף הוא כסף. אפשר להזיז אותו בין שימושים בלי מחיר. <strong>תיילר הראה שבראש שלנו הוא מחולק לקופות, ולכל קופה יש כללים אחרים</strong>.\n\nאדם מקבל 500 שקל במתנה ומוציא אותם באותו שבוע על ארוחה יוקרתית. מהמשכורת שלו הוא לא היה מוציא 500 שקל על אותה ארוחה בדיוק. <strong>אותו סכום, שתי החלטות הפוכות, לפי הקופה שממנה הכסף בא</strong>.\n\nהביקורת ממשית. ג\'ון ליסט הראה שסוחרים מנוסים כמעט אינם מפגינים אפקט בעלות, ושהוא נשחק עם הניסיון בשוק. יש גם טענה שחלק מהפער נובע מאופן עריכת הניסוי ולא מהחפץ.\n\nמה שהחזיק: סקירה שאיגדה מאות מחקרים מצאה <strong>אפקט קיים ומשמעותי, אך תלוי מאוד בסוג החפץ</strong>. חזק בחפצי צריכה, חלש בכרטיסי הגרלה.\n\nנובל 2017.\n\nתיילר מיפה את הסטיות. מכאן הוא שאל שאלה מסוכנת יותר: <strong>אם אנחנו יודעים איך אנשים מחליטים, מותר לנו לעצב את הבחירה שלהם?</strong>',
-              contentEn: 'The second phenomenon appears in the quotation: mental accounting.\n\nIn theory, money is money. It can be moved between uses at no cost. <strong>Thaler showed that in our heads it is divided into separate pots, and each pot has different rules</strong>.\n\nA person receives 500 shekels as a gift and spends it that same week on an expensive meal. Out of his salary he would not have spent 500 shekels on exactly the same meal. <strong>The same sum, two opposite decisions, according to the pot the money came from</strong>.\n\nThe criticism is real. John List showed that experienced traders barely display an endowment effect, and that it erodes with experience in the market. There is also an argument that part of the gap stems from the way the experiment was run and not from the object.\n\nWhat held: a review that pooled hundreds of studies found <strong>an effect that exists and is significant, but highly dependent on the type of object</strong>. Strong for consumer goods, weak for lottery tickets.\n\nNobel 2017.\n\nThaler mapped the deviations. From here he asked a more dangerous question: <strong>if we know how people decide, are we permitted to design their choices?</strong>',
+              contentEn: 'The second phenomenon appears in the quotation: mental accounting.\n\nIn theory, money is money. It can be moved between uses at no cost. <strong>Thaler showed that in our heads it is divided into separate pots, and each pot has different rules</strong>.\n\nA person receives $500 as a gift and spends it that same week on an expensive meal. Out of his salary he would not have spent $500 on exactly the same meal. <strong>The same sum, two opposite decisions, according to the pot the money came from</strong>.\n\nThe criticism is real. John List showed that experienced traders barely display an endowment effect, and that it erodes with experience in the market. There is also an argument that part of the gap stems from the way the experiment was run and not from the object.\n\nWhat held: a review that pooled hundreds of studies found <strong>an effect that exists and is significant, but highly dependent on the type of object</strong>. Strong for consumer goods, weak for lottery tickets.\n\nNobel 2017.\n\nThaler mapped the deviations. From here he asked a more dangerous question: <strong>if we know how people decide, are we permitted to design their choices?</strong>',
             },
             {
               type: 'quiz',

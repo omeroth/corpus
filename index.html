@@ -5088,6 +5088,68 @@
   }
   .qfm-xp.correct { color: var(--success); }
   .qfm-xp.wrong   { color: var(--error); }
+  /* Short feedback line (always visible when present). On wrong answers
+     the engine prepends "Correct answer: X." in the user's language. */
+  .qfm-short {
+    font-size: var(--fs-body); line-height: var(--lh-body);
+    color: var(--text);
+    text-align: start;
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .qfm-short b { color: var(--accent); }
+  /* "Why? ▾" pill. Expands the full existing explanation inline. White
+     background, no border, subtle bottom shadow; feedback-color label
+     (green on correct, red on wrong — driven by sibling .qfm-icon /
+     .qfm-xp.correct|.wrong class on the box). */
+  .qfm-why-btn {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #FFFFFF;
+    color: inherit;
+    border: 0;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: 800 13px 'Rubik', 'Nunito', system-ui, sans-serif;
+    cursor: pointer;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .qfm-box.correct .qfm-why-btn { color: #58A700; }
+  .qfm-box.wrong   .qfm-why-btn { color: #EA2B2B; }
+  html.dark .qfm-why-btn {
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  }
+  .qfm-why-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08); }
+  .qfm-why-caret {
+    display: inline-block;
+    transition: transform 220ms ease;
+  }
+  .qfm-why-btn[aria-expanded="true"] .qfm-why-caret { transform: rotate(180deg); }
+  html[dir="rtl"] .qfm-why-btn { align-self: flex-end; }
+  /* When a short line is present, the explanation collapses by default
+     and animates open on Why-tap. Height transitions on max-height;
+     overflow stays clipped during the animation. */
+  .qfm-box.has-short .qfm-explanation {
+    max-height: 0;
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    border: 0;
+    transition: max-height 320ms ease, padding 320ms ease, margin 320ms ease;
+  }
+  .qfm-box.has-short.why-open .qfm-explanation {
+    max-height: 60vh;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    border-bottom: 2px solid var(--border);
+  }
   .qfm-explanation {
     font-size: var(--fs-body); line-height: var(--lh-body);
     color: var(--text);
@@ -22490,6 +22552,13 @@
   html.dark #screen-profile.profile-v7 .pf7-ri {
     background: rgba(var(--accent-rgb), 0.18);
   }
+  /* Journal row icon is a filled SVG (book + feather) with its own
+     palette — override the default outline-icon rule so its native
+     fills show through at the v7 row's 20px size. */
+  #screen-profile.profile-v7 .pf7-ri-journal svg {
+    width: 22px; height: 22px;
+    stroke: initial; fill: initial;
+  }
   #screen-profile.profile-v7 .pf7-ri svg {
     width: 20px; height: 20px;
     stroke: var(--accent);
@@ -23953,6 +24022,50 @@
   }
   body.on-reader-v7 .rd-fb.rd-fb-ok p { color: var(--okT); }
   body.on-reader-v7 .rd-fb.rd-fb-no p { color: var(--noT); }
+  /* "Why?" pill inside the v7 feedback bar. White background, no border,
+     subtle bottom shadow; label picks up the feedback color — green on
+     correct (.rd-fb-ok), red on wrong (.rd-fb-no). Dark mode uses a
+     translucent-white background and keeps the feedback-colored label. */
+  body.on-reader-v7 .rd-fb .rd-fb-why {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #FFFFFF;
+    color: inherit;
+    border: 0;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: 800 13px 'Rubik', 'Nunito', system-ui, sans-serif;
+    cursor: pointer;
+    margin: 0 0 10px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.on-reader-v7 .rd-fb.rd-fb-ok .rd-fb-why { color: #58A700; }
+  body.on-reader-v7 .rd-fb.rd-fb-no .rd-fb-why { color: #EA2B2B; }
+  html.dark body.on-reader-v7 .rd-fb .rd-fb-why {
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  }
+  body.on-reader-v7 .rd-fb .rd-fb-why:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08); }
+  body.on-reader-v7 .rd-fb .rd-fb-why-caret {
+    display: inline-block;
+    transition: transform 220ms ease;
+  }
+  body.on-reader-v7 .rd-fb.rd-fb-why-open .rd-fb-why .rd-fb-why-caret { transform: rotate(180deg); }
+  body.on-reader-v7 .rd-fb .rd-fb-expl {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 320ms ease, opacity 220ms ease 50ms, margin 320ms ease;
+    font-size: 14.5px; font-weight: 600;
+    line-height: 1.5;
+    color: var(--ink, #2A1266);
+    margin: 0 0 0;
+  }
+  body.on-reader-v7 .rd-fb.rd-fb-why-open .rd-fb-expl {
+    max-height: 60vh;
+    opacity: 1;
+    margin: 0 0 14px;
+  }
   body.on-reader-v7 .rd-fb .rd-fb-btn {
     display: block;
     width: 100%;
@@ -29552,6 +29665,13 @@
       <span id="pf-share-btn-label">שתפו את Corpus עם חברים</span>
     </button>
 
+    <!-- Dialogue-hooks journal entry point. Row visible only when the
+         user is in the hooks test / tester cohort AND has at least one
+         saved journal entry (toggled by renderProfile). -->
+    <div class="pf-journal-row" id="pf-journal-row">
+      <button type="button" class="pf-journal-btn" id="pf-journal-btn" onclick="showJournalScreen()"></button>
+    </div>
+
     <!-- Settings (הגדרות) — collapsible group holding Language + Notifications.
          The inner .pf-lang-section and .pf-reminder-section are byte-for-byte
          the same as before this refactor; only their parent wrapper is new,
@@ -29648,8 +29768,9 @@
           </div>
         </div>
         <!-- Tester-only row: wipes state.hookAnswers (local + Supabase)
-             so the tester can replay ch1 dialogues from scratch. The row
-             is hidden by default; renderProfile reveals it when
+             so the tester can replay every hook-enabled dialogue from
+             scratch, across all chapters and subjects. The row is
+             hidden by default; renderProfile reveals it when
              window._hooksTester is true. -->
         <div class="pf-reminder-section" id="pf-reset-hooks-row" style="display:none">
           <button class="pf-reminder-row" id="pf-reset-hooks-btn" onclick="_resetHookAnswers()" style="background:transparent;border:0;width:100%;text-align:inherit;cursor:pointer;padding:0">
@@ -29670,6 +29791,14 @@
     <div id="pf-v7"></div>
   </div>
 </div>
+
+  <!-- ═══════════════════════════════
+       JOURNAL SCREEN (dialogue hooks)
+       Carries .screen so showScreen('…') toggles it like every other
+       top-level screen. Styling + layout live in the style block above,
+       scoped to #screen-journal.
+  ═══════════════════════════════ -->
+  <div class="screen" id="screen-journal"></div>
 
   <!-- ═══════════════════════════════
        LEVEL JOURNEY SCREEN
@@ -29919,6 +30048,15 @@
   <div class="modal-box qfm-box">
     <div class="qfm-icon" id="qfm-icon"></div>
     <div class="qfm-xp" id="qfm-xp"></div>
+    <!-- Short feedback line + optional "Why?" pill. When the question
+         has a short / shortEn string, the explanation body is collapsed
+         by default and the "Why? ▾" pill expands it inline above the
+         Continue button. When there's no short, the explanation renders
+         as before. -->
+    <div class="qfm-short" id="qfm-short" style="display:none"></div>
+    <button type="button" class="qfm-why-btn" id="qfm-why-btn" style="display:none" aria-expanded="false">
+      <span id="qfm-why-label"></span><span class="qfm-why-caret" aria-hidden="true">▾</span>
+    </button>
     <div class="qfm-explanation" id="qfm-explanation"></div>
     <button class="nav-btn" id="qfm-continue-btn" onclick="closeQuizFeedbackModal()">המשך ←</button>
   </div>
@@ -30245,6 +30383,18 @@ body.hooks-test .hook-ln {
 body.hooks-test .hook-av {
   height: 52px; width: 44px; flex: none;
   object-fit: contain; object-position: bottom;
+}
+/* Round-avatar variant for speakers that don't have a hook chibi yet
+   (ch2 fallbacks). Reads the thinker portrait at images/<id>.webp and
+   renders it as a 44×44 circle so the layout stays balanced next to
+   the full-body chibis of other speakers. */
+body.hooks-test .hook-av.hook-av-round {
+  height: 44px; width: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  background: var(--surface-2, #F1EDFB);
+  border: 2px solid var(--border, #E5E5EA);
 }
 body.hooks-test .hook-msg {
   position: relative;
@@ -30604,6 +30754,393 @@ body.hooks-test .hook-cta-sec {
   to   { opacity: 1; transform: none; }
 }
 @keyframes hookDots { 50% { opacity: 1; transform: translateY(-3px); } }
+
+/* ═══ Dialogue hooks — Journal · variant=test / tester only ═══ */
+
+/* Save animation on the user bubble (teaser + callback answers). The
+   save icon pops in beside the bubble, a ghost copy of the bubble
+   shrinks into it, a bounce + "+1" float up, then the icon fades out
+   and a grey "saved to journal" marker takes its place under the bubble. */
+body.hooks-test .hook-ln.hook-me {
+  flex-wrap: wrap;
+}
+body.hooks-test .hook-save-ji {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px;
+  position: relative;
+  opacity: 0; transform: scale(.4);
+  transition: opacity .25s ease, transform .35s cubic-bezier(.3, 1.6, .4, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+body.hooks-test .hook-save-ji.on { opacity: 1; transform: scale(1); }
+body.hooks-test .hook-save-ji.gulp { animation: hookSaveGulp .55s cubic-bezier(.3, 1.3, .4, 1); }
+body.hooks-test .hook-save-ji.out { opacity: 0; transform: scale(.4); pointer-events: none; }
+body.hooks-test .hook-save-ji svg { width: 34px; height: 34px; }
+@keyframes hookSaveGulp {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.35) rotate(-9deg); }
+  70%  { transform: scale(.92) rotate(4deg); }
+  100% { transform: scale(1); }
+}
+body.hooks-test .hook-save-plus {
+  position: absolute; top: -6px; left: 50%;
+  transform: translateX(-50%);
+  font: 900 13px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: #FF9600; opacity: 0; pointer-events: none;
+}
+body.hooks-test .hook-save-plus.go { animation: hookSavePlus .95s ease forwards; }
+@keyframes hookSavePlus {
+  0%   { opacity: 0; transform: translate(-50%, 0); }
+  25%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -28px); }
+}
+body.hooks-test .hook-save-ghost {
+  position: fixed;
+  z-index: 480;
+  background: var(--accent, #7C4DFF);
+  color: #fff;
+  border-radius: 18px;
+  font: 700 15px 'Rubik', 'Nunito', system-ui, sans-serif;
+  display: grid; place-items: center;
+  white-space: nowrap; overflow: hidden;
+  padding: 10px 14px;
+  box-shadow: 0 3px 0 var(--accent-dark, #5631C9);
+  transition: all .55s cubic-bezier(.55, 0, .4, 1);
+  pointer-events: none;
+}
+body.hooks-test .hook-saved-line {
+  display: flex; align-items: center; gap: 5px;
+  font: 700 12px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: var(--text-muted, #8A87A0);
+  opacity: 0; transform: translateY(-4px);
+  transition: opacity .4s ease, transform .4s ease;
+  margin-top: 4px;
+  width: 100%;
+  cursor: pointer;
+}
+body.hooks-test .hook-saved-line.on { opacity: 1; transform: none; }
+body.hooks-test .hook-saved-line svg { width: 16px; height: 16px; flex: none; }
+html[dir="ltr"] body.hooks-test .hook-ln.hook-me .hook-saved-line { justify-content: flex-start; }
+html[dir="rtl"] body.hooks-test .hook-ln.hook-me .hook-saved-line { justify-content: flex-end; }
+
+/* Profile row: "היומן שלי / My journal". Reuses pf-settings-btn shape. */
+.pf-journal-row {
+  margin: 12px 16px 0;
+  display: none;
+}
+.pf-journal-row.on { display: block; }
+.pf-journal-row .pf-journal-btn {
+  background: var(--surface, #fff);
+  border: 1.5px solid var(--border, #E5E5EA);
+  border-radius: 16px;
+  padding: 14px 16px;
+  width: 100%;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--border, #E5E5EA);
+}
+.pf-journal-row .pf-journal-btn svg { width: 24px; height: 24px; flex: none; }
+.pf-journal-row .pf-journal-btn span {
+  flex: 1;
+  font: 800 15px 'Rubik', 'Nunito', system-ui, sans-serif;
+  text-align: start;
+}
+html[dir="rtl"] .pf-journal-row .pf-journal-btn span { font-family: 'Rubik', 'Nunito', system-ui, sans-serif; }
+
+/* Chapter-end line (changed-mind recap) on the thinker-card screen. */
+.hook-changed-line {
+  display: block;
+  margin: 14px 16px 0;
+  padding: 10px 14px;
+  background: #FFF4E5;
+  border: 1.5px solid #FFC487;
+  color: #C66300;
+  border-radius: 14px;
+  font: 800 14.5px 'Rubik', 'Nunito', system-ui, sans-serif;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html.dark .hook-changed-line {
+  background: rgba(255, 150, 0, 0.14);
+  border-color: rgba(255, 150, 0, 0.45);
+  color: #FFC487;
+}
+
+/* ═══ #screen-journal ═══ */
+#screen-journal {
+  display: none;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+  background: var(--bg, #F3F1F8);
+  z-index: 300;
+  font-family: 'Nunito', system-ui, sans-serif;
+  color: var(--ink);
+  overflow: hidden;
+}
+#screen-journal.active { display: flex; }
+html[dir="rtl"] #screen-journal { font-family: 'Rubik', 'Nunito', system-ui, sans-serif; }
+#screen-journal .jhead {
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 18px 6px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex: none;
+}
+#screen-journal .jhead h2 {
+  font: 800 20px 'Rubik', 'Nunito', system-ui, sans-serif;
+  display: flex; align-items: center; gap: 8px;
+  margin: 0;
+}
+#screen-journal .jhead h2 svg { width: 30px; height: 30px; }
+#screen-journal .jhead .jback {
+  font: 800 13px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: var(--accent, #7C4DFF);
+  background: transparent; border: 0;
+  cursor: pointer;
+  min-width: 56px; text-align: start;
+}
+html[dir="rtl"] #screen-journal .jhead .jback { text-align: end; }
+#screen-journal .jtabs {
+  display: flex; gap: 6px; padding: 4px 16px 6px;
+  overflow-x: auto;
+}
+#screen-journal .jtabs::-webkit-scrollbar { display: none; }
+#screen-journal .jtab {
+  font: 700 12.5px 'Rubik', 'Nunito', system-ui, sans-serif;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border, #E5E5EA);
+  color: var(--text-muted, #8A87A0);
+  background: var(--surface, #fff);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#screen-journal .jtab.on {
+  border-color: var(--accent, #7C4DFF);
+  color: var(--accent, #7C4DFF);
+  background: #EFE9FC;
+}
+html.dark #screen-journal .jtab.on { background: rgba(124, 77, 255, 0.20); }
+#screen-journal .jbody {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px 24px;
+}
+/* Stat tiles row (view D style) */
+#screen-journal .jstats {
+  display: flex; gap: 8px; margin: 10px 0 14px;
+}
+#screen-journal .jstat {
+  flex: 1;
+  border: 2.5px solid;
+  border-radius: 16px;
+  overflow: hidden;
+  text-align: center;
+  background: var(--surface, #fff);
+}
+#screen-journal .jstat .h {
+  font: 800 11px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: #fff; padding: 4px 2px;
+}
+#screen-journal .jstat .v {
+  font: 900 20px 'Rubik', 'Nunito', system-ui, sans-serif;
+  padding: 6px 0 7px;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+#screen-journal .jstat.t1 { border-color: #FF9600; }
+#screen-journal .jstat.t1 .h { background: #FF9600; }
+#screen-journal .jstat.t1 .v { color: #FF9600; }
+#screen-journal .jstat.t2 { border-color: #7650D4; }
+#screen-journal .jstat.t2 .h { background: #7650D4; }
+#screen-journal .jstat.t2 .v { color: #7650D4; }
+#screen-journal .jstat.t3 { border-color: #1CB0F6; }
+#screen-journal .jstat.t3 .h { background: #1CB0F6; }
+#screen-journal .jstat.t3 .v { color: #1CB0F6; }
+
+/* Timeline (view B) */
+#screen-journal .jtl {
+  position: relative;
+  padding-inline-start: 34px;
+}
+#screen-journal .jtl::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 13px;
+  top: 10px; bottom: 10px;
+  width: 3px; background: #E3DCF5; border-radius: 3px;
+}
+html.dark #screen-journal .jtl::before { background: #3A3350; }
+#screen-journal .jnode {
+  position: relative;
+  margin-bottom: 14px;
+}
+#screen-journal .jnode .jdot {
+  position: absolute;
+  inset-inline-start: -30px; top: 12px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--surface, #fff);
+  border: 3px solid var(--accent, #7C4DFF);
+  display: grid; place-items: center;
+  font: 800 12px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: var(--accent, #7C4DFF);
+}
+#screen-journal .jnode.lock .jdot {
+  border-color: #D9D4E6;
+  color: #C9C3D8;
+}
+#screen-journal .jcard {
+  background: var(--surface, #fff);
+  border: 2px solid var(--border, #E5E5EA);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex; gap: 10px;
+}
+#screen-journal .jnode.lock .jcard {
+  opacity: 1;
+  border-style: dashed;
+  border-color: var(--line, var(--border, #E5E5EA));
+}
+#screen-journal .jnode.lock .jcard .jq {
+  color: var(--text-muted, #8A87A0);
+}
+#screen-journal .jnode.noent .jcard {
+  border-color: var(--border, #E5E5EA);
+}
+#screen-journal .jcard img {
+  width: 36px; height: 50px;
+  object-fit: contain;
+  flex: none;
+}
+#screen-journal .jnode.lock .jcard img {
+  filter: grayscale(1);
+  opacity: .45;
+}
+#screen-journal .jcard .jbody-text { flex: 1; min-width: 0; }
+/* Question / dialogue-title: main ink color at 15px / 600 — readable
+   inside the timeline card. Supports inline <b>/<strong>/<em> via
+   _journalSanitizeHTML so copy with light emphasis renders faithfully. */
+#screen-journal .jcard .jq {
+  font: 600 15px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: var(--ink, #2A1B5C);
+  line-height: 1.35;
+}
+html.dark #screen-journal .jcard .jq { color: #F2EEFF; }
+#screen-journal .jcard .jq b,
+#screen-journal .jcard .jq strong { font-weight: 800; }
+#screen-journal .jcard .jq em { font-style: italic; }
+/* "No answer saved" footnote on completed-but-empty nodes */
+#screen-journal .jcard .jq-noent {
+  margin-top: 4px;
+  font: 600 12.5px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: var(--text-muted, #8A87A0);
+}
+#screen-journal .jcard .jpills {
+  display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+  margin-top: 6px;
+}
+#screen-journal .jpill {
+  font: 700 12.5px 'Rubik', 'Nunito', system-ui, sans-serif;
+  padding: 4px 9px; border-radius: 999px;
+  background: #EFE9FC; color: var(--accent, #7C4DFF);
+}
+#screen-journal .jpill.end { background: #FFF1E0; color: #D2691E; }
+html.dark #screen-journal .jpill { background: rgba(124,77,255,.2); color: #B9A3FF; }
+html.dark #screen-journal .jpill.end { background: rgba(210,105,30,.2); color: #FFC487; }
+#screen-journal .jpill-arrow {
+  color: var(--text-muted, #8A87A0);
+  font-size: 12px;
+}
+#screen-journal .jbadge {
+  display: inline-block;
+  font: 800 10.5px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: #fff; background: #FF9600;
+  border-radius: 6px; padding: 2px 7px;
+  letter-spacing: .02em;
+}
+#screen-journal .jnote {
+  margin-top: 7px;
+  font: 500 13.5px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: var(--ink, #2A1266);
+  border-inline-start: 3px solid var(--accent, #7C4DFF);
+  padding-inline-start: 8px;
+  line-height: 1.45;
+}
+/* User-authored thoughts under the pills. Italic ink-color line per note,
+   newest last, keyed by their journal-entry ts so edit mode can target
+   one note without touching the siblings. */
+#screen-journal .jnotes {
+  display: flex; flex-direction: column; gap: 4px;
+  margin-top: 8px;
+}
+#screen-journal .jnote-row {
+  display: flex; align-items: flex-start; gap: 6px;
+  font: italic 500 13.5px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: var(--ink, #2A1266);
+  line-height: 1.4;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html.dark #screen-journal .jnote-row { color: #F2EEFF; }
+#screen-journal .jnote-row .jnote-pen {
+  font-style: normal;
+  color: var(--accent, #7C4DFF);
+  font-weight: 800;
+  flex: none;
+}
+/* "Add a thought" micro-button under the pills on every completed node. */
+#screen-journal .jadd {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 8px;
+  background: transparent;
+  border: 0; padding: 2px 0;
+  font: 800 12.5px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: var(--accent, #7C4DFF);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#screen-journal .jadd:active { opacity: .7; }
+/* Write-in box matches the hook write-in style — small textarea + Save. */
+#screen-journal .jwbox {
+  margin-top: 8px;
+  background: var(--surface, #fff);
+  border: 2px solid var(--accent-rim, var(--accent, #B9A3FF));
+  border-radius: 14px;
+  padding: 10px;
+}
+#screen-journal .jwbox textarea {
+  width: 100%; min-height: 56px;
+  border: 0; outline: 0; resize: none;
+  background: transparent;
+  color: var(--ink);
+  font: 500 14px 'Rubik', 'Nunito', system-ui, sans-serif;
+  direction: inherit;
+}
+#screen-journal .jwrow {
+  display: flex; gap: 6px; justify-content: flex-end;
+  margin-top: 4px;
+}
+#screen-journal .jwsave, #screen-journal .jwcancel {
+  border: 0; border-radius: 10px;
+  padding: 6px 12px;
+  font: 800 12.5px 'Rubik', 'Nunito', system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#screen-journal .jwsave {
+  background: var(--accent, #7C4DFF); color: #fff;
+  box-shadow: 0 2px 0 var(--accent-dark, #5631C9);
+}
+#screen-journal .jwsave[disabled] {
+  background: var(--border, #ECEAF7); color: var(--text-muted, #8A87A0);
+  box-shadow: 0 2px 0 var(--border, #ECEAF7);
+  cursor: not-allowed;
+}
+#screen-journal .jwcancel {
+  background: transparent; color: var(--text-muted, #8A87A0);
+}
 </style>
 
 <!-- Subject content + thinker records. Loaded before the main inline block
@@ -30614,6 +31151,7 @@ body.hooks-test .hook-cta-sec {
 <script src="content/philosophy.js"></script>
 <script src="content/hooks.js"></script>
 <script src="content/hooks-psy-eco.js"></script>
+<script src="content/hooks-ch2.js"></script>
 <script src="content/economics.js"></script>
 <script src="content/psychology.js"></script>
 <script src="content/thinkers.js"></script>
@@ -32227,6 +32765,35 @@ async function loadProgressFromSupabase() {
       const merged = {};
       const keys = new Set(Object.keys(localHA).concat(Object.keys(srvHA)));
       keys.forEach(k => {
+        // Reserved: _journal is an append-only array of journal entries
+        // (dialogue hooks). Merge by ts-dedupe union so local + server
+        // append histories combine without either side clobbering the
+        // other. A regular at-timestamp pick would misclassify it since
+        // arrays have no `.at`.
+        if (k === '_journal') {
+          const la = Array.isArray(localHA[k]) ? localHA[k] : [];
+          const sa = Array.isArray(srvHA[k]) ? srvHA[k] : [];
+          // Notes dedupe by stable id, keeping the latest editedAt||ts so
+          // an edited local note wins over its pre-edit server copy.
+          const noteById = new Map();
+          const otherByKey = new Map();
+          la.concat(sa).forEach(e => {
+            if (!e) return;
+            if (e.kind === 'note' && e.id) {
+              const prev = noteById.get(e.id);
+              const curStamp  = e.editedAt || e.ts || 0;
+              const prevStamp = prev ? (prev.editedAt || prev.ts || 0) : -1;
+              if (!prev || curStamp > prevStamp) noteById.set(e.id, e);
+              return;
+            }
+            const key = (e.ts || 0) + ':' + (e.day || '') + ':' + (e.key || '') + ':' + (e.kind || '');
+            if (!otherByKey.has(key)) otherByKey.set(key, e);
+          });
+          merged[k] = Array.from(otherByKey.values())
+            .concat(Array.from(noteById.values()))
+            .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          return;
+        }
         const a = localHA[k], b = srvHA[k];
         if (!a) merged[k] = b;
         else if (!b) merged[k] = a;
@@ -43308,6 +43875,9 @@ function getW(subject) {
                 options:     lang === 'en' ? (q.optionsEn     || q.options)     : q.options,
                 correct:     q.correctIndex,
                 explanation: lang === 'en' ? (q.explanationEn || q.explanation) : q.explanation,
+                // Short-feedback (+ Why? pill) addendum. Falls back to
+                // the Hebrew short when the English copy is missing.
+                short:       lang === 'en' ? (q.shortEn       || q.short)       : q.short,
               }));
             } else {
               questions = [{
@@ -43315,6 +43885,7 @@ function getW(subject) {
                 options:     lang === 'en' ? s.optionsEn     : s.options,
                 correct:     s.correctIndex,
                 explanation: lang === 'en' ? s.explanationEn : s.explanation,
+                short:       lang === 'en' ? (s.shortEn       || s.short)       : s.short,
               }];
             }
             return { ...base, intro, questions };
@@ -45326,6 +45897,11 @@ function showScreen(id) {
   if (id !== 'reader' && state.currentScreen === 'reader') {
     const isEjection = !!_pendingServerRejectedSignout;
     try { _readerFireAbandonIfNeeded(isEjection ? 'auth_ejection' : 'user_nav'); } catch (e) {}
+    // Tear down any v7 quiz feedback bar on reader exit — otherwise the
+    // position:fixed `.rd-fb` element survives into Home/Profile and
+    // can be re-shown over an unrelated screen (same stale-bar class
+    // of bug as the renderReader guard above).
+    try { if (typeof _rdCloseFeedbackBar === 'function') _rdCloseFeedbackBar(); } catch (_) {}
     // Deferred server-rejected signout: user was mid-read when a
     // background refresh confirmed the session was dead. We held the
     // ejection until their natural exit. Fire it now — the requested
@@ -51028,15 +51604,15 @@ function showChapterCompleteOverlay(chapter) {
   // Buttons.
   //
   // "Next" resolution: walk forward from the just-completed chapter, skip
-  // any comingSoon placeholders, land on the first real chapter — bonus or
-  // regular. If nothing valid remains, hide the button (only Back to Home).
+  // any comingSoon placeholders AND bonus chapters (bonuses are never
+  // offered after a regular chapter — they live only on the home card
+  // and inside the bonus library). Land on the first real regular
+  // chapter. If nothing valid remains, hide the button (only Back to
+  // Home).
   //
-  // Label reflects what "next" actually is:
-  //   real chapter (economics 1→2)        → "Continue to Next Chapter"
-  //   bonus chapter (philosophy/psychology
-  //     after chapter 1, economics after
-  //     the last regular chapter)         → "Try the Bonus Chapter"
-  //   nothing valid                       → button hidden
+  // Label:
+  //   real regular chapter → "Continue to Next Chapter"
+  //   nothing valid        → button hidden
   //
   // Behavior: if the next chapter is paywall-locked, route to the
   // contextual paywall (chapter-complete-continue framing) rather than
@@ -51047,7 +51623,7 @@ function showChapterCompleteOverlay(chapter) {
   let nextWeek = null;
   for (let i = currentIndex + 1; i < allWeeks.length; i++) {
     const w = allWeeks[i];
-    if (w && !w.comingSoon && w.days && w.days[0]) {
+    if (w && !w.comingSoon && !w.isBonus && w.days && w.days[0]) {
       nextWeek = w;
       break;
     }
@@ -51058,9 +51634,7 @@ function showChapterCompleteOverlay(chapter) {
     continueBtn.style.display = 'none';
   } else {
     continueBtn.style.display = '';
-    continueBtn.textContent = nextWeek.isBonus
-      ? (isEn ? 'Try the Bonus Chapter' : 'לפרק הבונוס')
-      : (isEn ? 'Continue to Next Chapter' : 'המשך לפרק הבא');
+    continueBtn.textContent = isEn ? 'Continue to Next Chapter' : 'המשך לפרק הבא';
     continueBtn.onclick = () => {
       // Hard-exit path: user opts into the next chapter. Pop only THIS item
       // from the queue; leave anything remaining (e.g. a bonus_unlock that
@@ -51097,13 +51671,9 @@ function showChapterCompleteOverlay(chapter) {
             ? (isEn ? 'CHAPTER ' + ebrowNum + ' COMPLETE' : 'פרק ' + ebrowNum + ' הושלם')
             : null,
           contextHeadline: isEn ? 'Keep going.' : 'המשיכו הלאה.',
-          contextSub: nextWeek.isBonus
-            ? (isEn
-                ? 'The bonus chapter and every chapter beyond await.'
-                : 'פרק הבונוס וכל הפרקים הבאים מחכים.')
-            : (isEn
-                ? 'Chapters ' + nextWeek.id + ' onward and every bonus dialogue await.'
-                : 'פרקים ' + nextWeek.id + ' והלאה, וכל דיאלוגי הבונוס מחכים.'),
+          contextSub: isEn
+            ? 'Chapters ' + nextWeek.id + ' onward and every bonus dialogue await.'
+            : 'פרקים ' + nextWeek.id + ' והלאה, וכל דיאלוגי הבונוס מחכים.',
         });
         return;
       }
@@ -54896,18 +55466,31 @@ function _rdShowFeedbackBar(opts) {
   } else {
     headline = T('Not quite', 'לא בדיוק');
   }
-  // Body: wrong adds "Correct answer: {text}." before the explanation.
+  // Body: wrong adds "Correct answer: {text}." before the short/explanation.
+  // When a short-feedback line exists on the question, the full explanation
+  // moves behind a collapsed "Why? ▾" pill; tapping it expands the
+  // explanation inside the feedback bar.
+  const strippedExpl = _qfmStripLeadingAffirmation(opts.explanation || '');
+  const hasShort = !opts.firstWrong && !!opts.short;
   let bodyParts = [];
   if (opts.correctText) {
     bodyParts.push(`<b>${T('Correct answer:', 'התשובה הנכונה:')}</b> ${opts.correctText}.`);
   }
-  if (opts.explanation) {
-    bodyParts.push(opts.explanation);
+  if (hasShort) {
+    bodyParts.push(opts.short);
+  } else if (strippedExpl) {
+    bodyParts.push(strippedExpl);
   }
   if (opts.firstWrong) {
     bodyParts = [T('Take another look. You have one more try.', 'תסתכלו שוב. יש לכם עוד ניסיון אחד.')];
   }
   const body = bodyParts.join(' ');
+  const whyBlock = hasShort ? `
+    <button type="button" class="rd-fb-why" aria-expanded="false">
+      <span>${T('Why?', 'למה?')}</span><span class="rd-fb-why-caret" aria-hidden="true">▾</span>
+    </button>
+    <div class="rd-fb-expl">${strippedExpl}</div>
+  ` : '';
   // XP pill: only when > 0.
   const xpPill = (opts.xp && opts.xp > 0) ? `<span class="rd-fb-xp">+${opts.xp} XP</span>` : '';
   // Answer-streak pill: only when ≥ 3 in a row (replaces the legacy
@@ -54932,6 +55515,7 @@ function _rdShowFeedbackBar(opts) {
       ${xpPill}
     </div>
     ${body ? `<p>${body}</p>` : ''}
+    ${whyBlock}
     <button type="button" class="rd-fb-btn" id="rd-fb-btn">${btnLabel}</button>
   `;
   document.body.appendChild(el);
@@ -54943,6 +55527,26 @@ function _rdShowFeedbackBar(opts) {
     if (bb) bb.classList.add('reader-btn-bar-hidden');
   } catch(_){}
   requestAnimationFrame(() => el.classList.add('rd-fb-on'));
+  // Wire the Why? pill if present. Expands the explanation inline; the
+  // caret rotates and we PostHog a `quiz_why_opened` on first open.
+  const _whyBtn = el.querySelector('.rd-fb-why');
+  if (_whyBtn) {
+    _whyBtn.onclick = () => {
+      const open = el.classList.toggle('rd-fb-why-open');
+      _whyBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        try {
+          _phCapture('quiz_why_opened', {
+            subject: state.subject,
+            chapter: state.currentWeek,
+            day: state.currentDay,
+            q: opts.questionIdx,
+            correct: !!opts.isCorrect,
+          });
+        } catch (_) {}
+      }
+    };
+  }
   el.querySelector('#rd-fb-btn').onclick = () => {
     _rdCloseFeedbackBar();
     if (opts.firstWrong) {
@@ -54983,17 +55587,16 @@ function _rdInjectGuideRow(card, secType) {
 function _showThinkerIntroIfNeeded(day, opts) {
   if (!day || !day.thinkerId) return;
   const force = !!(opts && opts.forceThinkerIntro);
-  // Dialogue-hooks v2 suppresses the intro for chapter 1 of each hook-
-  // enabled subject (test variant only). The dialogue goes straight to
-  // the reader; the opening chat renders in-place. We stamp
+  // Dialogue-hooks v2 suppresses the intro for ANY day that has a hook
+  // script in DIALOGUE_HOOKS (test variant only). The dialogue goes
+  // straight to the reader; the opening chat renders in-place. We stamp
   // _thinkerIntrosShown as if the intro had fired so later opens stay
   // consistent. Not force — bonus D0 → D1 advance still gets its intro.
   // Nothing besides DOM render + body scroll lock + settle haptic
   // happens here; analytics / bulb / paywall gates all live in
   // openReader and continue to run.
-  if (!force && typeof _hooksActive === 'function' && _hooksActive()
-      && state.currentWeek === 1) {
-    const dKey = (state.subject || 'philosophy') + '-1-' + state.currentDay;
+  if (!force && typeof _hooksActive === 'function' && _hooksActive()) {
+    const dKey = (state.subject || 'philosophy') + '-' + state.currentWeek + '-' + state.currentDay;
     if (window.DIALOGUE_HOOKS && DIALOGUE_HOOKS[dKey]) {
       const key = _thinkerIntroKey(state.currentWeek, state.currentDay);
       _thinkerIntrosShown[key] = true;
@@ -55383,6 +55986,15 @@ function toParas(text) {
 }
 
 function renderReader() {
+  // Drop any leftover v7 quiz feedback bar BEFORE painting the next
+  // section. Without this, moving to the next section (or opening a
+  // new dialogue) while the bar was still up would leave the old
+  // short + "Why?" explanation hovering over an unrelated idea/quiz,
+  // and the stale short could read as if it belonged to the current
+  // question. See the 2026-12-07 report of an economics ch2 d3 q0 short
+  // ("Value isn't in the shirt…") appearing over a philosophy ch3
+  // idea section — same root cause.
+  try { if (typeof _rdCloseFeedbackBar === 'function') _rdCloseFeedbackBar(); } catch (_) {}
   const chapter = getW().find(w => w.id === state.currentWeek);
   const day = chapter.days.find(d => d.id === state.currentDay);
   // Normalize: quiz always comes before reflection, regardless of data order
@@ -55553,6 +56165,10 @@ function renderReader() {
         btn.innerHTML = `<span class="opt-letter">${ui.quizLetters[displayI]}</span><span class="opt-text">${text}</span>`;
         btn.dataset.correctText = q.options[q.correct];
         btn.dataset.explanation = q.explanation || '';
+        btn.dataset.short       = q.short || '';
+        // Store the chosen + correct option TEXT so the wrong-answer
+        // branch can prefix "Correct answer: X." in the user's language.
+        btn.dataset.optionText  = text;
         // Round 19 — tap submits immediately (reverted the round-18
         // Check button staging). Light haptic on tap, then handleQuiz
         // runs the usual retry / lock / feedback-bar pipeline. The
@@ -56106,6 +56722,7 @@ function handleQuiz(chosen, correctIdx, explanation, btn, questionIdx, isSingleQ
       const img = block && block.querySelector('.rd-qq img');
       if (img) img.src = `./images/onb-thinkers/${slug}-${isCorrect ? 'celebrate' : 'worried'}.png`;
       const correctText = btn.dataset.correctText || '';
+      const shortText   = btn.dataset.short || '';
       _rdShowFeedbackBar({
         kind: isCorrect ? 'ok' : 'no',
         xp: earnedXP,
@@ -56113,6 +56730,9 @@ function handleQuiz(chosen, correctIdx, explanation, btn, questionIdx, isSingleQ
         streak: (isCorrect && actualAttempts === 1 && !_isRetry) ? (state.correctInRow || 0) : 0,
         correctText: isCorrect ? '' : correctText,
         explanation: btn.dataset.explanation || explanation || '',
+        short: shortText,
+        questionIdx: questionIdx,
+        isCorrect: isCorrect,
       });
     } catch(_) {}
     return;
@@ -56126,7 +56746,9 @@ function handleQuiz(chosen, correctIdx, explanation, btn, questionIdx, isSingleQ
     const continueBtn = document.createElement('button');
     continueBtn.className = 'btn-reader-next';
     continueBtn.textContent = state.lang === 'he' ? 'המשך ←' : 'Continue →';
-    continueBtn.onclick = () => showQuizExplanation(earnedXP, isCorrect, explanation);
+    const _short = (btn && btn.dataset && btn.dataset.short) || '';
+    const _correctText = (btn && btn.dataset && btn.dataset.correctText) || '';
+    continueBtn.onclick = () => showQuizExplanation(earnedXP, isCorrect, explanation, _short, _correctText, questionIdx);
     row.appendChild(continueBtn);
     btnBar.appendChild(row);
   } else {
@@ -56152,18 +56774,77 @@ function handleQuiz(chosen, correctIdx, explanation, btn, questionIdx, isSingleQ
   }
 }
 
-function showQuizExplanation(earnedXP, isCorrect, explanation) {
+// Strip a leading affirmation from the existing explanation copy — now
+// that the explanation also appears after WRONG answers (behind the
+// "Why?" pill), opening with "Correct!" / "Exactly." / "נכון!" etc.
+// would read as sarcasm. Scoped to common openers in HE + EN; no other
+// substring normalization is applied.
+function _qfmStripLeadingAffirmation(text) {
+  if (!text) return '';
+  const reEn = /^(?:Correct|Exactly|Precise|Spot on|Bingo)[.!]\s+/i;
+  const reHe = /^(?:נכון|בדיוק)[!.]\s+/;
+  return String(text).replace(reEn, '').replace(reHe, '');
+}
+
+function showQuizExplanation(earnedXP, isCorrect, explanation, shortText, correctText, questionIdx) {
   // Fresh open — clear the touchend/click double-run guard so the next
   // Continue tap will actually close this instance.
   _qfmClosing = false;
+  const isEn = state.lang === 'en';
   document.getElementById('qfm-icon').textContent = isCorrect ? '✓' : '✗';
   document.getElementById('qfm-icon').style.color = isCorrect ? 'var(--success)' : 'var(--error)';
   const xpEl = document.getElementById('qfm-xp');
   xpEl.textContent = '+' + earnedXP + ' XP';
   xpEl.className = 'qfm-xp ' + (isCorrect ? 'correct' : 'wrong');
-  document.getElementById('qfm-explanation').innerHTML = explanation;
+  const box = document.querySelector('#modal-quiz-feedback .qfm-box');
+  const shortEl  = document.getElementById('qfm-short');
+  const whyBtn   = document.getElementById('qfm-why-btn');
+  const whyLabel = document.getElementById('qfm-why-label');
+  const expEl    = document.getElementById('qfm-explanation');
+  if (box) {
+    box.classList.toggle('correct', !!isCorrect);
+    box.classList.toggle('wrong',   !isCorrect);
+  }
+  const strippedExplanation = _qfmStripLeadingAffirmation(explanation);
+  if (shortText) {
+    // Compose the short line. On a wrong answer prefix "Correct answer:
+    // X." using the stored option text, in the current language.
+    const prefix = isCorrect ? '' : (isEn
+      ? ('Correct answer: <b>' + _esc(correctText || '') + '</b>. ')
+      : ('תשובה נכונה: <b>' + _esc(correctText || '') + '</b>. '));
+    shortEl.innerHTML = prefix + _esc(shortText);
+    shortEl.style.display = '';
+    whyLabel.textContent = isEn ? 'Why?' : 'למה?';
+    whyBtn.style.display = '';
+    whyBtn.setAttribute('aria-expanded', 'false');
+    expEl.innerHTML = strippedExplanation;
+    box.classList.add('has-short');
+    box.classList.remove('why-open');
+    whyBtn.onclick = () => {
+      const open = box.classList.toggle('why-open');
+      whyBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        try {
+          _phCapture('quiz_why_opened', {
+            subject: state.subject,
+            chapter: state.currentWeek,
+            day: state.currentDay,
+            q: questionIdx,
+            correct: !!isCorrect,
+          });
+        } catch (_) {}
+      }
+    };
+  } else {
+    // No short → render exactly as today.
+    shortEl.style.display = 'none';
+    whyBtn.style.display = 'none';
+    expEl.innerHTML = strippedExplanation;
+    box.classList.remove('has-short');
+    box.classList.remove('why-open');
+  }
   const qfmBtn = document.getElementById('qfm-continue-btn');
-  if (qfmBtn) qfmBtn.textContent = state.lang === 'he' ? 'המשך ←' : 'Continue →';
+  if (qfmBtn) qfmBtn.textContent = isEn ? 'Continue →' : 'המשך ←';
   document.getElementById('modal-quiz-feedback').classList.add('active');
 }
 
@@ -58587,6 +59268,42 @@ function showThinkerCardScreen(thinker, chapter, day) {
         if (_s) _s.onclick = () => { try { shareThinker(thinker.id, state.subject); } catch(_){} };
         const _h = cta.querySelector('#rd-cta-home');
         if (_h) _h.onclick = _rvV7GuardedCta(_wrapWithQueuePlay(closeCompleteModal));
+        // Dialogue hooks — chapter-end "changed your mind" recap line.
+        // Visible on the LAST dialogue card of a chapter when the user
+        // has at least one journal entry inside that chapter. Tapping
+        // opens the journal on the same subject + chapter. The line is
+        // appended inside the dc-thinker screen above .rd-cta so it
+        // reads as a one-line callout under the thinker reveal.
+        try {
+          if (typeof _hookJournalActive === 'function' && _hookJournalActive()) {
+            const _isLast = chapter && Array.isArray(chapter.days)
+              && chapter.days.length
+              && chapter.days[chapter.days.length - 1]
+              && chapter.days[chapter.days.length - 1].id === day.id;
+            const _ch = typeof chapter.id === 'number' ? chapter.id : null;
+            const _subj = state.subject;
+            // Count journal entries whose day belongs to this (subj, ch).
+            let _n = 0;
+            if (_isLast && _ch != null && typeof _hookJournalList === 'function') {
+              const _pref = _subj + '-' + _ch + '-';
+              _n = _hookJournalList().filter(e => e && typeof e.day === 'string' && e.day.indexOf(_pref) === 0).length;
+            }
+            if (_n > 0) {
+              const _old = dcScreen.querySelector('.hook-changed-line');
+              if (_old) _old.remove();
+              const _line = document.createElement('div');
+              _line.className = 'hook-changed-line';
+              const _isEn = state.lang === 'en';
+              _line.textContent = _isEn
+                ? (_n === 1 ? '1 of your answers from this chapter is in your journal' : (_n + ' of your answers from this chapter are in your journal'))
+                : (_n === 1 ? 'תשובה אחת שלכם ביומן מהפרק הזה' : (_n + ' תשובות שלכם ביומן מהפרק הזה'));
+              _line.onclick = () => {
+                try { if (typeof showJournalScreen === 'function') showJournalScreen(_subj, _ch, 'chapter_end'); } catch (_) {}
+              };
+              dcScreen.insertBefore(_line, cta);
+            }
+          }
+        } catch (_) {}
       }
     } catch(_){}
   }
@@ -58875,6 +59592,18 @@ function finishDay() {
 
   // If day already completed - stats only, no thinker card
   if (state.completedDays[key]) {
+    // Tester mode: still enqueue the dialogue-hooks teaser on replays of
+    // completed days so the post-completion flow (stats → optional
+    // callback → teaser) can be rehearsed. _hookShouldEnqueueTeaser
+    // already returns true whenever the day has an h.tease; the gate
+    // below just restricts the replay enqueue to testers so regular
+    // users don't suddenly see a teaser on a re-open.
+    try {
+      if (window._hooksTester && typeof _hookShouldEnqueueTeaser === 'function'
+          && _hookShouldEnqueueTeaser(state.subject, state.currentWeek, state.currentDay)) {
+        window._hookPendingTeaser = dayKey(state.currentWeek, state.currentDay, state.subject);
+      }
+    } catch (_) {}
     _showDcStats(
       ui.dayCompleted(day.id),
       isEn ? (day.titleEn || day.title) : day.title,
@@ -59062,10 +59791,12 @@ function finishDay() {
       window._hookPendingTeaser = dayKey(state.currentWeek, state.currentDay, state.subject);
     }
   } catch (_) {}
-  if (_bonusUnlockDue) {
-    _newCelebrations.push({ type: 'bonus_unlock', subject: state.subject, enqueuedAt: _enqueuedAt });
-    _queueWinnerType = 'bonus_unlock';
-  } else if (_chapterQualifies) {
+  // Bonus-chapter unlock is no longer surfaced at the end of a regular
+  // chapter — the overlay draw is a no-op (see _playNextCelebration) and
+  // the celebration queue stops enqueuing bonus_unlock here so
+  // chapter_complete wins the one slot unambiguously. Bonus chapters
+  // stay reachable from the home card and the bonus library.
+  if (_chapterQualifies) {
     _newCelebrations.push({ type: 'chapter_complete', weekId: completedWeek.id, enqueuedAt: _enqueuedAt });
     _queueWinnerType = 'chapter_complete';
   }
@@ -70327,6 +71058,19 @@ function renderProfile() {
       if (lbl) lbl.textContent = isEn ? 'Reset hook answers (tester)' : 'איפוס תשובות דיאלוג (tester)';
     }
   } catch (_) {}
+  // Dialogue-hooks journal entry point. Only visible when the user is
+  // in the hooks test / tester cohort AND has at least one saved entry.
+  try {
+    const jRow = document.getElementById('pf-journal-row');
+    const jBtn = document.getElementById('pf-journal-btn');
+    if (jRow && jBtn) {
+      const show = (typeof _hookJournalActive === 'function' && _hookJournalActive())
+        && (typeof _hookJournalHasAnyEntries === 'function' && _hookJournalHasAnyEntries());
+      jRow.classList.toggle('on', !!show);
+      jBtn.innerHTML = (typeof _JOURNAL_ICON_SVG !== 'undefined' ? _JOURNAL_ICON_SVG : '')
+        + '<span>' + (isEn ? 'My journal' : 'היומן שלי') + '</span>';
+    }
+  } catch (_) {}
   const emailEl = document.getElementById('pf-email');
   if (emailEl) emailEl.textContent = email;
   const sinceEl = document.getElementById('pf-since');
@@ -70770,6 +71514,24 @@ function renderProfileV7() {
       </button>
     </div>`;
 
+  // Dialogue-hooks journal row. Visible only when the user is in the
+  // hooks test / tester cohort AND has at least one saved entry. Mounted
+  // inside #pf-v7 (the v7 host) because the legacy #pf-journal-row sits
+  // as a .scroll-content child and is unconditionally hidden by the v7
+  // CSS rule at index.html:22115 (display: none !important on every
+  // scroll-content child except #pf-v7 + .hv-topbar).
+  const _journalRowOn = (typeof _hookJournalActive === 'function' && _hookJournalActive())
+    && (typeof _hookJournalHasAnyEntries === 'function' && _hookJournalHasAnyEntries());
+  const journalIcon = (typeof _JOURNAL_ICON_SVG !== 'undefined') ? _JOURNAL_ICON_SVG : '';
+  const journalCard = _journalRowOn ? `
+    <div class="pf7-card pf7-list" style="margin-top:14px">
+      <button type="button" class="pf7-row" id="pf7-journal">
+        <span class="pf7-ri pf7-ri-journal">${journalIcon}</span>
+        <span class="pf7-lb">${T('My journal', 'היומן שלי')}</span>
+        <span class="pf7-ch" aria-hidden="true">${_CHEV_SVG}</span>
+      </button>
+    </div>` : '';
+
   const settingsLabel = `<div class="pf7-h3">${T('Settings', 'הגדרות')}</div>`;
   const settings = `
     <div class="pf7-card pf7-list">
@@ -70830,7 +71592,7 @@ function renderProfileV7() {
   // layout so it's always visible without disturbing other screens.
   const stampLine = `<div class="pf7-stamp" style="font-size:11px;color:var(--text-muted,#9C97B5);text-align:center;padding:4px 0 14px;" id="pf7-build-stamp">build: …</div>`;
 
-  host.innerHTML = identity + guestSub + levelCard + shareCard + settingsLabel + settings + privacyCard + account + version + stampLine;
+  host.innerHTML = identity + guestSub + levelCard + shareCard + journalCard + settingsLabel + settings + privacyCard + account + version + stampLine;
   try {
     fetch('build-stamp.json', { cache: 'no-store' })
       .then(r => r.json())
@@ -70911,6 +71673,8 @@ function renderProfileV7() {
   if (lvl) lvl.onclick = () => { try { openLevelJourney(); } catch (_) {} };
   const share = document.getElementById('pf7-share');
   if (share) share.onclick = () => { try { shareCorpusFromProfile(); } catch (_) {} };
+  const journal = document.getElementById('pf7-journal');
+  if (journal) journal.onclick = () => { try { showJournalScreen(undefined, undefined, 'profile'); } catch (_) {} };
   const privacy = document.getElementById('pf7-privacy');
   if (privacy) privacy.onclick = () => { try { openPrivacyPolicy(); } catch (_) {} };
   host.querySelectorAll('.pf7-sg').forEach(sg => {
@@ -71333,6 +72097,9 @@ async function _resetHookAnswers() {
       ? 'Clear all hook answers? You will replay chapter 1 from scratch.'
       : 'לאפס את כל תשובות הדיאלוג? תתחילו מחדש בפרק 1.');
     if (!ok) return;
+    // Full wipe — resets regular answer keys AND the reserved _journal
+    // array in one shot. The journal row in Profile will hide itself
+    // the next renderProfile() tick (no saved entries → hidden).
     state.hookAnswers = {};
     try { saveStateLocal(); } catch (_) {}
     try {
@@ -71504,6 +72271,10 @@ async function _hookChat(container, items, onDone, opts) {
   // chibi + tail. When a new bubble arrives from the same speaker we
   // strip the chibi from this line and give it to the new line.
   let lastSameSpeakerLn = null;
+  // Journal bookkeeping — last speaker-bubble before an ASK is the
+  // "question" text we record as the journal entry's q, in both languages.
+  let lastQSpeaker = null;
+  let lastQTextRaw = null;   // raw { he, en } from the item
 
   async function bubble(speaker, text) {
     const sp = _hookSp(speaker);
@@ -71527,7 +72298,8 @@ async function _hookChat(container, items, onDone, opts) {
     if (sp.bg)    styleParts.push('--hook-msg-bg:'     + sp.bg);
     if (sp.color) styleParts.push('--hook-msg-border:' + sp.color);
     const styleAttr = styleParts.length ? (' style="' + styleParts.join(';') + '"') : '';
-    ln.innerHTML = '<img class="hook-av" src="' + _hookEscape(chibi) + '" alt="" aria-hidden="true">' +
+    const avClass = sp.avatar ? 'hook-av hook-av-round' : 'hook-av';
+    ln.innerHTML = '<img class="' + avClass + '" src="' + _hookEscape(chibi) + '" alt="" aria-hidden="true">' +
       '<div class="hook-msg"' + styleAttr + '><span class="hook-typing"><span></span><span></span><span></span></span></div>';
     // Group consecutive same-speaker runs: the previous line in this
     // run drops its chibi + tail so only the newest bubble shows them.
@@ -71573,7 +72345,12 @@ async function _hookChat(container, items, onDone, opts) {
       b.textContent = _hookT(o);
       row.appendChild(b);
     });
-    if (it.write) {
+    // Callback questions always offer "Write my own" — matches the
+    // teaser write-in affordance so every ASK in a journal-tracked
+    // chat can be answered in the user's own words. Reuses the exact
+    // teaser write-in code path below.
+    const _showWriteIn = it.write || opts.kind === 'callback' || opts.kind === 'tease';
+    if (_showWriteIn) {
       const w = document.createElement('button');
       w.type = 'button';
       w.className = 'hook-chip hook-chip-own';
@@ -71623,6 +72400,10 @@ async function _hookChat(container, items, onDone, opts) {
       if (it.s) {
         const text = _hookFillTokens(_hookT({ he: it.he, en: it.en }));
         await bubble(it.s, text);
+        // Track latest speaker + question text for the next ASK so the
+        // journal entry can store the question in both languages.
+        lastQSpeaker = it.s;
+        lastQTextRaw = { he: _hookFillTokens(it.he || ''), en: _hookFillTokens(it.en || '') };
       } else if (it.ask) {
         const r = await ask(it);
         if (!runToken.alive) return;
@@ -71647,6 +72428,51 @@ async function _hookChat(container, items, onDone, opts) {
         last = 'me';
         lastSameSpeakerLn = null;
         _hookPillCheck(pillState);
+        // Journal save + in-place save animation for teaser + callback
+        // ASKs. The journal entry belongs to the dialogue the question
+        // is about: teaser's `next` (the dialogue it points at), or the
+        // current dialogue for callbacks.
+        try {
+          if (opts.kind === 'tease' || opts.kind === 'callback') {
+            const kind = opts.kind === 'tease' ? 'tease' : 'callback';
+            let entryDay = dKey;
+            if (kind === 'tease') {
+              try {
+                const h = _hooksGetDay(dKey);
+                if (h && h.tease && h.tease.next) entryDay = h.tease.next;
+              } catch (_) {}
+            }
+            _hookJournalSave({
+              day: entryDay,
+              key: it.ask,
+              kind: kind,
+              speaker: lastQSpeaker || '',
+              q: lastQTextRaw || { he: '', en: '' },
+              a: r.text,
+              i: r.i,
+              options: it.options || it.ask,
+              written: r.i === -1,
+              ts: Date.now(),
+            });
+            try {
+              _hookPlaySaveAnim(me, r.text, r.i === -1, () => {
+                try {
+                  // Opening the journal from the saved-line while the
+                  // tap target is inside the teaser or callback shell
+                  // needs those overlays torn down first — the journal
+                  // sits at z-index 300 and the teaser (450) / callback
+                  // (1650) would otherwise obscure it.
+                  try { if (document.getElementById('screen-teaser')   && typeof _hookTeardownTeaser   === 'function') _hookTeardownTeaser(); } catch (_) {}
+                  try { if (document.getElementById('screen-callback') && typeof _hookTeardownCallback === 'function') _hookTeardownCallback(); } catch (_) {}
+                  const m = /^(\w+)-(\d+)-\d+$/.exec(entryDay);
+                  const sj = m ? m[1] : (state && state.subject);
+                  const ch = m ? parseInt(m[2], 10) : state.currentWeek;
+                  if (typeof showJournalScreen === 'function') showJournalScreen(sj, ch, 'saved_line');
+                } catch (_) {}
+              });
+            } catch (_) {}
+          }
+        } catch (_) {}
         await wait(400);
         const branch = (r.i === -1)
           ? (it.then && it.then.own)
@@ -71683,13 +72509,19 @@ async function _hookChat(container, items, onDone, opts) {
 // visible area of the chat's scroll parent. Tap scrolls to the
 // newest message. Scoped to one pill DOM per chat container.
 function _hookEnsurePill(container, scrollParent) {
-  const state = { container, scrollParent, el: null, onScroll: null };
-  const isEn = (window.state && window.state.lang === 'en');
-  const label = isEn ? 'New message ↓' : 'הודעה חדשה ↓';
+  const pillState = { container, scrollParent, el: null, onScroll: null };
+  // Detect the fixed footer that owns the primary CTA for this chat
+  // surface. The pill is positioned ABOVE this footer so it never
+  // overlaps the Continue / Next-dialogue button.
+  const footerSelFor = () => {
+    if (container.closest('#screen-teaser')) return '#screen-teaser .hook-cta-row';
+    if (container.closest('#screen-callback')) return '#screen-callback .scb-footer';
+    if (container.closest('#screen-reader')) return '#screen-reader #reader-btn-bar';
+    return null;
+  };
   const pill = document.createElement('button');
   pill.type = 'button';
   pill.className = 'hook-newmsg-pill';
-  pill.textContent = label;
   pill.onclick = () => {
     try {
       const lastLn = container.querySelector('.hook-ln:last-of-type, .hook-chips:last-of-type, .hook-wbox:last-of-type');
@@ -71698,41 +72530,66 @@ function _hookEnsurePill(container, scrollParent) {
     pill.classList.remove('show');
   };
   document.body.appendChild(pill);
-  state.el = pill;
+  pillState.el = pill;
+  pillState.footerSel = footerSelFor();
   // Remove the pill if the chat container is detached.
   const mo = new MutationObserver(() => {
     if (!document.body.contains(container)) {
       try { pill.remove(); } catch (_) {}
       try { mo.disconnect(); } catch (_) {}
-      if (scrollParent && state.onScroll) {
-        try { scrollParent.removeEventListener('scroll', state.onScroll); } catch (_) {}
+      if (scrollParent && pillState.onScroll) {
+        try { scrollParent.removeEventListener('scroll', pillState.onScroll); } catch (_) {}
       }
     }
   });
   try { mo.observe(document.body, { childList: true, subtree: true }); } catch (_) {}
   // Hide the pill once the user reaches the bottom.
   const onScroll = () => {
-    if (!state.el) return;
+    if (!pillState.el) return;
     const sp = scrollParent || document.scrollingElement || document.documentElement;
     const atBottom = (sp.scrollHeight - sp.scrollTop - sp.clientHeight) < 24;
-    if (atBottom) state.el.classList.remove('show');
+    if (atBottom) pillState.el.classList.remove('show');
   };
-  state.onScroll = onScroll;
+  pillState.onScroll = onScroll;
   if (scrollParent) scrollParent.addEventListener('scroll', onScroll, { passive: true });
-  return state;
+  return pillState;
 }
-function _hookPillCheck(state) {
-  if (!state || !state.el) return;
-  const container = state.container;
-  const sp = state.scrollParent || document.scrollingElement || document.documentElement;
+function _hookPillCheck(pillState) {
+  if (!pillState || !pillState.el) return;
+  const container = pillState.container;
   const lastLn = container.querySelector('.hook-ln:last-of-type, .hook-chips:last-of-type, .hook-wbox:last-of-type');
-  if (!lastLn) { state.el.classList.remove('show'); return; }
+  if (!lastLn) { pillState.el.classList.remove('show'); return; }
+  // Re-resolve label on every check so a mid-chat language switch (or
+  // the initial render that runs before state is fully hydrated) picks
+  // up the current state.lang. `state` is the module-scoped let (not on
+  // window), so reference it directly inside the try.
+  try {
+    const isEn = (typeof state !== 'undefined' && state && state.lang === 'en');
+    const label = isEn ? 'New message ↓' : 'הודעה חדשה ↓';
+    if (pillState.el.textContent !== label) pillState.el.textContent = label;
+  } catch (_) {}
+  // Position the pill from the footer's own rect so safe-area padding
+  // isn't double-counted (the footer's bottom padding already includes
+  // env(safe-area-inset-bottom) for the teaser + callback + reader
+  // footers). "Pill bottom (viewport-anchored from the bottom edge)"
+  // = (window.innerHeight - footer.top) + 12 keeps a 12px gap above
+  // the footer's top edge regardless of its own padding or position.
+  try {
+    const foot = pillState.footerSel ? document.querySelector(pillState.footerSel) : null;
+    if (foot) {
+      const fr = foot.getBoundingClientRect();
+      const gap = Math.max(0, window.innerHeight - fr.top);
+      pillState.el.style.bottom = (gap + 12) + 'px';
+    } else {
+      pillState.el.style.bottom = 'calc(24px + env(safe-area-inset-bottom, 0px))';
+    }
+  } catch (_) {}
   const lr = lastLn.getBoundingClientRect();
-  const spRect = (state.scrollParent ? state.scrollParent.getBoundingClientRect() : { bottom: window.innerHeight });
+  const spRect = (pillState.scrollParent ? pillState.scrollParent.getBoundingClientRect() : { bottom: window.innerHeight });
   // New content below the visible area of the scroll parent.
   const belowView = lr.top > spRect.bottom - 16;
-  if (belowView) state.el.classList.add('show');
-  else state.el.classList.remove('show');
+  if (belowView) pillState.el.classList.add('show');
+  else pillState.el.classList.remove('show');
 }
 
 // Opening hook: inside reader section 0. Subject-agnostic — any
@@ -71744,7 +72601,8 @@ function _hookOpenNeeded(dKey) {
   const br = state.bulbResume;
   if (br && br.subject === state.subject && br.weekId === state.currentWeek && br.dayId === state.currentDay) return false;
   // Testers bypass the "first time only" rule so the opening re-plays on
-  // every open of every ch1 day, including replays of completed ones.
+  // every open of every hook-enabled day in DIALOGUE_HOOKS, including
+  // replays of completed ones, across all chapters.
   if (window._hooksTester) return true;
   if (state.completedDays && state.completedDays[dKey]) return false;
   let lastAskKey = null;
@@ -72090,26 +72948,32 @@ function _hookShowTeaser(dKey, onDone) {
 
 function _hookFindTeaseForNextIncomplete() {
   if (!_hooksActive()) return null;
-  // Discover every subject with ch1 hooks, then pick the candidate with
-  // the most recent answer `at`. Multi-subject users see the push for
-  // the subject they most recently progressed in.
+  // Discover every (subject, chapter) pair that appears in DIALOGUE_HOOKS,
+  // then pick the candidate with the most recent answer `at`. Multi-
+  // subject + multi-chapter users see the push for the (subject, chapter)
+  // they most recently progressed in.
   const dkeys = Object.keys(window.DIALOGUE_HOOKS || {});
-  const subjects = new Set();
+  const pairs = new Map(); // key = "subj|wk", value = { subj, wk, days:Set<dayId> }
   dkeys.forEach(k => {
-    const m = /^(\w+)-1-\d+$/.exec(k);
-    if (m) subjects.add(m[1]);
+    const m = /^(\w+)-(\d+)-(\d+)$/.exec(k);
+    if (!m) return;
+    const subj = m[1], wk = parseInt(m[2], 10), day = parseInt(m[3], 10);
+    const kid = subj + '|' + wk;
+    if (!pairs.has(kid)) pairs.set(kid, { subj, wk, days: new Set() });
+    pairs.get(kid).days.add(day);
   });
   let best = null, bestAt = 0;
-  for (const subj of subjects) {
+  for (const { subj, wk, days } of pairs.values()) {
+    const sorted = Array.from(days).sort((a, b) => a - b);
     let nextKey = null;
-    for (let i = 1; i <= 7; i++) {
-      const k = subj + '-1-' + i;
+    for (const d of sorted) {
+      const k = subj + '-' + wk + '-' + d;
       if (!_hooksGetDay(k)) continue;
       if (!(state.completedDays && state.completedDays[k])) { nextKey = k; break; }
     }
     if (!nextKey) continue;
-    for (let i = 1; i < 7; i++) {
-      const k = subj + '-1-' + i;
+    for (const d of sorted) {
+      const k = subj + '-' + wk + '-' + d;
       const h = _hooksGetDay(k);
       if (!h || !h.tease) continue;
       if (h.tease.next !== nextKey) continue;
@@ -72125,6 +72989,467 @@ function _hookFindTeaseForNextIncomplete() {
   return best;
 }
 
+
+// ═══════════════════════════════════════════════════════════════
+// DIALOGUE HOOKS · JOURNAL (variant=test / tester only)
+// ═══════════════════════════════════════════════════════════════
+//
+// Comparability of callback vs prior teaser (for the "changed mind" badge):
+//   After inspecting content/hooks.js, hooks-psy-eco.js, hooks-ch2.js, no
+//   callback ASK re-asks the prior teaser's question with the same option
+//   set. Every callback is a META binary ("stayed the same / changed") OR
+//   a brand-new question with its own options. Strict spec interpretation
+//   → no days are literally comparable, so no changed badge would ever
+//   show.
+//   To keep the feature demonstrable, this file treats META callbacks as
+//   comparable: the second option explicitly means "I've changed my mind"
+//   in those callbacks, so changed = (optionIndex === 1).
+//   META callback keys (comparable):
+//     • philosophy ch1: cb1, cb2, cb3, cb4, cb5, cb6, cb7 (all 7)
+//     • psychology ch1: psy_cb1, psy_cb3, psy_cb7
+//     • economics ch1:  eco_cb1, eco_cb4, eco_cb7
+//     • philosophy ch2: ph2_cb7 (finale only)
+//     • psychology ch2: psy2_cb7 (finale only)
+//     • economics ch2:  eco2_cb7 (finale only)
+//   The other callbacks render "start → end" pills with no badge.
+const _JOURNAL_ICON_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true">'
+  + '<path d="M24 14c-5-4-11-4.5-17-3v26c6-1.5 12-1 17 3 5-4 11-4.5 17-3V11c-6-1.5-12-1-17 3z" fill="#fff" stroke="#2A1266" stroke-width="3" stroke-linejoin="round"/>'
+  + '<path d="M24 14v26" stroke="#2A1266" stroke-width="3"/>'
+  + '<path d="M7 37c6-1.5 12-1 17 3 5-4 11-4.5 17-3v4c-6-1.5-12-1-17 3-5-4-11-4.5-17-3z" fill="#7C4DFF" stroke="#2A1266" stroke-width="3" stroke-linejoin="round"/>'
+  + '<path d="M11 19c3-.5 6 0 9 1.5M11 25c3-.5 6 0 9 1.5" stroke="#C9B8FF" stroke-width="2.5" stroke-linecap="round"/>'
+  + '<path d="M43 3c-8 2-13 9-14 18l3 1c4-7 9-12 11-19z" fill="#FFC800" stroke="#2A1266" stroke-width="2.5" stroke-linejoin="round"/>'
+  + '<path d="M30 22l-2 6" stroke="#2A1266" stroke-width="2.5" stroke-linecap="round"/>'
+  + '</svg>';
+const _HOOK_CB_COMPARABLE = {
+  // ch1 philosophy — all 7 callbacks use META "same / changed" binaries.
+  'cb1': true, 'cb2': true, 'cb3': true, 'cb4': true, 'cb5': true, 'cb6': true, 'cb7': true,
+  // ch1 psychology — only those whose option 1 is explicit "changed".
+  'psy_cb1': true, 'psy_cb3': true, 'psy_cb7': true,
+  // ch1 economics — same test.
+  'eco_cb1': true, 'eco_cb4': true, 'eco_cb7': true,
+  // ch2 — only the chapter-finale callback is META.
+  'ph2_cb7': true, 'psy2_cb7': true, 'eco2_cb7': true,
+};
+function _hookJournalActive() {
+  if (window._hooksTester) return true;
+  if (state && state.hooksVariant === 'test') return true;
+  // Defensive fallback: if the user has ANY saved entries they must
+  // have been in the test/tester cohort when they wrote them — keep
+  // the journal reachable even if PostHog later flips them off or if
+  // the tester flag hasn't resolved yet on this boot.
+  try {
+    if (state && state.hookAnswers && Array.isArray(state.hookAnswers._journal)
+        && state.hookAnswers._journal.length > 0) return true;
+  } catch (_) {}
+  return false;
+}
+function _hookJournalList() {
+  try {
+    const ha = state.hookAnswers || {};
+    const j = ha._journal;
+    return Array.isArray(j) ? j : [];
+  } catch (_) { return []; }
+}
+function _hookJournalSave(entry) {
+  try {
+    if (!state.hookAnswers) state.hookAnswers = {};
+    if (!Array.isArray(state.hookAnswers._journal)) state.hookAnswers._journal = [];
+    state.hookAnswers._journal.push(entry);
+    try { saveStateLocal(); } catch (_) {}
+    try { _phCapture('journal_entry_saved', { day: entry.day, kind: entry.kind, written: !!entry.written }); } catch (_) {}
+  } catch (_) {}
+}
+function _hookJournalEntriesFor(day) {
+  return _hookJournalList().filter(e => e && e.day === day);
+}
+function _hookJournalIsChanged(day) {
+  const entries = _hookJournalEntriesFor(day);
+  const end = entries.find(e => e.kind === 'callback');
+  if (!end) return false;
+  if (!_HOOK_CB_COMPARABLE[end.key]) return false;
+  return end.i === 1;
+}
+function _hookJournalHasAnyEntries() {
+  return _hookJournalList().length > 0;
+}
+// Sanitize journal text (question + answer) for innerHTML — keep inline
+// <b>/<strong>/<em> faithfully, escape everything else. Stored content
+// can include these from the authored chat scripts (e.g. "<b>what you
+// should be?</b>"); rendering as plain text left raw tags visible.
+function _hookJournalSanitizeHTML(raw) {
+  if (raw == null) return '';
+  const s = String(raw);
+  // Escape all HTML chars…
+  const esc = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  // …then restore the whitelisted tags.
+  return esc.replace(/&lt;(\/?)(b|strong|em)&gt;/gi, '<$1$2>');
+}
+// Save a user-authored note against a specific journal day. Notes are
+// stored as `{ day, kind:'note', text, ts }` inside the same _journal
+// array (synced like every other entry) and surface in the "In your
+// words" tile count.
+function _hookJournalAddNote(day, text) {
+  const t = String(text || '').trim();
+  if (!day || !t) return null;
+  // Notes carry a stable `id` so a sync-merge with the pre-edit server
+  // copy can dedupe them as "the same note", keeping whichever side
+  // has the latest editedAt. Edits mutate `text` + bump `editedAt` but
+  // leave `ts` and `id` untouched.
+  const now = Date.now();
+  const entry = { day, kind: 'note', id: 'n_' + now, text: t, ts: now };
+  _hookJournalSave(entry);
+  try { _phCapture('journal_note_saved', { day, length: t.length }); } catch (_) {}
+  return entry;
+}
+// Replace an existing note's text by id (preferred) or legacy ts (for
+// notes written before the id field existed). Sets editedAt instead of
+// moving ts so the merge key stays stable.
+function _hookJournalEditNote(day, idOrTs, nextText) {
+  const t = String(nextText || '').trim();
+  if (!t) return null;
+  try {
+    const arr = (state.hookAnswers && state.hookAnswers._journal) || [];
+    let i = -1;
+    if (typeof idOrTs === 'string' && idOrTs) {
+      i = arr.findIndex(e => e && e.kind === 'note' && e.day === day && e.id === idOrTs);
+    }
+    if (i < 0) {
+      // Legacy fallback — old notes carry no id, only ts. Match by ts
+      // and lazily backfill an id so future edits are stable.
+      i = arr.findIndex(e => e && e.kind === 'note' && e.day === day && e.ts === idOrTs);
+    }
+    if (i < 0) return _hookJournalAddNote(day, t);
+    const prev = arr[i];
+    arr[i] = Object.assign({}, prev, {
+      id: prev.id || ('n_' + (prev.ts || Date.now())),
+      text: t,
+      editedAt: Date.now(),
+    });
+    try { saveStateLocal(); } catch (_) {}
+    try { _phCapture('journal_note_saved', { day, length: t.length, edit: true }); } catch (_) {}
+    return arr[i];
+  } catch (_) { return null; }
+}
+function _hookJournalSubjectsWithEntries() {
+  const set = new Set();
+  _hookJournalList().forEach(e => {
+    if (!e || typeof e.day !== 'string') return;
+    const m = /^(\w+)-/.exec(e.day);
+    if (m) set.add(m[1]);
+  });
+  return Array.from(set);
+}
+function _hookJournalChaptersFor(subject) {
+  const set = new Set();
+  _hookJournalList().forEach(e => {
+    if (!e || typeof e.day !== 'string') return;
+    const m = new RegExp('^' + subject + '-(\\d+)-').exec(e.day);
+    if (m) set.add(parseInt(m[1], 10));
+  });
+  return Array.from(set).sort((a, b) => a - b);
+}
+
+// Play the save animation after the user bubble lands. meLn is the
+// .hook-ln.hook-me element the engine just appended. text is the saved
+// answer (option label or written text).
+function _hookPlaySaveAnim(meLn, text, written, onJournalTap) {
+  try {
+    const msg = meLn.querySelector('.hook-msg');
+    if (!msg) return;
+    // Icon pop-in beside the bubble.
+    const ji = document.createElement('div');
+    ji.className = 'hook-save-ji';
+    ji.innerHTML = _JOURNAL_ICON_SVG + '<span class="hook-save-plus">+1</span>';
+    meLn.appendChild(ji);
+    requestAnimationFrame(() => ji.classList.add('on'));
+    // Grey "saved to journal" marker that replaces the icon.
+    const isEn = state && state.lang === 'en';
+    const savedLabel = isEn ? 'Saved to journal' : 'נשמר ביומן';
+    const savedLine = document.createElement('div');
+    savedLine.className = 'hook-saved-line';
+    savedLine.innerHTML = _JOURNAL_ICON_SVG + '<span></span>';
+    savedLine.querySelector('span').textContent = savedLabel;
+    if (typeof onJournalTap === 'function') {
+      savedLine.onclick = onJournalTap;
+    } else {
+      savedLine.style.cursor = 'default';
+    }
+    meLn.appendChild(savedLine);
+    // Ghost bubble that shrinks into the icon.
+    setTimeout(() => {
+      try {
+        const mr = msg.getBoundingClientRect();
+        const jr = ji.getBoundingClientRect();
+        const ghost = document.createElement('div');
+        ghost.className = 'hook-save-ghost';
+        ghost.textContent = (written ? '✎ ' : '') + text;
+        ghost.style.left = mr.left + 'px';
+        ghost.style.top = mr.top + 'px';
+        ghost.style.width = mr.width + 'px';
+        ghost.style.height = mr.height + 'px';
+        document.body.appendChild(ghost);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          ghost.style.left = (jr.left + jr.width / 2 - 9) + 'px';
+          ghost.style.top = (jr.top + jr.height / 2 - 9) + 'px';
+          ghost.style.width = '18px';
+          ghost.style.height = '18px';
+          ghost.style.padding = '0';
+          ghost.style.fontSize = '0';
+          ghost.style.opacity = '.3';
+        }));
+        setTimeout(() => {
+          try { ghost.remove(); } catch (_) {}
+          try { ji.classList.add('gulp'); ji.querySelector('.hook-save-plus').classList.add('go'); } catch (_) {}
+          setTimeout(() => {
+            try { ji.classList.add('out'); } catch (_) {}
+            try { savedLine.classList.add('on'); } catch (_) {}
+          }, 800);
+        }, 560);
+      } catch (_) {}
+    }, 380);
+  } catch (_) {}
+}
+
+// ═══ Journal screen render ═══
+let _journalSubject = null;
+let _journalChapter = null;
+function showJournalScreen(subject, chapter, source) {
+  try { _phCapture('journal_opened', { source: source || 'profile' }); } catch (_) {}
+  const subjects = _hookJournalSubjectsWithEntries();
+  const defaultSubject = subject || (subjects.length ? subjects[0] : (state && state.subject) || 'philosophy');
+  _journalSubject = defaultSubject;
+  const chapters = _hookJournalChaptersFor(_journalSubject);
+  _journalChapter = (typeof chapter === 'number') ? chapter : (chapters.length ? chapters[chapters.length - 1] : 1);
+  showScreen('journal');
+  _renderJournal();
+}
+function _renderJournal() {
+  const scr = document.getElementById('screen-journal');
+  if (!scr) return;
+  const isEn = state && state.lang === 'en';
+  const subj = _journalSubject || 'philosophy';
+  const chap = _journalChapter || 1;
+  const SUBJ_LABEL = isEn
+    ? { philosophy: 'Philosophy', psychology: 'Psychology', economics: 'Economics' }
+    : { philosophy: 'פילוסופיה', psychology: 'פסיכולוגיה', economics: 'כלכלה' };
+  const subjectsWithEntries = _hookJournalSubjectsWithEntries();
+  // Header
+  const headerTitle = isEn ? 'My journal' : 'היומן שלי';
+  const back = isEn ? '← Back' : 'חזרה →';
+  // Tiles — only META callbacks are strictly comparable, so the first
+  // tile counts how many DIALOGUES in this chapter have at least one
+  // journal entry (teaser or callback). That's a signal the user can
+  // always trust vs the fragile "changed mind" compare.
+  const prefix = subj + '-' + chap + '-';
+  const entries = _hookJournalList().filter(e => e && typeof e.day === 'string' && e.day.indexOf(prefix) === 0);
+  const answersCount = (() => {
+    const seen = new Set();
+    entries.forEach(e => {
+      if (e && e.day && (e.kind === 'tease' || e.kind === 'callback')) seen.add(e.day);
+    });
+    return seen.size;
+  })();
+  // "In your words" tile counts both the chat-side written answers and
+  // the user-authored thoughts (kind:'note'). Both are text the user
+  // typed themselves, so both belong in that bucket.
+  const writtenCount = entries.filter(e => e.written || e.kind === 'note').length;
+  const thinkerIds = new Set();
+  entries.forEach(e => { if (e.speaker) thinkerIds.add(e.speaker); });
+  // Days in this chapter (via content data). Pull the raw day object so
+  // the completed-but-no-entry node can render its thinker chibi + title.
+  let allDays = [];
+  try {
+    const subjData = subj === 'economics' ? window.economicsData
+                   : subj === 'psychology' ? window.psychologyData
+                   : window.corpusData;
+    const w = subjData && subjData.weeks && subjData.weeks.find(x => x && x.id === chap);
+    if (w && Array.isArray(w.days)) {
+      w.days.forEach(d => {
+        if (d && typeof d.id === 'number' && d.id > 0) {
+          allDays.push({ id: d.id, title: d.title, titleEn: d.titleEn, thinkerId: d.thinkerId });
+        }
+      });
+    }
+  } catch (_) {}
+  if (!allDays.length) for (let i = 1; i <= 7; i++) allDays.push({ id: i });
+  // Progress gate for locked states — a dialogue is "unlocked" once the
+  // user reached/finished it (we show the dialogue's start entry if the
+  // teaser was answered, and the end entry if the callback was answered).
+  // Chibi lookup: prefer the hooks chibi for the day's thinker, else fall
+  // back to the subject portrait at images/<thinkerId>.webp (used for the
+  // ch2 avatar fallbacks already). Final fallback = no image.
+  const _chibiFor = (thinkerId) => {
+    if (!thinkerId) return '';
+    try {
+      const sp = window.HOOK_SPEAKERS && HOOK_SPEAKERS[thinkerId];
+      if (sp && sp.chibi) return sp.chibi;
+    } catch (_) {}
+    return './images/' + thinkerId + '.webp';
+  };
+  const addCopy = isEn ? '✎ Add a thought' : '✎ הוסיפו מחשבה';
+  const saveCopy = isEn ? 'Save' : 'שמירה';
+  const cancelCopy = isEn ? 'Cancel' : 'ביטול';
+  const noAnswerCopy = isEn ? 'No answer saved' : 'לא נשמרה תשובה';
+  const nodeHtml = allDays.map(dObj => {
+    const d = dObj.id;
+    const dKey = subj + '-' + chap + '-' + d;
+    const dEntries = _hookJournalEntriesFor(dKey);
+    const isCompleted = !!(state && state.completedDays && state.completedDays[dKey]);
+    const isLocked = !isCompleted && !dEntries.length;
+    if (isLocked) {
+      const lockLabel = isEn
+        ? ('Unlocks when you reach dialogue ' + d)
+        : ('ייפתח כשתגיעו לדיאלוג ' + d);
+      return '<div class="jnode lock"><div class="jdot">' + d + '</div><div class="jcard">'
+        + '<div class="jbody-text"><div class="jq">' + _esc(lockLabel) + '</div></div></div></div>';
+    }
+    const start = dEntries.find(e => e.kind === 'tease');
+    const end   = dEntries.find(e => e.kind === 'callback');
+    const notes = dEntries.filter(e => e.kind === 'note').sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    const primary = end || start;
+    const dayTitle = isEn ? (dObj.titleEn || dObj.title || '') : (dObj.title || dObj.titleEn || '');
+    const chibi = primary
+      ? (_chibiFor(primary.speaker) || _chibiFor(dObj.thinkerId))
+      : _chibiFor(dObj.thinkerId);
+    // Question / title row: journal entry's question text when we have
+    // one; day title when we don't. Both rendered via the b/strong/em
+    // sanitizer so inline emphasis in the authored copy survives.
+    const qRaw = (primary && primary.q)
+      ? (isEn ? (primary.q.en || primary.q.he) : (primary.q.he || primary.q.en))
+      : dayTitle;
+    const qHtml = _hookJournalSanitizeHTML(qRaw || '');
+    const noEntry = !primary;
+    const startText = start ? (start.written ? ('✎ ' + start.a) : start.a) : '';
+    const endText   = end   ? (end.written   ? ('✎ ' + end.a)   : end.a)   : '';
+    const changed = end && _hookJournalIsChanged(dKey);
+    const badge = changed ? ('<span class="jbadge">' + (isEn ? 'Changed my mind' : 'שיניתם דעה') + '</span>') : '';
+    const pills = []
+      .concat(start ? ['<span class="jpill">' + _hookJournalSanitizeHTML(startText) + '</span>'] : [])
+      .concat((start && end) ? ['<span class="jpill-arrow">→</span>'] : [])
+      .concat(end ? ['<span class="jpill end">' + _hookJournalSanitizeHTML(endText) + '</span>'] : [])
+      .join('');
+    const notesHtml = notes.length
+      ? ('<div class="jnotes">' + notes.map(n =>
+          '<div class="jnote-row" data-note-id="' + _esc(n.id || ('n_' + (n.ts || 0))) + '" data-note-ts="' + n.ts + '" data-note-day="' + _esc(dKey) + '">'
+          + '<span class="jnote-pen">✎</span><span class="jnote-text">' + _esc(n.text) + '</span>'
+          + '</div>'
+        ).join('') + '</div>')
+      : '';
+    return '<div class="jnode' + (noEntry ? ' noent' : '') + '" data-day-key="' + _esc(dKey) + '">'
+      + '<div class="jdot">' + d + '</div><div class="jcard">'
+      + (chibi ? '<img src="' + _esc(chibi) + '" alt="">' : '')
+      + '<div class="jbody-text">'
+      +   '<div class="jq">' + qHtml + '</div>'
+      +   (noEntry ? ('<div class="jq-noent">' + _esc(noAnswerCopy) + '</div>') : '')
+      +   (pills || badge ? '<div class="jpills">' + pills + badge + '</div>' : '')
+      +   notesHtml
+      +   '<button type="button" class="jadd" data-add-day="' + _esc(dKey) + '">' + _esc(addCopy) + '</button>'
+      + '</div></div></div>';
+  }).join('');
+  const subjectTabsHtml = ['philosophy', 'psychology', 'economics']
+    .filter(s => subjectsWithEntries.includes(s) || s === subj)
+    .map(s => '<button type="button" class="jtab' + (s === subj ? ' on' : '') + '" data-subj="' + s + '">' + SUBJ_LABEL[s] + '</button>')
+    .join('');
+  const chapterNums = _hookJournalChaptersFor(subj);
+  if (!chapterNums.length) chapterNums.push(chap);
+  const chapterTabsHtml = chapterNums
+    .map(n => '<button type="button" class="jtab' + (n === chap ? ' on' : '') + '" data-chap="' + n + '">'
+      + (isEn ? ('Chapter ' + n) : ('פרק ' + n)) + '</button>')
+    .join('');
+  scr.innerHTML =
+    '<div class="jhead">'
+    +   '<button type="button" class="jback" id="jback-btn">' + _esc(back) + '</button>'
+    +   '<h2>' + _JOURNAL_ICON_SVG + '<span>' + _esc(headerTitle) + '</span></h2>'
+    +   '<span style="width:56px"></span>'
+    + '</div>'
+    + '<div class="jtabs">' + subjectTabsHtml + '</div>'
+    + '<div class="jtabs" style="padding-top:0">' + chapterTabsHtml + '</div>'
+    + '<div class="jbody">'
+    +   '<div class="jstats">'
+    +     '<div class="jstat t1"><div class="h">' + (isEn ? 'Answers' : 'תשובות') + '</div><div class="v">' + answersCount + '</div></div>'
+    +     '<div class="jstat t2"><div class="h">' + (isEn ? 'In your words' : 'כתבתם בעצמכם') + '</div><div class="v">' + writtenCount + '</div></div>'
+    +     '<div class="jstat t3"><div class="h">' + (isEn ? 'Thinkers' : 'הוגים') + '</div><div class="v">' + thinkerIds.size + '</div></div>'
+    +   '</div>'
+    +   '<div class="jtl">' + nodeHtml + '</div>'
+    + '</div>';
+  // Wire interactions
+  const backBtn = scr.querySelector('#jback-btn');
+  if (backBtn) backBtn.onclick = () => { showScreen('profile'); };
+  scr.querySelectorAll('.jtab[data-subj]').forEach(t => {
+    t.onclick = () => {
+      _journalSubject = t.getAttribute('data-subj');
+      const chs = _hookJournalChaptersFor(_journalSubject);
+      _journalChapter = chs.length ? chs[chs.length - 1] : 1;
+      _renderJournal();
+    };
+  });
+  scr.querySelectorAll('.jtab[data-chap]').forEach(t => {
+    t.onclick = () => {
+      _journalChapter = parseInt(t.getAttribute('data-chap'), 10);
+      _renderJournal();
+    };
+  });
+  // Add-a-thought buttons: swap the button for an inline write-in box
+  // inside the same card. Save pushes a kind:'note' entry through
+  // _hookJournalAddNote and re-renders.
+  scr.querySelectorAll('.jadd[data-add-day]').forEach(btn => {
+    btn.onclick = () => {
+      const day = btn.getAttribute('data-add-day');
+      _journalMountWriteBox(btn, day, '', null);
+    };
+  });
+  // Edit a saved note on tap: swap the row for a textarea seeded with
+  // the note's current text; Save calls _hookJournalEditNote, Cancel
+  // just restores.
+  scr.querySelectorAll('.jnote-row[data-note-ts]').forEach(row => {
+    row.onclick = () => {
+      const day = row.getAttribute('data-note-day');
+      const id  = row.getAttribute('data-note-id') || null;
+      const ts  = parseInt(row.getAttribute('data-note-ts'), 10);
+      const txt = row.querySelector('.jnote-text')?.textContent || '';
+      _journalMountWriteBox(row, day, txt, id || ts);
+    };
+  });
+}
+
+// Replace `host` (the .jadd button or a .jnote-row) with an inline
+// write-in box. onSave handles both add + edit via the `editTs` param.
+function _journalMountWriteBox(host, day, seedText, editTs) {
+  if (!host || !host.parentNode) return;
+  const isEn = state && state.lang === 'en';
+  const saveCopy   = isEn ? 'Save'   : 'שמירה';
+  const cancelCopy = isEn ? 'Cancel' : 'ביטול';
+  const box = document.createElement('div');
+  box.className = 'jwbox';
+  box.innerHTML =
+    '<textarea maxlength="280" placeholder="' + (isEn ? 'Your thought…' : 'המחשבה שלכם…') + '"></textarea>'
+    + '<div class="jwrow">'
+    +   '<button type="button" class="jwcancel">' + _esc(cancelCopy) + '</button>'
+    +   '<button type="button" class="jwsave" disabled>' + _esc(saveCopy) + '</button>'
+    + '</div>';
+  const parent = host.parentNode;
+  const next = host.nextSibling;
+  parent.removeChild(host);
+  parent.insertBefore(box, next || null);
+  const ta = box.querySelector('textarea');
+  const save = box.querySelector('.jwsave');
+  const cancel = box.querySelector('.jwcancel');
+  ta.value = seedText || '';
+  const refreshDisabled = () => { save.disabled = !ta.value.trim(); };
+  ta.oninput = refreshDisabled;
+  refreshDisabled();
+  try { ta.focus(); } catch (_) {}
+  cancel.onclick = () => { _renderJournal(); };
+  save.onclick = () => {
+    const t = (ta.value || '').trim();
+    if (!t) return;
+    try {
+      if (editTs != null) _hookJournalEditNote(day, editTs, t);
+      else                _hookJournalAddNote(day, t);
+    } catch (_) {}
+    _renderJournal();
+  };
+}
 
 // === Level Journey screen ===
 function getCurrentLevelIndex() {
