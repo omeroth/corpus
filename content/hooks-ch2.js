@@ -8,11 +8,6 @@
 (function () {
 const L = (s, he, en) => ({ s, he, en });
 const CH = "./images/chibis/hooks/";
-// 9 of 10 ch2 chibis landed; Fromm stays on the round-avatar fallback
-// (pointing at the existing thinker portrait at images/fromm.webp) until
-// his chibi arrives — the chat engine styles `avatar:true` entries as
-// 44×44 circles instead of the floor-standing chibi shape.
-const AV = "./images/";
 const SP = {
   /* philosophy (socrates is defined in hooks.js) */
   aristotle: { he: "אריסטו",  en: "Aristotle", chibi: CH + "aristotle.png" },
@@ -23,7 +18,7 @@ const SP = {
   adler:     { he: "אדלר",    en: "Adler",     chibi: CH + "adler.png" },
   maslow:    { he: "מאסלו",   en: "Maslow",    chibi: CH + "maslow.png" },
   frankl:    { he: "פרנקל",   en: "Frankl",    chibi: CH + "frankl.png" },
-  fromm:     { he: "פרום",    en: "Fromm",     chibi: AV + "fromm.webp", avatar: true },
+  fromm:     { he: "פרום",    en: "Fromm",     chibi: CH + "fromm.png" },
   /* economics (smith, marx are defined in hooks-psy-eco.js) */
   jevons:    { he: "ג׳בונס",  en: "Jevons",    chibi: CH + "jevons.png" },
   marshall:  { he: "מרשל",    en: "Marshall",  chibi: CH + "marshall.png" },
@@ -100,7 +95,7 @@ const H = {
     L("socrates", "ועכשיו, יש לבעיה כזו תשובה נכונה אחת?", "And now, does a problem like this have one right answer?"),
     ASK("ph2_cb1", {
       "0": [ L("socrates", "קאנט יסכים איתכם. <b>תכף תפגשו אותו.</b>", "Kant would agree with you. <b>You'll meet him soon.</b>") ],
-      "1": [ L("socrates", "אז אתם כבר בוויכוח של השבוע. <b>שלושה פילוסופים, שלוש תשובות.</b>", "Then you're already in this week's argument. <b>Three philosophers, three answers.</b>") ] }, false)
+      "1": [ L("socrates", "אז אתם כבר בוויכוח של הפרק הזה. <b>שלושה פילוסופים, שלוש תשובות.</b>", "Then you're already in this chapter's argument. <b>Three philosophers, three answers.</b>") ] }, false)
   ],
   tease: {
     next: "philosophy-2-2", title: O("אריסטו: מה הם חיים טובים?", "Aristotle: What Is a Good Life?"), images: [ CH + "aristotle.png" ], key: "ph2_good",
@@ -207,7 +202,7 @@ const H = {
   tease: {
     next: "philosophy-2-5", title: O("ניטשה: מאיפה בא המוסר שלנו?", "Nietzsche: Where Does Our Morality Come From?"), images: [ CH + "nietzsche.png" ], key: "ph2_humble",
     chat: [
-      L("mill", "בדיאלוג הבא, גרמני אחד יגיד שכל מה שדיברנו עליו השבוע הומצא.", "In the next dialogue, a German will say everything we discussed this week was invented."),
+      L("mill", "בדיאלוג הבא, גרמני אחד יגיד שכל מה שדיברנו עליו בפרק הזה הומצא.", "In the next dialogue, a German will say everything we discussed in this chapter was invented."),
       L("nietzsche", "״ענווה היא מעלה.״", "“Humility is a virtue.”"),
       L("nietzsche", "<b>מי לדעתכם המציא את זה?</b>", "<b>Who do you think invented that?</b>"),
       ASK("ph2_humble", {
@@ -248,7 +243,7 @@ const H = {
         "0": [ L("thomson", "כמו רוב האנשים. <b>חכו לגרסה השנייה.</b>", "Like most people. <b>Wait for the second version.</b>") ],
         "1": [ L("thomson", "תשובה נדירה. <b>נראה אם תישארו עקביים.</b>", "A rare answer. <b>Let's see if you stay consistent.</b>") ],
         "2": [ L("thomson", "כנות. <b>רוב האנשים מחליטים מהר מדי.</b>", "Honest. <b>Most people decide too fast.</b>") ],
-        own: [ L("thomson", "נבדוק אותה מחר.", "We'll test it tomorrow.") ] }),
+        own: [ L("thomson", "נבדוק אותה בדיאלוג הבא.", "We'll test it in the next dialogue.") ] }),
       L("thomson", "שמרתי. <b>בדיאלוג הבא יש גרסה שנייה.</b>", "Saved. <b>In the next dialogue there's a second version.</b>")
     ],
     lock: O("{ph2_lever}", "{ph2_lever}"),
@@ -276,7 +271,7 @@ const H = {
     next: "philosophy-2-7", finale: true, title: O("סיום הפרק", "Chapter finale"),
     images: [ CH + "aristotle.png", CH + "kant.png", CH + "mill.png", CH + "nietzsche.png" ], key: "ph2_who",
     chat: [
-      L("socrates", "פגשתם ארבעה פילוסופים, וכל אחד שאל שאלה אחרת.", "You've met four philosophers, and each asked a different question."),
+      L("socrates", "פגשתם חמישה הוגים, וכל אחד שאל שאלה אחרת.", "You've met five thinkers, and each asked a different question."),
       L("socrates", "<b>איזו שאלה הכי חשובה לכם?</b>", "<b>Which question matters most to you?</b>"),
       ASK("ph2_who", {
         "0": [ L("aristotle", "אופי. <b>ממנו הכל מתחיל.</b>", "Character. <b>Everything starts there.</b>") ],
@@ -301,7 +296,7 @@ const H = {
   ],
   callback: [
     L("socrates", "בתחילת הפרק, החבר שלכם ביקש עצה. בחרתם: <b>״{ph2_friend}״</b>.", "At the start of the chapter, your friend asked for advice. You chose: <b>“{ph2_friend}”</b>."),
-    L("socrates", "ועכשיו, אחרי ארבעה פילוסופים?", "And now, after four philosophers?"),
+    L("socrates", "ועכשיו, אחרי חמישה הוגים?", "And now, after five thinkers?"),
     ASK("ph2_cb7", {
       "0": [ L("socrates", "אז עכשיו אתם יודעים גם למה.", "Then now you also know why.") ],
       "1": [ L("socrates", "זה כל הפרק. <b>לבחון, לא רק לבחור.</b>", "That's the whole chapter. <b>To examine, not just to choose.</b>") ] }, false)
@@ -312,12 +307,12 @@ const H = {
 "psychology-2-1": {
   open: [
     L("freud", "חבר קרוב מקבל קידום. אתם שמחים בשבילו, כותבים מזל טוב.", "A close friend gets promoted. You're happy for him and send congratulations."),
-    L("freud", "ואז מחליטים לא להגיע למסיבה. אתם אומרים לעצמכם שאתם עייפים.", "Then you decide to skip the party. You tell yourself you're tired."),
+    L("freud", "ואז הוא עושה מסיבה לכבוד הקידום, ואתם מחליטים לא ללכת. אתם אומרים לעצמכם שאתם עייפים.", "Then he throws a party to celebrate, and you decide to skip it. You tell yourself you're tired."),
     L("freud", "<b>מה הסיבה האמיתית?</b>", "<b>What's the real reason?</b>"),
     ASK("psy2_party", {
       "0": [ L("freud", "זה מה שכולם אומרים לעצמם. <b>בואו נסתכל קצת יותר עמוק.</b>", "That's what everyone tells themselves. <b>Let's look a little deeper.</b>") ],
       "1": [ L("freud", "כנות נדירה. <b>רוב האנשים קוברים את זה.</b>", "Rare honesty. <b>Most people bury that.</b>") ],
-      "2": [ L("freud", "יפה. <b>זו בדיוק הנקודה שלי.</b>", "Good. <b>That's exactly my point.</b>") ],
+      "2": [ L("freud", "כנה. <b>רוב הסיבה מוסתרת, גם מכם.</b>", "Honest. <b>Most of the reason is hidden, even from you.</b>") ],
       own: [ L("freud", "תשובה משלכם. <b>בואו נראה מה מתחתיה.</b>", "Your own answer. <b>Let's see what's beneath it.</b>") ] })
   ],
   callback: [
@@ -336,7 +331,7 @@ const H = {
       ASK("psy2_small", {
         "0": [ L("adler", "בדיוק. <b>לזה אני קורא פיצוי.</b>", "Exactly. <b>That's what I call compensation.</b>") ],
         "1": [ L("adler", "גם התרחקות היא כיוון. <b>נראה לאן.</b>", "Staying away is a direction too. <b>Let's see where to.</b>") ],
-        "2": [ L("adler", "אז זה עדיין מניע אתכם. <b>נראה לאן.</b>", "Then it's still driving you. <b>Let's see where to.</b>") ],
+        "2": [ L("adler", "אז זה עדיין מניע אתכם. <b>זו לא חולשה, זה דלק.</b>", "Then it's still driving you. <b>That's not weakness, it's fuel.</b>") ],
         own: [ L("adler", "שמרתי את זה בזהירות.", "I've kept it carefully.") ] }),
       L("adler", "בדיאלוג הבא אראה לכם <b>למה דווקא שם נמצא הכוח שלכם.</b>", "In the next dialogue I'll show you <b>why that's exactly where your strength is.</b>")
     ],
@@ -364,7 +359,7 @@ const H = {
   tease: {
     next: "psychology-2-3", title: O("מאסלו: מה שמניע אתכם משתנה", "Maslow: What Drives You Changes"), images: [ CH + "maslow.png" ], key: "psy2_need",
     chat: [
-      L("adler", "בדיאלוג הבא, אמריקאי אחד יסדר את התנועה כלפי מעלה בשכבות.", "In the next dialogue, an American will arrange the upward movement into layers."),
+      L("adler", "בדיאלוג הבא, אמריקאי אחד יהפוך את הרצון לצמוח לסולם של צרכים.", "In the next dialogue, an American will turn the drive to grow into a ladder of needs."),
       L("maslow", "<b>מה הכי חסר לכם עכשיו, בתקופה הזו?</b>", "<b>What's missing for you most right now, in this period of your life?</b>"),
       ASK("psy2_need", {
         "0": [ L("maslow", "אז זו השכבה שבה אתם נמצאים.", "Then that's the layer you're on.") ],
@@ -660,7 +655,7 @@ const H = {
         "0": [ L("marshall", "זה מה שרוב הכלכלנים היו מצפים.", "That's what most economists would expect.") ],
         "1": [ L("marshall", "אז אצלכם הכסף לא משנה את המעשה.", "Then for you, money doesn't change the act.") ],
         "2": [ L("marshall", "זה בדיוק מה שמטריד אותו.", "That's exactly what worries him.") ],
-        own: [ L("marshall", "נבדוק את זה מחר.", "We'll check it tomorrow.") ] }),
+        own: [ L("marshall", "נבדוק את זה בדיאלוג הבא.", "We'll check it in the next dialogue.") ] }),
       L("marshall", "שמרתי. <b>בדיאלוג הבא נראה מה כסף עושה למעשה טוב.</b>", "Saved. <b>In the next dialogue we'll see what money does to a good deed.</b>")
     ],
     lock: O("{eco2_blood}", "{eco2_blood}"),
@@ -694,7 +689,7 @@ const H = {
         "0": [ L("smith", "מתמטית, צדקתם. <b>אתם נדירים יותר ממה שנדמה לכם.</b>", "Mathematically, you're right. <b>You're rarer than you think.</b>") ],
         "1": [ L("smith", "כמו רוב האנשים. <b>למרות שהמשחק הוגן.</b>", "Like most people. <b>Even though the game is fair.</b>") ],
         "2": [ L("smith", "כיף משנה את החשבון, נכון?", "Fun changes the math, doesn't it?") ],
-        own: [ L("smith", "נבדוק את זה מחר.", "We'll check it tomorrow.") ] }),
+        own: [ L("smith", "נבדוק את זה בדיאלוג הבא.", "We'll check it in the next dialogue.") ] }),
       L("smith", "שמרתי. <b>בדיאלוג הבא תראו למה רוב האנשים מסרבים.</b>", "Saved. <b>In the next dialogue you'll see why most people refuse.</b>")
     ],
     lock: O("{eco2_coin}", "{eco2_coin}"),

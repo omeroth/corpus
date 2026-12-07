@@ -373,7 +373,7 @@ const H = {
     L("keynes", "ועכשיו, במשבר הבא?", "And now, in the next crisis?"),
     ASK("eco_cb4", {
       "0": [ L("keynes", "פרידמן יבדוק אתכם <b>בדיאלוג הבא.</b>", "Friedman will test you <b>in the next dialogue.</b>") ],
-      "1": [ L("keynes", "ככה בדיוק פעלו ממשלות <b>בקורונה.</b>", "That's exactly what governments did <b>in COVID.</b>") ] }, false)
+      "1": [ L("keynes", "טוב. <b>בדיוק על זה התווכחו הכלכלנים אחרי 1929.</b>", "Good. <b>That's exactly what economists argued about after 1929.</b>") ] }, false)
   ],
   tease: {
     next: "economics-1-5", title: O("השוק כשומר על החירות", "The Market as Guardian of Freedom"), images: [ CH + "friedman.png" ], key: "eco_danger",
