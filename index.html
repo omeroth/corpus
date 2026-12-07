@@ -30903,13 +30903,15 @@ html[dir="rtl"] #screen-journal { font-family: 'Rubik', 'Nunito', system-ui, san
 }
 html[dir="rtl"] #screen-journal .jhead .jback { text-align: end; }
 #screen-journal .jtabs {
-  display: flex; gap: 6px; padding: 4px 16px 6px;
-  overflow-x: auto;
+  display: flex; flex-wrap: wrap; column-gap: 6px; row-gap: 8px;
+  padding: 4px 16px 6px;
+  overflow: visible;
 }
-#screen-journal .jtabs::-webkit-scrollbar { display: none; }
 #screen-journal .jtab {
-  font: 700 12.5px 'Rubik', 'Nunito', system-ui, sans-serif;
-  padding: 5px 11px;
+  font: 700 12.5px/1.2 'Rubik', 'Nunito', system-ui, sans-serif;
+  padding: 8px 12px;
+  min-height: 32px;
+  display: inline-flex; align-items: center;
   border-radius: 999px;
   border: 1.5px solid var(--border, #E5E5EA);
   color: var(--text-muted, #8A87A0);
@@ -31053,6 +31055,28 @@ html.dark #screen-journal .jpill.end { background: rgba(210,105,30,.2); color: #
   color: var(--text-muted, #8A87A0);
   font-size: 12px;
 }
+/* Two-row card body: each row carries its own question + answer pill so
+   we no longer pair answers to two different questions with an arrow. */
+#screen-journal .jrow {
+  margin-top: 8px;
+}
+#screen-journal .jrow-label {
+  font: 800 12px 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: color-mix(in srgb, var(--ink, #2A1266) 55%, transparent);
+  letter-spacing: .02em;
+  margin-bottom: 2px;
+}
+html.dark #screen-journal .jrow-label {
+  color: color-mix(in srgb, #F2EEFF 60%, transparent);
+}
+#screen-journal .jrow-q {
+  font: 600 15px/1.4 'Rubik', 'Nunito', system-ui, sans-serif;
+  color: var(--ink, #2A1266);
+  margin-bottom: 4px;
+}
+html.dark #screen-journal .jrow-q { color: #F2EEFF; }
+#screen-journal .jrow-q em { font-style: italic; }
+#screen-journal .jrow-a { display: flex; flex-wrap: wrap; gap: 5px; }
 #screen-journal .jbadge {
   display: inline-block;
   font: 800 10.5px 'Rubik', 'Nunito', system-ui, sans-serif;
@@ -72433,8 +72457,8 @@ async function _hookChat(container, items, onDone, opts) {
         // is about: teaser's `next` (the dialogue it points at), or the
         // current dialogue for callbacks.
         try {
-          if (opts.kind === 'tease' || opts.kind === 'callback') {
-            const kind = opts.kind === 'tease' ? 'tease' : 'callback';
+          if (opts.kind === 'tease' || opts.kind === 'callback' || opts.kind === 'open') {
+            const kind = opts.kind === 'tease' ? 'tease' : (opts.kind === 'callback' ? 'callback' : 'open');
             let entryDay = dKey;
             if (kind === 'tease') {
               try {
@@ -72454,8 +72478,12 @@ async function _hookChat(container, items, onDone, opts) {
               written: r.i === -1,
               ts: Date.now(),
             });
+            // Opening-chat ASKs persist to the journal but DON'T play
+            // the save animation inline — the opening chat already acts
+            // as the user's first-pass reflection and a mid-flow
+            // "Saved to journal" marker would shift attention away.
             try {
-              _hookPlaySaveAnim(me, r.text, r.i === -1, () => {
+              if (kind !== 'open') _hookPlaySaveAnim(me, r.text, r.i === -1, () => {
                 try {
                   // Opening the journal from the saved-line while the
                   // tap target is inside the teaser or callback shell
@@ -73210,6 +73238,96 @@ function _hookPlaySaveAnim(meLn, text, written, onJournalTap) {
   } catch (_) {}
 }
 
+// Build the question text for a journal entry by looking the ASK up in
+// DIALOGUE_HOOKS at render time. This is authoritative — the stored q
+// snapshot can lag content edits and always drops the lines leading up
+// to the ASK. Returns null if the ASK can't be resolved (caller falls
+// back to the stored q).
+//
+//   - tease: scan the PREVIOUS day's tease.chat (the day whose
+//            tease.next === entryDay). Take all consecutive speaker
+//            lines by the SAME speaker immediately before the ASK.
+//   - open:  same scan over entryDay's h.open.
+//   - callback: scan entryDay's h.callback (descend into ASK.then and
+//               BR.cases until the ASK is found). Take ONLY the last
+//               speaker line before it.
+function _hookJournalLookupQuestion(entry) {
+  if (!entry || !entry.key || !entry.day) return null;
+  try {
+    const DH = window.DIALOGUE_HOOKS;
+    if (!DH) return null;
+    const findInList = (list) => {
+      // Walk a chat list; return { prevLines: [...], found: true } when
+      // we hit the ask. prevLines holds the speaker lines (s + he/en)
+      // seen so far at this level, newest last.
+      const prev = [];
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        if (!it) continue;
+        if (it.ask === entry.key) return { prevLines: prev.slice(), found: true };
+        if (it.s) { prev.push(it); continue; }
+        // Descend into nested then/cases if the ASK isn't at this level.
+        if (it.ask && it.then) {
+          for (const k of Object.keys(it.then)) {
+            const sub = it.then[k];
+            if (!Array.isArray(sub)) continue;
+            const r = findInList(sub);
+            if (r && r.found) return r;
+          }
+        }
+        if (it.branch && it.cases) {
+          for (const k of Object.keys(it.cases)) {
+            const sub = it.cases[k];
+            if (!Array.isArray(sub)) continue;
+            const r = findInList(sub);
+            if (r && r.found) return r;
+          }
+        }
+      }
+      return null;
+    };
+    let chat = null;
+    if (entry.kind === 'tease') {
+      // Find the day whose tease.next === entry.day.
+      for (const [dKey, h] of Object.entries(DH)) {
+        if (h && h.tease && h.tease.next === entry.day && Array.isArray(h.tease.chat)) {
+          chat = h.tease.chat; break;
+        }
+      }
+    } else if (entry.kind === 'open') {
+      const h = DH[entry.day];
+      if (h && Array.isArray(h.open)) chat = h.open;
+    } else if (entry.kind === 'callback') {
+      const h = DH[entry.day];
+      if (h && Array.isArray(h.callback)) chat = h.callback;
+    }
+    if (!chat) return null;
+    const r = findInList(chat);
+    if (!r || !r.found || !r.prevLines.length) return null;
+    const isEn = state && state.lang === 'en';
+    const pick = (ln) => isEn ? (ln.en || ln.he || '') : (ln.he || ln.en || '');
+    if (entry.kind === 'callback') {
+      // Last speaker line only.
+      return pick(r.prevLines[r.prevLines.length - 1]);
+    }
+    // tease / open: all consecutive same-speaker lines ending at the ASK.
+    const lines = r.prevLines;
+    const lastSpeaker = lines[lines.length - 1].s;
+    const run = [];
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (lines[i].s === lastSpeaker) run.unshift(pick(lines[i]));
+      else break;
+    }
+    return run.join(' ');
+  } catch (_) { return null; }
+}
+// Strip <b>/<strong> tags from a journal question so all questions
+// render the same weight. Keeps <em>. Input may already be sanitized
+// HTML or raw — drop both forms.
+function _hookJournalStripBold(html) {
+  if (html == null) return '';
+  return String(html).replace(/<\/?(b|strong)\b[^>]*>/gi, '');
+}
 // ═══ Journal screen render ═══
 let _journalSubject = null;
 let _journalChapter = null;
@@ -73245,10 +73363,25 @@ function _renderJournal() {
   const answersCount = (() => {
     const seen = new Set();
     entries.forEach(e => {
-      if (e && e.day && (e.kind === 'tease' || e.kind === 'callback')) seen.add(e.day);
+      if (e && e.day && (e.kind === 'tease' || e.kind === 'callback' || e.kind === 'open')) seen.add(e.day);
     });
     return seen.size;
   })();
+  // Strip a leading "And now, " / "And now? " (EN) or "ועכשיו, " / "ועכשיו? "
+  // (HE) from a question before showing it in the journal. The callback
+  // scripts use these as transition prefixes that make sense in dialogue
+  // but read oddly as a stored question. Capitalize the next character in
+  // EN so the result reads as a standalone sentence.
+  const _jqClean = (raw, en) => {
+    let s = String(raw || '').replace(/^\s+/, '');
+    if (en) {
+      s = s.replace(/^and now[,?]\s*/i, '');
+      if (s.length) s = s.charAt(0).toUpperCase() + s.slice(1);
+    } else {
+      s = s.replace(/^ועכשיו[,?]\s*/, '');
+    }
+    return s;
+  };
   // "In your words" tile counts both the chat-side written answers and
   // the user-authored thoughts (kind:'note'). Both are text the user
   // typed themselves, so both belong in that bucket.
@@ -73303,31 +73436,57 @@ function _renderJournal() {
       return '<div class="jnode lock"><div class="jdot">' + d + '</div><div class="jcard">'
         + '<div class="jbody-text"><div class="jq">' + _esc(lockLabel) + '</div></div></div></div>';
     }
-    const start = dEntries.find(e => e.kind === 'tease');
-    const end   = dEntries.find(e => e.kind === 'callback');
-    const notes = dEntries.filter(e => e.kind === 'note').sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    // "start" is whichever entry asks the pre-dialogue question: the
+    // teaser (saved against the NEXT day) or the opening ASK of this day.
+    // When both exist (shouldn't normally) we prefer the tease — it
+    // represents the hand-off from the previous dialogue.
+    const tease  = dEntries.find(e => e.kind === 'tease');
+    const openA  = dEntries.find(e => e.kind === 'open');
+    const start  = tease || openA;
+    const end    = dEntries.find(e => e.kind === 'callback');
+    const notes  = dEntries.filter(e => e.kind === 'note').sort((a, b) => (a.ts || 0) - (b.ts || 0));
     const primary = end || start;
     const dayTitle = isEn ? (dObj.titleEn || dObj.title || '') : (dObj.title || dObj.titleEn || '');
     const chibi = primary
       ? (_chibiFor(primary.speaker) || _chibiFor(dObj.thinkerId))
       : _chibiFor(dObj.thinkerId);
-    // Question / title row: journal entry's question text when we have
-    // one; day title when we don't. Both rendered via the b/strong/em
-    // sanitizer so inline emphasis in the authored copy survives.
-    const qRaw = (primary && primary.q)
-      ? (isEn ? (primary.q.en || primary.q.he) : (primary.q.he || primary.q.en))
-      : dayTitle;
-    const qHtml = _hookJournalSanitizeHTML(qRaw || '');
+    // Header is the day's title (not the question text). Each row below
+    // carries its OWN question + answer so we no longer pair answers to
+    // two different questions.
+    const headerHtml = _hookJournalSanitizeHTML(dayTitle || '');
     const noEntry = !primary;
-    const startText = start ? (start.written ? ('✎ ' + start.a) : start.a) : '';
-    const endText   = end   ? (end.written   ? ('✎ ' + end.a)   : end.a)   : '';
+    const beforeLabel = isEn ? 'Before the dialogue' : 'לפני הדיאלוג';
+    const afterLabel  = isEn ? 'After the dialogue'  : 'אחרי הדיאלוג';
+    const qHtmlFor = (e) => {
+      if (!e) return '';
+      // Prefer the live lookup; fall back to the stored snapshot. This
+      // fixes old entries that pre-date the full-context question.
+      let raw = _hookJournalLookupQuestion(e);
+      if (!raw) {
+        raw = e.q ? (isEn ? (e.q.en || e.q.he) : (e.q.he || e.q.en)) : '';
+      }
+      if (!raw) return '';
+      // Sanitize → strip bold → clean "And now,". Order matters: the
+      // strip runs on the sanitized output so we drop both `<b>` and
+      // its escaped form consistently.
+      const sanitized = _hookJournalSanitizeHTML(raw);
+      const stripped  = _hookJournalStripBold(sanitized);
+      return _jqClean(stripped, isEn);
+    };
+    const rowHtml = (entry, label, endPill) => {
+      if (!entry) return '';
+      const qh = qHtmlFor(entry);
+      const aText = entry.written ? ('✎ ' + entry.a) : entry.a;
+      const pillClass = endPill ? 'jpill end' : 'jpill';
+      return '<div class="jrow">'
+        +   '<div class="jrow-label">' + _esc(label) + '</div>'
+        +   (qh ? '<div class="jrow-q">' + qh + '</div>' : '')
+        +   '<div class="jrow-a"><span class="' + pillClass + '">' + _hookJournalSanitizeHTML(aText) + '</span></div>'
+        + '</div>';
+    };
     const changed = end && _hookJournalIsChanged(dKey);
-    const badge = changed ? ('<span class="jbadge">' + (isEn ? 'Changed my mind' : 'שיניתם דעה') + '</span>') : '';
-    const pills = []
-      .concat(start ? ['<span class="jpill">' + _hookJournalSanitizeHTML(startText) + '</span>'] : [])
-      .concat((start && end) ? ['<span class="jpill-arrow">→</span>'] : [])
-      .concat(end ? ['<span class="jpill end">' + _hookJournalSanitizeHTML(endText) + '</span>'] : [])
-      .join('');
+    const badge = changed ? ('<div class="jpills"><span class="jbadge">' + (isEn ? 'Changed my mind' : 'שיניתם דעה') + '</span></div>') : '';
+    const rowsHtml = rowHtml(start, beforeLabel, false) + rowHtml(end, afterLabel, true);
     const notesHtml = notes.length
       ? ('<div class="jnotes">' + notes.map(n =>
           '<div class="jnote-row" data-note-id="' + _esc(n.id || ('n_' + (n.ts || 0))) + '" data-note-ts="' + n.ts + '" data-note-day="' + _esc(dKey) + '">'
@@ -73339,9 +73498,10 @@ function _renderJournal() {
       + '<div class="jdot">' + d + '</div><div class="jcard">'
       + (chibi ? '<img src="' + _esc(chibi) + '" alt="">' : '')
       + '<div class="jbody-text">'
-      +   '<div class="jq">' + qHtml + '</div>'
+      +   (headerHtml ? '<div class="jq">' + headerHtml + '</div>' : '')
       +   (noEntry ? ('<div class="jq-noent">' + _esc(noAnswerCopy) + '</div>') : '')
-      +   (pills || badge ? '<div class="jpills">' + pills + badge + '</div>' : '')
+      +   rowsHtml
+      +   badge
       +   notesHtml
       +   '<button type="button" class="jadd" data-add-day="' + _esc(dKey) + '">' + _esc(addCopy) + '</button>'
       + '</div></div></div>';
