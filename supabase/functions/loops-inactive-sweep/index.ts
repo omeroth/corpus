@@ -43,6 +43,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { posthogCapture, posthogSetPerson } from "../_shared/posthog.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -173,13 +174,14 @@ serve(async (req: Request): Promise<Response> => {
   // request removes the race.
   //   7 to 14 days:  { inactive7d: true, inactive14d: false }
   //   14 to 60 days: { inactive7d: true, inactive14d: true }
-  const targets: Array<{ email: string; inactive14d: boolean }> = [];
+  const targets: Array<{ userId: string; email: string; inactive14d: boolean }> = [];
   for (const r of rows) {
-    const email = emailById.get((r as any).user_id);
+    const userId = (r as any).user_id as string;
+    const email = emailById.get(userId);
     if (!email) continue;
     const lastActive = (r as any).last_active_at;
     const is14 = typeof lastActive === "string" && lastActive < fourteen;
-    targets.push({ email, inactive14d: is14 });
+    targets.push({ userId, email, inactive14d: is14 });
   }
 
   const t0 = Date.now();
@@ -223,6 +225,17 @@ serve(async (req: Request): Promise<Response> => {
     if (r.ok) {
       updated += 1;
       if (t.inactive14d) fourteenCount += 1; else sevenOnlyCount += 1;
+      // Mirror into PostHog: $set the same person props + fire
+      // inactive7d / inactive14d events (workflows trigger more
+      // reliably on events than on person-property transitions).
+      // No local prior-state check — loops-progress resets the
+      // flags on real activity, so the sweep is the only writer
+      // flipping them to true. PostHog workflow should gate with
+      // "fire once per person" since the sweep re-marks daily
+      // until the user returns.
+      await posthogSetPerson(t.userId, { inactive7d: true, inactive14d: t.inactive14d });
+      await posthogCapture(t.userId, "inactive7d", {});
+      if (t.inactive14d) await posthogCapture(t.userId, "inactive14d", {});
     } else {
       failed += 1;
       errors.push({ email: t.email, status: r.status, error: r.error });
@@ -275,7 +288,10 @@ serve(async (req: Request): Promise<Response> => {
         continue;
       }
       const res = await patch(email, { timezone: r.timezone, utcOffset: off });
-      if (res.ok) { tzUpdated += 1; }
+      if (res.ok) {
+        tzUpdated += 1;
+        await posthogSetPerson(r.user_id, { timezone: r.timezone, utcOffset: off });
+      }
       else {
         tzFailed += 1;
         tzErrors.push({ email, status: res.status, error: res.error });

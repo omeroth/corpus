@@ -28,6 +28,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { posthogCapture, posthogSetPerson } from "../_shared/posthog.ts";
 
 // ─── Types ──────────────────────────────────────────────────────────────
 
@@ -73,6 +74,7 @@ async function pushSubscriptionToLoops(
   email: string | null,
   row: Partial<SubRow> | null | undefined,
   loopsApiKey: string,
+  userId: string | null = null,
 ): Promise<void> {
   if (!email) return;
   const derived = deriveSubscriptionProps(row);
@@ -106,6 +108,10 @@ async function pushSubscriptionToLoops(
   } catch (e) {
     console.warn("[rc-webhook→loops] contact update threw:", e);
   }
+  // Mirror the same subscription-state fields into PostHog as person
+  // props so Workflow segments can filter on subscriptionStatus /
+  // willRenew / subscriptionCurrentPeriodEnd / subscriptionPlatform.
+  if (userId) await posthogSetPerson(userId, body);
 }
 
 const LOOPS_EVENTS_URL = "https://app.loops.so/api/v1/events/send";
@@ -177,6 +183,9 @@ async function pushCancellationEventToLoops(
     console.warn(`[rc-webhook→loops] ${eventName} /events/send threw:`, e);
     return { sent: false, reason: "send_threw" };
   }
+  // Mirror event into PostHog (same name). Fires only after Loops
+  // POST succeeded + passed every guard above.
+  await posthogCapture(userId, eventName, {});
   // Stamp the dedup column. Service-role row update; failure here
   // leaves the stamp null and may cause a duplicate on a near-term
   // re-cancel. Logged, not surfaced.
@@ -382,7 +391,7 @@ async function handleEvent(
     const { data: latest } = await db.from("subscriptions")
       .select("status, will_renew, current_period_end, platform")
       .eq("user_id", e.app_user_id).maybeSingle();
-    await pushSubscriptionToLoops(email, latest as Partial<SubRow> | null, loopsApiKey);
+    await pushSubscriptionToLoops(email, latest as Partial<SubRow> | null, loopsApiKey, e.app_user_id);
   };
 
   // Read-modify-write for the "flip one field" events.

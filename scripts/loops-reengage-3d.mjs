@@ -3,7 +3,12 @@
  * loops-reengage-3d.mjs
  * Daily job: find users who JUST crossed 3 days of inactivity in PostHog
  * and fire a Loops event ("inactive3d") so a Loops workflow sends the win-back email.
+ *
+ * Also mirrors the same event into PostHog (same name) so PostHog
+ * Workflows can trigger on it without going through Loops.
  */
+
+import { posthogCapture } from "./lib/posthog.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, def) => {
@@ -37,6 +42,7 @@ if (!DRY && !LOOPS_KEY) {
 const hogql = `
 SELECT
   person.properties.email AS email,
+  any(distinct_id) AS distinct_id,
   max(timestamp) AS last_seen,
   count() AS lifetime_events
 FROM events
@@ -58,7 +64,7 @@ async function queryPostHog() {
   });
   if (!res.ok) throw new Error(`PostHog ${res.status}: ${await res.text()}`);
   const data = await res.json();
-  return (data.results || []).map((r) => ({ email: r[0], lastSeen: r[1], events: r[2] }));
+  return (data.results || []).map((r) => ({ email: r[0], distinctId: r[1], lastSeen: r[2], events: r[3] }));
 }
 
 async function fireLoopsEvent(email) {
@@ -77,8 +83,16 @@ async function fireLoopsEvent(email) {
   console.log(`Matched ${users.length} user(s).`);
   let sent = 0, failed = 0;
   for (const u of users) {
-    if (DRY) { console.log(`DRY  ${u.email}  last_seen=${u.lastSeen}  events=${u.events}`); continue; }
-    try { await fireLoopsEvent(u.email); sent++; console.log(`SENT ${EVENT_NAME} -> ${u.email}`); }
+    if (DRY) { console.log(`DRY  ${u.email}  distinct_id=${u.distinctId}  last_seen=${u.lastSeen}  events=${u.events}`); continue; }
+    try {
+      await fireLoopsEvent(u.email);
+      sent++;
+      console.log(`SENT ${EVENT_NAME} -> ${u.email}`);
+      // Mirror into PostHog (same event name). distinct_id from the
+      // HogQL query is the Supabase auth user uuid the client
+      // identified with. Fire-and-forget; never blocks the Loops send.
+      if (u.distinctId) await posthogCapture(u.distinctId, EVENT_NAME, {});
+    }
     catch (e) { failed++; console.error(`FAIL ${u.email}: ${e.message}`); }
   }
   if (!DRY) console.log(`Done. sent=${sent} failed=${failed}`);

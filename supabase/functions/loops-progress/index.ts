@@ -55,6 +55,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { posthogCapture, posthogSetPerson } from "../_shared/posthog.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -629,6 +630,11 @@ serve(async (req: Request): Promise<Response> => {
       return jsonResponse({ ok: false, error: "Loops update failed" }, 502);
     }
 
+    // Mirror into PostHog. Same body we sent to Loops → person $set.
+    if (userIdForPh) {
+      await posthogSetPerson(userIdForPh, { ...body });
+    }
+
     // Sticky-cache the resolved country on user_progress so the next
     // sync hits the fast path (no PostHog call). Only writes when the
     // cascade ran AND produced a value — a cache-hit sync skips this,
@@ -721,6 +727,11 @@ serve(async (req: Request): Promise<Response> => {
             console.warn(`[loops-progress] onboarding_completed event failed: ${eventRes.status} ${eet.slice(0, 200)}`);
             planResult = { onb_plan_sent: false, reason: "event_send_failed", status: eventRes.status };
           } else {
+            // Mirror event + plan props into PostHog (same event name).
+            if (userId) {
+              await posthogSetPerson(userId, { ...planBody });
+              await posthogCapture(userId, "onboarding_completed", {});
+            }
             // Stamp loops_onb_plan_sent_at. Service-role client reaches
             // user_progress bypassing RLS. The UPDATE itself re-fires
             // notify_loops_progress but that fire is a no-op because

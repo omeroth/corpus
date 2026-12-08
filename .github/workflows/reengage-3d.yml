@@ -16,5 +16,6 @@ jobs:
           POSTHOG_HOST: https://us.posthog.com
           POSTHOG_PROJECT: '388655'
           POSTHOG_API_KEY: ${{ secrets.POSTHOG_API_KEY }}
+          POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
           LOOPS_API_KEY: ${{ secrets.LOOPS_API_KEY }}
         run: node scripts/loops-reengage-3d.mjs

@@ -52,6 +52,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { posthogCapture, posthogSetPerson } from "../_shared/posthog.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -452,6 +453,8 @@ serve(async (req: Request): Promise<Response> => {
       await sleep(100);
       continue;
     }
+    // Mirror the same contact PATCH into PostHog as person props.
+    await posthogSetPerson(c.userId, patchBody);
     const ev = await sendEvent(c.email, c.userId, "trial_ending", LOOPS_API_KEY!);
     if (!ev.ok) {
       failedEvent += 1;
@@ -459,6 +462,8 @@ serve(async (req: Request): Promise<Response> => {
       await sleep(100);
       continue;
     }
+    // Mirror event into PostHog (same name) only on Loops send success.
+    await posthogCapture(c.userId, "trial_ending", {});
     // Stamp dedup column. Failure here only means we may re-send on the
     // next sweep — log and move on.
     const { error: stampErr } = await admin

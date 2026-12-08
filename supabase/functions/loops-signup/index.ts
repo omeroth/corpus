@@ -40,6 +40,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { posthogSetPerson } from "../_shared/posthog.ts";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -182,6 +183,14 @@ serve(async (req: Request): Promise<Response> => {
     "Content-Type": "application/json",
     "Authorization": `Bearer ${LOOPS_API_KEY}`,
   };
+
+  // Mirror the same contact properties into PostHog as person props.
+  // distinct_id = Supabase auth user uuid (matches posthog.identify on
+  // the client). Fire-and-forget — never blocks or fails the Loops path.
+  const userId = typeof record.id === "string" ? record.id : "";
+  if (userId) {
+    await posthogSetPerson(userId, { ...body });
+  }
 
   try {
     const createRes = await fetch(LOOPS_CREATE_URL, {
