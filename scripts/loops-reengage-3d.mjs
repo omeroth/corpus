@@ -39,6 +39,14 @@ if (!DRY && !LOOPS_KEY) {
   process.exit(1);
 }
 
+// Exclude server-origin events so "inactive" reflects real client
+// activity. The daily loops-inactive-sweep timezone refresh fires a
+// $set per user, the inactive7d/14d/1d mirrors fire named events, and
+// the one-time backfill ($lib='corpus-backfill') also writes. Counting
+// any of those as user activity makes every email look active and
+// collapses this query to zero matches — which is why the production
+// 3d sweep stopped sending. $identify also fires server-to-server
+// during the auth flow; drop it too.
 const hogql = `
 SELECT
   person.properties.email AS email,
@@ -49,6 +57,8 @@ FROM events
 WHERE timestamp > now() - INTERVAL ${LOOKBACK} DAY
   AND person.properties.email != ''
   AND person.properties.email IS NOT NULL
+  AND event NOT IN ('$set', '$identify', 'inactive1d', 'inactive3d', 'inactive7d', 'inactive14d')
+  AND coalesce(properties.$lib, '') NOT IN ('corpus-server', 'corpus-backfill')
 GROUP BY email
 HAVING last_seen < now() - INTERVAL ${DAYS} DAY
    AND last_seen >= now() - INTERVAL ${DAYS + WINDOW} DAY
