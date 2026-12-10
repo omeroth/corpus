@@ -174,14 +174,22 @@ serve(async (req: Request): Promise<Response> => {
   // request removes the race.
   //   7 to 14 days:  { inactive7d: true, inactive14d: false }
   //   14 to 60 days: { inactive7d: true, inactive14d: true }
-  const targets: Array<{ userId: string; email: string; inactive14d: boolean }> = [];
+  const targets: Array<{ userId: string; email: string; inactive14d: boolean; daysInactive: number }> = [];
   for (const r of rows) {
     const userId = (r as any).user_id as string;
     const email = emailById.get(userId);
     if (!email) continue;
     const lastActive = (r as any).last_active_at;
     const is14 = typeof lastActive === "string" && lastActive < fourteen;
-    targets.push({ userId, email, inactive14d: is14 });
+    // Days since last_active_at. PostHog workflows read this off the
+    // inactive7d / inactive14d events to fire once at the right
+    // moment (e.g. days_inactive === 7) rather than on every daily
+    // sweep. Floor so a user crossing midnight UTC on day 7 reads as
+    // 7, not 6.9something.
+    const daysInactive = typeof lastActive === "string"
+      ? Math.floor((Date.now() - Date.parse(lastActive)) / 86400000)
+      : 0;
+    targets.push({ userId, email, inactive14d: is14, daysInactive });
   }
 
   const t0 = Date.now();
@@ -234,8 +242,8 @@ serve(async (req: Request): Promise<Response> => {
       // "fire once per person" since the sweep re-marks daily
       // until the user returns.
       await posthogSetPerson(t.userId, { inactive7d: true, inactive14d: t.inactive14d });
-      await posthogCapture(t.userId, "inactive7d", {});
-      if (t.inactive14d) await posthogCapture(t.userId, "inactive14d", {});
+      await posthogCapture(t.userId, "inactive7d", { days_inactive: t.daysInactive });
+      if (t.inactive14d) await posthogCapture(t.userId, "inactive14d", { days_inactive: t.daysInactive });
     } else {
       failed += 1;
       errors.push({ email: t.email, status: r.status, error: r.error });
