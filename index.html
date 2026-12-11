@@ -18204,12 +18204,16 @@
   .paywall-bf-cta {
     background: #F5B800;
     color: #1E1538;
-    font-size: 16px;
+    /* Sized to accommodate the price-carrying trial CTA copy on a
+       375px screen. See .pw-trial-cta for the shared rationale. */
+    font-size: 14px;
+    line-height: 1.2;
     font-weight: 900;
-    letter-spacing: 1px;
+    letter-spacing: 0.4px;
+    white-space: normal;
     border: 0;
     border-radius: 14px;
-    padding: 14px 20px;
+    padding: 13px 16px;
     margin: 4px 0 8px;
     cursor: pointer;
     text-transform: uppercase;
@@ -18413,14 +18417,17 @@
   .pw-trial-cta {
     background: var(--accent);
     color: #FFFFFF;
-    /* Match the onboarding CTA (Nunito 900 15px / 0.8px). At 15px
-       "START MY 7-DAY FREE TRIAL" fits on one line at 375px with the
-       padding below. */
-    font: 900 15px 'Nunito', 'Rubik', 'Assistant', sans-serif;
-    letter-spacing: 0.8px;
+    /* Font + letter-spacing sized so the price-carrying copy
+       ("7 DAYS FREE, THEN $89.99/YEAR" + HE equivalent) fits on one
+       line at 375px. white-space: normal + line-height 1.2 lets the
+       button wrap to two lines if a long currency ("1,299.00 ₪")
+       pushes past the line — better than horizontal overflow. */
+    font: 900 14px/1.2 'Nunito', 'Rubik', 'Assistant', sans-serif;
+    letter-spacing: 0.3px;
+    white-space: normal;
     border: 0;
     border-radius: 14px;
-    padding: 15px 16px;
+    padding: 14px 14px;
     margin: 0 0 8px;
     cursor: pointer;
     text-transform: uppercase;
@@ -18721,11 +18728,13 @@
     width: 100%;
     background: var(--accent);
     color: #FFFFFF;
-    font: 900 15px 'Nunito', 'Rubik', 'Assistant', sans-serif;
-    letter-spacing: 0.8px;
+    /* See .pw-trial-cta for the sizing rationale — same copy family. */
+    font: 900 14px/1.2 'Nunito', 'Rubik', 'Assistant', sans-serif;
+    letter-spacing: 0.3px;
+    white-space: normal;
     border: 0;
     border-radius: 14px;
-    padding: 14px 16px;
+    padding: 13px 14px;
     margin: 8px 0 0;
     cursor: pointer;
     text-transform: uppercase;
@@ -28239,8 +28248,13 @@
     width: 100%;
     background: #2F2150; color: #fff;
     border: 0; border-radius: 999px;
-    padding: 16px 18px;
-    font: 900 18px/1.1 'Nunito', system-ui, sans-serif;
+    padding: 14px 16px;
+    /* 15px/1.2 + white-space normal so the price-carrying copy
+       ("7 days free, then $89.99/year" + HE) fits on a 375px screen
+       without horizontal overflow; wraps to two lines only on the
+       widest currencies. */
+    font: 900 15px/1.2 'Nunito', system-ui, sans-serif;
+    white-space: normal;
     box-shadow: 0 5px 0 #120B26;
     cursor: pointer;
     margin-bottom: 10px;
@@ -33078,7 +33092,19 @@ async function _configureRC(userId) {
       await P.logIn({ appUserID: userId });
       console.log('[RC] logged in as', userId);
     }
-    _fetchOfferings();
+    // Await offerings so the trial-eligibility probe below has the
+    // package it needs. Previously fire-and-forget; the probe then
+    // raced the first paywall open and could resolve null, which
+    // made every trial-copy surface flicker "GO UNLIMITED" → "7
+    // DAYS FREE" (or worse, hold "7 DAYS FREE" for a user the store
+    // will actually charge immediately).
+    try { await _fetchOfferings(); } catch (_) {}
+    // Prime trial eligibility on client-init so `_onbTrialEligibility`
+    // is resolved before any paywall surface renders. Fire-and-forget
+    // past this point — step 33 of onboarding still calls
+    // _primeOnbTrialEligibility() as a fallback, and that call reuses
+    // this cached result.
+    _primeOnbTrialEligibility().catch(() => {});
     // Make RC the source of truth. Pull fresh customerInfo and
     // reflect it onto state.isPaid — dashboard-side promotional
     // grants land this way even when the Supabase webhook hasn't
@@ -33244,38 +33270,107 @@ async function _fetchOfferings() {
 
 // Which offering the current paywall should render + purchase from.
 // Onboarding paywall → trial offering (7-day intro on both stores).
-// Modal paywall → standard offering (iOS: no-intro SKUs; Android:
-// same SKU but the purchase call picks the base-plan option). Falls
-// back to trial when standard is missing OR has zero packages on this
-// platform (iOS review window: the _standard SKUs are still Pending
-// Apple's review, and RC's iOS response returns the offering with an
-// empty availablePackages array until products go Ready-to-Sell).
-// The stray trial grant this fallback risks is bad but survivable —
-// far better than a modal paywall with no visible prices for the
-// weeks Apple takes to approve the products.
+// Bulb paywall → trial offering when the user is trial-eligible,
+// standard offering otherwise. Modal paywall → standard offering.
+// Returns null when the needed offering is missing/empty — callers
+// (_paywallPrices → USD fallback; startPurchase → "options not loaded"
+// toast + retry) handle null gracefully. No silent fallback across
+// offerings: giving a trial-ineligible user the trial-offering prices,
+// or a trial-eligible user the no-intro standard SKU, misrepresents
+// the actual store charge and corrupts analytics by labelling the
+// wrong offering_id.
 function _paywallActiveOffering() {
-  // Black Friday takeover: when the gate is satisfied, both shells switch
-  // to the BF offering. The BF offering ships with both $rc_annual (points
-  // at corpus_yearly_bf with its 7-day intro) and $rc_monthly, so a single
-  // offering drives onboarding + modal paywalls identically. See
-  // _isBlackFridayActive for the gate.
   if (_isBlackFridayActive()) return _rcOfferingBlackFriday;
-  if (_paywallMode === 'onboarding') return _rcOfferingTrial;
-  // Bulb paywall: trial-eligible users route to the onboarding trial
-  // offering (same products the onboarding paywall uses, so the intro
-  // offer applies); ineligible users route to the standard offering
-  // (full price, no trial). _bulbTrialEligible reads _onbTrialEligibility
-  // + the _bulbTrialEligibilityOverride debug hook.
+  const needed = _paywallNeededOffering();
+  if (needed === 'trial')    return _rcOfferingTrial;
+  if (needed === 'standard') return _paywallOfferingHasPackages(_rcOfferingStandard) ? _rcOfferingStandard : null;
+  return null;
+}
+
+// Which offering key does the current paywall mode + eligibility
+// require? Returns 'trial' | 'standard' (BF handled by caller).
+function _paywallNeededOffering() {
+  if (_paywallMode === 'onboarding') return 'trial';
   if (_paywallMode === 'bulb') {
-    if (typeof _bulbTrialEligible === 'function' && _bulbTrialEligible() && _rcOfferingTrial) {
-      return _rcOfferingTrial;
-    }
-    return _rcOfferingStandard || _rcOfferingTrial;
+    return (typeof _bulbTrialEligible === 'function' && _bulbTrialEligible()) ? 'trial' : 'standard';
   }
-  const stdHasPkgs = _rcOfferingStandard
-    && _rcOfferingStandard.availablePackages
-    && _rcOfferingStandard.availablePackages.length > 0;
-  return stdHasPkgs ? _rcOfferingStandard : _rcOfferingTrial;
+  return 'standard';
+}
+
+function _paywallOfferingHasPackages(off) {
+  return !!(off && off.availablePackages && off.availablePackages.length > 0);
+}
+
+// Open-time check: fires `paywall_offering_missing` and kicks a
+// background _fetchOfferings retry when the offering the current
+// paywall mode requires isn't available. Doesn't surface UI by
+// itself — _paywallPrices falls back to the USD placeholder, and
+// startPurchase's sel.pkg === null branch is what shows the user-
+// facing "options not loaded" toast + retries once the user taps.
+function _paywallCheckOfferingReady() {
+  if (_isBlackFridayActive()) {
+    if (_paywallOfferingHasPackages(_rcOfferingBlackFriday)) return;
+    try { posthog.capture('paywall_offering_missing', { needed: 'black_friday', mode: _paywallMode }); } catch (_) {}
+    try { _fetchOfferings(); } catch (_) {}
+    return;
+  }
+  const needed = _paywallNeededOffering();
+  const ok = needed === 'trial'
+    ? _paywallOfferingHasPackages(_rcOfferingTrial)
+    : _paywallOfferingHasPackages(_rcOfferingStandard);
+  if (ok) return;
+  try { posthog.capture('paywall_offering_missing', { needed: needed, mode: _paywallMode }); } catch (_) {}
+  try { _fetchOfferings(); } catch (_) {}
+}
+
+// Analytics helper: resolved trial eligibility as true / false / null
+// for inclusion on every paywall_* event. null means the probe hasn't
+// returned yet — we distinguish it from 'ineligible' so a slow boot
+// doesn't collapse into the "ineligible user" bucket in the funnel.
+function _paywallTrialEligibleProp() {
+  if (_onbTrialEligibility === 'eligible')   return true;
+  if (_onbTrialEligibility === 'ineligible') return false;
+  return null;
+}
+
+// CTA copy with post-trial price inline so the user commits with full
+// knowledge of what the store sheet will quote. Reads the priceString
+// off the resolved RC package — never a hardcoded number. priceString
+// is localized by the storefront (currency symbol, decimal separator,
+// digit count), so the output matches what Apple / Google will show.
+// Missing price falls back to a plain action word so the button is
+// never blank.
+function _paywallCtaCopy(opts) {
+  const isEn = state.lang === 'en';
+  const eligible = !!opts.eligible;
+  const period = opts.period === 'monthly' ? 'monthly' : 'yearly';
+  // Reject fallback / placeholder prices (pkg === null). priceString is
+  // the storefront-formatted string from the real RC product; without
+  // a real pkg we show plain action copy rather than fabricating a
+  // USD placeholder that won't match the store sheet.
+  const hasRealPkg = !!(opts.pkg && opts.pkg.product && opts.pkg.product.priceString);
+  if (!hasRealPkg) {
+    return eligible
+      ? (isEn ? 'Start 7-day free trial' : 'להתחיל ניסיון חינם ל-7 ימים')
+      : (isEn ? 'Continue' : 'להמשיך');
+  }
+  // Isolate the price with U+2066 LRI … U+2069 PDI so the currency
+  // symbol + digits never flip or rearrange inside an RTL sentence.
+  // Example: HE "7 ימים חינם, אחר כך ⁦$89.99⁩ לשנה" renders $ to the
+  // left of the digits regardless of surrounding bidi runs.
+  const price = '⁦' + opts.pkg.product.priceString + '⁩';
+  if (eligible) {
+    if (period === 'yearly') {
+      return isEn ? ('7 days free, then ' + price + '/year')
+                  : ('7 ימים חינם, אחר כך ' + price + ' לשנה');
+    }
+    return isEn ? ('7 days free, then ' + price + '/month')
+                : ('7 ימים חינם, אחר כך ' + price + ' לחודש');
+  }
+  if (period === 'yearly') {
+    return isEn ? (price + '/year') : (price + ' לשנה');
+  }
+  return isEn ? (price + '/month') : (price + ' לחודש');
 }
 
 // Gate for the Black Friday paywall theme.
@@ -34034,6 +34129,9 @@ function showPaywall(opts) {
   // reads _activePaywallSource === 'daily_limit') resolves correctly on
   // the first paint. Analytics capture below re-stamps the same value.
   _activePaywallSource = opts.source || 'unknown';
+  // Offering readiness check. Fires paywall_offering_missing +
+  // retries _fetchOfferings when the needed offering isn't loaded.
+  try { _paywallCheckOfferingReady(); } catch (_) {}
   _renderPaywall();
   // v7 scope (round 9) — paywall uses the pop-v7 layout. Removing the
   // class reverts to the legacy chrome. Only applied to the modal
@@ -34090,6 +34188,7 @@ function showPaywall(opts) {
       entry_point: opts.entry_point || opts.entry || null,
       after_free_chapter: !!opts.after_free_chapter,
       trial_enabled: TRIAL_ENABLED,
+      trial_eligible: _paywallTrialEligibleProp(),
       offering_id: (_paywallActiveOffering() && _paywallActiveOffering().identifier) || null,
       completed_dialogues_at_shown: _completedCount,
     });
@@ -34384,7 +34483,15 @@ function _renderPaywallBf() {
   const ctaPct = bf && bf.yearly.discountPct;
   const bfMonthlySelected = _paywallSelectedPkg === 'monthly';
   if (canTrialYearly) {
-    ctaEl.textContent = isEn ? 'START FREE TRIAL' : 'התחלת ניסיון חינם';
+    // BF's _paywallBfPrices() returns the derived priceString but not
+    // the raw pkg — synthesize a shape _paywallCtaCopy understands.
+    ctaEl.textContent = _paywallCtaCopy({
+      eligible: true,
+      period:   'yearly',
+      pkg:      bf && bf.yearly && bf.yearly.priceString
+        ? { product: { priceString: bf.yearly.priceString } }
+        : null,
+    });
   } else if (!bfMonthlySelected && ctaPct != null) {
     ctaEl.textContent = isEn
       ? 'CLAIM ' + ctaPct + '% OFF'
@@ -34610,9 +34717,12 @@ function _renderPaywallBulb() {
   const legalEl = shell.querySelector('#pb-legal');
   const restoreEl = shell.querySelector('.pb-restore');
   if (ctaEl) {
-    ctaEl.textContent = eligible
-      ? (isEn ? 'Start my free week' : 'להתחיל שבוע חינם')
-      : (isEn ? 'Go unlimited'        : 'לפתוח גישה בלי הגבלה');
+    const _bulbCtaPkg = (sel === 'monthly') ? (monthlyPkg && monthlyPkg.pkg) : (yearlyPkg && yearlyPkg.pkg);
+    ctaEl.textContent = _paywallCtaCopy({
+      eligible: eligible,
+      period:   sel === 'monthly' ? 'monthly' : 'yearly',
+      pkg:      _bulbCtaPkg,
+    });
   }
   if (laterEl) laterEl.textContent = isEn ? 'Finish later' : 'להמשיך אחר כך';
   if (legalEl) {
@@ -34890,19 +35000,21 @@ function _renderPaywallTrial() {
       : bdi(yearlyStr) + '/שנה. מתחדש באותו מחיר. אפשר לבטל בכל רגע.';
   }
 
-  // CTA
-  //   eligible:    "START MY 7-DAY FREE TRIAL"
-  //   ineligible + BF with pct: "CLAIM {pct}% OFF"
-  //   ineligible other: "CONTINUE"
+  // CTA — price-clarity: trial CTAs show "7 days free, then {price}/
+  // {period}"; non-trial CTAs show "{price}/{period}". BF ineligible
+  // yearly keeps the discount-labelled CTA since the percentage is
+  // the actual offer framing.
   const ctaEl = q('.pw-trial-cta');
-  if (eligible) {
-    ctaEl.textContent = isEn ? 'START MY 7-DAY FREE TRIAL' : 'להתחיל 7 ימי ניסיון בחינם';
-  } else if (!monthlySelected && inBf && bf && bf.yearly.discountPct != null) {
+  const _ctaPkg = monthlySelected ? (p.monthly && p.monthly.pkg) : (p.yearly && p.yearly.pkg);
+  if (!eligible && !monthlySelected && inBf && bf && bf.yearly.discountPct != null) {
     const pct = bf.yearly.discountPct;
     ctaEl.textContent = isEn ? 'CLAIM ' + pct + '% OFF' : 'לקבל ' + pct + '% הנחה';
   } else {
-    // Monthly has no BF discount — "CLAIM X% OFF" would be false.
-    ctaEl.textContent = isEn ? 'CONTINUE' : 'להמשיך';
+    ctaEl.textContent = _paywallCtaCopy({
+      eligible: eligible,
+      period:   monthlySelected ? 'monthly' : 'yearly',
+      pkg:      _ctaPkg,
+    });
   }
   _installPaywallCtaPress(ctaEl);
   const viewAllEl = q('.pw-trial-viewall');
@@ -35180,14 +35292,16 @@ function _renderPaywallPlansSheet() {
   // the trial on purchase.
   const ctaEl = q('.pw-plans-cta');
   const sheetMonthlySelected = _paywallSelectedPkg === 'monthly';
-  if (eligible) {
-    ctaEl.textContent = isEn ? 'START MY 7-DAY FREE TRIAL' : 'להתחיל 7 ימי ניסיון בחינם';
-  } else if (!sheetMonthlySelected && inBf && bf.yearly.discountPct != null) {
+  const _sheetPkg = sheetMonthlySelected ? (p.monthly && p.monthly.pkg) : (p.yearly && p.yearly.pkg);
+  if (!eligible && !sheetMonthlySelected && inBf && bf.yearly.discountPct != null) {
     const pct = bf.yearly.discountPct;
     ctaEl.textContent = isEn ? 'CLAIM ' + pct + '% OFF' : 'לקבל ' + pct + '% הנחה';
   } else {
-    // Monthly has no BF discount — swap to a neutral label.
-    ctaEl.textContent = isEn ? 'CONTINUE' : 'להמשיך';
+    ctaEl.textContent = _paywallCtaCopy({
+      eligible: eligible,
+      period:   sheetMonthlySelected ? 'monthly' : 'yearly',
+      pkg:      _sheetPkg,
+    });
   }
   _installPaywallCtaPress(ctaEl);
   _applyPaywallPurchasingState(_paywallActiveRoot);
@@ -35208,6 +35322,18 @@ function _renderPaywall() {
   // _paywallActiveOffering already picked the right trial-or-standard
   // offering for the plan cards.
   if (_paywallMode === 'bulb') {
+    // If the eligibility probe hasn't resolved yet, kick it and
+    // re-render once it lands. Mirrors the onbMode branch below.
+    // Without this, the first open of the bulb paywall before boot-
+    // priming completes would render the ineligible variant and
+    // never flip even if the user is actually trial-eligible.
+    if (_onbTrialEligibility == null) {
+      _primeOnbTrialEligibility().then(() => {
+        if (_paywallActiveRoot && _paywallMode === 'bulb') {
+          try { _renderPaywallBulb(); } catch (_) {}
+        }
+      });
+    }
     try { _renderPaywallBulb(); } catch (_) {}
     return;
   }
@@ -35677,6 +35803,7 @@ async function startPurchase(evOrBtn) {
     source: _paywallSource(),
     package_id: sel.pkg.identifier,
     offering_id: _offeringId,
+    trial_eligible: _paywallTrialEligibleProp(),
     source_mode: _paywallMode,
   }); } catch(e) {}
 
@@ -35762,6 +35889,7 @@ async function startPurchase(evOrBtn) {
         package_id: sel.pkg.identifier,
         is_trial: TRIAL_ENABLED && _paywallMode === 'onboarding',
         offering_id: _offeringId,
+        trial_eligible: _paywallTrialEligibleProp(),
         source_mode: _paywallMode,
       }); } catch(e) {}
       // Meta App Events: branch by whether the purchase actually applied
@@ -35871,6 +35999,8 @@ async function startPurchase(evOrBtn) {
       try { posthog.capture('paywall_purchase_cancelled', {
         source:      _paywallSource(),
         package_id:  sel.pkg.identifier,
+        offering_id: _offeringId,
+        trial_eligible: _paywallTrialEligibleProp(),
         source_mode: _paywallMode,
       }); } catch(_) {}
     } else {
@@ -35960,11 +36090,8 @@ async function restorePurchases(evOrBtn) {
       }
     } else {
       try { posthog.capture('paywall_restore_result', { source: _paywallSource(), paywall_trigger: _paywallSource(), found: false }); } catch(e) {}
-      const plat = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'ios';
-      const storeName = plat === 'android' ? (isEn ? 'Google Play account' : 'חשבון Google Play')
-                                           : (isEn ? 'Apple ID' : 'Apple ID');
-      _showToast(isEn ? ('No previous purchases found on this ' + storeName + '.')
-                      : ('לא נמצאו רכישות קודמות ב' + storeName + '.'));
+      _showToast(isEn ? 'No purchases found on this account'
+                      : 'לא נמצאו רכישות קודמות בחשבון הזה');
     }
   } catch (e) {
     _showToast(isEn ? 'Restore failed. Try again.' : 'שחזור נכשל. נסו שוב.');
@@ -38930,12 +39057,46 @@ function _onbComplete() {
   });
   renderHome();
   showScreen('home');
-  // Fire the owl walkthrough on this first arrival at home.
-  // { bypassCompletionGate: true } tells _walkthroughShouldStart to
-  // ignore the "already completed a dialogue" gate (which normally
-  // protects returning users) — the v2 flow always leaves the user
-  // with one completed dialogue, but the walkthrough hasn't run yet.
-  try { _walkthroughStartIfEligible({ bypassCompletionGate: true, autoOpenFirstDialogue: true }); } catch(e) {}
+  if (WALKTHROUGH_ENABLED) {
+    // Fire the owl walkthrough on this first arrival at home.
+    // { bypassCompletionGate: true } tells _walkthroughShouldStart to
+    // ignore the "already completed a dialogue" gate (which normally
+    // protects returning users) — the v2 flow always leaves the user
+    // with one completed dialogue, but the walkthrough hasn't run yet.
+    try { _walkthroughStartIfEligible({ bypassCompletionGate: true, autoOpenFirstDialogue: true }); } catch(e) {}
+  } else {
+    // Walkthrough disabled: open the user's first uncompleted dialogue
+    // directly. Mirrors the auto-open branch of _walkthroughFinish at
+    // ~63997: walk getW(state.subject) for the first (week, day) the
+    // user hasn't completed, gate on canAccessWeek, openReader with
+    // entry='walkthrough_end' so the funnel keeps the same entry label
+    // and `first_dialogue_opened` fires naturally inside openReader
+    // (gated by corpus_first_dialogue_opened_at). Belt-and-suspenders:
+    // on any failure (empty subject weeks, chapter locked, openReader
+    // throws) we leave the user on home — never a blank screen.
+    try {
+      let target = null;
+      const weeks = (typeof getW === 'function') ? getW(state.subject) : [];
+      for (const w of (weeks || [])) {
+        if (!w || !Array.isArray(w.days)) continue;
+        for (const d of w.days) {
+          if (!d) continue;
+          const key = dayKey(w.id, d.id, state.subject);
+          if (!state.completedDays || !state.completedDays[key]) {
+            target = { weekId: w.id, dayId: d.id };
+            break;
+          }
+        }
+        if (target) break;
+      }
+      const accessible = !!(target
+        && (typeof canAccessWeek !== 'function'
+            || canAccessWeek(state.subject, target.weekId)));
+      if (target && accessible) {
+        openReader(target.weekId, target.dayId, { entry: 'walkthrough_end' });
+      }
+    } catch (e) {}
+  }
 }
 
 // Screen 1 (welcome) CTA — advance to screen 2.
@@ -39718,6 +39879,7 @@ function _onbV2PreparePaywall() {
       });
     }
   });
+  try { _paywallCheckOfferingReady(); } catch (_) {}
   _renderPaywall();
   // Hard-mode: X hidden, subscription-required line shown, Sign out /
   // Delete footer shown. See _onbPaywallHardMode for the gating rule.
@@ -39726,9 +39888,17 @@ function _onbV2PreparePaywall() {
     const shell = document.getElementById('onb-v2-paywall');
     if (shell) shell.classList.toggle('pw-hard', hard);
     const line = document.getElementById('onb-v2-paywall-required-line');
+    // Gate the "7 days free" clause on a resolved-eligible probe.
+    // Null / 'ineligible' → drop the trial claim so the store sheet's
+    // immediate charge doesn't contradict the copy.
+    const _elig = _onbTrialEligibility === 'eligible';
     if (line) line.textContent = isEn
-      ? 'A subscription is needed to continue. 7 days free, cancel anytime.'
-      : 'כדי להמשיך צריך מנוי. 7 ימים בחינם, אפשר לבטל בכל רגע.';
+      ? (_elig
+          ? 'A subscription is needed to continue. 7 days free, cancel anytime.'
+          : 'A subscription is needed to continue. Cancel anytime.')
+      : (_elig
+          ? 'כדי להמשיך צריך מנוי. 7 ימים בחינם, אפשר לבטל בכל רגע.'
+          : 'כדי להמשיך צריך מנוי. אפשר לבטל בכל רגע.');
     const signOut = document.getElementById('onb-v2-paywall-signout');
     if (signOut) signOut.textContent = isEn ? 'Sign out' : 'התנתקות';
     const del = document.getElementById('onb-v2-paywall-delete');
@@ -39752,8 +39922,9 @@ function _onbV2PreparePaywall() {
       paywall_theme:   _isBlackFridayActive() ? 'black_friday' : 'default',
       paywall_step:    35,
       subject:         state.subject || null,
-      trial_enabled: TRIAL_ENABLED,
-      offering_id:   (_paywallActiveOffering() && _paywallActiveOffering().identifier) || null,
+      trial_enabled:  TRIAL_ENABLED,
+      trial_eligible: _paywallTrialEligibleProp(),
+      offering_id:    (_paywallActiveOffering() && _paywallActiveOffering().identifier) || null,
       hard:          hard,
       onb_source:    (state.onbAnswers && state.onbAnswers.source) || null,
     });
@@ -44901,7 +45072,9 @@ window._replayWalkthrough = function () {
   try { saveStateLocal(); } catch (e) {}
   const fe = document.getElementById('modal-frames-explainer');
   if (fe) { fe.classList.remove('fe-open'); fe.innerHTML = ''; }
-  try { _walkthroughStartIfEligible({ bypassCompletionGate: true }); } catch (e) {}
+  // bypassFeatureFlag so a tester can still replay the tour after the
+  // production kill-switch has turned it off. See WALKTHROUGH_ENABLED.
+  try { _walkthroughStartIfEligible({ bypassCompletionGate: true, bypassFeatureFlag: true }); } catch (e) {}
   return {
     framesExplainerSeen: state.framesExplainerSeen,
     walkthroughDone: !!localStorage.getItem('corpus_walkthrough_done'),
@@ -63253,6 +63426,18 @@ function drawSpotlight(step) {
 // isClosing — last-step marker: button reads "OK" instead of "Next"
 //             and its click fires _walkthroughFinish instead of
 //             _walkthroughNext.
+// Feature kill-switch for the post-onboarding owl walkthrough. When
+// false, `_walkthroughStartIfEligible` is a no-op regardless of
+// cohort / completion flags; the onboarding handoff at _onbComplete
+// opens the user's first dialogue directly (same target the
+// walkthrough's autoOpenFirstDialogue path used to compute).
+// Walkthrough code is kept in-file so flipping back to true restores
+// the tour without a code revert. A dev replay (/settings "Replay
+// walkthrough") still runs the tour via _replayWalkthrough — that
+// path bypasses this flag intentionally so the tester surface works
+// independent of the production gate.
+const WALKTHROUGH_ENABLED = false;
+
 const WALKTHROUGH_STEPS = [
   { id: 'greeting', expr: 'owl-neutral',   spotlight: null,
     he: 'שלום. אני אלווה אתכם בצעדים הראשונים ב-Corpus.',
@@ -63405,6 +63590,10 @@ function _walkthroughShouldStart(opts) {
 let _walkthroughAutoOpenAfter = false;
 
 function _walkthroughStartIfEligible(opts) {
+  // Production kill-switch. A dev _replayWalkthrough caller bypasses
+  // this via opts.bypassFeatureFlag so the settings replay keeps
+  // working even while the public flow skips the walkthrough.
+  if (!WALKTHROUGH_ENABLED && !(opts && opts.bypassFeatureFlag)) return;
   if (!_walkthroughShouldStart(opts)) return;
   if (state.currentScreen !== 'home') return;
   const overlay = document.getElementById('onboarding-overlay');
