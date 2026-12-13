@@ -32537,6 +32537,11 @@ async function _bumpLastActiveIfNeeded() {
 
 async function loadProgressFromSupabase() {
   if (!currentUser) return;
+  // Reset the "no server row for this user" signal at the start of every
+  // pull. A prior session's `true` must not leak into the post-auth
+  // signup-vs-login classifier; only this pull's result for the currently
+  // signed-in user should be honored.
+  try { window.__corpusNoProgressRowForThisUser = false; } catch (_) {}
   // R41 D Finding 3 — test profile isolation. Without this guard, a Debug
   // user who ran __corpusTestProfile and reloaded would see the real
   // account's xp/thinkers reappear via the field-wise MAX/UNION merge
@@ -32589,7 +32594,7 @@ async function loadProgressFromSupabase() {
     // The reads for the two "prefer local" fields are intentionally omitted
     // here even though the columns now exist (added in migration 20260708090000).
     const _fetchT0 = performance.now();
-    const { data } = await sb.from('user_progress')
+    const { data, error: _fetchError } = await sb.from('user_progress')
       .select('*').eq('user_id', currentUser.id).maybeSingle();
     const _fetchMs = Math.round(performance.now() - _fetchT0);
     const _payloadBytes = data ? JSON.stringify(data).length : 0;
@@ -32602,6 +32607,16 @@ async function loadProgressFromSupabase() {
       // ownership tag (see syncProgressToSupabase guard).
       _progressLoaded = true;
       if (currentUser && currentUser.id) state._ownerUserId = currentUser.id;
+      // Signup-vs-login classifier signal: the SELECT completed successfully
+      // (no error, no timeout, not aborted) and returned no row for this
+      // user id → the account has never written server state → signup.
+      // The post-auth block ORs this with the 60-second created_at check so
+      // slow OAuth round-trips + client-clock skew can't misfire user_logged_in
+      // on a brand-new account. On any error, timeout or aborted read we
+      // leave the flag at the `false` it was reset to above.
+      if (!_fetchError) {
+        try { window.__corpusNoProgressRowForThisUser = true; } catch (_) {}
+      }
       return;
     }
     state.xp = Math.max(state.xp, data.xp || 0);
@@ -65027,7 +65042,21 @@ async function enterAppState(user) {
       // user.created_at within 60s of now → freshly created account (signup), not a returning login.
       // The L14457 opt_out_capturing for the internal user fires earlier in enterApp, so for that
       // account BOTH user_signed_up and user_logged_in become no-ops automatically.
-      const isNewUser = !!user.created_at && (Date.now() - new Date(user.created_at).getTime() < 60000);
+      // Primary signal is the 60-second created_at window. On OAuth (Apple /
+      // Google) + slow networks (the parallel reads above can take up to
+      // 10 s) + a device clock a bit ahead of the Supabase server, a
+      // brand-new account can legitimately look older than 60 s by the time
+      // this code runs, so we fire user_logged_in only and silently miss the
+      // signup funnel. Dec 2026: 4 of 56 signups misreported this way
+      // (Supabase ids d8210437-f8bf-49ff-8e33-4703bb2f81c3,
+      // 14d17a6a-d797-4904-9b03-a076f9a5cbbd and two more). Second signal:
+      // loadProgressFromSupabase just saw no user_progress row for this
+      // user id AND the SELECT completed without error — a returning user
+      // always has a row. An error, timeout or aborted read leaves the
+      // flag false, so we don't over-fire user_signed_up on network blips.
+      const _createdAtNew = !!user.created_at && (Date.now() - new Date(user.created_at).getTime() < 60000);
+      const _noServerRow = !!window.__corpusNoProgressRowForThisUser;
+      const isNewUser = _createdAtNew || _noServerRow;
       if (isNewUser) posthog.capture('user_signed_up', { method });
       posthog.capture('user_logged_in', { method });
       // Meta App Events: fb_mobile_complete_registration only on genuine
