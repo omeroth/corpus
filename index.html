@@ -31213,7 +31213,7 @@ if (typeof corpusData === 'undefined' || typeof economicsData === 'undefined'
 // App Store release. The iOS-only update-banner checkForUpdate() compares
 // this against corpusapp.io/version.json to decide whether to prompt the
 // user to grab the newest App Store build.
-const APP_VERSION = '2.0.7';
+const APP_VERSION = '2.0.9';
 
 // ── Haptics ────────────────────────────────────────────────────────────
 // Single entry point for every haptic in the app. Kinds:
@@ -39657,10 +39657,18 @@ async function _onbV2CtaNotifContinue() {
       // the user wants reminders but the OS currently blocks them.
       state.dailyReminder.osPermission = osResult;
       if (osResult === 'granted') {
-        // Fire-and-forget reconcile — schedules the 14-day window.
-        // Today's notif gets cancelled when finishDay runs after the
-        // first dialogue completes.
-        _reconcileReminders().catch(e => console.warn('[Reminder] onboarding-grant reconcile failed:', e));
+        // Round 17 — await (with 3s cap) so a cold-kill in the ~100ms after
+        // Allow doesn't race the scheduler. Keeps the onboarding advance
+        // tight on slow native bridges without blocking the UI long.
+        const _timeout = new Promise(res => setTimeout(() => res('timeout'), 3000));
+        try {
+          await Promise.race([
+            _reconcileReminders({ source: 'onboarding_grant' }),
+            _timeout,
+          ]);
+        } catch (e) {
+          console.warn('[Reminder] onboarding-grant reconcile failed:', e);
+        }
       }
     }
     try { saveState(); } catch(e) { try { saveStateLocal(); } catch(e2) {} }
@@ -49310,7 +49318,11 @@ const REMINDER_NOTIF_ID = 1;
 // id = REMINDER_ID_BASE + (dayOffsetFromToday). Offsets are 0..N-1, so
 // ids span [100, 100+N). Never collides with REMINDER_NOTIF_ID (1).
 const REMINDER_ID_BASE   = 100;
-const REMINDER_WINDOW_DAYS = 14;
+// Round 17 — widened from 14 to 30. iOS caps pending at 64 across the app;
+// 30 daily slots + 1 trial-end reminder (id 9002) + 1 reserved legacy id = 32,
+// well under the budget. Covers users who grant permission then go dark for
+// nearly a month before the next app open.
+const REMINDER_WINDOW_DAYS = 30;
 
 // Language-aware copy pools. Same length + index-aligned so a random
 // pick lands the same rhetorical beat in either language. Body is
@@ -49432,8 +49444,12 @@ async function _cancelReminderId(id) {
 
 // Schedules one notification at a specific device-local Date. No repeats.
 // Body copy is picked at schedule time from the language-appropriate pool.
+// Round 17 — emits `reminder_schedule_failed` on native plugin exceptions.
+// Round 18 — returns true on success / false on failure so the caller can
+// treat the slot as not-scheduled, remove its state record, and emit the
+// right analytics.
 async function _scheduleOneEvening(fireDate, id, body) {
-  if (!_isNotifPluginAvailable()) return;
+  if (!_isNotifPluginAvailable()) return false;
   try {
     await window.Capacitor.Plugins.LocalNotifications.schedule({
       notifications: [{
@@ -49446,8 +49462,32 @@ async function _scheduleOneEvening(fireDate, id, body) {
         },
       }],
     });
-  } catch(e) { console.warn('[Reminder] schedule failed for id ' + id + ':', e && e.message); }
+    return true;
+  } catch(e) {
+    console.warn('[Reminder] schedule failed for id ' + id + ':', e && e.message);
+    try { _phCapture('reminder_schedule_failed', { id, error: String(e).slice(0, 200) }); } catch (_) {}
+    return false;
+  }
 }
+
+// Round 17 — per-id "last scheduled" record so reconcile on every app open
+// doesn't re-fire reminder_scheduled with the same payload. state key:
+// state.scheduledReminders = { [id]: { key, personalized, fire_at, body_hash } }
+// body_hash is a short string digest so a changed personalisation re-fires,
+// but identical copies don't.
+function _reminderBodyHash(s) {
+  let h = 0; const str = String(s || '');
+  for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+  return String(h);
+}
+// "Daily" guard for reminder_skipped_no_permission so a user who has enabled
+// but revoked permission at the OS level isn't spammed with one event per
+// reconcile. Date-key'd; local midnight rollover re-arms.
+let _reminderSkippedToday = null;
+// 6-hour throttle for reminder_reconciled on routine foreground / finish_day
+// sources. Onboarding grant + settings toggle bypass the throttle (always
+// reported). ms since epoch of last report.
+let _reminderReconciledAtMs = 0;
 
 // ─── Openings-by-hour tracking ────────────────────────────────────
 //
@@ -49619,10 +49659,24 @@ function _reminderFireDateFor(dayOffset, timeHHMM) {
 // need to explicitly cancel-then-schedule for each.
 async function _reconcileReminders(opts) {
   if (!_isNotifPluginAvailable()) return;
+  const source = (opts && opts.source) || 'foreground';
   const r = state.dailyReminder || {};
   if (!r.enabled) { await _cancelAllReminders(); return; }
   const perm = await _checkNotifPermission();
-  if (perm !== 'granted') { await _cancelAllReminders(); return; }
+  if (perm !== 'granted') {
+    // Round 17 — observable "enabled but OS blocks" state. Throttled to
+    // one event per local day so a user who revokes at the OS level
+    // isn't spammed per reconcile.
+    try {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (_reminderSkippedToday !== todayKey) {
+        _reminderSkippedToday = todayKey;
+        _phCapture('reminder_skipped_no_permission', { permission: perm, source });
+      }
+    } catch (_) {}
+    await _cancelAllReminders();
+    return;
+  }
   // Kill the legacy daily-repeat id once, defensively. On first reconcile
   // after upgrading from the old scheduler, this removes the unconditional
   // 19:00-repeats-forever notif from the pending list.
@@ -49642,14 +49696,7 @@ async function _reconcileReminders(opts) {
   try {
     const tease = (typeof _hookFindTeaseForNextIncomplete === 'function') ? _hookFindTeaseForNextIncomplete() : null;
     if (tease && tease.tease && tease.tease.push) {
-      // v2 push copy: _hookFillTokens resolves {key} / {key|lc} tokens
-      // from HOOK_OPTIONS in the CURRENT state.lang, so a user who
-      // answered in HE and switches to EN gets the EN label.
       let body = _hookFillTokens(_hookT(tease.tease.push));
-      // Truncate 60 chars by scanning for the longest {key} replacement
-      // — simplest after-the-fact fix: trim the whole body only if the
-      // key's resolved text is itself too long, since the surrounding
-      // copy is author-controlled.
       const rawAnswer = _hookResolveLabel(tease.tease.key);
       if (rawAnswer && rawAnswer.length > 60) {
         const shortAnswer = rawAnswer.slice(0, 59) + '…';
@@ -49659,6 +49706,15 @@ async function _reconcileReminders(opts) {
       personalizedKey = tease.tease.key || null;
     }
   } catch (_) {}
+
+  // Round 17 — per-reconcile counters for reminder_reconciled. Round 18
+  // adds failedCount so reminder_reconciled distinguishes "we tried and the
+  // plugin threw" from "we skipped because the slot was completed or past".
+  state.scheduledReminders = state.scheduledReminders || {};
+  let scheduledCount = 0;
+  let cancelledCount = 0;
+  let personalizedCount = 0;
+  let failedCount = 0;
   let firstSlotUsed = false;
   for (let offset = 0; offset < windowDays; offset++) {
     const fireDate = _reminderFireDateFor(offset, fireTime);
@@ -49667,26 +49723,88 @@ async function _reconcileReminders(opts) {
     const completed = activeDates.has(streakDayFor);
     const alreadyPast = fireDate.getTime() <= now.getTime();
     if (completed || alreadyPast) {
+      if (state.scheduledReminders[id]) {
+        delete state.scheduledReminders[id];
+        cancelledCount++;
+      }
       await _cancelReminderId(id);
       continue;
     }
+    const personalized = !firstSlotUsed && !!personalizedBody;
+    const key  = personalized ? personalizedKey : null;
+    if (personalized) { firstSlotUsed = true; personalizedCount++; }
+    const fireAtIso = fireDate.toISOString();
+    // Reuse the previous slot's body when nothing about the slot's
+    // identity has changed. Otherwise the random pool would roll a new
+    // body on every reconcile, defeating dedup. Personalised slots
+    // always re-evaluate body because it tracks the current teaser answer.
+    const prev = state.scheduledReminders[id];
     let body;
-    if (!firstSlotUsed && personalizedBody) {
+    if (personalized) {
       body = personalizedBody;
-      firstSlotUsed = true;
-      try { _phCapture('reminder_scheduled', { id, personalized: true, key: personalizedKey }); } catch (_) {}
+    } else if (prev && prev.fire_at === fireAtIso && !prev.personalized && prev.body) {
+      body = prev.body;
     } else {
       body = _reminderCopy(lang).body;
     }
-    await _scheduleOneEvening(fireDate, id, body);
+    const bodyHash = _reminderBodyHash(body);
+    const changed = !prev
+      || prev.fire_at !== fireAtIso
+      || prev.body_hash !== bodyHash
+      || prev.personalized !== personalized
+      || (prev.key || null) !== (key || null);
+    // Round 18 — only treat the slot as scheduled when the plugin confirmed
+    // it. On failure, strip the stale record so the next reconcile will try
+    // this slot again and re-emit the event when it succeeds.
+    const ok = await _scheduleOneEvening(fireDate, id, body);
+    if (!ok) {
+      failedCount++;
+      if (state.scheduledReminders[id]) delete state.scheduledReminders[id];
+      continue;
+    }
+    state.scheduledReminders[id] = { key: key || null, personalized, fire_at: fireAtIso, body_hash: bodyHash, body };
+    if (changed) {
+      scheduledCount++;
+      try {
+        _phCapture('reminder_scheduled', {
+          id,
+          key: key || null,
+          personalized,
+          fire_at: fireAtIso,
+          offset_days: offset,
+        });
+      } catch (_) {}
+    }
   }
-  // Debug: report pending count on native for troubleshooting silent
-  // schedule failures. Cheap; only runs on native.
+
+  // Round 17 — single per-reconcile summary event, throttled to 6 hours
+  // for routine sources. onboarding_grant / settings_toggle always report
+  // so the first-grant funnel is fully observable.
+  let pendingAfter = null;
   try {
     const pending = await window.Capacitor.Plugins.LocalNotifications.getPending();
+    pendingAfter = (pending && pending.notifications || []).length;
     console.log('[Reminder] reconciled; pending ids:',
       (pending && pending.notifications || []).map(n => n.id));
   } catch(e) {}
+  try {
+    const nowMs = Date.now();
+    const bypassThrottle = source === 'onboarding_grant' || source === 'settings_toggle';
+    const throttleWindow = 6 * 60 * 60 * 1000;
+    if (bypassThrottle || nowMs - _reminderReconciledAtMs > throttleWindow) {
+      _reminderReconciledAtMs = nowMs;
+      _phCapture('reminder_reconciled', {
+        scheduled_count: scheduledCount,
+        cancelled_count: cancelledCount,
+        personalized_count: personalizedCount,
+        failed_count: failedCount,
+        pending_after: pendingAfter,
+        permission: perm,
+        source,
+      });
+    }
+  } catch (_) {}
+  try { saveStateLocal(); } catch (_) {}
 }
 
 // Kept name so existing callers (initApp, visibilitychange→visible) don't
@@ -49772,8 +49890,10 @@ async function _maybeCancelTrialEndReminder() {
   try { await LN.cancel({ notifications: [{ id: TRIAL_REMINDER_ID }] }); } catch (_) {}
 }
 
-async function rescheduleReminderFromToday() {
-  await _reconcileReminders();
+async function rescheduleReminderFromToday(opts) {
+  // Round 17 — source defaults to 'foreground'. Callers that know a more
+  // specific source (auth_recovery, finish_day) pass it in.
+  await _reconcileReminders({ source: (opts && opts.source) || 'foreground' });
 }
 
 // Used by the profile toggle/time-picker. Persists, requests permission if needed,
@@ -49812,7 +49932,7 @@ async function setReminder(patch) {
       if (perm === 'granted') {
         // Route through reconcile so completed days in the window get
         // skipped and every scheduled evening carries the current pool copy.
-        await _reconcileReminders();
+        await _reconcileReminders({ source: 'settings_toggle' });
       } else {
         // OS blocks or didn't respond — cancel anything pending, but
         // leave `enabled` untouched. The next reconcile (foreground
@@ -49880,7 +50000,7 @@ async function maybeRequestReminderPermission() {
   if (perm === 'granted') {
     // Fire-and-forget. Reconcile failure can no longer unwind the
     // permissionAsked write because saveState already ran above.
-    _reconcileReminders().catch(e => console.warn('[Reminder] reconcile failed:', e));
+    _reconcileReminders({ source: 'finish_day' }).catch(e => console.warn('[Reminder] reconcile failed:', e));
   }
 }
 // === End daily reminder ===
@@ -59851,7 +59971,7 @@ function finishDay() {
   // no-op on web. Explicit .catch() rather than the try/catch idiom that
   // used to live here — try/catch around an un-awaited async call cannot
   // catch its rejection.
-  _reconcileReminders().catch(e => console.error('[Reminder] reconcile failed:', e));
+  _reconcileReminders({ source: 'finish_day' }).catch(e => console.error('[Reminder] reconcile failed:', e));
 
   // Round 23 — day_completed / thinker_point_earned / week_completed /
   // first_dialogue_completed analytics moved into _commitDialogueCompletion
@@ -66480,10 +66600,28 @@ function initUI() {
             window.Capacitor.Plugins.LocalNotifications.addListener('localNotificationActionPerformed', (evt) => {
               try {
                 const n = (evt && evt.notification) || {};
+                const id = n.id != null ? n.id : null;
+                // Round 17 — read the per-id record the scheduler wrote so
+                // notification_opened carries the same key / personalised
+                // flag / fire_at the scheduling event did.
+                const rec = (id != null && state && state.scheduledReminders)
+                  ? state.scheduledReminders[id] : null;
+                let hoursSinceLastActive = null;
+                try {
+                  if (state && state.lastActiveAtISO) {
+                    hoursSinceLastActive = Math.round(
+                      (Date.now() - Date.parse(state.lastActiveAtISO)) / (60 * 60 * 1000) * 10
+                    ) / 10;
+                  }
+                } catch (_) {}
                 _phCapture('notification_opened', {
-                  notification_id:   n.id != null ? n.id : null,
-                  action_id:         (evt && evt.actionId) || 'tap',
-                  body:              n.body || null,
+                  notification_id:          id,
+                  action_id:                (evt && evt.actionId) || 'tap',
+                  body:                     n.body || null,
+                  key:                      rec ? (rec.key || null) : null,
+                  personalized:             rec ? !!rec.personalized : null,
+                  fire_at:                  rec ? (rec.fire_at || null) : null,
+                  hours_since_last_active:  hoursSinceLastActive,
                 });
               } catch(e) {}
             });
@@ -66588,7 +66726,7 @@ function initUI() {
               syncProgressToSupabase().catch(e => console.error('[Sync] post-recovery syncProgressToSupabase failed:', e));
             }
             await enterApp(_deferSess);
-            rescheduleReminderFromToday();
+            rescheduleReminderFromToday({ source: 'auth_recovery' });
           }, 0);
         } else if (event === 'INITIAL_SESSION' && !session) {
           // Guarded so the eager boot check and the timeout fallback can
@@ -73157,7 +73295,12 @@ function _hookShowTeaser(dKey, onDone) {
   const closeAndDone = () => { _hookTeardownTeaser(); onDone && onDone(); };
   const goHomeFromTeaser = () => {
     try { _phCapture('teaser_home', { day: dKey }); } catch (_) {}
-    closeAndDone();
+    // Round 14 — HOME must go home and NOT trigger onDone (which is the
+    // "proceed to next dialogue" continuation set by the queue-drain
+    // wrapper). Previously closeAndDone() fired onDone, which would route
+    // the user straight back into the next IR day. Teardown first, then
+    // goHome — skip onDone entirely.
+    try { _hookTeardownTeaser(); } catch (_) {}
     try { if (typeof goHome === 'function') goHome(); } catch (_) {}
   };
   // Android back = Home. No multi-step push preview to walk through.
