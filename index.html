@@ -55668,18 +55668,35 @@ function _renderThinkerIntroV7(overlay, ctx) {
   `;
   inner.appendChild(wrap);
 
-  // Wire the close X + Start button. Close exits the reader (same as
-  // the topbar X); Start just dismisses the intro so the reading body
-  // takes over. Both carry the same 'continue' haptic as the home-v7
-  // popover's START, fired BEFORE navigation so the tap feels confirmed
-  // on-device even if the subsequent screen takes a moment to paint.
+  // Wire the close X + Start button. Both ONLY dismiss the intro so the
+  // reading body takes over — the X no longer exits the reader (that path
+  // used to double as topbar-X and fire dialogue_abandoned on a fresh day-1
+  // open, which conflated "not ready to meet this thinker yet" with
+  // "abandoned the dialogue"). The reader topbar X remains the way to
+  // exit. Both carry the same 'continue' haptic as the home-v7 popover's
+  // START, fired BEFORE dismissal so the tap feels confirmed on-device.
+  const _tiAnalytics = (via) => {
+    try {
+      const cd = (state && state.completedDays) || {};
+      const isFirst = state && state.currentWeek === 1 && state.currentDay === 1
+        && Object.keys(cd).length === 0;
+      _phCapture('thinker_intro_dismissed', {
+        via,
+        subject: state && state.subject,
+        week_id: state && state.currentWeek,
+        day_id:  state && state.currentDay,
+        is_first_dialogue: isFirst,
+      });
+    } catch (_) {}
+  };
   wrap.querySelector('#rdi-x').onclick = () => {
     try { if (typeof _haptic === 'function') _haptic('continue'); } catch(_){}
+    _tiAnalytics('x');
     try { _closeThinkerIntro(); } catch(_){}
-    try { goBack(); } catch(_){}
   };
   wrap.querySelector('#rdi-btn').onclick = () => {
     try { if (typeof _haptic === 'function') _haptic('continue'); } catch(_){}
+    _tiAnalytics('start');
     try { _closeThinkerIntro(); } catch(_){}
   };
 }
