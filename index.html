@@ -33242,13 +33242,39 @@ async function _fetchOfferings() {
     _rcOfferingTrial       = (res && res.current) || null;
     _rcOfferingStandard    = (res && res.all && res.all.standard) || null;
     _rcOfferingBlackFriday = (res && res.all && res.all.black_friday) || null;
-    const trialPkgs = (_rcOfferingTrial    && _rcOfferingTrial.availablePackages    || []).map(p => p.identifier);
-    const stdPkgs   = (_rcOfferingStandard && _rcOfferingStandard.availablePackages || []).map(p => p.identifier);
-    const bfPkgs    = (_rcOfferingBlackFriday && _rcOfferingBlackFriday.availablePackages || []).map(p => p.identifier);
+    // Package summary includes both the slot id ($rc_monthly / $rc_annual)
+    // and the underlying product identifier the store actually charges
+    // against, so a "same slot, different SKU per offering" misconfig
+    // (device-reported regression where default and standard pointed at
+    // different products — only default carried the intro) is visible
+    // in the log.
+    const sum = (off) => (off && off.availablePackages || []).map(p => ({
+      slot:        p.identifier,
+      productId:   p.product && p.product.identifier,
+      priceString: p.product && p.product.priceString,
+      hasIntro:    _pkgHasFreePhase(p),
+    }));
+    const trialPkgs = sum(_rcOfferingTrial);
+    const stdPkgs   = sum(_rcOfferingStandard);
+    const bfPkgs    = sum(_rcOfferingBlackFriday);
     console.log('[RC] trial offering:',    (_rcOfferingTrial    && _rcOfferingTrial.identifier)    || 'none', 'packages:', trialPkgs);
     console.log('[RC] standard offering:', (_rcOfferingStandard && _rcOfferingStandard.identifier) || 'none', 'packages:', stdPkgs);
     console.log('[RC] black_friday:',      (_rcOfferingBlackFriday && _rcOfferingBlackFriday.identifier) || 'none', 'packages:', bfPkgs,
       'current?', (_rcOfferingTrial && _rcOfferingTrial.identifier) === 'black_friday');
+    // Debug-build-only PostHog event so the production app's PostHog
+    // dashboard surfaces the exact SKU mapping without needing a Mac
+    // + lldb. Keyed by __CORPUS_DEBUG_BUILD; _phCapture itself gates
+    // debug/test opt-outs for real event forwarding.
+    try {
+      _phCapture('rc_offerings_loaded', {
+        trial_offering_id:    _rcOfferingTrial && _rcOfferingTrial.identifier,
+        standard_offering_id: _rcOfferingStandard && _rcOfferingStandard.identifier,
+        bf_offering_id:       _rcOfferingBlackFriday && _rcOfferingBlackFriday.identifier,
+        trial_packages:    JSON.stringify(trialPkgs),
+        standard_packages: JSON.stringify(stdPkgs),
+        bf_packages:       JSON.stringify(bfPkgs),
+      });
+    } catch (_) {}
     if (!_rcOfferingStandard) {
       console.warn('[RC] standard offering missing from getOfferings() — modal paywall will fall back to trial offering until the RC config lands');
     } else if (stdPkgs.length === 0) {
@@ -33292,7 +33318,17 @@ function _paywallActiveOffering() {
 function _paywallNeededOffering() {
   if (_paywallMode === 'onboarding') return 'trial';
   if (_paywallMode === 'bulb') {
-    return (typeof _bulbTrialEligible === 'function' && _bulbTrialEligible()) ? 'trial' : 'standard';
+    // Bulb paywall: the trial offering is required whenever EITHER plan
+    // is trial-eligible. Previously this only consulted the yearly cache
+    // via _bulbTrialEligible(), so a user who was ineligible on yearly
+    // but eligible on monthly would see the bulb render the trial on
+    // the monthly card (per-plan render logic) yet purchase would resolve
+    // to the standard offering's SKU — Apple's sheet would charge full
+    // price with no intro. Picking the trial offering when EITHER plan
+    // qualifies keeps render + purchase on the same SKU group.
+    const yearlyElig  = (typeof _bulbTrialEligible    === 'function') && _bulbTrialEligible();
+    const monthlyElig = (typeof _monthlyTrialEligible === 'function') && _monthlyTrialEligible();
+    return (yearlyElig || monthlyElig) ? 'trial' : 'standard';
   }
   return 'standard';
 }
@@ -33566,10 +33602,28 @@ function _paywallBfPrices() {
 let _bfTrialEligibility = null;
 // Platform-specific trial-eligibility probe. Called by _onbV2CtaTrial
 // at the 33 → 34/35 fork. See the inline comments for the two paths.
+// Best-effort wait for offerings. When _rcOfferingTrial is still null (cold
+// boot, or RC's network call hasn't landed), call _fetchOfferings once with
+// a 2-second cap. Callers that need a real product id to probe against
+// (eligibility primers) await this before looking up a package. Idempotent
+// — returns immediately when offerings are already resolved.
+async function _ensureOfferingsLoaded(timeoutMs) {
+  if (_rcOfferingTrial || _rcOfferingStandard || _rcOfferingBlackFriday) return true;
+  const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
+  if (!P || typeof P.getOfferings !== 'function') return false;
+  const cap = typeof timeoutMs === 'number' ? timeoutMs : 2000;
+  const timeout = new Promise(res => setTimeout(() => res(false), cap));
+  try {
+    await Promise.race([_fetchOfferings(), timeout]);
+  } catch (_) {}
+  return !!(_rcOfferingTrial || _rcOfferingStandard || _rcOfferingBlackFriday);
+}
+
 async function _probeTrialEligibility(productId, packageIdentifier, opts) {
   opts = opts || {};
   const offeringId = opts.offering_id || null;
   const pkgObj     = opts.pkg || null;
+  const offeringsLoaded = !!(_rcOfferingTrial || _rcOfferingStandard || _rcOfferingBlackFriday);
   const platform = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web';
   const emit = (computed, extra) => {
     try {
@@ -33579,6 +33633,7 @@ async function _probeTrialEligibility(productId, packageIdentifier, opts) {
         package_id:  packageIdentifier || null,
         product_id:  productId || null,
         has_intro_offer: pkgObj ? _pkgHasFreePhase(pkgObj) : null,
+        offerings_loaded: offeringsLoaded,
         computed,
       }, extra || {}));
     } catch (_) {}
@@ -33605,12 +33660,14 @@ async function _probeTrialEligibility(productId, packageIdentifier, opts) {
     // if the user consents, which reads as a bait-and-switch.
     const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
     if (!P || typeof P.checkTrialOrIntroductoryPriceEligibility !== 'function') {
-      emit('ineligible', { raw_status: 'plugin_missing' });
-      return 'ineligible';
+      // 'unknown' (not 'ineligible') so the primer refuses to cache
+      // and the next open re-probes once the plugin surfaces.
+      emit('unknown', { raw_status: 'plugin_missing' });
+      return 'unknown';
     }
     if (!productId) {
-      emit('ineligible', { raw_status: 'no_product_id' });
-      return 'ineligible';
+      emit('unknown', { raw_status: 'no_product_id' });
+      return 'unknown';
     }
     try {
       const res = await P.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: [productId] });
@@ -33622,8 +33679,10 @@ async function _probeTrialEligibility(productId, packageIdentifier, opts) {
       return computed;
     } catch (e) {
       try { console.log('[RC trial probe iOS] threw', { productId, error: e && e.message }); } catch (_) {}
-      emit('ineligible', { raw_status: 'threw:' + ((e && e.message) || 'unknown').slice(0, 80) });
-      return 'ineligible';
+      // Transient failures stay as 'unknown' so a later attempt gets a
+      // real answer; only StoreKit's definitive 1/−1 counts as ineligible.
+      emit('unknown', { raw_status: 'threw:' + ((e && e.message) || 'unknown').slice(0, 80) });
+      return 'unknown';
     }
   }
   if (platform === 'android') {
@@ -33642,6 +33701,12 @@ async function _probeTrialEligibility(productId, packageIdentifier, opts) {
           p => (p.identifier === packageIdentifier) || (p.product && p.product.identifier === productId)
         )
       : null);
+    if (!pkg) {
+      // No package to inspect yet (offerings pending). 'unknown' keeps
+      // the primer cache null for a re-probe on the next open.
+      emit('unknown', { raw_status: 'no_pkg' });
+      return 'unknown';
+    }
     const defOpt = pkg && pkg.product && pkg.product.defaultOption;
     if (!defOpt) { emit('ineligible', { raw_status: 'no_default_option' }); return 'ineligible'; }
     if (defOpt.freePhase) { emit('eligible', { raw_status: 'freePhase_present' }); return 'eligible'; }
@@ -33671,26 +33736,35 @@ async function _probeTrialEligibility(productId, packageIdentifier, opts) {
 // switched into a trial they won't get.
 let _monthlyTrialEligibility = null;
 async function _primeMonthlyTrialEligibility() {
-  if (_monthlyTrialEligibility != null) return _monthlyTrialEligibility;
+  // Only short-circuit on a DEFINITIVE prior answer. 'unknown' (or
+  // anything else transient) means the previous attempt ran against
+  // missing data and we must re-probe — otherwise a cold-boot probe
+  // that fired before offerings loaded poisons the cache for the whole
+  // session (device-reported regression: offering_id:null →
+  // raw_status:'no_product_id' → ineligible for the rest of the run).
+  if (_monthlyTrialEligibility === 'eligible' || _monthlyTrialEligibility === 'ineligible') {
+    return _monthlyTrialEligibility;
+  }
+  await _ensureOfferingsLoaded();
   try {
     // The trial offering (res.current, stored in _rcOfferingTrial) is the
-    // one that attaches the intro offer to the monthly SKU. _paywallActiveOffering
-    // returns 'standard' when the probe runs before the bulb paywall flips
-    // _paywallMode, so its monthly package has no intro offer and the probe
-    // always came back ineligible. Always pick the monthly package from the
-    // trial offering so the product id matches the SKU that carries the trial.
+    // one that attaches the intro offer to the monthly SKU. Always pick
+    // from there so product_id matches the SKU that carries the trial.
     const off = _rcOfferingTrial || _paywallActiveOffering();
     const pkg = (off && off.availablePackages || []).find(
       p => p.identifier === '$rc_monthly' || p.packageType === 'MONTHLY'
     );
     const productId = pkg && pkg.product && pkg.product.identifier;
-    _monthlyTrialEligibility = await _probeTrialEligibility(
+    const result = await _probeTrialEligibility(
       productId || null,
       pkg ? pkg.identifier : null,
       { offering_id: (off && off.identifier) || null, pkg }
     );
-  } catch (_) { _monthlyTrialEligibility = 'ineligible'; }
-  return _monthlyTrialEligibility;
+    // Cache ONLY definitive answers so a next-open can re-probe when
+    // the probe ran against missing data.
+    if (result === 'eligible' || result === 'ineligible') _monthlyTrialEligibility = result;
+    return result;
+  } catch (_) { return 'unknown'; }
 }
 function _monthlyTrialEligible() {
   return _monthlyTrialEligibility === 'eligible';
@@ -34650,7 +34724,10 @@ function _renderPaywallBf() {
 // the trial subtree. Values: 'eligible' | 'ineligible' | 'unknown'.
 let _onbTrialEligibility = null;
 async function _primeOnbTrialEligibility() {
-  if (_onbTrialEligibility != null) return _onbTrialEligibility;
+  if (_onbTrialEligibility === 'eligible' || _onbTrialEligibility === 'ineligible') {
+    return _onbTrialEligibility;
+  }
+  await _ensureOfferingsLoaded();
   try {
     // Same offering-selection rule as _primeMonthlyTrialEligibility:
     // _rcOfferingTrial is the SKU-group that carries intro offers. Picking
@@ -34661,18 +34738,14 @@ async function _primeOnbTrialEligibility() {
       p => p.identifier === '$rc_annual' || p.packageType === 'ANNUAL'
     );
     const productId = pkg && pkg.product && pkg.product.identifier;
-    // Call the probe even when productId is null — the probe's debug
-    // override (__CORPUS_DEBUG_BUILD + _corpus_trial_force) fires
-    // regardless of the product arg, and short-circuiting here would
-    // make __corpusPreviewTrialFlow fail when offerings aren't loaded
-    // yet (RC plugin absent in Playwright, cold boot on device).
-    _onbTrialEligibility = await _probeTrialEligibility(
+    const result = await _probeTrialEligibility(
       productId || null,
       pkg ? pkg.identifier : null,
       { offering_id: (off && off.identifier) || null, pkg }
     );
-  } catch (_) { _onbTrialEligibility = 'ineligible'; }
-  return _onbTrialEligibility;
+    if (result === 'eligible' || result === 'ineligible') _onbTrialEligibility = result;
+    return result;
+  } catch (_) { return 'unknown'; }
 }
 
 // Paint the trial-mode onboarding paywall (.pw-trial-shell). Light
@@ -51210,20 +51283,29 @@ function _bulbTrialEligible() {
 //   - IF the probe later resolves 'eligible', the cache stamps
 //     'eligible' and the NEXT paywall open sees the correct value
 async function _primeBulbTrialEligibility() {
+  // Ensure offerings have resolved before either probe runs. Without
+  // this, the probe's package-lookup returns null → 'no_product_id'
+  // and the caller would cache ineligible for the session. 2s cap on
+  // getOfferings matches _ensureOfferingsLoaded's default.
+  await _ensureOfferingsLoaded();
   // Race BOTH plan probes under the same 3s cap. Yearly uses the
   // shared onboarding cache (_onbTrialEligibility); monthly has its
   // own (_monthlyTrialEligibility). Independent ground-truth per
   // plan — the store answers can differ (e.g. user burned the yearly
   // intro offer but monthly is still fresh, or vice versa).
+  //
+  // Only short-circuit per-plan on a definitive prior answer. A
+  // prior 'unknown' (not cached) falls through so we re-probe now
+  // that offerings may have landed.
   const TIMEOUT_MS = 3000;
-  const timeout = new Promise(resolve => setTimeout(() => resolve('ineligible'), TIMEOUT_MS));
-  if (_onbTrialEligibility == null) {
-    const probeY = _primeOnbTrialEligibility().catch(() => 'ineligible');
-    await Promise.race([probeY, timeout]);
+  const timeout = () => new Promise(resolve => setTimeout(() => resolve('unknown'), TIMEOUT_MS));
+  if (_onbTrialEligibility !== 'eligible' && _onbTrialEligibility !== 'ineligible') {
+    const probeY = _primeOnbTrialEligibility().catch(() => 'unknown');
+    await Promise.race([probeY, timeout()]);
   }
-  if (_monthlyTrialEligibility == null) {
-    const probeM = _primeMonthlyTrialEligibility().catch(() => 'ineligible');
-    await Promise.race([probeM, timeout]);
+  if (_monthlyTrialEligibility !== 'eligible' && _monthlyTrialEligibility !== 'ineligible') {
+    const probeM = _primeMonthlyTrialEligibility().catch(() => 'unknown');
+    await Promise.race([probeM, timeout()]);
   }
   return _onbTrialEligibility;
 }
