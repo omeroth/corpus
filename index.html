@@ -35240,6 +35240,13 @@ function _renderPaywallTrial() {
   if (!eligible && !monthlySelected && inBf && bf && bf.yearly.discountPct != null) {
     const pct = bf.yearly.discountPct;
     ctaEl.textContent = isEn ? 'CLAIM ' + pct + '% OFF' : 'לקבל ' + pct + '% הנחה';
+  } else if (eligible) {
+    // Trial-eligible: the billing-date line above the CTA already names
+    // the exact first charge + date, so the CTA itself just promises
+    // the action ("Start 7-day free trial"). Ineligible branch falls
+    // through to _paywallCtaCopy which returns the plain "{price}/{period}"
+    // string — unchanged.
+    ctaEl.textContent = isEn ? 'Start 7-day free trial' : 'התחילו 7 ימים חינם';
   } else {
     ctaEl.textContent = _paywallCtaCopy({
       eligible: eligible,
