@@ -51275,8 +51275,32 @@ function _wrapWithQueuePlay(fn) {
     // through to the teaser pre-empt on the NEXT wrap. Days without a
     // thinker leave _thinkerRevealOwed null and the teaser pre-empts as
     // before (dc-stats Continue → teaser → next lesson).
-    if (window._hookPendingTeaser && window._thinkerRevealOwed !== window._hookPendingTeaser) {
+    //
+    // Safety net: every `_wrapWithQueuePlay` wrap eventually runs a terminal
+    // fn (goToNextLesson / closeCompleteModal) — the user is leaving the
+    // dc-stats modal. In the normal flow the card has already shown by
+    // then, so owed is cleared. In anomalous cases (hook-callback throw,
+    // backgrounded tap, race) the wrap runs with owed still set. The
+    // deferred pre-empt + timeout below force-fires the teaser so it's
+    // never lost: if the card renders within the grace window, it clears
+    // owed and the timeout no-ops; if it doesn't, we release the gate
+    // and fire the teaser. 2.5s covers the queue-drain delay (250ms) plus
+    // the slowest reveal mount seen on-device (~1.2s to card settle).
+    if (window._hookPendingTeaser) {
       const dk = window._hookPendingTeaser;
+      if (window._thinkerRevealOwed === dk) {
+        kick();
+        setTimeout(() => {
+          if (window._hookPendingTeaser === dk && window._thinkerRevealOwed === dk) {
+            window._thinkerRevealOwed = null;
+            window._hookPendingTeaser = null;
+            const mcNow = document.getElementById('modal-complete');
+            if (mcNow) mcNow.classList.remove('active');
+            try { _hookShowTeaser(dk, () => {}); } catch (_) {}
+          }
+        }, 2500);
+        return;
+      }
       window._hookPendingTeaser = null;
       const mc = document.getElementById('modal-complete');
       if (mc) mc.classList.remove('active');
