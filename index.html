@@ -51267,7 +51267,15 @@ function _wrapWithQueuePlay(fn) {
     // thinker card (we are in the post-card button callback) and
     // BEFORE any queue items drain, so it never competes with the
     // milestone overlay or gets trimmed by the queue cap.
-    if (window._hookPendingTeaser) {
+    //
+    // Thinker-reveal order gate: when _thinkerRevealOwed === the teaser's
+    // dayKey, the reveal has not yet shown — defer the teaser so it fires
+    // only after the reveal screen runs. showThinkerCardScreen clears the
+    // flag on entry, so the thinker card's own wrapped CTA will fall
+    // through to the teaser pre-empt on the NEXT wrap. Days without a
+    // thinker leave _thinkerRevealOwed null and the teaser pre-empts as
+    // before (dc-stats Continue → teaser → next lesson).
+    if (window._hookPendingTeaser && window._thinkerRevealOwed !== window._hookPendingTeaser) {
       const dk = window._hookPendingTeaser;
       window._hookPendingTeaser = null;
       const mc = document.getElementById('modal-complete');
@@ -59508,6 +59516,11 @@ async function showThinkerRevealV8(thinker, chapter, day, nextInfo) {
 }
 
 function showThinkerCardScreen(thinker, chapter, day) {
+  // Clear the thinker-reveal order gate the instant the card renders:
+  // _wrapWithQueuePlay now defers the teaser pre-empt until this flag is
+  // null, so the card's own wrapped CTAs are the first to fire the
+  // teaser. See _commitDialogueCompletion for the set site.
+  try { window._thinkerRevealOwed = null; } catch (_) {}
   // R35 reveal rebuild — delegate to V8 when enabled. V8 handles the
   // mount + animation + CTA wiring in a top-level #rv8 container,
   // isolated from the legacy #dc-thinker-screen DOM. If V8 is
@@ -60250,7 +60263,19 @@ function finishDay() {
   try {
     if (typeof _hookShouldEnqueueTeaser === 'function'
         && _hookShouldEnqueueTeaser(state.subject, state.currentWeek, state.currentDay)) {
-      window._hookPendingTeaser = dayKey(state.currentWeek, state.currentDay, state.subject);
+      const _teaserDayKey = dayKey(state.currentWeek, state.currentDay, state.subject);
+      window._hookPendingTeaser = _teaserDayKey;
+      // Order gate: if this day unlocks (or re-earns points on) a thinker,
+      // the thinker card reveal must run BEFORE the teaser. _wrapWithQueuePlay
+      // skips the teaser pre-empt as long as _thinkerRevealOwed is set.
+      // showThinkerCardScreen clears the flag the instant it runs so the
+      // thinker card's own wrapped CTAs can then consume the teaser. Days
+      // with no thinker (or no match in THINKERS) leave this unset and
+      // teaser fires on the dc-stats Continue as before.
+      const _commitThinkerId = (commit && commit.thinkerId) || (day && day.thinkerId) || null;
+      const _dayThinker = _commitThinkerId ? getT().find(t => t.id === _commitThinkerId) : null;
+      if (_dayThinker) window._thinkerRevealOwed = _teaserDayKey;
+      else window._thinkerRevealOwed = null;
     }
   } catch (_) {}
   // Bonus-chapter unlock is no longer surfaced at the end of a regular
