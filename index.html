@@ -18270,7 +18270,10 @@
     display: flex !important;
     flex-direction: column;
     align-items: stretch;
-    padding: calc(env(safe-area-inset-top, 0px) + 56px) 20px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    /* Side padding (18px) matches .onb-screen.onb-v7 so the trial CTA's
+       side margins line up with the onboarding primary buttons the user
+       just came from. */
+    padding: calc(env(safe-area-inset-top, 0px) + 56px) 18px calc(env(safe-area-inset-bottom, 0px) + 12px);
     box-sizing: border-box;
     width: 100%;
     flex: 1 1 auto;
@@ -18417,17 +18420,18 @@
   .pw-trial-cta {
     background: var(--accent);
     color: #FFFFFF;
-    /* Font + letter-spacing sized so the price-carrying copy
-       ("7 DAYS FREE, THEN $89.99/YEAR" + HE equivalent) fits on one
-       line at 375px. white-space: normal + line-height 1.2 lets the
-       button wrap to two lines if a long currency ("1,299.00 ₪")
-       pushes past the line — better than horizontal overflow. */
-    font: 900 14px/1.2 'Nunito', 'Rubik', 'Assistant', sans-serif;
-    letter-spacing: 0.3px;
+    /* Dimensions match the onboarding primary CTA (.onb-screen.onb-v7
+       .onb-v7-btn) exactly so the trial paywall doesn't feel like a
+       different button family than the screens that precede it:
+       font 900 15px, letter-spacing 0.8px, padding 13px, radius 14px,
+       width 100%. Paywall accent colour stays. white-space: normal +
+       line-height 1.2 kept as a safety net for long localized labels. */
+    font: 900 15px/1.2 'Nunito', 'Rubik', 'Assistant', sans-serif;
+    letter-spacing: 0.8px;
     white-space: normal;
     border: 0;
     border-radius: 14px;
-    padding: 14px 14px;
+    padding: 13px;
     margin: 0 0 8px;
     cursor: pointer;
     text-transform: uppercase;
@@ -18566,7 +18570,9 @@
     .pw-trial-sticker { top: 74px; inset-inline-start: -58px; }
     .pw-trial-h1, .pw-trial-h2 { font-size: 22px; }
     .pw-trial-billed { font-size: 17px; }
-    .pw-trial-cta { padding: 13px 16px; }
+    /* CTA padding left at the base 13px to match .onb-v7-btn exactly;
+       the old 13px 16px override drifted from the onboarding button on
+       shorter screens. */
   }
   @media (max-height: 699px) {
     .pw-trial-hero { width: 100px; height: 100px; margin: 0 auto 4px; }
@@ -18576,7 +18582,8 @@
     .pw-trial-h1, .pw-trial-h2 { font-size: 20px; }
     .pw-trial-billed { font-size: 16px; }
     .pw-trial-viewall { font-size: 15px; }
-    .pw-trial-cta { padding: 12px 16px; }
+    /* CTA padding also stays at the base 13px here; onboarding buttons
+       don't shrink on SE, and the base dimensions already fit on 375×667. */
   }
 
   /* ── View-all-plans bottom sheet ─────────────────────────────── */
@@ -55941,12 +55948,10 @@ function _renderThinkerIntroV7(overlay, ctx) {
     ? T('Continue', 'המשך')
     : T('Start', 'להתחיל');
   const nameHtml = (isUnlocked && t) ? `<div class="rdi-name">${t.name}</div>` : '';
-  const closeX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
   const wrap = document.createElement('div');
   wrap.className = 'rdi-v7';
   wrap.innerHTML = `
-    <button type="button" class="rdi-x" id="rdi-x" aria-label="${T('Close', 'סגירה')}">${closeX}</button>
     <div class="rdi-mid">
       <div class="rdi-ey">${eyebrowText}</div>
       <div class="rdi-lt">${lessonTitle}</div>
@@ -55963,13 +55968,10 @@ function _renderThinkerIntroV7(overlay, ctx) {
   `;
   inner.appendChild(wrap);
 
-  // Wire the close X + Start button. Both ONLY dismiss the intro so the
-  // reading body takes over — the X no longer exits the reader (that path
-  // used to double as topbar-X and fire dialogue_abandoned on a fresh day-1
-  // open, which conflated "not ready to meet this thinker yet" with
-  // "abandoned the dialogue"). The reader topbar X remains the way to
-  // exit. Both carry the same 'continue' haptic as the home-v7 popover's
-  // START, fired BEFORE dismissal so the tap feels confirmed on-device.
+  // START is the only control. The close X was removed 2026-12 to simplify
+  // the surface — the reader topbar X remains the way to exit. thinker_intro_dismissed
+  // still fires on START. Escape key still dismisses via _closeThinkerIntro
+  // (web parity; wired below the function).
   const _tiAnalytics = (via) => {
     try {
       const cd = (state && state.completedDays) || {};
@@ -55983,11 +55985,6 @@ function _renderThinkerIntroV7(overlay, ctx) {
         is_first_dialogue: isFirst,
       });
     } catch (_) {}
-  };
-  wrap.querySelector('#rdi-x').onclick = () => {
-    try { if (typeof _haptic === 'function') _haptic('continue'); } catch(_){}
-    _tiAnalytics('x');
-    try { _closeThinkerIntro(); } catch(_){}
   };
   wrap.querySelector('#rdi-btn').onclick = () => {
     try { if (typeof _haptic === 'function') _haptic('continue'); } catch(_){}
