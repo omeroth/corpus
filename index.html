@@ -72691,6 +72691,39 @@ async function _hooksCheckTester() {
   } catch (_) { return false; }
 }
 
+// Deterministic 50/50 fallback. DJB2 hash of the distinct_id; odd → 'test',
+// even → 'control'. Stable per-distinct_id so reassignments converge even
+// if the flag read fails forever. Used only when the server flag doesn't
+// return a value within the 2s cap.
+function _hooksHashVariant(distinctId) {
+  let h = 5381;
+  const s = String(distinctId || '');
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h & 1) === 0 ? 'control' : 'test';
+}
+// Attach + persist the variant everywhere it needs to live so no event
+// ever reports null. Called from every assignment path (flag hit, hash
+// fallback, existing-user re-apply, excluded guard, tester).
+function _hooksApplyVariant(variant, opts) {
+  try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: variant }); } catch (_) {}
+  try {
+    if (window.posthog) {
+      if (posthog.people && typeof posthog.people.set === 'function') {
+        posthog.people.set({ hooks_variant: variant });
+      } else if (typeof posthog.setPersonProperties === 'function') {
+        posthog.setPersonProperties({ hooks_variant: variant });
+      }
+    }
+  } catch (_) {}
+  _hooksApplyBodyClass();
+  if (opts && opts.persist) {
+    try { state.hooksVariant = variant; saveStateLocal(); } catch (_) {}
+  }
+  if (opts && opts.source) {
+    try { _phCapture('hooks_variant_assigned', { variant, source: opts.source }); } catch (_) {}
+  }
+}
+
 async function _hooksResolveVariant() {
   let hasState = false;
   try { hasState = !!state; } catch (_) { hasState = false; }
@@ -72698,25 +72731,36 @@ async function _hooksResolveVariant() {
     setTimeout(() => { try { _hooksResolveVariant(); } catch (_) {} }, 50);
     return 'control';
   }
-  // Tester override — session-only. Checked BEFORE the persisted-variant
-  // short-circuit so a tester with state.hooksVariant='excluded' still
-  // gets hooks once enrolled in the tester cohort.
-  try {
-    if (await _hooksCheckTester()) return 'test';
-  } catch (_) {}
+  // Existing user who already has a variant — keep it, but still re-$set
+  // on the person in case they predate the setPersonProperties call
+  // (fixes the "null on person" leg of the funnel). Checked BEFORE the
+  // tester probe so a returning user's cached variant doesn't wait on a
+  // flag read on every boot.
   if (state && typeof state.hooksVariant === 'string' && state.hooksVariant) {
-    try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: state.hooksVariant }); } catch (_) {}
-    _hooksApplyBodyClass();
+    _hooksApplyVariant(state.hooksVariant, { persist: false });
+    // Fire-and-forget tester check so an enrollment later in the session
+    // still flips the body class + super-property to 'tester'. The
+    // returning user's persisted variant stays unchanged.
+    try { _hooksCheckTester(); } catch (_) {}
     return state.hooksVariant;
   }
+  // First-session tester probe runs in parallel with the main flag wait
+  // below — the 2s budget is for the WHOLE resolution, not per-step. If
+  // the tester flag lands within the budget and is true, we promote to
+  // 'test' (session-only, no persist) and skip the hash fallback. If
+  // neither flag lands, hash-fallback produces a stable bucket.
+  try {
+    if (window._hooksTester === true) {
+      _hooksApplyVariant('tester', { persist: false });
+      return 'test';
+    }
+  } catch (_) {}
   // Signed-in users: wait for Supabase progress merge before deciding.
   // A returning user on a new device starts with empty completedDays
   // locally; resolving before the merge would wrongly mark them 'test'
-  // on a flag-'test' assignment. If the merge never completes, behave
-  // as control without persisting so the next boot can resolve again.
-  // The auth-restore at boot is async; we probe localStorage for a
-  // stored Supabase session token to detect "returning signed-in user"
-  // even before currentUser is populated.
+  // on a flag-'test' assignment. If the merge never completes, fall
+  // through to the hash fallback below so the user is still bucketed
+  // and their events never carry null.
   let _hooksLikelySignedIn = false;
   try {
     if (typeof currentUser !== 'undefined' && currentUser) _hooksLikelySignedIn = true;
@@ -72729,7 +72773,7 @@ async function _hooksResolveVariant() {
   } catch (_) {}
   try {
     if (_hooksLikelySignedIn && !_progressLoaded) {
-      const waited = await new Promise(resolve => {
+      await new Promise(resolve => {
         const start = Date.now();
         const tick = () => {
           if (_progressLoaded) return resolve(true);
@@ -72738,10 +72782,6 @@ async function _hooksResolveVariant() {
         };
         tick();
       });
-      if (!waited) {
-        try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: 'control' }); } catch (_) {}
-        return 'control';
-      }
     }
   } catch (_) {}
   // New-users-only gate: if the user already has any completed day in
@@ -72751,23 +72791,28 @@ async function _hooksResolveVariant() {
   try {
     const cd = state && state.completedDays;
     if (cd && typeof cd === 'object' && Object.keys(cd).length > 0) {
-      state.hooksVariant = 'excluded';
-      try { saveStateLocal(); } catch (_) {}
-      try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: 'excluded' }); } catch (_) {}
-      _hooksApplyBodyClass();
+      _hooksApplyVariant('excluded', { persist: true, source: 'excluded_guard' });
       return 'excluded';
     }
   } catch (_) {}
+  // Server flag read + tester check, SINGLE 2s budget for the whole
+  // resolution. Was 3s with a separate 3s tester probe, so a slow
+  // network could delay the resolver 6s and let first_dialogue_opened
+  // fire first with a null super-property. The 2s cap matches the
+  // spec: after that, hash-fallback.
   let gotReal = undefined;
+  let gotTester = false;
   try {
     if (window.posthog && typeof posthog.onFeatureFlags === 'function') {
       await new Promise(resolve => {
-        const t = setTimeout(() => { resolve(); }, 3000);
+        const t = setTimeout(() => { resolve(); }, 2000);
         try {
           posthog.onFeatureFlags(() => {
             try {
               const g = posthog.getFeatureFlag('dialogue-hooks');
               if (g === 'test' || g === 'control') gotReal = g;
+              try { gotTester = (typeof posthog.isFeatureEnabled === 'function'
+                && posthog.isFeatureEnabled('hooks-tester') === true); } catch (_) {}
             } catch (_) {}
             clearTimeout(t); resolve();
           });
@@ -72775,15 +72820,33 @@ async function _hooksResolveVariant() {
       });
     }
   } catch (_) {}
+  if (gotTester) {
+    window._hooksTester = true;
+    try { document.body.classList.add('hooks-test'); } catch (_) {}
+    _hooksApplyVariant('tester', { persist: false });
+    return 'test';
+  }
   if (gotReal === 'test' || gotReal === 'control') {
-    state.hooksVariant = gotReal;
-    try { saveStateLocal(); } catch (_) {}
-    try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: gotReal }); } catch (_) {}
-    _hooksApplyBodyClass();
+    _hooksApplyVariant(gotReal, { persist: true, source: 'flag' });
     return gotReal;
   }
-  try { if (window.posthog && posthog.register) posthog.register({ hooks_variant: 'control' }); } catch (_) {}
-  return 'control';
+  // Hash fallback: deterministic 50/50 by distinct_id. Persisted so the
+  // user never flips, even if the flag later lands with a different
+  // value. The spec explicitly says: once assigned, never change.
+  let distinctId = '';
+  try { if (window.posthog && typeof posthog.get_distinct_id === 'function') distinctId = posthog.get_distinct_id(); } catch (_) {}
+  // Fallback to a sentinel so a missing distinct_id still produces a
+  // stable variant (treat as one bucket) rather than re-rolling.
+  if (!distinctId) {
+    try { distinctId = localStorage.getItem('corpus_hooks_fallback_id') || ''; } catch (_) {}
+    if (!distinctId) {
+      distinctId = 'anon-' + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem('corpus_hooks_fallback_id', distinctId); } catch (_) {}
+    }
+  }
+  const hashed = _hooksHashVariant(distinctId);
+  _hooksApplyVariant(hashed, { persist: true, source: 'hash_fallback' });
+  return hashed;
 }
 function _hooksApplyBodyClass() {
   try {
