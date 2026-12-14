@@ -33328,9 +33328,34 @@ function _paywallCheckOfferingReady() {
 // returned yet — we distinguish it from 'ineligible' so a slow boot
 // doesn't collapse into the "ineligible user" bucket in the funnel.
 function _paywallTrialEligibleProp() {
-  if (_onbTrialEligibility === 'eligible')   return true;
-  if (_onbTrialEligibility === 'ineligible') return false;
+  // Resolve against the CURRENTLY SELECTED plan. Monthly selection reads
+  // _monthlyTrialEligibility (primed before bulb open); yearly reads the
+  // shared onboarding cache (primed by every placement that cares). The
+  // two caches can disagree per store ground truth.
+  const cache = _paywallSelectedPkg === 'monthly'
+    ? _monthlyTrialEligibility
+    : _onbTrialEligibility;
+  if (cache === 'eligible')   return true;
+  if (cache === 'ineligible') return false;
   return null;
+}
+// Did the current paywall view actually surface a trial CTA? Different
+// from eligibility: a user can be eligible but still be shown a no-trial
+// paywall (e.g. standard modal mode on any placement, or a plan whose
+// store product lacks a free intro phase). Reads the resolved active
+// offering's package for the selected plan to confirm the free-phase
+// exists on the product before promising it.
+function _paywallTrialOfferedProp() {
+  // Only placements that can offer a trial at all: onboarding (always
+  // trial offering) and bulb (conditional). Modal never offers a trial.
+  if (_paywallMode !== 'onboarding' && _paywallMode !== 'bulb') return false;
+  if (_paywallTrialEligibleProp() !== true) return false;
+  try {
+    const prices = (typeof _paywallPrices === 'function') ? _paywallPrices() : null;
+    const sel = _paywallSelectedPkg === 'monthly' ? 'monthly' : 'yearly';
+    const pkg = prices && prices[sel] && prices[sel].pkg;
+    return _pkgHasFreePhase(pkg);
+  } catch (_) { return false; }
 }
 
 // CTA copy with post-trial price inline so the user commits with full
@@ -33606,6 +33631,48 @@ async function _probeTrialEligibility(productId, packageIdentifier) {
   return 'ineligible';
 }
 
+// Trial-eligibility cache for the MONTHLY SKU. Populated the first
+// time a paywall that cares about monthly trial renders (currently the
+// bulb paywall — spec: monthly 7-day trial when eligible). Yearly
+// eligibility continues to live in _onbTrialEligibility (shared with
+// the onboarding paywall). Values match the onb/bf caches:
+// 'eligible' | 'ineligible' | 'unknown'. 'unknown' and 'ineligible'
+// both fall back to the no-trial copy so a user can't be bait-and-
+// switched into a trial they won't get.
+let _monthlyTrialEligibility = null;
+async function _primeMonthlyTrialEligibility() {
+  if (_monthlyTrialEligibility != null) return _monthlyTrialEligibility;
+  try {
+    const off = _paywallActiveOffering();
+    const pkg = (off && off.availablePackages || []).find(
+      p => p.identifier === '$rc_monthly' || p.packageType === 'MONTHLY'
+    );
+    const productId = pkg && pkg.product && pkg.product.identifier;
+    _monthlyTrialEligibility = await _probeTrialEligibility(productId || null, pkg ? pkg.identifier : null);
+  } catch (_) { _monthlyTrialEligibility = 'ineligible'; }
+  return _monthlyTrialEligibility;
+}
+function _monthlyTrialEligible() {
+  return _monthlyTrialEligibility === 'eligible';
+}
+// Dev-only setter so screenshot harnesses + Web Inspector can drive
+// eligibility without touching real StoreKit / Play state. Mirrors the
+// __corpusSetOfferingsForDev gate: guarded by __CORPUS_DEBUG_BUILD so
+// it's a no-op in Release builds. Each arg accepts 'eligible' |
+// 'ineligible' | 'unknown' | null. null clears the cache so the next
+// paywall open re-probes.
+try {
+  if (typeof window !== 'undefined') {
+    window.__corpusSetTrialEligibilityForDev = function (opts) {
+      if (window.__CORPUS_DEBUG_BUILD !== true) return false;
+      if (!opts || typeof opts !== 'object') return false;
+      if ('yearly'  in opts) _onbTrialEligibility     = opts.yearly;
+      if ('monthly' in opts) _monthlyTrialEligibility = opts.monthly;
+      return true;
+    };
+  }
+} catch (_) {}
+
 async function _primeBfTrialEligibility() {
   if (_bfTrialEligibility) return _bfTrialEligibility;
   const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
@@ -33647,7 +33714,7 @@ async function _primeBfTrialEligibility() {
 // a successful purchase can re-open the target lesson without an
 // extra tap. Cleared on close.
 let _paywallReturnTo = null;
-let _paywallSelectedPkg = 'yearly';   // 'monthly' | 'yearly' — visual state only
+let _paywallSelectedPkg = 'monthly';  // 'monthly' | 'yearly' — visual state only. Default flipped to monthly 2026-12 so every placement opens on the cheaper plan; yearly stays available and selectable.
 let _paywallPurchasing = false;       // gate against double-taps mid-purchase
 let _paywallRestoring  = false;       // same gate for the restore-purchases button
 let _paywallBusyTimer  = 0;            // 30s safety timer: force-restore button on hang
@@ -34123,7 +34190,7 @@ function showPaywall(opts) {
     sub:      opts.contextSub      || null,
   };
   _paywallOnClose = typeof opts.onClose === 'function' ? opts.onClose : null;
-  _paywallSelectedPkg = 'yearly';   // reset default on every open
+  _paywallSelectedPkg = 'monthly';  // reset default on every open — monthly is the default plan across all paywall placements
   _paywallPurchasing = false;
   // Latch source BEFORE _renderPaywall so the dc-header branch (which
   // reads _activePaywallSource === 'daily_limit') resolves correctly on
@@ -34179,6 +34246,10 @@ function showPaywall(opts) {
     _activePaywallSource = opts.source || 'unknown';
     posthog.capture('paywall_shown', {
       source: _activePaywallSource,
+      placement: _activePaywallSource,
+      default_plan: 'monthly',
+      selected_plan: _paywallSelectedPkg,
+      trial_offered: _paywallTrialOfferedProp(),
       paywall_trigger: _paywallSource(),
       paywall_theme:   _isBlackFridayActive() ? 'black_friday' : 'default',
       subject: opts.subject || state.subject || null,
@@ -34462,7 +34533,7 @@ function _renderPaywallBf() {
   // on card tap; _renderPaywall is called again from there so this block
   // re-paints the border + CTA + legal on every flip.
   if (_paywallSelectedPkg !== 'yearly' && _paywallSelectedPkg !== 'monthly') {
-    _paywallSelectedPkg = 'yearly';
+    _paywallSelectedPkg = 'monthly';
   }
   q('.paywall-bf-yearly').classList.toggle('selected',  _paywallSelectedPkg === 'yearly');
   q('.paywall-bf-monthly').classList.toggle('selected', _paywallSelectedPkg === 'monthly');
@@ -34641,9 +34712,20 @@ function _renderPaywallBulb() {
   // shows the per-year price (with monthly×12 strike) when trial-
   // eligible yearly package exists. Monthly shows "Cancel anytime".
   const prices = (typeof _paywallPrices === 'function') ? _paywallPrices() : null;
-  const eligible = (typeof _bulbTrialEligible === 'function') ? _bulbTrialEligible() : false;
+  // Per-plan eligibility: yearly reuses the onboarding probe (mapped to
+  // $rc_annual); monthly has its own cache primed in _openBulbPaywall.
+  // Both are StoreKit/Play-ground-truth, not derived from each other.
+  const yearlyEligible  = (typeof _bulbTrialEligible === 'function') ? _bulbTrialEligible() : false;
+  const monthlyEligible = (typeof _monthlyTrialEligible === 'function') ? _monthlyTrialEligible() : false;
   const yearlyPkg  = prices && prices.yearly;
   const monthlyPkg = prices && prices.monthly;
+  // Ground-truth: the chosen pkg actually carries a free intro phase.
+  // A store misconfiguration (eligibility = true but no freePhase on
+  // the product) must not promise a trial that won't be granted.
+  const yearlyHasFreePhase  = _pkgHasFreePhase(yearlyPkg  && yearlyPkg.pkg);
+  const monthlyHasFreePhase = _pkgHasFreePhase(monthlyPkg && monthlyPkg.pkg);
+  const yearlyTrialOffered  = yearlyEligible  && yearlyHasFreePhase;
+  const monthlyTrialOffered = monthlyEligible && monthlyHasFreePhase;
   // Yearly card.
   const yTitle = shell.querySelector('#pb-yearly-title');
   const ySub   = shell.querySelector('#pb-yearly-sub');
@@ -34682,7 +34764,7 @@ function _renderPaywallBulb() {
     }
   }
   if (yBadge) {
-    yBadge.textContent = eligible ? (isEn ? '7 DAYS FREE' : '7 ימים חינם') : '';
+    yBadge.textContent = yearlyTrialOffered ? (isEn ? '7 DAYS FREE' : '7 ימים חינם') : '';
   }
   // Monthly card.
   const mTitle = shell.querySelector('#pb-monthly-title');
@@ -34700,13 +34782,12 @@ function _renderPaywallBulb() {
   // phase in the resolved product's introPrice / freePhase. Keep
   // monthly badge empty unless the live package says otherwise.
   if (mBadge) {
-    const monthlyHasFreePhase = _pkgHasFreePhase(monthlyPkg && monthlyPkg.pkg);
-    mBadge.textContent = (eligible && monthlyHasFreePhase)
+    mBadge.textContent = monthlyTrialOffered
       ? (isEn ? '7 DAYS FREE' : '7 ימים חינם')
       : '';
   }
-  // Selected plan — default to yearly.
-  const sel = _paywallSelectedPkg === 'monthly' ? 'monthly' : 'yearly';
+  // Selected plan — default to monthly.
+  const sel = _paywallSelectedPkg === 'yearly' ? 'yearly' : 'monthly';
   const yEl = shell.querySelector('#pb-plan-yearly');
   const mEl = shell.querySelector('#pb-plan-monthly');
   if (yEl) yEl.classList.toggle('pb-sel', sel === 'yearly');
@@ -34716,13 +34797,25 @@ function _renderPaywallBulb() {
   const laterEl = shell.querySelector('#pb-later');
   const legalEl = shell.querySelector('#pb-legal');
   const restoreEl = shell.querySelector('.pb-restore');
+  // Per-selected-plan trial state. Monthly uses the monthly probe +
+  // monthly product freePhase; yearly uses the onboarding probe +
+  // yearly product freePhase. Keeps the two plans independent so the
+  // store's ground truth (per product) drives what we promise.
+  const selTrialOffered = sel === 'monthly' ? monthlyTrialOffered : yearlyTrialOffered;
   if (ctaEl) {
     const _bulbCtaPkg = (sel === 'monthly') ? (monthlyPkg && monthlyPkg.pkg) : (yearlyPkg && yearlyPkg.pkg);
-    ctaEl.textContent = _paywallCtaCopy({
-      eligible: eligible,
-      period:   sel === 'monthly' ? 'monthly' : 'yearly',
-      pkg:      _bulbCtaPkg,
-    });
+    // When a trial is on offer, surface the trial headline on the CTA
+    // and move the price + renewal terms to the legal line below. When
+    // not, the CTA continues to carry the price line as before.
+    if (selTrialOffered) {
+      ctaEl.textContent = isEn ? 'Start 7-day free trial' : 'התחילו 7 ימים חינם';
+    } else {
+      ctaEl.textContent = _paywallCtaCopy({
+        eligible: false,
+        period:   sel === 'monthly' ? 'monthly' : 'yearly',
+        pkg:      _bulbCtaPkg,
+      });
+    }
   }
   if (laterEl) laterEl.textContent = isEn ? 'Finish later' : 'להמשיך אחר כך';
   if (legalEl) {
@@ -34730,20 +34823,24 @@ function _renderPaywallBulb() {
     const activePriceStr = sel === 'monthly'
       ? (monthlyPkg ? monthlyPkg.priceString : '')
       : yStr;
-    // Not-eligible legal: name the period explicitly so "{price}"
-    // isn't ambiguous — yearly reads as "/year" + monthly as
-    // "/month" even for storefronts that elide the period in
-    // priceString.
     const renewSuffix = sel === 'monthly'
       ? (isEn ? ' a month' : ' לחודש')
       : (isEn ? ' a year'  : ' לשנה');
-    legalEl.textContent = eligible
-      ? (isEn
-          ? 'No payment today. Then ' + yStr + ' a year, cancel anytime.'
-          : 'בלי תשלום היום. אחר כך ' + yStr + ' לשנה, אפשר לבטל בכל רגע.')
-      : (isEn
-          ? 'Renews at ' + activePriceStr + renewSuffix + '. Cancel anytime.'
-          : 'מתחדש ב־' + activePriceStr + renewSuffix + '. אפשר לבטל בכל רגע.');
+    if (selTrialOffered) {
+      // Trial legal: lead with the free period + post-trial price, then
+      // "Cancel anytime". HE plural, no em-dashes (comma + "ואז" bridges
+      // the two clauses).
+      legalEl.textContent = isEn
+        ? ('7 days free, then ' + activePriceStr + renewSuffix + '. Cancel anytime.')
+        : ('7 ימים חינם, ואז ' + activePriceStr + renewSuffix + '. אפשר לבטל בכל רגע.');
+    } else {
+      // Not-offered legal: name the period explicitly so "{price}" isn't
+      // ambiguous. Used when either the user isn't eligible OR the store
+      // product doesn't carry a free-phase intro.
+      legalEl.textContent = isEn
+        ? ('Renews at ' + activePriceStr + renewSuffix + '. Cancel anytime.')
+        : ('מתחדש ב־' + activePriceStr + renewSuffix + '. אפשר לבטל בכל רגע.');
+    }
   }
   if (restoreEl) restoreEl.textContent = isEn ? 'Restore purchases' : 'שחזור רכישות';
   // Re-apply busy state AFTER text writes above. _renderPaywallBulb
@@ -35220,9 +35317,9 @@ function _renderPaywallPlansSheet() {
     : null;
   const inBf = !!bf;
 
-  // Selection: fall back to yearly if _paywallSelectedPkg is unset.
+  // Selection: fall back to monthly if _paywallSelectedPkg is unset.
   if (_paywallSelectedPkg !== 'monthly' && _paywallSelectedPkg !== 'yearly') {
-    _paywallSelectedPkg = 'yearly';
+    _paywallSelectedPkg = 'monthly';
   }
   q('.pw-plans-yearly').classList.toggle('selected',  _paywallSelectedPkg === 'yearly');
   q('.pw-plans-monthly').classList.toggle('selected', _paywallSelectedPkg === 'monthly');
@@ -35801,6 +35898,10 @@ async function startPurchase(evOrBtn) {
   const _offeringId = (_paywallActiveOffering() && _paywallActiveOffering().identifier) || null;
   try { posthog.capture('paywall_purchase_started', {
     source: _paywallSource(),
+    placement: _activePaywallSource,
+    default_plan: 'monthly',
+    selected_plan: _paywallSelectedPkg,
+    trial_offered: _paywallTrialOfferedProp(),
     package_id: sel.pkg.identifier,
     offering_id: _offeringId,
     trial_eligible: _paywallTrialEligibleProp(),
@@ -39859,7 +39960,7 @@ function _onbV2PreparePaywall() {
   };
   // Advance past total steps triggers _onbComplete() in _onbAdvanceStep.
   _paywallOnClose = () => _onbAdvanceStep(35, 36);
-  _paywallSelectedPkg = 'yearly';
+  _paywallSelectedPkg = 'monthly';
   _paywallPurchasing = false;
   // Paywall Skip → X icon (2026-09-20). Previously a localised text
   // button; now the SVG X is baked into the DOM so no runtime text
@@ -50942,8 +51043,12 @@ function _cbTsReset() {
 // the user to HOME, not back into the reader. This is enforced by the
 // close handlers below via a one-shot flag the paywall exit reads.
 let _bulbPaywallActive = false;
-function _bulbShowPaywall(opts) {
+async function _bulbShowPaywall(opts) {
   opts = opts || {};
+  // Prime both yearly + monthly eligibility before rendering so the
+  // first paint reflects store ground-truth for either plan the user
+  // might flip to. 3s cap per plan is inside _primeBulbTrialEligibility.
+  try { await _primeBulbTrialEligibility(); } catch (_) {}
   const subject = opts.subject || (state && state.subject) || 'philosophy';
   const variant = opts.variant || 'empty_start';
   const trigger = variant === 'empty_mid'   ? 'bulb_empty'
@@ -51044,14 +51149,22 @@ function _bulbTrialEligible() {
 //   - IF the probe later resolves 'eligible', the cache stamps
 //     'eligible' and the NEXT paywall open sees the correct value
 async function _primeBulbTrialEligibility() {
-  if (_onbTrialEligibility != null) return _onbTrialEligibility;
+  // Race BOTH plan probes under the same 3s cap. Yearly uses the
+  // shared onboarding cache (_onbTrialEligibility); monthly has its
+  // own (_monthlyTrialEligibility). Independent ground-truth per
+  // plan — the store answers can differ (e.g. user burned the yearly
+  // intro offer but monthly is still fresh, or vice versa).
   const TIMEOUT_MS = 3000;
-  const probe = _primeOnbTrialEligibility().catch(() => 'ineligible');
   const timeout = new Promise(resolve => setTimeout(() => resolve('ineligible'), TIMEOUT_MS));
-  // Race without mutating the shared cache. The probe's .catch above
-  // keeps rejections from leaking; the real _primeOnbTrialEligibility
-  // owns the cache write.
-  return Promise.race([probe, timeout]);
+  if (_onbTrialEligibility == null) {
+    const probeY = _primeOnbTrialEligibility().catch(() => 'ineligible');
+    await Promise.race([probeY, timeout]);
+  }
+  if (_monthlyTrialEligibility == null) {
+    const probeM = _primeMonthlyTrialEligibility().catch(() => 'ineligible');
+    await Promise.race([probeM, timeout]);
+  }
+  return _onbTrialEligibility;
 }
 
 function getWeekProgress(weekId) {
