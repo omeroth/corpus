@@ -33566,7 +33566,23 @@ function _paywallBfPrices() {
 let _bfTrialEligibility = null;
 // Platform-specific trial-eligibility probe. Called by _onbV2CtaTrial
 // at the 33 → 34/35 fork. See the inline comments for the two paths.
-async function _probeTrialEligibility(productId, packageIdentifier) {
+async function _probeTrialEligibility(productId, packageIdentifier, opts) {
+  opts = opts || {};
+  const offeringId = opts.offering_id || null;
+  const pkgObj     = opts.pkg || null;
+  const platform = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web';
+  const emit = (computed, extra) => {
+    try {
+      _phCapture('trial_probe_debug', Object.assign({
+        platform,
+        offering_id: offeringId,
+        package_id:  packageIdentifier || null,
+        product_id:  productId || null,
+        has_intro_offer: pkgObj ? _pkgHasFreePhase(pkgObj) : null,
+        computed,
+      }, extra || {}));
+    } catch (_) {}
+  };
   // Debug-only override: force 'eligible' on every platform (iOS +
   // Android + web) when the debug-build flag is set AND the
   // localStorage toggle is '1'. __CORPUS_DEBUG_BUILD is never true in
@@ -33580,27 +33596,33 @@ async function _probeTrialEligibility(productId, packageIdentifier) {
     if (window.__CORPUS_DEBUG_BUILD === true) {
       const v1 = localStorage.getItem('_corpus_trial_force');
       const v2 = localStorage.getItem('_corpus_trial_force_eligible');
-      if (v1 === '1' || v2 === '1') return 'eligible';
+      if (v1 === '1' || v2 === '1') { emit('eligible', { raw_status: 'debug_forced' }); return 'eligible'; }
     }
   } catch (_) {}
-  const platform = (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web';
   if (platform === 'ios') {
     // StoreKit: 2 = eligible, 1 = ineligible, 0 = unknown, -1 = no intro.
     // We treat ONLY status 2 as eligible — "unknown" bills immediately
     // if the user consents, which reads as a bait-and-switch.
     const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Purchases;
-    if (!P || typeof P.checkTrialOrIntroductoryPriceEligibility !== 'function') return 'ineligible';
+    if (!P || typeof P.checkTrialOrIntroductoryPriceEligibility !== 'function') {
+      emit('ineligible', { raw_status: 'plugin_missing' });
+      return 'ineligible';
+    }
+    if (!productId) {
+      emit('ineligible', { raw_status: 'no_product_id' });
+      return 'ineligible';
+    }
     try {
       const res = await P.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: [productId] });
       const entry = res && res[productId];
+      const rawStatus = entry && typeof entry.status !== 'undefined' ? entry.status : null;
       const computed = (entry && entry.status === 2) ? 'eligible' : 'ineligible';
-      // Raw RC response log — helps diagnose sandbox cases where the
-      // account returns an unexpected status. StoreKit intro-offer
-      // status values: 2 eligible, 1 ineligible, 0 unknown, -1 no intro.
       try { console.log('[RC trial probe iOS]', { productId, raw: res, entry, computed }); } catch (_) {}
+      emit(computed, { raw_status: rawStatus });
       return computed;
     } catch (e) {
       try { console.log('[RC trial probe iOS] threw', { productId, error: e && e.message }); } catch (_) {}
+      emit('ineligible', { raw_status: 'threw:' + ((e && e.message) || 'unknown').slice(0, 80) });
       return 'ineligible';
     }
   }
@@ -33610,24 +33632,32 @@ async function _probeTrialEligibility(productId, packageIdentifier) {
     // package.product.defaultOption — if it carries a .freePhase (or
     // any pricingPhase with amountMicros === 0) the user WILL get the
     // trial on purchase. No defaultOption means no subscription offer
-    // is available at all → treat as ineligible.
-    const off = (typeof _paywallActiveOffering === 'function') ? _paywallActiveOffering() : null;
-    const pkg = (off && off.availablePackages || []).find(
-      p => (p.identifier === packageIdentifier) || (p.product && p.product.identifier === productId)
-    );
+    // is available at all → treat as ineligible. Prefer the pkg
+    // object passed by the caller (ground-truthed against the offering
+    // that CARRIES the intro offer) over the active-offering lookup —
+    // that lookup races _paywallMode and picks the wrong package when
+    // the probe runs before the paywall opens.
+    const pkg = pkgObj || ((typeof _paywallActiveOffering === 'function')
+      ? ((_paywallActiveOffering() || {}).availablePackages || []).find(
+          p => (p.identifier === packageIdentifier) || (p.product && p.product.identifier === productId)
+        )
+      : null);
     const defOpt = pkg && pkg.product && pkg.product.defaultOption;
-    if (!defOpt) return 'ineligible';
-    if (defOpt.freePhase) return 'eligible';
+    if (!defOpt) { emit('ineligible', { raw_status: 'no_default_option' }); return 'ineligible'; }
+    if (defOpt.freePhase) { emit('eligible', { raw_status: 'freePhase_present' }); return 'eligible'; }
     const phases = defOpt.pricingPhases || [];
     const anyFree = phases.some(p => {
       const micros = p && p.price && p.price.amountMicros;
       return micros === 0 || micros === '0' || Number(micros) === 0;
     });
-    return anyFree ? 'eligible' : 'ineligible';
+    const computed = anyFree ? 'eligible' : 'ineligible';
+    emit(computed, { raw_status: anyFree ? 'phase_free' : 'no_free_phase' });
+    return computed;
   }
   // Web / unknown platform: no store to probe. The debug override at
   // the top of this function has already short-circuited if active;
   // reaching here means debug is off or the flag isn't set.
+  emit('ineligible', { raw_status: 'web_platform' });
   return 'ineligible';
 }
 
@@ -33643,12 +33673,22 @@ let _monthlyTrialEligibility = null;
 async function _primeMonthlyTrialEligibility() {
   if (_monthlyTrialEligibility != null) return _monthlyTrialEligibility;
   try {
-    const off = _paywallActiveOffering();
+    // The trial offering (res.current, stored in _rcOfferingTrial) is the
+    // one that attaches the intro offer to the monthly SKU. _paywallActiveOffering
+    // returns 'standard' when the probe runs before the bulb paywall flips
+    // _paywallMode, so its monthly package has no intro offer and the probe
+    // always came back ineligible. Always pick the monthly package from the
+    // trial offering so the product id matches the SKU that carries the trial.
+    const off = _rcOfferingTrial || _paywallActiveOffering();
     const pkg = (off && off.availablePackages || []).find(
       p => p.identifier === '$rc_monthly' || p.packageType === 'MONTHLY'
     );
     const productId = pkg && pkg.product && pkg.product.identifier;
-    _monthlyTrialEligibility = await _probeTrialEligibility(productId || null, pkg ? pkg.identifier : null);
+    _monthlyTrialEligibility = await _probeTrialEligibility(
+      productId || null,
+      pkg ? pkg.identifier : null,
+      { offering_id: (off && off.identifier) || null, pkg }
+    );
   } catch (_) { _monthlyTrialEligibility = 'ineligible'; }
   return _monthlyTrialEligibility;
 }
@@ -34612,7 +34652,11 @@ let _onbTrialEligibility = null;
 async function _primeOnbTrialEligibility() {
   if (_onbTrialEligibility != null) return _onbTrialEligibility;
   try {
-    const off = _paywallActiveOffering();
+    // Same offering-selection rule as _primeMonthlyTrialEligibility:
+    // _rcOfferingTrial is the SKU-group that carries intro offers. Picking
+    // from _paywallActiveOffering raced _paywallMode and surfaced the wrong
+    // product when the probe ran pre-open.
+    const off = _rcOfferingTrial || _paywallActiveOffering();
     const pkg = (off && off.availablePackages || []).find(
       p => p.identifier === '$rc_annual' || p.packageType === 'ANNUAL'
     );
@@ -34622,7 +34666,11 @@ async function _primeOnbTrialEligibility() {
     // regardless of the product arg, and short-circuiting here would
     // make __corpusPreviewTrialFlow fail when offerings aren't loaded
     // yet (RC plugin absent in Playwright, cold boot on device).
-    _onbTrialEligibility = await _probeTrialEligibility(productId || null, pkg ? pkg.identifier : null);
+    _onbTrialEligibility = await _probeTrialEligibility(
+      productId || null,
+      pkg ? pkg.identifier : null,
+      { offering_id: (off && off.identifier) || null, pkg }
+    );
   } catch (_) { _onbTrialEligibility = 'ineligible'; }
   return _onbTrialEligibility;
 }
@@ -34827,12 +34875,13 @@ function _renderPaywallBulb() {
       ? (isEn ? ' a month' : ' לחודש')
       : (isEn ? ' a year'  : ' לשנה');
     if (selTrialOffered) {
-      // Trial legal: lead with the free period + post-trial price, then
-      // "Cancel anytime". HE plural, no em-dashes (comma + "ואז" bridges
-      // the two clauses).
+      // Trial legal: free period + the EXACT billing date (today + 7
+      // days, locale-formatted) + "Cancel anytime before then". HE
+      // plural, no em-dashes.
+      const _billDate = _trialBillingDate(7, isEn);
       legalEl.textContent = isEn
-        ? ('7 days free, then ' + activePriceStr + renewSuffix + '. Cancel anytime.')
-        : ('7 ימים חינם, ואז ' + activePriceStr + renewSuffix + '. אפשר לבטל בכל רגע.');
+        ? ('7 days free. You\'ll be charged ' + activePriceStr + ' on ' + _billDate + '. Cancel anytime before then.')
+        : ('7 ימים חינם. החיוב הראשון, ' + activePriceStr + ', יהיה ב-' + _billDate + '. אפשר לבטל בכל רגע לפני כן.');
     } else {
       // Not-offered legal: name the period explicitly so "{price}" isn't
       // ambiguous. Used when either the user isn't eligible OR the store
@@ -34873,6 +34922,19 @@ function _pkgHasFreePhase(pkg) {
     }
   } catch (_) {}
   return false;
+}
+// Locale-formatted "today + N days" for the trial billing-date line.
+// EN ships US short-form ("March 5, 2027"); HE ships Hebrew short-form
+// (toLocaleDateString chooses a reader-natural rendering per locale).
+// Falls back to ISO yyyy-mm-dd if Intl fails (older WebViews).
+function _trialBillingDate(daysOffset, isEn) {
+  const d = new Date();
+  d.setDate(d.getDate() + (daysOffset || 7));
+  try {
+    return d.toLocaleDateString(isEn ? 'en-US' : 'he-IL', {
+      month: 'long', day: 'numeric', year: 'numeric',
+    });
+  } catch (_) { return d.toISOString().slice(0, 10); }
 }
 // Format a derived price string LIKE a reference string (preserves
 // currency symbol placement + decimal separator). Reuses the same
@@ -35078,15 +35140,14 @@ function _renderPaywallTrial() {
   const nochargeEl = q('.pw-trial-nocharge');
   const monthlyStr = (bf && bf.monthly.priceString) || (p.monthly && p.monthly.priceString) || '';
   if (eligible) {
-    if (monthlySelected) {
-      nochargeEl.innerHTML = isEn
-        ? '7-day free trial, then ' + bdi(monthlyStr) + '/month. Cancel anytime.'
-        : 'ניסיון חינם ל-7 ימים, ולאחר מכן ' + bdi(monthlyStr) + '/חודש. ביטול בכל רגע.';
-    } else {
-      nochargeEl.textContent = isEn
-        ? 'No charge today. Cancel anytime in two taps.'
-        : 'בלי חיוב היום. ביטול בכל רגע בשתי לחיצות.';
-    }
+    // Billing-date line — show the exact date the first charge will post.
+    // Symmetric for monthly + yearly so the trial-start reassurance reads
+    // the same across placements (matches the bulb paywall legal line).
+    const _onbBillDate = _trialBillingDate(7, isEn);
+    const _onbPriceStr = monthlySelected ? monthlyStr : yearlyStr;
+    nochargeEl.innerHTML = isEn
+      ? ('7 days free. You\'ll be charged ' + bdi(_onbPriceStr) + ' on ' + _onbBillDate + '. Cancel anytime before then.')
+      : ('7 ימים חינם. החיוב הראשון, ' + bdi(_onbPriceStr) + ', יהיה ב-' + _onbBillDate + '. אפשר לבטל בכל רגע לפני כן.');
   } else if (monthlySelected) {
     nochargeEl.innerHTML = isEn
       ? bdi(monthlyStr) + '/month. Renews at this price. Cancel anytime.'
