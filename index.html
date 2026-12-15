@@ -51785,12 +51785,14 @@ function _bulbTick(bulb) {
       bulb.capacity = _bulbCapacityFor('refill');
       bulb.level = 1;
       bulb.updatedAt = new Date().toISOString();
+      bulb.lastFillAt = bulb.updatedAt;
       delete bulb._firstConsumed;
     } else if (live >= 1 && bulb.fillType === 'refill' && bulb._firstConsumed) {
       // Another refill cycle completed — keep capacity at refill value.
       bulb.capacity = _bulbCapacityFor('refill');
       bulb.level = 1;
       bulb.updatedAt = new Date().toISOString();
+      bulb.lastFillAt = bulb.updatedAt;
       delete bulb._firstConsumed;
     }
   } catch (_) {}
@@ -51822,7 +51824,7 @@ function _bulbFindCutoff(day) {
 // quiz) → drain spread across the pages BEFORE the cutoff so the bulb
 // hits exactly 0 at the cutoff page. Returns null when the drain is
 // disabled (premium, day 0, bonus) — caller skips bulb entirely.
-function _bulbPlanDialogue(dialogueKey, day) {
+function _bulbPlanDialogue(dialogueKey, day, opts) {
   if (_isUserPaidOrTrialNow()) return null;
   if (!day || day.id === 0) return null;
   const bulb = state.bulb = _bulbTick(state.bulb || _bulbInitial());
@@ -51831,10 +51833,24 @@ function _bulbPlanDialogue(dialogueKey, day) {
   if (totalPages <= 0) return null;
   const level     = _bulbLevel();
   const capacity  = bulb.capacity || _bulbCapacityFor(bulb.fillType === 'refill' ? 'refill' : 'first');
-  const dialoguesLeft = level * capacity;
+  // Already-drained pages for THIS dialogue — carried across a refill
+  // so a resumed dialogue doesn't re-charge pages the user already read.
+  const drainedCount = (state._bulbDrain && state._bulbDrain.key === dialogueKey)
+    ? ((state._bulbDrain.pages || []).length) : 0;
+  const isResume = !!(opts && opts.isResume);
   const cutoffInfo = _bulbFindCutoff(day);
   let cutoffIdx, cutoffPageType, perPageDrain;
-  if (dialoguesLeft >= 1 || !cutoffInfo) {
+  const dialoguesLeft = level * capacity;
+  if (isResume) {
+    // Post-refill replan: the resumed dialogue plays to the end at the
+    // standard full-dialogue rate — remaining pages × (1/capacity)/totalPages.
+    // The next dialogue picks up with whatever's left and gets its own
+    // mid-dialogue cutoff via the normal path. No mid-cutoff on the
+    // resumed dialogue itself.
+    cutoffIdx       = totalPages;
+    cutoffPageType  = null;
+    perPageDrain    = (1 / capacity) / totalPages;
+  } else if (dialoguesLeft >= 1 || !cutoffInfo) {
     // Full dialogue (or no cutoff point available). Drain the full
     // 1/capacity over every page; no mid-dialogue bulb-empty fires.
     cutoffIdx       = totalPages;   // past-end, never hit
@@ -51851,19 +51867,44 @@ function _bulbPlanDialogue(dialogueKey, day) {
     dialogueKey, cutoffIdx, cutoffPageType, perPageDrain,
     capacity, fillType: bulb.fillType, dialoguesLeft,
     pages: [],
+    // Freshness stamps — _bulbCurrentPlan compares these to the live
+    // bulb below so a refill landing on a mid-dialogue pause triggers a
+    // replan.
+    planCapacity:   capacity,
+    planFillType:   bulb.fillType || null,
+    planLastFillAt: bulb.lastFillAt || null,
+    planLevel:      level,
+    planUpdatedAt:  new Date().toISOString(),
+    resumedFromDrainedCount: isResume ? drainedCount : null,
   };
   state.bulb._plan = plan;
   try { saveStateLocal(); } catch (_) {}
   return plan;
 }
 // Return the active plan for this dialogue, computing it if missing or
-// stale (different dialogueKey). Used by both the per-page drain and the
-// paywall analytics helpers.
+// stale. "Stale" means a different dialogueKey OR the bulb state shifted
+// since the plan was made (fillType/capacity changed, or lastFillAt
+// advanced — a refill landed during the paused dialogue). On refill-
+// staleness the replan uses the isResume branch so the resumed dialogue
+// plays to the end at the standard rate; already-drained pages stay
+// drained via the state._bulbDrain.pages dedup list.
 function _bulbCurrentPlan(day) {
   if (!day) return null;
   const key = String(state.subject) + '-' + String(state.currentWeek) + '-' + String(state.currentDay);
-  const plan = state.bulb && state.bulb._plan;
-  if (plan && plan.dialogueKey === key) return plan;
+  // Tick first so a transitioned refill updates lastFillAt before we
+  // compare staleness.
+  state.bulb = _bulbTick(state.bulb || _bulbInitial());
+  const bulb = state.bulb;
+  const plan = bulb && bulb._plan;
+  const sameKey = plan && plan.dialogueKey === key;
+  if (sameKey) {
+    const stale =
+      plan.planFillType   !== (bulb.fillType   || null) ||
+      plan.planCapacity   !== bulb.capacity ||
+      plan.planLastFillAt !== (bulb.lastFillAt || null);
+    if (!stale) return plan;
+    return _bulbPlanDialogue(key, day, { isResume: true });
+  }
   return _bulbPlanDialogue(key, day);
 }
 // Current fill level — refill continuously from stored stamp.
