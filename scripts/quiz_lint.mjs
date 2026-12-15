@@ -16,6 +16,18 @@ const CORRECT_LONGEST_SHARE = 0.4; // per-chapter: correct=longest in more than 
 const args = Object.fromEntries(process.argv.slice(2).map((a, i, A) =>
   a.startsWith('--') ? [a.slice(2), A[i+1] && !A[i+1].startsWith('--') ? A[i+1] : true] : []).filter(x=>x.length));
 
+// Hedge allowlist — the correct option's hedge is intentional and reader can't shortcut.
+// Key: `${subject}/${chapterId}/d${dayId}/s${sectionIdx}`.
+// psychology/3/d1/s5: "He is partly right" is the moderating correct answer; both wrongs are polar ("entirely right"/"wrong").
+// psychology/3/d6/s5: "believes he can too" uses "can" in its ability sense (Bandura's self-efficacy), not epistemic hedging.
+const HEDGE_ALLOWLIST = new Set([
+  'psychology/3/d1/s5',
+  'psychology/3/d6/s5',
+  // Wundtian "can be studied" — "can" here is the content (the capability claim), not epistemic hedging.
+  'psychology/1/d1/s4',
+  'psychology/1/d1/s6',
+]);
+
 function loadData(path, varName) {
   const src = readFileSync(path, 'utf8');
   const ctx = { console };
@@ -104,7 +116,9 @@ for (const subject of Object.keys(ALL)) {
             ? ['may', 'might', 'can', 'could', 'sometimes', 'often', 'probably', 'likely', 'partly']
             : ['עשוי', 'עשויה', 'עלול', 'עלולה', 'אולי', 'לעיתים', 'לפעמים', 'ייתכן', 'כנראה', 'חלקית'];
           const hasHedge = (s) => HEDGES.some(h => new RegExp(`(^|[^א-ת\\w])${h}([^א-ת\\w]|$)`).test(s));
-          if (hasHedge(opts[correctIdx]) && !opts.some((o, i) => i !== correctIdx && hasHedge(o))) {
+          const allowKey = `${subject}/${chapter.id}/d${day.id}/s${secIdx}`;
+          if (hasHedge(opts[correctIdx]) && !opts.some((o, i) => i !== correctIdx && hasHedge(o))
+              && !HEDGE_ALLOWLIST.has(allowKey)) {
             findings.push(`${loc} hedge appears only in correct option`);
           }
           // Absolute-only-in-wrongs: two wrongs assert an absolute and the correct does not.
