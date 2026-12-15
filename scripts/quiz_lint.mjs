@@ -99,6 +99,24 @@ for (const subject of Object.keys(ALL)) {
             }
           }
 
+          // Hedge-only-in-correct: a quiz-shortcut reader can pick whichever option softens.
+          const HEDGES = lang === 'en'
+            ? ['may', 'might', 'can', 'could', 'sometimes', 'often', 'probably', 'likely', 'partly']
+            : ['עשוי', 'עשויה', 'עלול', 'עלולה', 'אולי', 'לעיתים', 'לפעמים', 'ייתכן', 'כנראה', 'חלקית'];
+          const hasHedge = (s) => HEDGES.some(h => new RegExp(`(^|[^א-ת\\w])${h}([^א-ת\\w]|$)`).test(s));
+          if (hasHedge(opts[correctIdx]) && !opts.some((o, i) => i !== correctIdx && hasHedge(o))) {
+            findings.push(`${loc} hedge appears only in correct option`);
+          }
+          // Absolute-only-in-wrongs: two wrongs assert an absolute and the correct does not.
+          const ABSOLUTES = lang === 'en'
+            ? ['always', 'never', 'all', 'every', 'any', 'only', 'necessarily', 'cannot', 'at all']
+            : ['תמיד', 'אף פעם', 'כל', 'כלל', 'רק', 'בהכרח', 'לא מסוגל'];
+          const hasAbsolute = (s) => ABSOLUTES.some(a => new RegExp(`(^|[^א-ת\\w])${a}([^א-ת\\w]|$)`).test(s));
+          const wrongsWithAbs = opts.filter((o, i) => i !== correctIdx && hasAbsolute(o)).length;
+          if (wrongsWithAbs >= 2 && !hasAbsolute(opts[correctIdx])) {
+            findings.push(`${loc} absolute appears in 2+ wrongs but not in correct`);
+          }
+
           // First-word bias: wrong options share a first word; correct starts with a different one.
           const fws = opts.map(firstWord);
           const correctFW = fws[correctIdx];
