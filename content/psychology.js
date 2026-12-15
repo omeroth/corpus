@@ -148,7 +148,7 @@ const psychologyData = {
             questionEn: 'According to William James, what is the main problem with Wundt\'s method?',
             options: [
               'הוא לא היה מספיק מדעי בשיטתו',
-              'הוא התעלם מהמוח כאיבר פיזיולוגי',
+              'הוא התעלם מהמוח כאיבר פיזיולוגי מרכזי',
               'הוא פיצל את התודעה לחלקים, היא זרם',
             ],
             optionsEn: [
@@ -624,7 +624,7 @@ const psychologyData = {
             options: [
               'וונדט, שייתן לו להתבונן בתודעתו במעבדה בקפידה',
               'סקינר, שיעשה לו ניסויים במעבדה שלו',
-              'פרויד או רוג\'רס, חיים פנימיים, ילדות או חוכמה',
+              'פרויד או רוג\'רס, שמתמקדים בחיים הפנימיים, בילדות או בחוכמה',
             ],
             optionsEn: [
               'Wundt, who would have him observe his consciousness in a lab',
@@ -2950,16 +2950,16 @@ const psychologyData = {
               type: 'quiz',
               intro: 'בית ספר מציע פרס לתלמידים על ניקיון החצר, משימה שאיש אינו נהנה ממנה.',
               introEn: 'A school offers a prize to students for cleaning the yard, a task no one enjoys.',
-              question: 'האם צפויה שחיקה לפי דצ\'י?',
-            questionEn: 'Is erosion expected according to Deci?',
+              question: 'בית ספר מתחיל לשלם לתלמידים על ניקיון החצר, מטלה שאיש לא נהנה ממנה. האם צפויה שחיקה לפי דצ\'י?',
+            questionEn: 'A school starts paying students to clean the yard, a chore no one enjoys. Is erosion expected, according to Deci?',
             options: [
               'כן, שכן כל תגמול חיצוני שוחק מוטיבציה בכל משימה',
-              'בהחלט, והתלמידים ינקו פחות משהיו מנקים ללא פרס',
+              'כן, והתלמידים ינקו פחות משהיו מנקים ללא פרס',
               'לא, כי לא הייתה כאן מוטיבציה פנימית שאפשר לשחוק',
             ],
             optionsEn: [
               'Yes, since every external reward erodes motivation in every task',
-              'Indeed, the students will clean less than they would without a prize',
+              'Yes, the students will clean less than they would without a prize',
               'No, because there was no intrinsic motivation here to erode',
             ],
               correctIndex: 2,

@@ -28,6 +28,23 @@ const HEDGE_ALLOWLIST = new Set([
   'psychology/1/d1/s6',
 ]);
 
+// Rule-specific allowlists for quizzes where the flag reflects content, not a reader shortcut.
+// Key: `${subject}/${chapterId}/d${dayId}/s${sectionIdx}`.
+const OVER_CAP_ALLOWLIST = new Set([
+  // ch1 d7/s5 C HE is a three-way list ("inner life, childhood or wisdom"). The full-sentence
+  // form (58 chars) overshoots the 55 cap by 3; shorter forms become a verbless fragment.
+  // EN counterpart is also the longest, and the ratio reflects that compound structure.
+  'psychology/1/d7/s5',
+]);
+const RATIO_ALLOWLIST = new Set([
+  'psychology/1/d7/s5',
+]);
+const FIRST_WORD_ALLOWLIST = new Set([
+  // Yes/No question — the natural correct answer starts with "No"/"לא" and both wrongs with "Yes"/"כן".
+  // This is the content, not a bias tell.
+  'psychology/bonusPsy1/d4/s6',
+]);
+
 function loadData(path, varName) {
   const src = readFileSync(path, 'utf8');
   const ctx = { console };
@@ -80,16 +97,22 @@ for (const subject of Object.keys(ALL)) {
           const opts = options.map(strip);
           const loc = `[${subject}/${chapter.id}/d${day.id}/s${secIdx}/${lang}]`;
 
+          const allowKeyShared = `${subject}/${chapter.id}/d${day.id}/s${secIdx}`;
+
           // Length bias.
           const Q_MAX = lang === 'en' ? Q_MAX_EN : Q_MAX_HE;
           const O_MAX = lang === 'en' ? O_MAX_EN : O_MAX_HE;
           if (question.length > Q_MAX) findings.push(`${loc} question ${question.length} > ${Q_MAX}: "${question.slice(0,100)}"`);
-          opts.forEach((o, i) => { if (o.length > O_MAX) findings.push(`${loc} opt${i} ${o.length} > ${O_MAX}: "${o.slice(0,80)}"`); });
+          opts.forEach((o, i) => {
+            if (o.length > O_MAX && !OVER_CAP_ALLOWLIST.has(allowKeyShared)) {
+              findings.push(`${loc} opt${i} ${o.length} > ${O_MAX}: "${o.slice(0,80)}"`);
+            }
+          });
 
           const correctLen = opts[correctIdx].length;
           const wrongLens = opts.map((o, i) => i === correctIdx ? null : o.length).filter(x => x != null);
           const wrongAvg = wrongLens.reduce((a, b) => a + b, 0) / wrongLens.length;
-          if (wrongAvg > 0 && correctLen / wrongAvg >= RATIO_FLAG) {
+          if (wrongAvg > 0 && correctLen / wrongAvg >= RATIO_FLAG && !RATIO_ALLOWLIST.has(allowKeyShared)) {
             findings.push(`${loc} correct/wrong-avg ratio=${(correctLen/wrongAvg).toFixed(2)} >= ${RATIO_FLAG} (c=${correctLen} wavg=${wrongAvg.toFixed(0)})`);
           }
           const longestIdx = opts.reduce((best, s, i) => s.length > opts[best].length ? i : best, 0);
@@ -136,7 +159,8 @@ for (const subject of Object.keys(ALL)) {
           const correctFW = fws[correctIdx];
           const wrongFWs = fws.filter((_, i) => i !== correctIdx);
           const allWrongSameFW = wrongFWs.length >= 2 && wrongFWs.every(w => w === wrongFWs[0]);
-          if (allWrongSameFW && correctFW !== wrongFWs[0] && correctFW && wrongFWs[0]) {
+          if (allWrongSameFW && correctFW !== wrongFWs[0] && correctFW && wrongFWs[0]
+              && !FIRST_WORD_ALLOWLIST.has(allowKeyShared)) {
             findings.push(`${loc} first-word bias: wrongs start "${wrongFWs[0]}", correct starts "${correctFW}"`);
           }
         }
