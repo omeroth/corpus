@@ -31671,7 +31671,67 @@ const FREE_CHAPTERS = {};
 // never see the paywall. See _bulbLevel / _bulbDrain / _bulbRefillMs
 // helpers below and the state.bulb shape they persist.
 const BULB_REFILL_MS = 24 * 60 * 60 * 1000;
+// Legacy fixed cost (used only as a fallback when state.bulb.capacity
+// hasn't been stamped yet — e.g. pre-2.1.1 persisted state loaded by
+// a 2.1.1 build). The real cost = 1 / state.bulb.capacity, and
+// capacity varies: 2.5 dialogues on the first fill, 1.5 on every
+// refill, both remote-tunable via the 'bulb-allowance' PostHog flag.
 const BULB_COST_PER_DIALOGUE = 0.43;
+// Default allowances (2026-12-15). first_fill applies to a new user's
+// FIRST ever bulb; refill applies to every subsequent 24h refill. Both
+// must end in .5 so the drain hits exactly mid-dialogue — see
+// _bulbReadAllowance for the validator.
+const BULB_DEFAULT_FIRST_FILL_DIALOGUES = 2.5;
+const BULB_DEFAULT_REFILL_DIALOGUES     = 1.5;
+// Read the remote allowance payload, validate, cache. Flag key =
+// 'bulb-allowance', payload shape { first_fill_dialogues, refill_dialogues }.
+// Values must be numeric, 0.5 ≤ x ≤ 5, and end in .5 (so x*10 % 10 === 5).
+// Any invalid value falls back to the LAST GOOD cache (localStorage), and
+// if that too is invalid/missing, to the compiled defaults. Cached payload
+// lives in localStorage['corpus_bulb_allowance'] so a slow flag read on a
+// cold boot doesn't shift the user's drain mid-session.
+function _bulbReadAllowance() {
+  const defaults = {
+    first_fill_dialogues: BULB_DEFAULT_FIRST_FILL_DIALOGUES,
+    refill_dialogues:     BULB_DEFAULT_REFILL_DIALOGUES,
+  };
+  const validate = (x) => {
+    if (typeof x !== 'number' || !isFinite(x)) return null;
+    if (x < 0.5 || x > 5) return null;
+    // Must end in .5 — guarantees cutoff is always mid-dialogue.
+    if (Math.round(x * 10) % 10 !== 5) return null;
+    return x;
+  };
+  const tryPair = (p) => {
+    if (!p || typeof p !== 'object') return null;
+    const ff = validate(p.first_fill_dialogues);
+    const rf = validate(p.refill_dialogues);
+    if (ff != null && rf != null) return { first_fill_dialogues: ff, refill_dialogues: rf };
+    return null;
+  };
+  // 1. Live flag payload (preferred).
+  try {
+    if (window.posthog && typeof posthog.getFeatureFlagPayload === 'function') {
+      const live = tryPair(posthog.getFeatureFlagPayload('bulb-allowance'));
+      if (live) {
+        try { localStorage.setItem('corpus_bulb_allowance', JSON.stringify(live)); } catch (_) {}
+        return live;
+      }
+    }
+  } catch (_) {}
+  // 2. Cached last-good.
+  try {
+    const cached = tryPair(JSON.parse(localStorage.getItem('corpus_bulb_allowance') || 'null'));
+    if (cached) return cached;
+  } catch (_) {}
+  // 3. Compiled defaults.
+  return defaults;
+}
+// Capacity for a given fill type. Reads the (cached) allowance payload.
+function _bulbCapacityFor(fillType) {
+  const a = _bulbReadAllowance();
+  return fillType === 'first' ? a.first_fill_dialogues : a.refill_dialogues;
+}
 // Low-bulb UI threshold — below this level the reader's in-header bulb
 // starts the "almost out" breath + surfaces the quiet warning bar.
 const BULB_LOW_THRESHOLD = 0.15;
@@ -34495,7 +34555,12 @@ function showPaywall(opts) {
     // event (cta_tapped, dismissed, purchase_*, restore_*,
     // signin_gate_*) stamps the same placement value.
     _activePaywallSource = opts.source || 'unknown';
-    posthog.capture('paywall_shown', {
+    // Bulb-triggered sources carry extra bulb context so the funnel can
+    // split first-fill vs refill sessions, and attribute the stop at the
+    // depth section vs a quiz fallback.
+    const _isBulbSource = typeof _activePaywallSource === 'string' && _activePaywallSource.indexOf('bulb') === 0;
+    const _bulbPlan = _isBulbSource ? (state.bulb && state.bulb._plan) || null : null;
+    posthog.capture('paywall_shown', Object.assign({
       source: _activePaywallSource,
       placement: _activePaywallSource,
       default_plan: 'monthly',
@@ -34513,7 +34578,11 @@ function showPaywall(opts) {
       trial_eligible: _paywallTrialEligibleProp(),
       offering_id: (_paywallActiveOffering() && _paywallActiveOffering().identifier) || null,
       completed_dialogues_at_shown: _completedCount,
-    });
+    }, _isBulbSource ? {
+      bulb_capacity_dialogues: _bulbPlan ? _bulbPlan.capacity : null,
+      fill_type:               _bulbPlan ? _bulbPlan.fillType : null,
+      cutoff_page_type:        _bulbPlan ? _bulbPlan.cutoffPageType : null,
+    } : {}));
   } catch(e) {}
 }
 
@@ -51333,6 +51402,9 @@ async function _bulbShowPaywall(opts) {
                 : variant === 'empty_start' ? 'bulb_empty_start'
                 : /* popover */               'bulb_popover';
   try {
+    // Pull plan metadata from the current (or most-recent) dialogue so
+    // the bulb-empty event carries capacity + fill type + cutoff page.
+    const _p = (state.bulb && state.bulb._plan) || null;
     _phCapture('paywall_viewed', {
       paywall_trigger:  trigger,
       trial_eligible:   _bulbTrialEligible(),
@@ -51342,6 +51414,9 @@ async function _bulbShowPaywall(opts) {
       page_index:       typeof opts.page_index  === 'number' ? opts.page_index  : null,
       total_pages:      typeof opts.total_pages === 'number' ? opts.total_pages : null,
       bulb_level:       _bulbLevel(),
+      bulb_capacity_dialogues: _p ? _p.capacity : null,
+      fill_type:               _p ? _p.fillType : null,
+      cutoff_page_type:        _p ? _p.cutoffPageType : null,
     });
   } catch (_) {}
   _bulbPaywallActive = true;
@@ -51682,15 +51757,126 @@ function _isUserPaidOrTrialNow() {
 // live level — a stale full bulb on a second device can never undo a
 // drain that landed on the first.
 function _bulbNow() { return Date.now(); }
-function _bulbInitial() { return { level: 1, updatedAt: new Date().toISOString() }; }
+// New-user initial fill is 'first' type → capacity reads from
+// first_fill_dialogues (default 2.5). _bulbTick (called from _bulbLevel)
+// promotes fillType to 'refill' once a consumed-then-refilled bulb
+// returns to level 1.
+function _bulbInitial() {
+  const cap = _bulbCapacityFor('first');
+  return { level: 1, updatedAt: new Date().toISOString(), capacity: cap, fillType: 'first', hasFilledOnce: true };
+}
+// Promote fillType from 'first' → 'refill' the first time the level
+// COMES BACK to 1.0 after a drain. Keeps future refills at the smaller
+// capacity. Idempotent: once fillType is 'refill', stays there.
+function _bulbTick(bulb) {
+  if (!bulb || typeof bulb !== 'object') return bulb;
+  if (bulb.fillType === 'first' && typeof bulb.level === 'number' && bulb.level < 1) {
+    bulb._firstConsumed = true;
+  }
+  // Compute live level AS IF _bulbLevel ran (to catch refill-to-1 crossings).
+  try {
+    const updatedAtMs = bulb.updatedAt ? Date.parse(bulb.updatedAt) : _bulbNow();
+    const refill = Math.max(0, (_bulbNow() - updatedAtMs)) / BULB_REFILL_MS;
+    const live = (bulb.level || 0) + refill;
+    if (live >= 1 && bulb._firstConsumed && bulb.fillType === 'first') {
+      // Transitioned back to full after the first fill was partially used:
+      // this is the first REFILL. Switch capacity to the refill allowance.
+      bulb.fillType = 'refill';
+      bulb.capacity = _bulbCapacityFor('refill');
+      bulb.level = 1;
+      bulb.updatedAt = new Date().toISOString();
+      delete bulb._firstConsumed;
+    } else if (live >= 1 && bulb.fillType === 'refill' && bulb._firstConsumed) {
+      // Another refill cycle completed — keep capacity at refill value.
+      bulb.capacity = _bulbCapacityFor('refill');
+      bulb.level = 1;
+      bulb.updatedAt = new Date().toISOString();
+      delete bulb._firstConsumed;
+    }
+  } catch (_) {}
+  // Backfill capacity for pre-2.1.1 state objects that don't have one yet.
+  if (typeof bulb.capacity !== 'number' || bulb.capacity < 0.5 || bulb.capacity > 5) {
+    bulb.capacity = _bulbCapacityFor(bulb.fillType === 'refill' ? 'refill' : 'first');
+  }
+  if (bulb.fillType !== 'first' && bulb.fillType !== 'refill') bulb.fillType = 'first';
+  return bulb;
+}
+// Find the cutoff page index for mid-dialogue drain. Returns
+// { cutoffIdx, cutoffPageType } where cutoffIdx is an index into the
+// TRIMMED sections (reader walk order). Prefer the depth section; if
+// no depth, the first quiz. Returns null if neither exists — caller
+// treats that as "drain over the whole dialogue, no mid-cutoff".
+function _bulbFindCutoff(day) {
+  if (!day || !day.sections) return null;
+  const trimmed = day.sections.filter(s => s && s.type !== 'reflection');
+  const depthIdx = trimmed.findIndex(s => s && s.type === 'depth');
+  if (depthIdx >= 0) return { cutoffIdx: depthIdx, cutoffPageType: 'depth' };
+  const quizIdx = trimmed.findIndex(s => s && s.type === 'quiz');
+  if (quizIdx >= 0) return { cutoffIdx: quizIdx, cutoffPageType: 'quiz' };
+  return null;
+}
+// Compute the per-page drain plan when a dialogue opens. Called once
+// per open, cached on state.bulb._plan keyed by dialogueKey. If the
+// user has ≥ 1 dialogue of credits, full dialogue → drain spread across
+// all pages (no mid-cutoff). If < 1 remaining, cut at depth (or first
+// quiz) → drain spread across the pages BEFORE the cutoff so the bulb
+// hits exactly 0 at the cutoff page. Returns null when the drain is
+// disabled (premium, day 0, bonus) — caller skips bulb entirely.
+function _bulbPlanDialogue(dialogueKey, day) {
+  if (_isUserPaidOrTrialNow()) return null;
+  if (!day || day.id === 0) return null;
+  const bulb = state.bulb = _bulbTick(state.bulb || _bulbInitial());
+  const trimmed = (day.sections || []).filter(s => s && s.type !== 'reflection');
+  const totalPages = trimmed.length;
+  if (totalPages <= 0) return null;
+  const level     = _bulbLevel();
+  const capacity  = bulb.capacity || _bulbCapacityFor(bulb.fillType === 'refill' ? 'refill' : 'first');
+  const dialoguesLeft = level * capacity;
+  const cutoffInfo = _bulbFindCutoff(day);
+  let cutoffIdx, cutoffPageType, perPageDrain;
+  if (dialoguesLeft >= 1 || !cutoffInfo) {
+    // Full dialogue (or no cutoff point available). Drain the full
+    // 1/capacity over every page; no mid-dialogue bulb-empty fires.
+    cutoffIdx       = totalPages;   // past-end, never hit
+    cutoffPageType  = null;
+    perPageDrain    = (1 / capacity) / totalPages;
+  } else {
+    cutoffIdx       = cutoffInfo.cutoffIdx;
+    cutoffPageType  = cutoffInfo.cutoffPageType;
+    // Drain exactly the remaining level across the pages BEFORE cutoff
+    // so advancing INTO the cutoff page lands with level === 0.
+    perPageDrain    = cutoffIdx > 0 ? (level / cutoffIdx) : level;
+  }
+  const plan = {
+    dialogueKey, cutoffIdx, cutoffPageType, perPageDrain,
+    capacity, fillType: bulb.fillType, dialoguesLeft,
+    pages: [],
+  };
+  state.bulb._plan = plan;
+  try { saveStateLocal(); } catch (_) {}
+  return plan;
+}
+// Return the active plan for this dialogue, computing it if missing or
+// stale (different dialogueKey). Used by both the per-page drain and the
+// paywall analytics helpers.
+function _bulbCurrentPlan(day) {
+  if (!day) return null;
+  const key = String(state.subject) + '-' + String(state.currentWeek) + '-' + String(state.currentDay);
+  const plan = state.bulb && state.bulb._plan;
+  if (plan && plan.dialogueKey === key) return plan;
+  return _bulbPlanDialogue(key, day);
+}
 // Current fill level — refill continuously from stored stamp.
 // Clamped [0, 1]. Premium/dev-premium always reads 1 (no-op visible
 // state) so the bulb pill paints "full" regardless of a stale
 // pre-premium stamp still in state.
 function _bulbLevel() {
   if (_isUserPaidOrTrialNow()) return 1;
-  const b = (state && state.bulb);
+  let b = (state && state.bulb);
   if (!b || typeof b.level !== 'number') return 1;
+  // Tick first — promotes 'first' → 'refill' on crossing level=1 so the
+  // capacity drops from 2.5 to 1.5 at the moment the refill completes.
+  b = state.bulb = _bulbTick(b);
   const updatedAtMs = b.updatedAt ? Date.parse(b.updatedAt) : _bulbNow();
   const refill = Math.max(0, (_bulbNow() - updatedAtMs)) / BULB_REFILL_MS;
   const live = (b.level || 0) + refill;
@@ -51704,7 +51890,18 @@ function _bulbDrain(amount) {
   if (_isUserPaidOrTrialNow()) return;
   const cur = _bulbLevel();
   const next = Math.max(0, Math.min(1, cur - (amount || 0)));
-  state.bulb = { level: next, updatedAt: new Date().toISOString() };
+  // Merge rather than replace so capacity, fillType, hasFilledOnce,
+  // _plan, _firstConsumed survive the drain. Earlier versions replaced
+  // state.bulb wholesale and lost everything but level/updatedAt,
+  // defaulting the next drain back to the legacy fixed cost.
+  const prev = (state && state.bulb) || {};
+  state.bulb = Object.assign({}, prev, {
+    level: next,
+    updatedAt: new Date().toISOString(),
+    // Drop the first-fill marker when level < 1 so the next refill
+    // (live crossing 1) promotes fillType to 'refill' in _bulbTick.
+    _firstConsumed: (prev.fillType === 'first' || prev.fillType === 'refill') ? true : prev._firstConsumed,
+  });
 }
 
 // Per-page idempotent drain. Keyed by dialogueKey + section index so a
@@ -51721,7 +51918,17 @@ function _bulbDrainOncePerPage(dialogueKey, sectionIdx, totalPages) {
   const list = state._bulbDrain.pages;
   if (list.indexOf(sectionIdx) !== -1) return;
   list.push(sectionIdx);
-  _bulbDrain(BULB_COST_PER_DIALOGUE / totalPages);
+  // Prefer the per-dialogue plan (position-based: drain exactly sums to
+  // 1/capacity over full dialogue, OR to `level` over the cutoff pages
+  // so the bulb hits 0 at the depth section's start). Fall back to the
+  // legacy fixed cost only when a plan hasn't been established — keeps
+  // the no-plan path (e.g. a stale key) from throwing.
+  const plan = state.bulb && state.bulb._plan;
+  if (plan && plan.dialogueKey === dialogueKey && typeof plan.perPageDrain === 'number') {
+    _bulbDrain(plan.perPageDrain);
+  } else {
+    _bulbDrain(BULB_COST_PER_DIALOGUE / totalPages);
+  }
 }
 // Milliseconds until the bulb refills to `target` (default 1 — full).
 // 0 if already there.
@@ -57302,6 +57509,10 @@ function nextSection() {
         : (day.sections.filter(s => s && s.type !== 'reflection').length);
       const _shouldDrain = state.currentDay !== 0 && !_isUserPaidOrTrialNow();
       if (_shouldDrain && _total > 0) {
+        // Plan the dialogue BEFORE the first page tap drains so the
+        // per-page amount lines up with the position-based cutoff.
+        // Idempotent — subsequent calls for the same dialogueKey no-op.
+        _bulbCurrentPlan(day);
         const _key = String(state.subject) + '-' + String(state.currentWeek) + '-' + String(state.currentDay);
         _bulbDrainOncePerPage(_key, state.currentSection, _total);
       }
