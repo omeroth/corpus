@@ -1,0 +1,125 @@
+// Lints every quiz in content/*.js. Reports hard bias signals that let a reader
+// shortcut without reading the dialogue: length bias, punctuation bias, and shape
+// bias (correct option starts with a different word from the wrongs).
+//
+// Usage: node scripts/quiz_lint.mjs [--subject philosophy|economics|psychology] [--chapter N]
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const Q_MAX_EN = 140;
+const Q_MAX_HE = 120;
+const O_MAX_EN = 70;
+const O_MAX_HE = 55;
+const RATIO_FLAG = 1.3;          // correct length >= 1.3x avg(wrong) → flag
+const CORRECT_LONGEST_SHARE = 0.4; // per-chapter: correct=longest in more than 40% → flag
+
+const args = Object.fromEntries(process.argv.slice(2).map((a, i, A) =>
+  a.startsWith('--') ? [a.slice(2), A[i+1] && !A[i+1].startsWith('--') ? A[i+1] : true] : []).filter(x=>x.length));
+
+function loadData(path, varName) {
+  const src = readFileSync(path, 'utf8');
+  const ctx = { console };
+  vm.createContext(ctx);
+  vm.runInContext(src + '\nthis.__OUT = ' + varName + ';', ctx);
+  return ctx.__OUT;
+}
+
+const ALL = {
+  philosophy: { data: loadData('content/philosophy.js', 'corpusData') },
+  economics:  { data: loadData('content/economics.js',  'economicsData') },
+  psychology: { data: loadData('content/psychology.js', 'psychologyData') },
+};
+
+const strip = (s) => (s || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
+const firstWord = (s) => (s.match(/^\s*([^\s,.:;!?()"-]+)/) || [,''])[1].toLowerCase();
+
+const BIAS_PUNCT = ['; ', ' - ', ' — ', '(', ')', ': ', '"'];
+
+let findings = [];
+const chapterRollup = {};
+
+for (const subject of Object.keys(ALL)) {
+  if (args.subject && args.subject !== subject) continue;
+  const data = ALL[subject].data;
+  if (!data || !data.weeks) continue;
+  for (const chapter of data.weeks) {
+    if (args.chapter && String(args.chapter) !== String(chapter.id)) continue;
+    const chapKey = subject + '/' + chapter.id;
+    chapterRollup[chapKey] = { en: { n: 0, longest: 0 }, he: { n: 0, longest: 0 } };
+    for (const day of (chapter.days || [])) {
+      for (let secIdx = 0; secIdx < (day.sections || []).length; secIdx++) {
+        const sec = day.sections[secIdx];
+        if (!sec || sec.type !== 'quiz') continue;
+        const correctIdx = typeof sec.correctIndex === 'number' ? sec.correctIndex : 0;
+        for (const lang of ['en', 'he']) {
+          const question = strip(lang === 'en' ? (sec.questionEn || sec.question) : (sec.question || sec.questionEn));
+          const options = (lang === 'en' ? (sec.optionsEn || sec.options) : (sec.options || sec.optionsEn)) || [];
+          if (!question || options.length < 2) continue;
+          const opts = options.map(strip);
+          const loc = `[${subject}/${chapter.id}/d${day.id}/s${secIdx}/${lang}]`;
+
+          // Length bias.
+          const Q_MAX = lang === 'en' ? Q_MAX_EN : Q_MAX_HE;
+          const O_MAX = lang === 'en' ? O_MAX_EN : O_MAX_HE;
+          if (question.length > Q_MAX) findings.push(`${loc} question ${question.length} > ${Q_MAX}: "${question.slice(0,100)}"`);
+          opts.forEach((o, i) => { if (o.length > O_MAX) findings.push(`${loc} opt${i} ${o.length} > ${O_MAX}: "${o.slice(0,80)}"`); });
+
+          const correctLen = opts[correctIdx].length;
+          const wrongLens = opts.map((o, i) => i === correctIdx ? null : o.length).filter(x => x != null);
+          const wrongAvg = wrongLens.reduce((a, b) => a + b, 0) / wrongLens.length;
+          if (wrongAvg > 0 && correctLen / wrongAvg >= RATIO_FLAG) {
+            findings.push(`${loc} correct/wrong-avg ratio=${(correctLen/wrongAvg).toFixed(2)} >= ${RATIO_FLAG} (c=${correctLen} wavg=${wrongAvg.toFixed(0)})`);
+          }
+          const longestIdx = opts.reduce((best, s, i) => s.length > opts[best].length ? i : best, 0);
+          const correctIsLongest = longestIdx === correctIdx;
+
+          chapterRollup[chapKey][lang].n++;
+          if (correctIsLongest) chapterRollup[chapKey][lang].longest++;
+
+          // Em-dashes.
+          opts.forEach((o, i) => { if (o.includes('—')) findings.push(`${loc} opt${i} contains em-dash`); });
+          if (question.includes('—')) findings.push(`${loc} question contains em-dash`);
+
+          // Punctuation bias: punctuation appears only in the correct option.
+          for (const p of BIAS_PUNCT) {
+            const hasInCorrect = opts[correctIdx].includes(p.trim()) || opts[correctIdx].includes(p);
+            const hasInAnyWrong = opts.some((o, i) => i !== correctIdx && (o.includes(p.trim()) || o.includes(p)));
+            if (hasInCorrect && !hasInAnyWrong) {
+              findings.push(`${loc} punctuation "${p.trim()}" appears only in correct option`);
+            }
+          }
+
+          // First-word bias: wrong options share a first word; correct starts with a different one.
+          const fws = opts.map(firstWord);
+          const correctFW = fws[correctIdx];
+          const wrongFWs = fws.filter((_, i) => i !== correctIdx);
+          const allWrongSameFW = wrongFWs.length >= 2 && wrongFWs.every(w => w === wrongFWs[0]);
+          if (allWrongSameFW && correctFW !== wrongFWs[0] && correctFW && wrongFWs[0]) {
+            findings.push(`${loc} first-word bias: wrongs start "${wrongFWs[0]}", correct starts "${correctFW}"`);
+          }
+        }
+      }
+    }
+  }
+}
+
+if (findings.length) {
+  console.log('Findings:');
+  for (const f of findings) console.log('  ' + f);
+} else {
+  console.log('No per-quiz findings.');
+}
+
+console.log('\nPer-chapter correct-longest share:');
+for (const key of Object.keys(chapterRollup).sort()) {
+  const r = chapterRollup[key];
+  for (const lang of ['en', 'he']) {
+    if (!r[lang].n) continue;
+    const share = r[lang].longest / r[lang].n;
+    const flag = share > CORRECT_LONGEST_SHARE ? ' ** OVER' : '';
+    console.log(`  ${key.padEnd(18)} ${lang}  ${r[lang].longest}/${r[lang].n} (${(share*100).toFixed(0)}%)${flag}`);
+  }
+}
+
+const hardErrors = findings.filter(f => / > \d+:| contains em-dash| appears only in correct|first-word bias/.test(f)).length;
+process.exit(hardErrors > 0 ? 1 : 0);
