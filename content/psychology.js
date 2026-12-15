@@ -80,7 +80,7 @@ const psychologyData = {
             ],
             optionsEn: [
               'To investigate the unconscious by means of dreams',
-              'To report their free thoughts in various situations',
+              'To report their free thoughts in various everyday situations',
               'To observe their consciousness and break it into parts',
             ],
             correctIndex: 2,
@@ -153,7 +153,7 @@ const psychologyData = {
             ],
             optionsEn: [
               'He was not scientific enough in method',
-              'He ignored the brain as a physiological organ',
+              'He ignored the brain as a physiological organ of thought',
               'He broke consciousness into parts, it is a stream',
             ],
             correctIndex: 2,
@@ -170,7 +170,7 @@ const psychologyData = {
             options: [
               'מה התודעה עושה, מהם תפקידיה?',
               'ממה התודעה מורכבת, מהם רכיביה היסודיים?',
-              'מהי התודעה, מבחינה מטאפיזית טהורה?',
+              'מהי התודעה, מבחינה מטאפיזית?',
             ],
             optionsEn: [
               'What does consciousness do, its functions?',
@@ -264,7 +264,7 @@ const psychologyData = {
             questionEn: 'A physically healthy man begins to suffer from recurring dizziness. The doctors find no physiological problem. How would Freud explain this?',
             options: [
               'הוא כנראה ממציא או מגזים בתסמינים שלו',
-              'צריך לחזור על הבדיקות, בטח פספסו שם משהו',
+              'צריך לחזור על הבדיקות, פספסו שם משהו',
               'הסימפטום אמיתי, מקורו קונפליקט מודחק',
             ],
             optionsEn: [
@@ -285,8 +285,8 @@ const psychologyData = {
             questionEn: 'Freud did not only propose a theory, he changed something fundamental in a person\'s perception of themselves. What?',
             options: [
               'הוא הוכיח שחופש הבחירה האנושי לא קיים',
-              'הוא ערער על האידיאל של אדם רציונלי שמכיר את עצמו',
-              'הוא טען שכל אדם הוא בעיקרו אגואיסטי בטבעו',
+              'הוא ערער על האידיאל של אדם רציונלי שמכיר עצמו',
+              'הוא טען שכל אדם הוא בעיקרו אגואיסטי',
             ],
             optionsEn: [
               'He proved that free will does not exist in humans',
@@ -439,7 +439,7 @@ const psychologyData = {
               'הנפש לא קיימת בכלל, רק ההתנהגות קיימת',
             ],
             optionsEn: [
-              'Thoughts and feelings are not observable, focus on behavior',
+              'Thoughts and feelings are not observable, science focuses on behavior',
               'He would agree, the inner mind is exactly what matters to study',
               'The mind does not exist at all, only behavior does',
             ],
@@ -531,7 +531,7 @@ const psychologyData = {
             questionEn: 'A friend says: the therapist should know the client\'s problem better and tell him what to do. Rogers\'s reply?',
             options: [
               'הוא היה מסכים, המטפל הוא המומחה והוא שמנחה',
-              'אין הבדל בין מטפל למטופל, שניהם חולים בעצמם',
+              'אין הבדל בין מטפל למטופל, שניהם חולים',
               'למטופל יש חוכמה פנימית, המטפל עוזר לו להאזין',
             ],
             optionsEn: [
@@ -552,8 +552,8 @@ const psychologyData = {
             questionEn: 'What is "unconditional positive regard" according to Rogers?',
             options: [
               'קבלה של האדם כפי שהוא, בלי שיפוט',
-              'אהבה רק לאחר שהאדם משתפר ומתקדם בחייו',
-              'הסכמה עם בחירות ופעולות של האדם',
+              'אהבה רק לאחר שהאדם משתפר ומתקדם',
+              'הסכמה עם הבחירות של האדם',
             ],
             optionsEn: [
               'Full acceptance of the person as he is, without judgment',
@@ -598,7 +598,7 @@ const psychologyData = {
           {
             type: 'quiz',
             title: 'שאלה 1', titleEn: 'Question 1',
-            question: 'ידיד אומר: "פסיכולוגיה היא תחום מדעי קבוע, כמו פיזיקה, יש בה תשובות אמיתיות." לפי מה שלמדנו בפרק, מה הבעיה בטענה?',
+            question: 'ידיד אומר: "פסיכולוגיה היא תחום מדעי קבוע, כמו פיזיקה." לפי מה שלמדנו בפרק, מה הבעיה בטענה?',
             questionEn: 'A friend says: "Psychology is a settled science like physics." What is wrong with this claim?',
             options: [
               'שדה של גישות מתחרות, אין תשובה מדעית אחת',
@@ -622,13 +622,13 @@ const psychologyData = {
             question: 'אדם רוצה להבין למה הוא ממשיך לחזור לדפוסים לא-בריאים בקשרים. הוא בוחר בטיפול. איזה מההוגים בפרק היה כנראה הכי שימושי לו?',
             questionEn: 'A person keeps returning to unhealthy relationship patterns and tries therapy. Which thinker fits best?',
             options: [
-              'וונדט, שייתן לו להתבונן בתודעתו במעבדה',
+              'וונדט, שייתן לו להתבונן בתודעתו במעבדה בקפידה',
               'סקינר, שיעשה לו ניסויים במעבדה שלו',
-              'פרויד או רוג\'רס, שניהם מתמקדים בחיים הפנימיים',
+              'פרויד או רוג\'רס, חיים פנימיים, ילדות או חוכמה',
             ],
             optionsEn: [
               'Wundt, who would have him observe his consciousness in a lab',
-              'Skinner, who would run laboratory experiments on him',
+              'Skinner, who would run laboratory experiments',
               'Freud or Rogers, both focus on inner life, childhood or wisdom',
             ],
             correctIndex: 2,
@@ -695,7 +695,7 @@ const psychologyData = {
           {
             type: 'quiz',
             title: 'שאלה 1', titleEn: 'Question 1',
-            question: 'אדם דוחה שוב ושוב את הפגישה עם רופא השיניים, ותמיד יש סיבה מוצדקת: עומס, נסיעה, שכחה. לפי פרויד, מה מתרחש כאן?',
+            question: 'אדם דוחה שוב ושוב את הפגישה עם רופא השיניים, ותמיד יש סיבה מוצדקת. לפי פרויד, מה מתרחש כאן?',
             questionEn: 'A person keeps putting off a dentist appointment, and there is always a reason. According to Freud, what is happening?',
             options: [
               'סתם צירוף מקרים, ליומן עמוס אין משמעות נפשית',
@@ -741,7 +741,7 @@ const psychologyData = {
             questionEn: 'Modern psychology rejected a large part of the mechanism Freud proposed. What nevertheless still stands from his claim?',
             options: [
               'שרוב העיבוד מחוץ למודעות, איננו צופים אמינים',
-              'שכל דחף אנושי הוא מיני במקורו, גם הסקרנות והיצירה',
+              'שדחפים אנושיים הם מיניים במקורם, כפי שטען',
               'שאפשר לפענח כל התנהגות דרך פירוש חלומות',
             ],
             optionsEn: [
@@ -793,8 +793,8 @@ const psychologyData = {
             questionEn: 'A work colleague always has to have the last word, and corrects everyone in meetings. According to Adler, what does this teach us about him?',
             options: [
               'שהוא באמת בטוח בעצמו, ולכן אינו חושש להתעמת',
-              'שהוא מרגיש קטן, וההתעקשות לנצח היא ריפוד סביב חוסר',
-              'שהוא יודע יותר מכולם, וזו הסיבה היחידה להתנהגותו',
+              'שהוא מרגיש קטן, וההתעקשות לנצח מכסה על חוסר',
+              'שהוא יודע יותר מכולם, וזו הסיבה היחידה',
             ],
             optionsEn: [
               'That he is genuinely confident, and so does not fear confrontation',
@@ -886,9 +886,9 @@ const psychologyData = {
             question: 'עובד שמשתכר היטב מודיע שהוא עוזב, כי העבודה מרגישה לו חסרת טעם. החברה מציעה לו העלאה נדיבה. מה מאסלו היה צופה?',
             questionEn: 'An employee who earns well announces he is leaving, because work feels meaningless. The company offers a raise. What would Maslow predict?',
             options: [
-              'ההעלאה תעבוד, כי כסף מניע את האדם',
-              'אם ההעלאה גבוהה מספיק, היא תעבוד לפצות על הטעם',
-              'ההצעה תחמיץ, כי היא משרתת שכבה שכבר מסופקת',
+              'ההעלאה תעבוד, כי כסף מניע אנשים',
+              'אם ההעלאה גבוהה מספיק, היא תעבוד',
+              'ההצעה תחמיץ, כי היא משרתת שכבה מסופקת',
             ],
             optionsEn: [
               'The raise will work, because money drives people',
@@ -1074,7 +1074,7 @@ const psychologyData = {
             question: 'חבר טוען: "משטרים סמכותניים נכפים על אנשים מלמעלה, זה כל הסיפור." מה פרום היה משיב?',
             questionEn: 'A friend claims: "Authoritarian regimes are imposed on people from above, that is the whole story." What would Fromm reply?',
             options: [
-              'ברגע שמסירים את הכופה, התופעה נעלמת לתמיד',
+              'ברגע שמסירים את הכופה, התופעה נעלמת מעצמה',
               'יש גם ביקוש לכפייה מלמטה, ולכן היא חוזרת גם אחר כך',
               'הוא צודק, אבל רק במדינות שבהן החירות מעולם לא הייתה',
             ],
@@ -1096,7 +1096,7 @@ const psychologyData = {
             questionEn: 'A person is convinced his aspirations are entirely his own, though they are identical to the aspirations of everyone around him. Fromm?',
             options: [
               'אם הוא משוכנע בכך, סימן שהשאיפות אכן נובעות ממנו',
-              'השאיפות שלו שגויות בהכרח, לא יתכן שירצה מה שרוב רוצים',
+              'השאיפות שלו שגויות בהכרח, לא ייתכן שירצה מה שרוב רוצים',
               'הוא קלט אותן מבחוץ, ההרגשה שהן שלו היא המנגנון',
             ],
             optionsEn: [
@@ -1147,7 +1147,7 @@ const psychologyData = {
             question: 'מנהל מתחיל לשלם בונוס לעובד שאהב את עבודתו, ואחרי שנה מבטל את הבונוס. מה צפוי לפי דצ\'י?',
             questionEn: 'A manager starts paying a bonus to an employee who loved his work, and after a year cancels the bonus. What is expected according to Deci?',
             options: [
-              'העובד יחזור בדיוק לאותה התלהבות שהייתה לו לפני הבונוס',
+              'העובד יחזור לאותה התלהבות שהייתה לו לפני הבונוס',
               'העובד ישקיע פחות מכפי שהשקיע לפני שהבונוס הוצע לו',
               'שום שינוי, כי מוטיבציה פנימית אינה מושפעת מכסף',
             ],
@@ -1712,7 +1712,7 @@ const psychologyData = {
             optionsEn: [
               'He would agree, maturity means complete emotional independence',
               'He would say the need stays, but takes more mature forms',
-              'He would argue only children need this, and adults stop entirely',
+              'He would argue only children need this, and adults stop',
             ],
             correctIndex: 1,
             explanation: 'זו הטענה שמערערת את אידיאל העצמאות המלאה. ילד זקוק לפנים שנדלקות, ומבוגר לחבר שמבין או לקהילה שרואה בו חלק. <strong>הבשלות משנה את הצורה, לא מבטלת את הצורך</strong>.',
@@ -1812,7 +1812,7 @@ const psychologyData = {
             question: 'אדם חושש שהוא בסך הכל תוצר של מה שעבר עליו. כיצד היה בנדורה משיב?',
             questionEn: 'A person fears he is nothing more than a product of what he has been through. How would Bandura answer?',
             options: [
-              'הוא צודק, הסביבה מעצבת את האדם בכיוון אחד בלבד',
+              'הוא צודק, הסביבה מעצבת את האדם בכיוון אחד',
               'הסביבה כלל אינה משפיעה, ולכן החשש שלו מיותר',
               'ההשפעה היא הדדית, אדם גם בוחר לאיזו סביבה להיחשף',
             ],
@@ -1896,7 +1896,7 @@ const psychologyData = {
             question: 'מה ההבדל המרכזי בסוג הראיות שעליהן נשענו בנדורה מצד אחד, וויניקוט וקוהוט מצד שני?',
             questionEn: 'What is the central difference in evidence that Bandura relied on versus Winnicott and Kohut?',
             options: [
-              'אין הבדל, שכן שלושתם עבדו בשיטות מחקר זהות לחלוטין',
+              'אין הבדל, שכן שלושתם עבדו בשיטות זהות',
               'בנדורה עבד בקליניקה, ואילו השניים ערכו ניסויים בשטח',
               'בנדורה נשען על ניסוי מבוקר, והשניים על תצפית קלינית',
             ],
@@ -1955,7 +1955,7 @@ const psychologyData = {
               'ניסיון לא-מודע לסיים אחרת קרב ישן מהילדות',
             ],
             optionsEn: [
-              'He enjoys the pain, so he pursues it consciously and deliberately',
+              'He enjoys the pain, so he pursues it consciously',
               'Pure coincidence, with no link to his early experiences',
               'An unconscious attempt to end an old childhood battle differently',
             ],
@@ -1989,7 +1989,7 @@ const psychologyData = {
             questionEn: 'A friend says: "Repetition compulsion is nonsense, the death drive was never proven." What is the precise answer?',
             options: [
               'גם בלי דחף המוות, התופעה עצמה מוכרת ומתועדת',
-              'למעשה דחף המוות מקובל על כלל החוקרים הקליניים כיום',
+              'למעשה דחף המוות מקובל על כמעט כל החוקרים',
               'הוא צודק, ולכן גם התופעה עצמה אינה קיימת',
             ],
             optionsEn: [
@@ -2080,7 +2080,7 @@ const psychologyData = {
             options: [
               'שאנחנו חוזרים על מצבים מהעבר, כפי שפרויד תיאר',
               'שהילדות אינה משפיעה, רק ההווה מעצב את הדפוסים',
-              'שאנחנו נושאים בתוכנו דמויות מופנמות, לא רק חוזרים',
+              'שאנחנו נושאים דמויות מופנמות, לא רק חוזרים על אירועים',
             ],
             optionsEn: [
               'That we repeat past situations, exactly as Freud described',
@@ -2130,7 +2130,7 @@ const psychologyData = {
             question: 'אדם ספג ביקורת קשה מהמנהל, ובערב התפרץ על בן משפחה בגלל דבר פעוט. איזה מנגנון פועל כאן?',
             questionEn: 'A person absorbed harsh criticism from his manager, and in the evening erupted at a family member over a trivial thing. Which mechanism?',
             options: [
-              'התקה, הרגש הועבר מיעד מסוכן ליעד זמין ובטוח יותר',
+              'התקה, הרגש הועבר מיעד מסוכן ליעד בטוח יותר',
               'הכחשה, הוא מסרב לראות שהביקורת בכלל התרחשה',
               'רציונליזציה, הוא מספק הסבר הגיוני להתנהגות שלו',
             ],
@@ -2311,7 +2311,7 @@ const psychologyData = {
             questionEn: 'A person is startled by a slamming door, knows in a second there is no danger, but his heart pounds for minutes. What does this show?',
             options: [
               'שההבנה השכלית לא מספיקה, התגובה נוצרת במערכת אחרת',
-              'שהאדם אינו מבין באמת שאין סכנה, אחרת היה נרגע מיד',
+              'שהאדם אינו מבין באמת שאין סכנה, אחרת היה נרגע',
               'שתגובות הגוף הן עניין רפואי, ללא קשר לנפש',
             ],
             optionsEn: [
@@ -2424,8 +2424,8 @@ const psychologyData = {
               'שאין מה לעשות, ולכן עדיף לוותר על ניסיון להשתפר',
             ],
             optionsEn: [
-              'Change conditions and rules in advance, do not rely on willpower',
-              'Try harder, believe you can catch every bias in real time',
+              'Change conditions in advance, do not rely on willpower',
+              'Try harder, believe you can catch every bias',
               'Nothing can be done, better give up trying to improve',
             ],
             correctIndex: 0,
@@ -2600,7 +2600,7 @@ const psychologyData = {
               question: 'לפי סקינר, מה החזיק אותו שם?',
             questionEn: 'According to Skinner, what held him there?',
             options: [
-              'ההנאה מהתוכן עצמו, שהייתה גבוהה מתחילת הגלילה ועד סופה',
+              'ההנאה מהתוכן עצמו, שהייתה גבוהה לאורך עשרים הדקות',
               'הסיכוי שמשהו טוב יגיע בגלילה הבאה, בלי לדעת מתי',
               'החלטה מודעת שקיבל מראש להישאר עשרים דקות',
             ],
@@ -2621,7 +2621,7 @@ const psychologyData = {
             questionEn: 'Why is it easier to stop pressing a drinks machine when it stops dispensing cans than a slot machine when it stops giving prizes?',
             options: [
               'משום שמכונת שתייה נותנת תגמול קבוע, והיעדרו בולט מיד',
-              'משום שמכונת מזל מעניקה תגמול בכל פעם, ולכן נעימה יותר',
+              'משום שמכונת מזל מעניקה תגמול בכל פעם, ולכן נעימה',
               'משום שמכונת שתייה זולה יותר, ולכן ההפסד קטן',
             ],
             optionsEn: [
@@ -2746,7 +2746,7 @@ const psychologyData = {
             questionEn: 'What is the practical conclusion he drew?',
             options: [
               'שאין טעם לנסות, ולכן עדיף לוותר על שינוי',
-              'שיש להתאמן ולהאמין ביכולת לתפוס כל הטיה בזמן אמת',
+              'שיש להתאמן ולהאמין ביכולת לתפוס הטיה',
               'שכדאי לשנות תנאים מראש, לא להסתמך על ערנות ברגע',
             ],
             optionsEn: [
@@ -2829,7 +2829,7 @@ const psychologyData = {
             questionEn: 'Why does one response from a close person usually feel more meaningful?',
             options: [
               'משום שאדם קרוב מכיר אותנו זמן רב יותר, ודעתו חשובה',
-              'משום ששיקוף נמדד בדיוק, ותגובה מדויקת אומרת ראיתי אותך',
+              'משום ששיקוף נמדד בדיוק, לא בכמות',
               'משום שלייקים חסרי ערך, ותגובות בעלות ערך',
             ],
             optionsEn: [
@@ -2913,7 +2913,7 @@ const psychologyData = {
               question: 'לפי דצ\'י, מה קרה?',
             questionEn: 'According to Deci, what happened?',
             options: [
-              'הסיבה לפעולה עברה מבפנים החוצה, מהצילום אל התגובה',
+              'הסיבה לפעולה עברה מבפנים החוצה, מהמעשה אל התגובה',
               'הוא התבגר ולמד לצלם בצורה מקצועית יותר',
               'לא קרה דבר, שכן תגמול חיצוני אינו משפיע על אהבה לתחביב',
             ],
@@ -2934,7 +2934,7 @@ const psychologyData = {
             questionEn: 'Why does counting erode more?',
             options: [
               'משום שספירה גלויה לאחרים, ותגובה אישית נשארת דבר פרטי',
-              'משום שספירה היא תגמול מוחשי, ומשוב מילולי דווקא מחזק',
+              'משום שספירה היא תגמול מוחשי, ומשוב מילולי מחזק',
               'משום שכל סוג משוב שוחק מוטיבציה, בלי הבדל ביניהם',
             ],
             optionsEn: [
@@ -3192,7 +3192,7 @@ const psychologyData = {
             options: [
               'משום שממוצע הניחושים מתחת לתחזית של מומחה.',
               'משום שהדיוק תלוי בעצמאות ובהיעדר הטיה משותפת.',
-              'משום שחוכמת ההמונים פועלת רק בשאלות על חיות בלבד.',
+              'משום שחוכמת ההמונים פועלת רק בשאלות על חיות.',
             ],
             optionsEn: [
               'An average of guesses stays below the best expert guess.',
@@ -3254,7 +3254,7 @@ const psychologyData = {
             options: [
               'שאנשים מסכימים עם תשובה שגויה גם כשהטעות ברורה.',
               'שרוב האנשים אינם יודעים להבחין בין קווים שונים.',
-              'שקבוצות מגיעות תמיד לתשובה מדויקת יותר מיחידים.',
+              'שקבוצות מגיעות לתשובה מדויקת יותר מיחידים.',
             ],
             optionsEn: [
               'People agree with a wrong group answer even when it is obvious.',
@@ -3386,7 +3386,7 @@ const psychologyData = {
               question: 'כיצד שוק תחזיות עשוי להתמודד עם הטיה משותפת של המשתתפים?',
             questionEn: 'How might a prediction market cope with a shared bias among its participants?',
             options: [
-              'סוחרים שמזהים תמחור שגוי יכולים לסחור נגדו ולהשפיע.',
+              'סוחרים שמזהים תמחור שגוי יכולים לסחור נגדו.',
               'עצם זה שמסכנים כסף מבטל אפשרות להטיה.',
               'אם רוב המשתתפים מסכימים, התחזית בהכרח מדויקת.',
             ],
@@ -3565,7 +3565,7 @@ const psychologyData = {
             questionEn: 'A prediction market gave a candidate a 90% chance of winning, but the candidate lost. What can be concluded from this?',
             options: [
               'היא אינה מוכיחה תחזית גרועה, גם סיכוי של 10% מתממש.',
-              'היא מוכיחה ששוקי תחזיות אינם יכולים לחזות נכונה.',
+              'היא מוכיחה ששוקי תחזיות אינם יכולים לחזות.',
               'היא מוכיחה שהמחיר בשוק לא שיקף הסתברות.',
             ],
             optionsEn: [
@@ -3583,7 +3583,7 @@ const psychologyData = {
             questionEn: 'What is the main difference between Galton\'s experiment and the way a prediction market forms a price?',
             options: [
               'אצל גלטון ידעו את התשובה, ובשוק כולם מנחשים בעיוורון.',
-              'אצל גלטון השתתפו רק מומחים, ובשוק אסור להם להשתתף.',
+              'אצל גלטון השתתפו מומחים, ובשוק אסור להם להשתתף.',
               'אצל גלטון הניחושים מוצעו, ובשוק המחיר נוצר בעסקאות.',
             ],
             optionsEn: [
@@ -3659,8 +3659,8 @@ const psychologyData = {
             question: 'לפי פרויד, מדוע סימפטום לרוב אינו נעלם כשמנסים להתעלם ממנו?',
             questionEn: 'According to Freud, why does a symptom usually not disappear when one tries to ignore it?',
             options: [
-              'משום שסימפטומים נעלמים תמיד מעצמם בחלוף הזמן',
-              'משום שהוא הפתרון שהנפש מצאה לקונפליקט אחר',
+              'משום שסימפטומים נעלמים מעצמם בחלוף הזמן',
+              'משום שהוא הפתרון שהנפש מצאה לקונפליקט',
               'משום שהוא אקראי, ולכן אי אפשר להשפיע עליו',
             ],
             optionsEn: [
@@ -3770,7 +3770,7 @@ const psychologyData = {
             options: [
               'משום שהוא אינו מאמין לאיש, ולכן שום דבר לא ייכנס',
               'משום שהבעיה אינה בכמות אלא בקרקע שמתחת למחמאות',
-              'משום שעידוד תמיד מזיק, בכל מצב נפשי שהוא',
+              'משום שעידוד מזיק, בכל מצב נפשי שהוא',
             ],
             optionsEn: [
               'Because he does not believe anyone, and so nothing gets in',
@@ -3839,7 +3839,7 @@ const psychologyData = {
             question: 'מה מבדיל, לפי בולבי, בין אבל שמתקדם לאבל שנעצר?',
             questionEn: 'What distinguishes, per Bowlby, mourning that progresses from mourning that halts?',
             options: [
-              'עוצמת הכאב, שכן באבל בריא הכאב תמיד חלש יותר',
+              'עוצמת הכאב, שכן באבל בריא הכאב חלש יותר',
               'תנועה, שכן הכאב המתקדם משתנה ומפנה מקום',
               'משך הזמן, וכל אבל שנמשך מעל שנה נחשב תקוע',
             ],
@@ -4184,7 +4184,7 @@ const psychologyData = {
             question: 'אדם סובל ורוצה להבין מאיזה סוג הסבל שלו. איזו מסקנה מהפרק נכונה?',
             questionEn: 'A person is suffering and wants to understand what kind his suffering is. Which conclusion from the chapter is correct?',
             options: [
-              'כל סבל נפשי נובע ממקור אחד, ולכן ההסבר תמיד זהה',
+              'כל סבל נפשי נובע ממקור אחד, ולכן ההסבר זהה',
               'אין דרך להבחין בין סוגי סבל, ולכן אין טעם לנסות',
               'יש סוגים שונים של סבל, ולכן דרכי העזרה שונות',
             ],
@@ -4298,7 +4298,7 @@ const psychologyData = {
               'שדיבור מחליף פתרון, ולכן אין צורך לטפל בבעיה',
             ],
             optionsEn: [
-              'That the problem was not real to begin with for him',
+              'That the problem was not real to begin with',
               'That this is catharsis, relief from letting out what was trapped',
               'That talking replaces a solution, so there is no need to handle',
             ],
@@ -4311,7 +4311,7 @@ const psychologyData = {
             question: 'ברויר כתב שפפנהיים החלימה לחלוטין. מה גילו היסטוריונים מאז?',
             questionEn: 'Breuer wrote that Pappenheim recovered completely. What have historians discovered since?',
             options: [
-              'שהיא החלימה מיד, בדיוק כפי שתיאר בספרו',
+              'שהיא החלימה מיד, כפי שתיאר בספרו',
               'שהיא מעולם לא סבלה מתסמינים כלשהם לפני כן',
               'שהיא אושפזה שוב אחרי הטיפול',
             ],
@@ -4386,7 +4386,7 @@ const psychologyData = {
             options: [
               'הבדלים קטנים בין השיטות, איכות הקשר מנבאת תוצאה',
               'שיטה אחת מוכיחה עליונות ברורה על כל האחרות שנבדקו',
-              'הקשר בין מטפל למטופל אינו משפיע על התוצאה הסופית',
+              'הקשר בין מטפל למטופל אינו משפיע על התוצאה',
             ],
             optionsEn: [
               'Small gaps between methods, the relationship predicts outcome',
@@ -4482,7 +4482,7 @@ const psychologyData = {
             question: 'מדוע ויניקוט התעקש על סביבה "טובה דיה" ולא מושלמת?',
             questionEn: 'Why did Winnicott insist on a "good-enough" environment rather than a perfect one?',
             options: [
-              'משום שסביבה מושלמת יקרה מדי ליישום בפועל',
+              'משום שסביבה מושלמת יקרה מדי ליישום',
               'משום שכל סביבה נכשלת ממילא, ולכן אין הבדל',
               'משום שסביבה מושלמת מייצרת תלות ולא צמיחה',
             ],
@@ -4562,7 +4562,7 @@ const psychologyData = {
             question: 'אדם משוכנע שכולם בעבודה חושבים שאינו מספיק טוב. מה בק היה מציע לעשות?',
             questionEn: 'A person is convinced that everyone at work thinks he is not good enough. What would Beck propose doing?',
             options: [
-              'לבחון ראיות בעד המחשבה ונגדה, כהשערה ולא כעובדה',
+              'לבחון ראיות בעד המחשבה ונגדה, כהשערה',
               'לחפור בילדותו כדי להבין מאיפה הגיעה המחשבה',
               'לקבל את המחשבה כפי שהיא, שכן היא מבטאת אמת פנימית',
             ],
@@ -4599,7 +4599,7 @@ const psychologyData = {
             questionEn: 'What did Beck himself discover in his later years regarding the therapeutic relationship?',
             options: [
               'שהוא חשוב יותר ממה שהניח בתחילה',
-              'שהוא כלל אינו משפיע על תוצאות הטיפול',
+              'שהוא משפיע מעט על תוצאות הטיפול',
               'שהוא היחיד שמשפיע, ושהטכניקה מיותרת',
             ],
             optionsEn: [
@@ -4677,7 +4677,7 @@ const psychologyData = {
             ],
             optionsEn: [
               'Nowhere at all, this is exactly the claim that Frankl made',
-              'Only in calling it research rather than personal testimony from camps',
+              'Only in calling it research rather than personal testimony',
               'Frankl said the best did not return, meaning did not decide it',
             ],
             correctIndex: 2,
@@ -4691,7 +4691,7 @@ const psychologyData = {
             options: [
               'הוא עלול להפוך לדרישה, להאשים את מי שסובל בלי משמעות',
               'הוא עלול לגרום לאנשים להימנע מטיפול מקצועי',
-              'אין בכך סכנה כלל, המשמעות תמיד נמצאת בסופו של דבר ממש',
+              'אין בכך סכנה כלל, המשמעות תמיד נמצאת בסופו של דבר',
             ],
             optionsEn: [
               'It may turn into a demand, blaming those who suffer without meaning',
@@ -4754,12 +4754,12 @@ const psychologyData = {
             options: [
               'המטפל ויכולתו לבנות ברית עם אנשים שונים',
               'סוג הטיפול והאסכולה שאליה שייך המטפל בפועל',
-              'הוותק וההכשרה הפורמלית של המטפל המסוים',
+              'הוותק וההכשרה הפורמלית של המטפל',
             ],
             optionsEn: [
               'The therapist and his ability to build alliance with different people',
               'The particular type of therapy and the school the therapist belongs to',
-              'The years of seniority and formal training of the therapist overall',
+              'The years of seniority and formal training of the therapist',
             ],
             correctIndex: 0,
             explanation: 'זה הממצא המפתיע. הוותק, התואר והאסכולה נמצאו כמעט חסרי השפעה, בעוד שההבדל בין מטפלים יעילים לפחות יעילים מיוחס בעיקר ליכולת לבנות ברית עם אנשים שונים.',
@@ -4789,8 +4789,8 @@ const psychologyData = {
             questionEn: 'What is the central criticism of the formulation "all therapy methods are equal in value"?',
             options: [
               'הוא מוגזם, גישות ממוקדות הראו יתרון במצבים מסוימים',
-              'אין כל ביקורת, שכן זהו ממצא מוסכם על כלל החוקרים כיום',
-              'הוא מוגזם מאוד, שכן בפועל אף שיטת טיפול אינה יעילה',
+              'אין כל ביקורת, שכן זהו ממצא מוסכם על כלל החוקרים',
+              'הוא מוגזם, שכן בפועל אף שיטת טיפול אינה יעילה',
             ],
             optionsEn: [
               'It is overstated, focused methods show an edge in some conditions',
@@ -4863,11 +4863,11 @@ const psychologyData = {
             options: [
               'ויניקוט ובק, אפשור מול התערבות ישירה',
               'ברויר ורוג\'רס, שניהם עסקו בדיבור הטיפולי בלבד',
-              'פרנקל ומילר, שניהם עסקו רק במדידה ובתוצאות',
+              'פרנקל ומילר, שניהם עסקו בעיקר במדידה ובתוצאות',
             ],
             optionsEn: [
               'Winnicott and Beck, allowing versus direct intervention',
-              'Breuer and Rogers, both dealt only with speaking therapy exclusively',
+              'Breuer and Rogers, both dealt only with speaking therapy',
               'Frankl and Miller, both dealt mainly with measurement and outcomes',
             ],
             correctIndex: 0,
@@ -4879,9 +4879,9 @@ const psychologyData = {
             question: 'אדם עובר תקופה קשה שאינה ניתנת לשינוי, ומרגיש שמשהו בו בכל זאת השתנה. האם זה נחשב שינוי לפי הפרק?',
             questionEn: 'A person goes through a hard period that cannot be changed, yet feels something in him has shifted. Does this count as change?',
             options: [
-              'שינוי אמיתי חייב לכלול שיפור בנסיבות החיצוניות בפועל',
+              'שינוי אמיתי חייב לכלול שיפור בנסיבות החיצוניות',
               'כן, שכן גם שינוי ביחס ובמשמעות הוא שינוי ממשי',
-              'ללא מדידה אי אפשר לקבוע ששינוי התרחש כלל בפועל',
+              'ללא מדידה אי אפשר לקבוע ששינוי התרחש',
             ],
             optionsEn: [
               'Real change requires an improvement in the outside circumstances',
@@ -4939,7 +4939,7 @@ const psychologyData = {
             questionEn: 'A person means to say "I am happy for you" and says "I am happy instead of you". According to Lacan, what happened?',
             options: [
               'נאמר משפט אחר, לא מהחלק שהתכוון באמת לדבר',
-              'זו מעידה פשוטה של הלשון שאין בה שום משמעות',
+              'זו מעידה פשוטה של הלשון שאין בה משמעות נסתרת',
               'הוא שיקר במודע לחברו ונתפס לבסוף על חם',
             ],
             optionsEn: [
@@ -4974,8 +4974,8 @@ const psychologyData = {
             question: 'לפי לאקאן, מה היחס בין תסביך אדיפוס לבין הכניסה לשפה?',
             questionEn: 'According to Lacan, what is the relation between the Oedipus complex and the entry into language?',
             options: [
-              'שני עניינים נפרדים לגמרי, שאין ביניהם קשר ממשי',
-              'שהכניסה לשפה היא מקרה פרטי של תסביך אדיפוס',
+              'שני עניינים נפרדים, שאין ביניהם קשר',
+              'שהכניסה לשפה היא מקרה פרטי של תסביך אדיפוס שלם',
               'שאדיפוס הוא מקרה אחד של הוויתור בכניסה לשפה',
             ],
             optionsEn: [
@@ -5023,7 +5023,7 @@ const psychologyData = {
             type: 'quiz',
             question: 'לפי לאקאן, לאיזה מישור שייך ה"אני"?',
             questionEn: 'According to Lacan, to which register does the "ego" belong?',
-            options: ['לסמלי, כלומר לשפה ולחוקים שנולדנו לתוכם', 'לממשי, כלומר למה שאינו נכנס למילים', 'לדמיוני, כלומר לדימוי שאנחנו מחזיקים על עצמנו'],
+            options: ['לסמלי, כלומר לשפה ולחוקים החברתיים שנולדנו לתוכם', 'לממשי, כלומר למה שאינו נכנס למילים', 'לדמיוני, כלומר לדימוי שאנחנו מחזיקים על עצמנו'],
             optionsEn: ['To the Symbolic, that is, to the language and laws we were born into', 'To the Real, that is, to what does not enter into words', 'To the Imaginary, that is, to the image we hold of ourselves'],
             correctIndex: 2,
             explanation: 'זו הטענה המרכזית. דרך שלב המראה, התינוק מזהה דמות שלמה בזמן שמבפנים הוא עדיין מפורק. ה"אני" נבנה מהדימוי הזה, ולכן הוא שייך לעולם הדימויים ולא למרכז האדם.',
@@ -5035,8 +5035,8 @@ const psychologyData = {
             questionEn: 'Why did Lacan object to a therapy whose aim is to strengthen the "ego"?',
             options: [
               'תפקיד ה"אני" לשמור על הדימוי, וחיזוקו אינו מקרב לאיווי',
-              'ה"אני" כלל אינו קיים באמת, ולכן אין מה לחזק',
-              'חיזוק ה"אני" שומר על הדימוי, והדימוי אינו דבר מרכזי',
+              'ה"אני" כלל אינו קיים, ולכן אין מה לחזק',
+              'חיזוק ה"אני" שומר על הדימוי החיצוני, והדימוי אינו מרכזי',
             ],
             optionsEn: [
               'The "ego" guards the image, and strengthening it does not bring desire',
@@ -5104,7 +5104,7 @@ const psychologyData = {
             options: [
               'מהווידוי הנוצרי, שצורתו עברה כשהכנסייה נחלשה',
               'זהו צורך אנושי טבעי שהתקיים תמיד ובכל התרבויות',
-              'מהמצאת הפסיכואנליזה בסוף המאה ה-19 לספירה',
+              'מהמצאת הפסיכואנליזה בסוף המאה ה-19',
             ],
             optionsEn: [
               'From Christian confession, whose form carried on as Church weakened',
@@ -5120,7 +5120,7 @@ const psychologyData = {
             question: 'מה הופך את הווידוי המודרני ליעיל במיוחד, לפי פוקו?',
             questionEn: 'What makes modern confession especially effective, according to Foucault?',
             options: [
-              'העובדה שהוא נכפה על אנשים בכוח החוק',
+              'העובדה שהוא נכפה על אנשים באופן ישיר בכוח החוק',
               'העובדה שאנשים עושים אותו מרצון וחווים זאת כשחרור',
               'העובדה שהוא נעשה בפומבי ומול קהל צופים גדול',
             ],
@@ -5143,7 +5143,7 @@ const psychologyData = {
               'פוקו בחן את מבנה החשיפה, לא האם הדיבור מסייע',
             ],
             optionsEn: [
-              'Nowhere, because Foucault objected to every form of talking therapy',
+              'Nowhere, because Foucault objected to every form of therapy',
               'He is wrong, because Foucault held that therapy is the one solution',
               'Foucault examined the structure of exposure, not whether talk helps',
             ],
@@ -5275,8 +5275,8 @@ const psychologyData = {
             questionEn: 'What is meant by "emotional capitalism" according to Illouz?',
             options: [
               'הרגש והשוק עיצבו זה את זה, והרגש הפך למשאב מנוהל',
-              'רגשות אינם אמיתיים אלא מוצר שיווקי בלבד',
-              'חברות מוכרות טיפולים פסיכולוגיים ברווחים גדולים מאוד',
+              'רגשות אינם אמיתיים, הם רק מוצר שיווקי זול לצרכנים',
+              'חברות מוכרות טיפולים פסיכולוגיים ברווחים גדולים',
             ],
             optionsEn: [
               'Emotion and the market shaped each other, and emotion is now managed',
@@ -5294,7 +5294,7 @@ const psychologyData = {
             options: [
               'שום דבר בעייתי לא קורה, ההצעה מועילה ואין בה חיסרון',
               'הבעיה עברה מהנסיבות אל האדם עצמו, ויש מי שמרוויח מכך',
-              'העובד אשם בשחיקה של עצמו, וההצעה מתקנת זאת',
+              'העובד אשם בשחיקה של עצמו, וההצעה אמורה לתקן זאת במלואה',
             ],
             optionsEn: [
               'Nothing problematic here, since the offer is useful and benign',
@@ -5311,7 +5311,7 @@ const psychologyData = {
             questionEn: 'How does Illouz\'s position differ from Foucault\'s?',
             options: [
               'אין ביניהן הבדל, שכן שתיהן מתארות מנגנון כוח זהה',
-              'היא טענה שהשיח הטיפולי אינו משפיע כלל על היומיום',
+              'היא טענה שהשיח הטיפולי אינו משפיע על היומיום',
               'השיח הטיפולי התפשט כי הוא עובד, לא כמנגנון כוח',
             ],
             optionsEn: [
@@ -5466,7 +5466,7 @@ const psychologyData = {
             questionEn: 'Which two of the chapter\'s thinkers differ most on the question of how power operates on a person?',
             options: [
               'פוקו והאן, האחד מתאר סמכות שמפרשת והשני פיקוח עצמי',
-              'לאקאן ופרנסס, שניהם עסקו ישירות בספר האבחנות המקצועי',
+              'לאקאן ופרנסס, שניהם עסקו ישירות בספר האבחנות',
               'אילוז ופרנסס, שכן שניהם טענו שהפרעות אינן קיימות',
             ],
             optionsEn: [
@@ -5483,7 +5483,7 @@ const psychologyData = {
             question: 'אדם מרגיש שחיקה בעבודה תובענית ומתחיל טיפול. איזו שאלה נוספת מציע הפרק לשאול?',
             questionEn: 'A person feels burnt out in a demanding job and begins therapy. What additional question does the chapter suggest asking?',
             options: [
-              'רק האם הטיפול מצליח להפחית את תחושת השחיקה הקשה',
+              'רק האם הטיפול מצליח להפחית את תחושת השחיקה',
               'שום שאלה, שכן מוטב להימנע מטיפול במצב כזה',
               'גם לאן הטיפול מכוון, ומה בנסיבות יצא מהדיון',
             ],
@@ -5680,7 +5680,7 @@ const psychologyData = {
             ],
             optionsEn: [
               'Cruel people always choose to be guards',
-              'Behavior is set by personality, so the situation has no real effect',
+              'Behavior is set by personality, so the situation has no effect',
               'Roles and power relations led ordinary people to cruelty',
             ],
               correctIndex: 2,
