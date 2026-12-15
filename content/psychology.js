@@ -290,7 +290,7 @@ const psychologyData = {
             ],
             optionsEn: [
               'He proved that free will does not exist in humans',
-              'He challenged the ideal of a rational person who knows himself',
+              'He challenged the ideal of a rational, self-knowing person',
               'He argued that every person is essentially egoistic',
             ],
             correctIndex: 1,
@@ -340,7 +340,7 @@ const psychologyData = {
             options: [
               'הוא שמע את הסיפורים מתישהו, פשוט לא ידוע לנו מאיפה',
               'זה צירוף מקרים, אין קשר אמיתי בין התרבויות',
-              'לנפש יש שכבה משותפת, לא מודע קולקטיבי',
+              'לנפש יש שכבה משותפת, לא-מודע קולקטיבי',
             ],
             optionsEn: [
               'He heard the stories somewhere, we just do not know where',
@@ -381,7 +381,7 @@ const psychologyData = {
             questionEn: 'Jung argued that the goal of mental life is "individuation." What does that mean?',
             options: [
               'להיות שונה מאחרים, אינדיבידואלי וייחודי בחייו',
-              'איחוד החלקים המודעים והלא מודעים לעצמי שלם',
+              'איחוד החלקים המודעים והלא-מודעים לעצמי שלם',
               'לחיות עם הקונפליקטים הפנימיים מבלי לפתור אותם',
             ],
             optionsEn: [
@@ -477,7 +477,7 @@ const psychologyData = {
             questionEn: 'TikTok shows an interesting video only sometimes when you scroll. Why is that addictive, per Skinner?',
             options: [
               'כי תגמול קבוע בכל גלילה מושך הכי חזק',
-              'כי תגמול בלתי צפוי הוא החיזוק החזק ביותר',
+              'כי תגמול בלתי-צפוי הוא החיזוק החזק ביותר',
               'כי האפליקציה מעלה רגשות אסורים ומודחקים',
             ],
             optionsEn: [

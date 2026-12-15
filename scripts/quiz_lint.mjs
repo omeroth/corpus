@@ -33,7 +33,17 @@ const ALL = {
 const strip = (s) => (s || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
 const firstWord = (s) => (s.match(/^\s*([^\s,.:;!?()"-]+)/) || [,''])[1].toLowerCase();
 
-const BIAS_PUNCT = ['; ', ' - ', ' — ', '(', ')', ': ', '"'];
+// In-word hyphens (לא-מודע, בלתי-צפוי, self-knowing) are allowed; only flag
+// standalone punctuation. Each entry is {label, test(o)} where test returns true
+// if the option contains the biased punctuation form.
+const BIAS_PUNCT = [
+  { label: ';', test: (o) => o.includes(';') },
+  { label: ':', test: (o) => /[^:]:(?!\d)/.test(o) || /^:/.test(o) },
+  { label: '(', test: (o) => o.includes('(') },
+  { label: ')', test: (o) => o.includes(')') },
+  { label: '"', test: (o) => o.includes('"') },
+  { label: 'free dash', test: (o) => /\s[-—]\s/.test(o) },
+];
 
 let findings = [];
 const chapterRollup = {};
@@ -82,10 +92,10 @@ for (const subject of Object.keys(ALL)) {
 
           // Punctuation bias: punctuation appears only in the correct option.
           for (const p of BIAS_PUNCT) {
-            const hasInCorrect = opts[correctIdx].includes(p.trim()) || opts[correctIdx].includes(p);
-            const hasInAnyWrong = opts.some((o, i) => i !== correctIdx && (o.includes(p.trim()) || o.includes(p)));
+            const hasInCorrect = p.test(opts[correctIdx]);
+            const hasInAnyWrong = opts.some((o, i) => i !== correctIdx && p.test(o));
             if (hasInCorrect && !hasInAnyWrong) {
-              findings.push(`${loc} punctuation "${p.trim()}" appears only in correct option`);
+              findings.push(`${loc} punctuation "${p.label}" appears only in correct option`);
             }
           }
 
