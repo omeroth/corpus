@@ -51994,8 +51994,46 @@ function _mergeBulb(local, server) {
   const L = local;
   const S = (server && typeof server === 'object') ? server : null;
   if (!S) return L || _bulbInitial();
-  if (!L) return { level: liveOf(S), updatedAt: stampNow };
-  return { level: Math.min(liveOf(L), liveOf(S)), updatedAt: stampNow };
+  if (!L) {
+    // No local → adopt the server shape but still pass through fields
+    // (capacity, fillType, lastFillAt, hasFilledOnce) if the server row
+    // has them. Old-format server rows ({level, updatedAt} only) stay
+    // as-is; _bulbTick later backfills capacity + fillType on first read.
+    return Object.assign({}, S, { level: liveOf(S), updatedAt: stampNow });
+  }
+  // Both sides present. Pick the winning fields from the LOWER-live side
+  // (the existing "drain never undone" rule). Then promote fillType to
+  // 'refill' if either side has it — a cloud row that still says 'first'
+  // must never demote a local that has moved to 'refill'. Same for
+  // _firstConsumed: once true, stays true until a refill tick clears it.
+  const lLive = liveOf(L);
+  const sLive = liveOf(S);
+  const winner = lLive <= sLive ? L : S;
+  const fillType = (L.fillType === 'refill' || S.fillType === 'refill')
+    ? 'refill'
+    : (winner.fillType || L.fillType || S.fillType || 'first');
+  const hasFilledOnce = !!(L.hasFilledOnce || S.hasFilledOnce);
+  const lastFillAt = (fillType === 'refill')
+    ? (L.lastFillAt || S.lastFillAt || null)
+    : (winner.lastFillAt || null);
+  const firstConsumed = !!(L._firstConsumed || S._firstConsumed);
+  // Capacity follows fillType (allowance table). Preserve the winner's
+  // capacity when it's valid for that fillType; otherwise recompute from
+  // the live allowance payload so old-format rows get their current rate.
+  const expectedCap = (typeof _bulbCapacityFor === 'function')
+    ? _bulbCapacityFor(fillType)
+    : (fillType === 'refill' ? 1.5 : 2.5);
+  const winnerCap = winner.capacity;
+  const capacity = (typeof winnerCap === 'number' && winnerCap >= 0.5 && winnerCap <= 5)
+    ? winnerCap
+    : expectedCap;
+  return {
+    level:          Math.min(lLive, sLive),
+    updatedAt:      stampNow,
+    capacity, fillType, hasFilledOnce,
+    lastFillAt:     lastFillAt || null,
+    _firstConsumed: firstConsumed,
+  };
 }
 // Debug — DEV / debug builds only. Lets Web Inspector drive the bulb
 // to any level without waiting for a real refill, and force the trial
@@ -55940,7 +55978,7 @@ function openReader(weekId, dayId, opts) {
     const _alreadyCompleted = !!(state.completedDays && state.completedDays[_completedKey]);
     // Bonus chapters now gate on the bulb identically to regular
     // chapters (day 0 still free).
-    if (dayId !== 0 && !_alreadyCompleted && _bulbLevel() <= 0) {
+    if (dayId !== 0 && !_alreadyCompleted && _bulbLevel() <= 0.001) {
       try {
         if (_r39cShouldFireBlocked(state.subject + ':' + weekId + ':bulb')) {
           _phCapture('chapter_blocked', {
@@ -57571,7 +57609,7 @@ function nextSection() {
       const _nextTrimIdx = Math.max(0, _curTrimIdx) + 1;
       const _lastTrimIdx = _trimmed.length - 1;
       const _wouldLandOnLast = _nextTrimIdx >= _lastTrimIdx;
-      if (_shouldDrain && _bulbLevel() <= 0 && !_wouldLandOnLast) {
+      if (_shouldDrain && _bulbLevel() <= 0.001 && !_wouldLandOnLast) {
         // Save resume to the untrimmed index of the next trimmed page.
         const _nextSec = _trimmed[_nextTrimIdx];
         const _nextUntrimIdx = day.sections.indexOf(_nextSec);
