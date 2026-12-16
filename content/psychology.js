@@ -1465,7 +1465,7 @@ const psychologyData = {
               'הוא ידחה את בן הזוג, יציבות זרה לתבנית שלו',
             ],
             optionsEn: [
-              'His internal model changes, a reliable bond rewrites it',
+              'His internal working model shifts, a reliable bond rewrites it',
               'Nothing will change, the early model determines bonds forever',
               'He will reject the partner, stability is foreign to his pattern',
             ],
@@ -1642,7 +1642,7 @@ const psychologyData = {
             ],
             optionsEn: [
               'That the stages are a one-time test, and failing it is final',
-              'That an unresolved task returns later, with more intensity',
+              'That an unresolved task returns later with greater intensity',
               'That the question belongs only to adolescence and cannot return',
             ],
             correctIndex: 1,
@@ -1799,7 +1799,7 @@ const psychologyData = {
             ],
             optionsEn: [
               'The first was rewarded for watching the video, so he acted on it',
-              'The first sees the model as like him, and believes he can too',
+              'The first sees the model as similar to him, believes he can too',
               'There is no explanation, observational learning works the same',
             ],
             correctIndex: 1,
@@ -4318,7 +4318,7 @@ const psychologyData = {
             optionsEn: [
               'That she recovered immediately, as he described in his own case report',
               'That she never suffered any symptoms at all before the treatment',
-              'That she was hospitalized again after the treatment',
+              'That she was hospitalized again at a sanitarium after the treatment',
             ],
             correctIndex: 2,
             explanation: 'זו תזכורת חשובה. גם מקרה מכונן יכול להיות מסופר טוב מדי. פפנהיים אכן החלימה בסופו של דבר ואף בנתה חיים ציבוריים משמעותיים, אבל לא בזמן ובאופן שברויר תיאר.',
@@ -4659,7 +4659,7 @@ const psychologyData = {
             ],
             optionsEn: [
               'Nothing, without ability to change the situation nothing is left',
-              'His attitude toward what he does, how he sees this period',
+              'His attitude toward what he does, how he perceives this period now',
               'The ability to convince himself the situation is better than it is',
             ],
             correctIndex: 1,
@@ -4777,7 +4777,7 @@ const psychologyData = {
             optionsEn: [
               'They identified most of them, so measured feedback is superfluous here',
               'They identified all of them, but did not know how to intervene well',
-              'They identified only one of 40 who deteriorated',
+              'They correctly identified only one of the 40 deteriorating patients',
             ],
             correctIndex: 2,
             explanation: 'זו לא רשלנות אלא מגבלה אמיתית. קשה מאוד לראות הידרדרות מבפנים, וזה בדיוק הנימוק המרכזי של מילר בעד מדידה ומשוב שוטף במקום הסתמכות על תחושה.',
@@ -4845,12 +4845,12 @@ const psychologyData = {
             options: [
               'שאף שיטת טיפול אינה יעילה יותר מהיעדר טיפול ממש',
               'ששיטה אחת הוכחה כעדיפה בבירור על כל האחרות',
-              'שההבדלים קטנים, והמטפל והקשר מנבאים יותר',
+              'שההבדלים קטנים, המטפל והקשר מנבאים הרבה יותר',
             ],
             optionsEn: [
               'That no therapy method is more effective than no therapy whatsoever',
               'That one method was proved clearly preferable to all the others',
-              'That gaps are small, therapist and bond predict more',
+              'That gaps are small, the therapist and bond predict more of outcome',
             ],
             correctIndex: 2,
             explanation: 'זה הממצא של מילר שסוגר את הפרק. טיפול עובד היטב, אבל מה שגורם לו לעבוד אינו בהכרח מה שכל אסכולה חשבה. מי מטפל ואיזה קשר נוצר מנבאים תוצאה טוב יותר מהאסכולה.',
