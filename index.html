@@ -31220,7 +31220,7 @@ if (typeof corpusData === 'undefined' || typeof economicsData === 'undefined'
 // App Store release. The iOS-only update-banner checkForUpdate() compares
 // this against corpusapp.io/version.json to decide whether to prompt the
 // user to grab the newest App Store build.
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 
 // ── Haptics ────────────────────────────────────────────────────────────
 // Single entry point for every haptic in the app. Kinds:
@@ -33131,136 +33131,6 @@ try {
       if ('standard'     in opts) _rcOfferingStandard    = opts.standard;
       if ('trial'        in opts) _rcOfferingTrial       = opts.trial;
       return true;
-    };
-  }
-} catch (_) {}
-
-// ───────────────────────────────────────────────────────────────────
-// Interactive Reader — device spike (Step 0, 2026-12-14). Debug-only.
-//
-// Validates on the real capacitor:// WebView that the four pieces the
-// final loader relies on actually work:
-//   1. fetch across HTTPS origin boundary to corpusapp.io (CORS gate)
-//   2. Cache API persistence (caches.open / put / match)
-//   3. crypto.subtle.digest SHA-256 over cached bytes
-//   4. Blob-URL <script> injection — no eval, no innerHTML string parse
-//
-// Each step emits an ir_spike_result PostHog event with { step, ok,
-// ms, detail }. Returns a summary object to the console for manual
-// inspection. Gated by __CORPUS_DEBUG_BUILD so the helper is absent
-// on Release/TestFlight/Play builds.
-//
-// Invocation:  window.__corpusIRSpike() in Safari Web Inspector (iOS)
-//              or chrome://inspect (Android). Needs __CORPUS_DEBUG_BUILD.
-try {
-  if (typeof window !== 'undefined') {
-    window.__corpusIRSpike = async function (opts) {
-      if (window.__CORPUS_DEBUG_BUILD !== true) {
-        console.warn('[IRSpike] skipped — not a debug build');
-        return { skipped: true };
-      }
-      opts = opts || {};
-      const URL_TO_FETCH = opts.url || 'https://corpusapp.io/version.json';
-      const CACHE_NAME   = 'ir-spike-v1';
-      const summary = { url: URL_TO_FETCH, cache: CACHE_NAME, steps: [] };
-      const log = (step, ok, ms, detail) => {
-        const row = { step, ok: !!ok, ms: Math.round(ms || 0), detail: detail || null };
-        summary.steps.push(row);
-        try { _phCapture('ir_spike_result', row); } catch (_) {}
-        try { console.log('[IRSpike]', JSON.stringify(row)); } catch (_) {}
-      };
-      // Step 1 — cross-origin fetch. CORS must allow the capacitor://
-      // origin. GitHub Pages returns Access-Control-Allow-Origin:*
-      // by default; this confirms it on-device.
-      const t1 = performance.now();
-      let bytes = null;
-      try {
-        const res = await fetch(URL_TO_FETCH, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        bytes = await res.arrayBuffer();
-        log('fetch', true, performance.now() - t1, { status: res.status, length: bytes.byteLength });
-      } catch (e) {
-        log('fetch', false, performance.now() - t1, { error: String(e && e.message || e).slice(0, 160) });
-        return summary;
-      }
-      // Step 2 — Cache API persist. On capacitor:// origin, iOS 17+ and
-      // Android WebView both expose window.caches; if not, we'll fall
-      // back to IndexedDB. Writing a Response wrapping the ArrayBuffer
-      // is the shape the final loader will use.
-      const t2 = performance.now();
-      try {
-        if (!window.caches || typeof window.caches.open !== 'function') {
-          throw new Error('caches API unavailable');
-        }
-        const cache = await window.caches.open(CACHE_NAME);
-        await cache.put(URL_TO_FETCH, new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } }));
-        log('cache_put', true, performance.now() - t2, { cacheName: CACHE_NAME });
-      } catch (e) {
-        log('cache_put', false, performance.now() - t2, { error: String(e && e.message || e).slice(0, 160) });
-        return summary;
-      }
-      // Step 2b — read back from the cache and compare lengths.
-      const t2b = performance.now();
-      let readBytes = null;
-      try {
-        const cache = await window.caches.open(CACHE_NAME);
-        const hit = await cache.match(URL_TO_FETCH);
-        if (!hit) throw new Error('no cache hit after put');
-        readBytes = await hit.arrayBuffer();
-        if (readBytes.byteLength !== bytes.byteLength) {
-          throw new Error('length mismatch: put=' + bytes.byteLength + ' read=' + readBytes.byteLength);
-        }
-        log('cache_read', true, performance.now() - t2b, { length: readBytes.byteLength });
-      } catch (e) {
-        log('cache_read', false, performance.now() - t2b, { error: String(e && e.message || e).slice(0, 160) });
-        return summary;
-      }
-      // Step 3 — SHA-256 over the cached bytes via crypto.subtle.
-      const t3 = performance.now();
-      let hashHex = null;
-      try {
-        if (!window.crypto || !window.crypto.subtle || typeof window.crypto.subtle.digest !== 'function') {
-          throw new Error('crypto.subtle unavailable');
-        }
-        const buf = await window.crypto.subtle.digest('SHA-256', readBytes);
-        hashHex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        log('sha256', true, performance.now() - t3, { hash: hashHex.slice(0, 16) + '…' });
-      } catch (e) {
-        log('sha256', false, performance.now() - t3, { error: String(e && e.message || e).slice(0, 160) });
-        return summary;
-      }
-      // Step 4 — Blob URL script injection. The final loader will
-      // inject the engine this way: no eval, no innerHTML parse. The
-      // injected script sets a sentinel on window so we can verify it
-      // actually executed.
-      const t4 = performance.now();
-      try {
-        const sentinel = 'ir_spike_injected_' + Date.now();
-        const src = 'window.' + sentinel + ' = true;';
-        const blob = new Blob([src], { type: 'application/javascript' });
-        const blobUrl = URL.createObjectURL(blob);
-        const el = document.createElement('script');
-        el.src = blobUrl;
-        await new Promise((resolve, reject) => {
-          el.onload  = () => resolve();
-          el.onerror = () => reject(new Error('script onerror'));
-          document.head.appendChild(el);
-          setTimeout(() => reject(new Error('script timeout')), 3000);
-        });
-        if (window[sentinel] !== true) throw new Error('sentinel not set after onload');
-        try { URL.revokeObjectURL(blobUrl); } catch (_) {}
-        try { el.remove(); } catch (_) {}
-        try { delete window[sentinel]; } catch (_) { window[sentinel] = undefined; }
-        log('blob_script_inject', true, performance.now() - t4, { note: 'sentinel executed' });
-      } catch (e) {
-        log('blob_script_inject', false, performance.now() - t4, { error: String(e && e.message || e).slice(0, 160) });
-        return summary;
-      }
-      summary.ok = true;
-      summary.totalMs = Math.round(summary.steps.reduce((a, s) => a + (s.ms || 0), 0));
-      try { _phCapture('ir_spike_result', { step: 'summary', ok: true, ms: summary.totalMs, detail: { stepsPassed: summary.steps.length } }); } catch (_) {}
-      console.log('[IRSpike] PASS — total', summary.totalMs, 'ms');
-      return summary;
     };
   }
 } catch (_) {}
