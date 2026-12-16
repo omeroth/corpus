@@ -29,6 +29,12 @@ const HEDGE_ALLOWLIST = new Set([
   // Popper falsifiability — "no event could refute it" is the definition of unfalsifiability
   // (the possibility of refutation is the whole point), not epistemic hedging.
   'philosophy/3/d6/s5',
+  // Keynes "sometimes markets get stuck" — the correct option's "לעיתים" is Keynes's own
+  // content (markets fail sometimes, not always), not epistemic hedging.
+  'economics/1/d4/s4',
+  // Sen "partial success" — the hedge "חלקית" in the correct option is Sen's nuance
+  // (growth-without-capability is partial development), not epistemic hedging.
+  'economics/1/d6/s4',
 ]);
 
 // Rule-specific allowlists for quizzes where the flag reflects content, not a reader shortcut.

@@ -313,7 +313,7 @@ const economicsData = {
             question: 'במשבר הגדול, האבטלה בארה"ב הגיעה ל-25 אחוז. כלכלן קלאסי אומר, תחכו, השוק יתקן את עצמו. איך קיינס היה מגיב?',
             questionEn: 'In the Great Depression, US unemployment reached 25 percent. A classical economist says, wait, the market will correct itself. Keynes?',
             options: [
-              'הכלכלן צודק, לפעמים השוק חוזר לאיזון מעצמו בלבד',
+              'הכלכלן צודק, השוק חוזר לאיזון מעצמו בלבד',
               'אין שום דבר שאפשר לעשות במשבר כזה',
               'לעיתים השוק נתקע, המתנה משמעה שנים של סבל מיותר',
             ],
@@ -409,7 +409,7 @@ const economicsData = {
               'כלכלה היא רק על כסף, ולא על שום ערך עמוק כלשהו',
             ],
             optionsEn: [
-              'Economics and politics are not separate, control of one is control',
+              'Economics and politics are tied, control of one is control over life',
               'The friend is right, economics is entirely separate from politics',
               'Economics is only about money, not about any deeper value',
             ],
@@ -496,7 +496,7 @@ const economicsData = {
             questionEn: 'A country grows at 7 percent a year for a decade and GDP grows, but the share of women who studied at university did not change. Sen?',
             options: [
               'הצלחה חלקית, צמיחה ללא הרחבת יכולות אינה פיתוח',
-              'כישלון, צמיחה שאינה רחבה אולי אינה בעלת משמעות אמיתית',
+              'כישלון, צמיחה שאינה רחבה אינה בעלת משמעות אמיתית כלל',
               'הצלחה גדולה, הכלכלה צומחת בקצב מהיר ומרשים',
             ],
             optionsEn: [
@@ -607,7 +607,7 @@ const economicsData = {
             question: 'פוליטיקאי אומר, אנחנו צריכים מומחים כלכליים שיגידו לנו מה לעשות, הם יודעים את התשובות. איך תגיב לפי מה שלמדנו?',
             questionEn: 'A politician says, we need economic experts to tell us what to do, they know the answers. How would you respond based on what we learned?',
             options: [
-              'הפוליטיקאי צודק, מומחים כלכליים יודעים בדרך טוב יותר',
+              'הפוליטיקאי צודק, מומחים כלכליים יודעים טוב יותר מאיתנו',
               'אין מומחה אובייקטיבי, לכל מומחה יש הנחות ערכיות בבסיס',
               'מומחים יכולים לעזור רק במשברים, לא בהחלטות יומיומיות',
             ],
@@ -908,7 +908,7 @@ const economicsData = {
             questionEn: 'If value is subjective, what I am willing to pay, would Marx agree that exploitation no longer exists? How can the two approaches combine?',
             options: [
               'שתי שאלות שונות, איך נקבע מחיר ואיך מתחלק הרווח',
-              'המהפכה השולית הוכיחה שמרקס טעה לגמרי בכל',
+              'המהפכה השולית הוכיחה שמרקס טעה לגמרי',
               'צריך לוותר על תועלת שולית ולחזור לעבודה',
             ],
             optionsEn: [
@@ -978,7 +978,7 @@ const economicsData = {
             question: 'חברה חדשה משיקה אפליקציה בחינם. אחרי שנה היא גובה 50 דולר לחודש והרבה משתמשים נשארים. מה זה אומר על הביקוש?',
             questionEn: 'A new company launches a free app. After a year it charges 50 dollars a month. Many users stay. What does this say about demand?',
             options: [
-              'הביקוש שלהם רגיש מאוד למחיר, ולכן נשארו בעיר',
+              'הביקוש שלהם רגיש מאוד למחיר, ולכן נשארו',
               'הביקוש שלהם לא רגיש למחיר, הם רוצים אותה',
               'אין קשר בין מחיר וביקוש לפי מרשל',
             ],
@@ -1089,7 +1089,7 @@ const economicsData = {
             question: 'חבר אומר שאם אנשים מסכימים מרצונם לעסקה אז זה בסדר ואין כאן שום בעיה. איך סנדל היה מערער על הטיעון?',
             questionEn: 'A friend says that if people agree freely to a transaction, then it is fine and there is no problem. How would Sandel challenge this?',
             options: [
-              'הסכמה חופשית אינה תמיד הסכמה אמיתית בפועל ביומיום',
+              'הסכמה חופשית אינה תמיד הסכמה אמיתית בפועל',
               'שני הטיעונים נכונים, ההסכמה לא חופשית וגם השוק משחית',
               'יש דברים שעצם כניסתם לשוק משחיתה את ערכם',
             ],
@@ -1180,7 +1180,7 @@ const economicsData = {
             question: 'כתבת עיתון טוענת שהמוח אינו רציונלי ולכן שוק חופשי לא הוגן. חבר אומר שגם בכלכלה מתוכננת זה לא ישתפר. מי צודק?',
             questionEn: 'A writer says the brain is not rational, so a free market cannot be fair. A friend says planned economies are not better. Who is right?',
             options: [
-              'בעיקר החבר, אם המוח נכשל, כל שיטה כזו',
+              'בעיקר החבר, אם המוח נכשל, כל שיטה כזו תיכשל',
               'הכתבת ברובה, המוח האנושי נכשל בשוק חופשי',
               'שניהם תופסים חלק, המוח כושל בכל שיטה כלכלית ידועה',
             ],
@@ -1233,7 +1233,7 @@ const economicsData = {
             questionEn: 'A friend says economics is a scientific neutral field, so what is value is just a technical question. How does the chapter challenge this?',
             options: [
               'כל תשובה על ערך גם טוענת משהו על החברה',
-              'החבר צודק, הכלכלה היא עניין טכני לגמרי',
+              'החבר צודק, הכלכלה היא עניין טכני לחלוטין',
               'רק קהנמן ערער, שאר ההוגים הסכימו',
             ],
             optionsEn: [
@@ -1590,12 +1590,12 @@ const economicsData = {
                   "question": "במלחמה, תחנה א' העלתה רק בגובה עלותה הסיטונאית. תחנה ב' גבתה הרבה מעבר לכך, כי ידעה שישלמו. לפי אקווינס?",
             "questionEn": "In the war, Station A raised prices only by its wholesale cost. Station B charged far more, knowing drivers would pay. Per Aquinas?",
             "options": [
-                  "תחנה א' גלגלה עלות אמיתית, ב' גבתה על הייאוש הרפואי",
+                  "תחנה א' גלגלה עלות אמיתית, ב' ניצלה את מצוקת הנהגים",
                   "שתיהן חטאו, שהרי העלאת מחיר במצוקה היא ניצול",
                   "השתיים הוגנות, שכן בשוק חופשי מחיר מוסכם צודק",
             ],
             "optionsEn": [
-                  "Station A passed on a real added cost, B charged on customer need",
+                  "Station A passed on a real cost, B exploited drivers' distress",
                   "Both stations sinned, since a rise in distress is forbidden",
                   "The two stations are just, since any agreed price is held to be just",
             ],
@@ -2630,7 +2630,7 @@ const economicsData = {
             questionEn: 'A friend says: "Ricardo described the economy of 1817 - agricultural, English, early. It is not relevant today." Is he right?',
             options: [
               'כן - ריקרדו תיאר עולם שכבר לא קיים יותר',
-              'חצי-חצי - חלק מהרעיונות עדיין נכונים, חלק לא',
+              'חצי-חצי, חלק מרעיונותיו המרכזיים נכונים היום, חלק לא',
               'לא - הסתירה שהוא זיהה מתחדשת בכל דור מחדש',
             ],
             optionsEn: [
@@ -3166,10 +3166,10 @@ const economicsData = {
               },
               {
                 type: 'quiz',
-                question: 'מהי הביקורת של האייק על גלברייט?',
+                question: 'מהי הביקורת של הייק על גלברייט?',
             questionEn: 'What is Hayek\'s criticism of Galbraith?',
             options: [
-              'שפרסום צריך להיות אסור על פי החוק הישראלי',
+              'שפרסום צריך להיות אסור',
               'שמקור חברתי של רצון שומר על ממשותו',
               'שאנשים אינם מושפעים כלל מפרסומת',
             ],
@@ -3590,8 +3590,8 @@ const economicsData = {
             question: 'לפי ג\'ון רולס, מדוע בני אדם אינם מסוגלים להסכים על חוקי חלוקה הוגנים כאשר הם דנים בכך בחיי היומיום?',
             questionEn: 'According to John Rawls, why are humans unable to agree on just and fair distribution rules when they discuss them in their daily lives?',
             options: [
-              'כי כל אדם שופט את המערכת מהמעמד, הרכוש והאינטרס שלו',
               'כי בני האדם הם מטבעם יצורים לא רציונליים לחלוטין',
+              'כי כל אדם שופט את המערכת מהמעמד, הרכוש והאינטרס שלו',
               'כי כלכלנים הראו שכל חלוקה בשוק היא יעילה כבר לפי פארטו',
             ],
             optionsEn: [
@@ -3762,7 +3762,7 @@ const economicsData = {
             options: [
               'השוק אינו מחליט, ולכן לא ניתן לקרוא לו צודק או לא',
               'הוא היה מסכים, אי-שוויון תמיד מעיד על חוסר צדק עמוק',
-              'הייק היה מציע מס גבוה חדש על הרווחי בעלי ההון',
+              'הייק היה מציע מס גבוה חדש על רווחי בעלי ההון',
             ],
             optionsEn: [
               'The market does not decide, so it is neither just nor unjust',
@@ -3845,7 +3845,7 @@ const economicsData = {
             question: 'שני אזרחים מקבלים קצבה זהה של 8,000 שקלים. הראשון צעיר ובריא, השני קשיש סיעודי שנזקק לטיפול יקר. סן?',
             questionEn: 'Two citizens get an identical 8,000 dollar allowance. The first young and healthy, the second bedridden and needs costly care. Sen view?',
             options: [
-              'החלוקה אינה צודקת, השני אינו יכול לתרגם כסף לחיים בכבוד',
+              'החלוקה אינה צודקת, השני אינו יכול לתרגם כסף לחיים',
               'החלוקה צודקת, כסף שווה יוביל את שניהם לאותה נקודה',
               'החלוקה אינה צודקת, הייק דחה קצבאות מדינה שוות לכולם',
             ],
@@ -4423,7 +4423,7 @@ const economicsData = {
             ],
             optionsEn: [
               'That it ignores entirely the importance of health and education',
-              'That Sen set too rigid a list of capabilities for all every culture',
+              'That Sen set too rigid a list of capabilities for every culture',
               'That output tracks health and education, so the dispute matters less',
             ],
             correctIndex: 2,
@@ -5427,7 +5427,7 @@ const economicsData = {
               question: 'לפי פישר, מדוע ירידת מחירים מגדילה את נטל החוב?',
             questionEn: 'According to Fisher, why does a fall in prices increase the burden of debt?',
             options: [
-              'משום שסכום החוב קבוע, בעוד שווי הנכסים וההכנסה יורד',
+              'משום שסכום החוב קבוע, בעוד שווי הנכסים וההכנסות יורדים',
               'משום שהמדינה מחייבת להחזיר את כל החובות הרבה יותר מהר',
               'משום שהבנקים מעלים את שיעורי הריבית בתקופות כאלה',
             ],

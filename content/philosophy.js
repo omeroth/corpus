@@ -185,9 +185,9 @@ const corpusData = {
               type: 'quiz',
               intro: 'לכס מנסה לתקן ומציע הגדרה רחבה יותר: "אומץ הוא סוג של עמידה איתנה של הנפש."',
               introEn: 'Laches tries to correct himself and offers a broader definition: "Courage is a sort of endurance of the soul."',
-              question: 'מה לדעתך הייתה תגובת סוקרטס לתשובה הזו?',
+              question: 'מה לדעתכם הייתה תגובת סוקרטס לתשובה הזו?',
               questionEn: 'How do you think Socrates reacted to this answer?',
-              options: ['הוא חשב שזו הגדרה טובה', 'הוא חשב שזו הגדרה צרה מידי', 'הוא חשב שזו הגדרה רחבה מידי'],
+              options: ['הוא חשב שזו הגדרה טובה', 'הוא חשב שזו הגדרה צרה מדי', 'הוא חשב שזו הגדרה רחבה מדי'],
               optionsEn: ['He thought it was a good definition', 'He thought it was too narrow', 'He thought it was too broad'],
               correctIndex: 2,
               explanation: 'סוקרטס חושב שזו הגדרה רחבה מידי, כלומר <strong>שלא רק אומץ מאופיין בעמידה איתנה של הנפש, אלא גם תכונות והתנהגויות נוספות</strong>. סוקרטס שואל: "האם כל עמידה איתנה של הנפש היא אומץ? מה עם אדם שעומד על שלו ומתעקש לבזבז כסף בצורה טיפשית? האם זה אומץ?" לכס מודה שלא.',
@@ -199,9 +199,9 @@ const corpusData = {
               type: 'quiz',
               intro: 'המצביא השני, ניקיאס, מנסה להציל את המצב ומציע הגדרה "אינטלקטואלית": "אומץ הוא הידע של מה שיש לפחד ממנו וממה לא."',
               introEn: 'The second general, Nicias, tries to save the day and offers an "intellectual" definition: "Courage is the knowledge of what is to be feared and what is not."',
-              question: 'מה לדעתך הייתה תגובת סוקרטס לתשובה הזו?',
+              question: 'מה לדעתכם הייתה תגובת סוקרטס לתשובה הזו?',
               questionEn: 'How do you think Socrates reacted to this answer?',
-              options: ['הוא חשב שזו הגדרה רחבה מידי', 'הוא חשב שזו הגדרה צרה מידי', 'הוא חשב שזו הגדרה טובה'],
+              options: ['הוא חשב שזו הגדרה רחבה מדי', 'הוא חשב שזו הגדרה צרה מדי', 'הוא חשב שזו הגדרה טובה'],
               optionsEn: ['He thought it was too broad', 'He thought it was too narrow', 'He thought it was a good definition'],
               correctIndex: 0,
               explanation: 'סוקרטס מנתח את התשובה הזאת ומגיע למסקנה שהיא קרובה מידי להגדרה של חוכמה. זו בעיה כי <strong>יתכן אדם חכם שאינו אמיץ ואמיץ שאינו חכם</strong>.',
@@ -1032,7 +1032,7 @@ const corpusData = {
             question: 'לפי עקרון האושר הגדול ביותר של מיל בגרסתו הפשוטה, מה תהיה ההחלטה?',
             questionEn: 'According to Mill\'s Greatest Happiness Principle in its simple version, what would be the decision?',
             options: [
-              'לבצע את הניסוי, כי הצלת מיליון מייצרת הרבה יותר אושר',
+              'לבצע את הניסוי, כי הצלת מיליון עולה על סבלם של 100',
               'לעצור את הניסוי, כי המניע של חברת התרופות הוא רק רווח',
               'לדחות את הניסוי, כי אסור להשתמש באדם כאמצעי בלבד',
             ],
@@ -1096,7 +1096,7 @@ const corpusData = {
               'הממשלה, היא הגוף שכותב ואוכף את החוקים כולם',
             ],
             optionsEn: [
-              'Society, so a society ends up calling bad values the good ones',
+              'Society, since it ends up calling bad values good ones',
               'Nature, it has programmed us from birth to know what is right',
               'Government, since it is the body that writes and enforces the laws',
             ],
@@ -1136,7 +1136,7 @@ const corpusData = {
             questionEn: 'What is the danger in Mill\'s approach?',
             options: [
               'שחלק מהאנשים לעולם לא יהיו מאושרים בחיים',
-              'שקשה מאוד מאוד לחשב אושר של אנשים רבים בו זמנית',
+              'שקשה מאוד לחשב אושר של אנשים רבים בו זמנית',
               'שהמוסר הופך לעסקה, שום ערך לא נשאר קדוש ברווח והפסד',
             ],
             optionsEn: [
@@ -1341,12 +1341,12 @@ const corpusData = {
             question: 'באיזה כלי השתמשת?',
             questionEn: 'Which tool did you use?',
             options: [
-              'במידת החסידות של אריסטו ובעיצוב אופי של האדם',
+              'במידה הטובה של אריסטו ובעיצוב אופי של האדם',
               'בחישוב האושר הכללי של כל הנוגעים בדבר הזה שהציע מיל',
               'בציווי הקטגורי של קאנט, בדקת אם הפעולה היא חוק עולמי',
             ],
             optionsEn: [
-              'The path of righteousness in character laid out by Aristotle',
+              'The path of virtue laid out by Aristotle, shaping character',
               'The calculation of general happiness proposed by John Stuart Mill',
               'The Categorical Imperative of Kant, you tested it as a universal law',
             ],
@@ -1590,7 +1590,7 @@ const corpusData = {
             question: 'האם העדפה כזו עומדת בעקרון האושר של מיל?',
             questionEn: 'Does such a preference satisfy Mill\'s principle of happiness?',
             options: [
-              'לא בהכרח, ההנחה שחיי איש עסקים מאושרים היא מוסכמה מוטית',
+              'לא בהכרח, ההנחה שחיי איל הון מאושרים היא מוסכמה מוטית',
               'נראה שכן, כי לאנשי עסקים תרומה כלכלית גדולה בהרבה לחברה',
               'זה תקף, אם זה מה שרוב האוכלוסיה באותה מדינה באמת רוצה',
             ],
@@ -1782,7 +1782,7 @@ const corpusData = {
             options: [
               'להמשיך בדרך זו, זהו המודל העסקי הבטוח ביותר מכולם',
               'לנסות לייצג את כל הדתות באופן שווה כדי להיות ניטרלית',
-              'להודות באמת, שהנושא לא נדון כי הוא מסובך מבחינה עסקית',
+              'להודות באמת, שהנושא לא נדון כי הוא פוגע בעסקים',
             ],
             optionsEn: [
               'Continue in this way, since it is the safest business model to adopt',
@@ -2022,9 +2022,9 @@ const corpusData = {
               'הוא הבין את הסיבות המשפיעות עליו, ופעל עצמאית יותר.',
             ],
             optionsEn: [
-              'They proved they could act without an external cause.',
-              'They removed each influence that their emotions had on their behavior.',
-              'They grasped the causes shaping them, and used that to act freely.',
+              'He proved he could act without an external cause.',
+              'He removed each influence that his emotions had on his behavior.',
+              'He grasped the causes shaping him, and used that to act freely.',
             ],
             correctIndex: 2,
             explanation: 'החופש אצל שפינוזה אינו היעדר סיבות. ככל שאנחנו מבינים טוב יותר מה מניע אותנו, אנחנו יכולים להיות פעילים יותר ופחות נתונים להשפעות שאיננו מבינים.',
@@ -2383,7 +2383,7 @@ const corpusData = {
             question: 'אדם אומר: "אני מתנהג כך כי זה האופי שלי. אין שום אפשרות שאשתנה." כיצד סארטר עשוי להתייחס לטענה?',
             questionEn: 'A person says: "I behave this way because that\'s my character. There is no way I could change." How might Sartre respond to this claim?',
             options: [
-              'הוא עלול לראות בכך הונאה עצמית, שמקבעת את האופי.',
+              'הוא עלול לראות בכך אמונה כוזבת, שמקבעת את האופי.',
               'הוא יסכים, כי האישיות עשויה לקבוע את מעשיו של האדם.',
               'הוא יטען שהאדם עשוי לשקר, גם אם מאמין בדבריו.',
             ],
@@ -2551,7 +2551,7 @@ const corpusData = {
             questionEn: 'Descartes cast doubt on all prior knowledge, including the senses and mathematics. What was his main goal in using the method of doubt?',
             options: [
               'להוכיח שהמציאות חלום ושאין טעם באמת',
-              'להראות שהאמונה באלוהים לבדה אינה ניתנת לפיקפוק',
+              'להראות שהאמונה באלוהים לבדה אינה ניתנת לפקפוק',
               'למצוא בסיס יציב שעליו ניתן לבנות את הידע',
             ],
             optionsEn: [
@@ -2565,11 +2565,11 @@ const corpusData = {
           },
           {
             type: 'quiz',
-            question: 'גם במצב של ספק קיצוני, שבו שד מרושע מטעה את כל מחשבותינו, דקארט מוצא נקודת אור אחת. מדוע הפיקפוק מוכיח שהוא קיים?',
+            question: 'גם במצב של ספק קיצוני, שבו שד מרושע מטעה את כל מחשבותינו, דקארט מוצא נקודת אור אחת. מדוע הפקפוק מוכיח שהוא קיים?',
             questionEn: 'Even in extreme doubt, where an evil demon deceives all our thoughts, Descartes finds one point of light. Why does doubting prove he exists?',
             options: [
               'השד המרושע לא שולט במחשבות עצמן, רק בחושים',
-              'פיקפוק הוא פעולת מחשבה המחייבת סובייקט',
+              'פקפוק הוא פעולת מחשבה המחייבת סובייקט',
               'מי שמפקפק מוכיח שיש לו גוף שחש בספק',
             ],
             optionsEn: [
@@ -3014,7 +3014,7 @@ const corpusData = {
             questionEn: 'Each day this chapter placed a new hurdle before our knowing. Which statement correctly summarizes a move of one of the thinkers?',
             options: [
               'קאנט טען שאנו רואים את העולם דרך צורות של השכל',
-              'דקארט הוכיח שרק העולם החיצוני אינו בר פיקפוק סופי',
+              'דקארט הוכיח שרק העולם החיצוני אינו בר פקפוק סופי',
               'יום טען שאנו יודעים שהשמש תזרח מחוקי הפיזיקה',
             ],
             optionsEn: [
@@ -3031,7 +3031,7 @@ const corpusData = {
             question: 'פופר חתם את הפרק בהצעה שהמדע מתקדם דרך הפרכות. כיצד סיכום הפרק הזה מכין אותנו לפרק הבא על מטאפיזיקה, מה קיים?',
             questionEn: 'Popper closed by proposing that science advances through refutations. How does the chapter\'s end prepare us for metaphysics, what exists?',
             options: [
-              'אחרי שלמדנו מהי ידיעה, נוכל לבטוח במה שחושינו',
+              'אחרי שלמדנו מהי ידיעה, נוכל לבטוח במה שחושינו אומרים',
               'הפרק הבא יוכיח שהספק אינו רלוונטי לחיים',
               'לאחר שהבנו איך יודעים, נשאל מהי המציאות',
             ],
@@ -4946,7 +4946,7 @@ const corpusData = {
           {
             type: 'quiz',
             question: 'אדם רוכש מקור מים שהיה נגיש לכולם, ואחרים אינם יכולים להשיג מים. כיצד זה מאתגר את תורת הזכאות של נוזיק?',
-            questionEn: 'A person buys a water source once open to all, and others cannot get water they need. How does this challenge Nozicks entitlement theory?',
+            questionEn: 'A person buys a water source once open to all, and others cannot get water they need. How does this challenge Nozick\'s entitlement theory?',
             options: [
               'הוא מראה שרכישה ללא גנבה או מרמה מרעה את מצב האחרים',
               'הוא מוכיח שלפי נוזיק משאבי טבע חייבים להישאר משותפים',
@@ -6146,7 +6146,7 @@ const corpusData = {
               question: "איזו טענה מתאימה ביותר לעמדת מיל?",
             questionEn: "Which claim best fits Mill's position?",
             options: [
-                "פעילות הנתפסת כלא מוסרית אינה מצדיקה כפיית הימנעות",
+                "פעולה הנתפסת כלא מוסרית אינה מצדיקה כפיית הימנעות",
                 "אם פעילות לא מוסרית, מותר לאסור אותה בחברה שלמה",
                 "הנאה מפעילות הופכת את ההגבלה ללא מוצדקת",
             ],
@@ -6333,7 +6333,7 @@ const corpusData = {
             options: [
                 "למיל, כי שיפוט שונה מהצדקת הגבלת חירות",
                 "לאריסטו, כי האופי מתעצב בהרגלים",
-                "לאפלטון, כי צדק חשוב גם לחלוטין בלי ענישה פומבית",
+                "לאפלטון, כי צדק חשוב לחלוטין בלי ענישה פומבית",
             ],
             optionsEn: [
                 "Mill, because judgment and justifying restriction differ",
