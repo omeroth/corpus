@@ -37,17 +37,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'סטודנט אומר: "אני לא חושב שיש לי בעיה כלכלית. אני לא רעב, יש לי בית. כלכלה לא רלוונטית לחיים שלי." איך סמואלסון היה מגיב לטענה הזו?',
-            questionEn: 'A student says: "I don\'t think I have an economic problem. I\'m not hungry, I have a home. Economics is not relevant to my life." How would Samuelson respond to this claim?',
+            question: 'סטודנט אומר, אין לי בעיה כלכלית, אני לא רעב ויש לי בית, כלכלה לא רלוונטית לחיי. איך סמואלסון היה מגיב?',
+            questionEn: 'A student says, I don\'t have an economic problem, I\'m not hungry and I have a home, economics is not relevant to me. Samuelson?',
             options: [
-              'גם אדם עשיר חי בתוך מחסור - של זמן, אנרגיה ואפשרויות',
-              'אתה צודק - כלכלה רלוונטית רק לעניים',
-              'תחכה - כשתהיה לך משפחה, תבין מה זה צרכים'
+              'גם אדם עשיר חי בתוך מחסור של זמן, אנרגיה ואפשרויות',
+              'אתה צודק, כלכלה רלוונטית לעניים ולנזקקים במיוחד בחברה',
+              'תחכה, כשתהיה לך משפחה תבין מהם צרכים אמיתיים',
             ],
             optionsEn: [
-              'Even a rich person lives within scarcity - of time, energy, and possibilities',
-              'You\'re right - economics is only relevant to the poor',
-              'Wait - when you have a family, you\'ll understand what needs are'
+              'Even a rich person lives within scarcity of time, energy, choices',
+              'You are right, economics is for the poor and the needy in life',
+              'Wait, when you have a family you will understand real needs',
             ],
             correctIndex: 0,
             explanation: 'סמואלסון הראה שמחסור אינו רק מחסור בכסף. לכל אחד יש משאב מוגבל אחד לפחות: זמן. אדם בן 30 שיש לו עוד כ-60 שנה לחיות חייב לבחור איך לבלות אותן - וכל בחירה היא ויתור. <strong>הבעיה הכלכלית קיימת בחיים של כל אדם, גם של מיליארדר.</strong>',
@@ -57,17 +57,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'מנכ"ל מציע לעובדת מקצועית שכר של 30,000 שקלים בחודש בעבודה תובענית מאוד. היא מסרבת. עמית שלו אומר: "היא לא הגיונית - מי מסרב ל-30,000?" איך סמואלסון היה מסביר את ההחלטה שלה?',
-            questionEn: 'A CEO offers a professional woman a salary of $30,000 a month in a very demanding job. She refuses. His colleague says: "She\'s not rational - who refuses 30,000?" How would Samuelson explain her decision?',
+            question: 'מנכ"ל מציע לעובדת מקצועית שכר של 30,000 שקלים בחודש בעבודה תובענית מאוד. היא מסרבת. איך סמואלסון היה מסביר את החלטתה?',
+            questionEn: 'A CEO offers 30,000 dollars a month in a very demanding job. She refuses. His colleague calls her irrational. How would Samuelson explain?',
             options: [
-              'היא לא הגיונית - צריך לקבל הצעות עם שכר טוב',
-              'היא ערכה חישוב של עלות אלטרנטיבית: זמן, איכות חיים וערכים',
-              'היא בטח מקבלת כסף ממקור אחר - אחרת זה לא הגיוני'
+              'היא לא הגיונית, צריך לקבל הצעות עם שכר טוב',
+              'היא שקלה עלות אלטרנטיבית, זמן, איכות חיים וערכים',
+              'היא בטח מקבלת כסף ממקור אחר, אחרת זה לא יכול להיגמר',
             ],
             optionsEn: [
-              'She\'s not rational - one should accept good salary offers',
-              'She made an opportunity cost calculation: time, quality of life, and values',
-              'She must be getting money from another source - otherwise it doesn\'t make sense'
+              'She is not rational, one should accept good salary offers',
+              'She weighed opportunity cost, time, quality of life, and values',
+              'She must receive money from another source, else it makes no sense',
             ],
             correctIndex: 1,
             explanation: 'השכר הוא לא העלות היחידה - הוא הרווח. היא חשבה כמה הג\'וב הזה יעלה לה: שעות, סטרס, זמן שלא תהיה עם הילדים ופגיעה בבריאות. <strong>אם העלות האלטרנטיבית של ההזדמנות גבוהה מהרווח המוניטרי, ההחלטה הרציונלית היא לסרב.</strong>',
@@ -77,17 +77,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'מישהו אומר: "כלכלה היא רק על שווקים וכסף. למה זה רלוונטי למי שלא בעולם העסקים?" מה הייתה התשובה הסמואלסונית הקלאסית?',
-            questionEn: 'Someone says: "Economics is only about markets and money. Why is this relevant to someone not in the business world?" What would the classical Samuelsonian response be?',
+            question: 'מישהו אומר, כלכלה היא רק על שווקים וכסף, למה זה רלוונטי למי שלא בעולם העסקים? איך סמואלסון היה משיב?',
+            questionEn: 'Someone says, economics is only about markets and money, why is it relevant to someone outside the business world? Samuelson\'s reply?',
             options: [
-              'אתה צודק - כלכלה רלוונטית רק לעולם העסקים',
-              'כלכלה לא רלוונטית לחיי היומיום - אלא רק לתיאוריה',
-              'כלכלה היא לימוד של בחירה תחת מחסור - וזה מקיף את כל החיים'
+              'אתה צודק, כלכלה רלוונטית לעולם של העסקים בלבד',
+              'כלכלה אינה רלוונטית לחיי היומיום, רק לתיאוריה',
+              'כלכלה היא לימוד של בחירה תחת מחסור, חובק את החיים',
             ],
             optionsEn: [
-              'You\'re right - economics is only relevant to the business world',
-              'Economics is not relevant to daily life - only to theory',
-              'Economics is the study of choice under scarcity - and that encompasses all of life'
+              'You are right, economics is for the business world only, nothing more',
+              'Economics is not relevant to daily life, only to pure theory',
+              'Economics is the study of choice under scarcity, covering all of life',
             ],
             correctIndex: 2,
             explanation: 'ההגדרה של סמואלסון פתחה את הכלכלה לעולם רחב בהרבה ממסחר וכסף. כל בחירה היא כלכלית - כי כל בחירה כוללת ויתור. הזמן שלך, מערכות היחסים שלך והקריירה שלך - כולם דורשים בחירה תחת מחסור. <strong>כלכלה היא לא תחום של עסקים - היא מערכת חשיבה על החיים.</strong>',
@@ -128,17 +128,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "אדם סמית טען שאנוכיות זה טוב - שאם כל אחד יחשוב על עצמו, החברה תהיה טובה יותר." האם זו קריאה מדויקת של סמית?',
-            questionEn: 'A friend says: "Adam Smith argued that selfishness is good - that if everyone thinks only of themselves, society will be better off." Is this an accurate reading of Smith?',
+            question: 'חבר אומר, אדם סמית טען שאנוכיות היא טובה, שאם כל אחד יחשוב על עצמו, החברה תהיה טובה יותר. האם זו קריאה מדויקת של סמית?',
+            questionEn: 'A friend says, Adam Smith argued that selfishness is good, if everyone thinks only of themselves society will be better off. Accurate?',
             options: [
-              'כן - סמית האמין שאנוכיות היא תמיד טובה',
-              'לא - אנוכיות תורמת לרווחה רק במסגרת של צדק ותחרות',
-              'לא - סמית האמין שאנוכיות היא רעה ויש לדכא אותה'
+              'כן, סמית האמין שאנוכיות לבדה היא טובה לכל החברה',
+              'לא, אנוכיות תורמת לרווחה רק במסגרת של צדק ותחרות',
+              'לא, סמית האמין שאנוכיות היא רעה ויש לדכא אותה',
             ],
             optionsEn: [
-              'Yes - Smith believed selfishness is always good',
-              'No - selfishness contributes to welfare only within a framework of justice and competition',
-              'No - Smith believed selfishness is evil and should be suppressed'
+              'Yes, Smith held that selfishness on its own is good for all',
+              'No, selfishness helps welfare only within justice and competition',
+              'No, Smith held that selfishness is evil and should be banned',
             ],
             correctIndex: 1,
             explanation: 'סמית לא היה נאיבי. הוא כתב: "חברה לא יכולה להתקיים בלי צדק." אנוכיות תורמת לרווחה רק בתוך מסגרת של כללי משחק הוגנים, מערכת משפט שאוכפת חוזים ותחרות אמיתית. בלי אלה, אנוכיות הופכת להרסנית. <strong>סמית עצמו חשד במונופולים ודיבר על "נטיית הסוחרים להתאחד נגד הציבור".</strong>',
@@ -148,17 +148,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'ממשלה מחליטה לקבוע מחיר מקסימלי על לחם - 5 שקלים - כדי לעזור לעניים. הסוחרים אומרים שזה לא רווחי להם. איך סמית היה צופה את ההמשך?',
-            questionEn: 'A government decides to set a maximum price on bread - $5 - to help the poor. The merchants say it is not profitable for them. How would Smith predict what follows?',
+            question: 'ממשלה קובעת מחיר מקסימלי על לחם של 5 שקלים כדי לעזור לעניים. הסוחרים אומרים שזה לא רווחי. איך סמית היה צופה את ההמשך?',
+            questionEn: 'A government caps bread at 5 dollars to help the poor. Merchants say it is unprofitable. How would Smith predict what follows?',
             options: [
-              'הסוחרים יקטינו את הייצור - ייווצר מחסור ושוק שחור',
-              'הממשלה תצליח להוריד את המחיר בלי השלכות',
-              'הסוחרים יקבלו את ההפסד וימשיכו לאפות'
+              'הסוחרים יקטינו את הייצור, ייווצר מחסור ושוק שחור',
+              'הממשלה תצליח להוריד את המחיר ללא כל השלכות שליליות',
+              'הסוחרים יקבלו את ההפסד וימשיכו לאפות לחם',
             ],
             optionsEn: [
-              'The merchants will reduce production - a shortage and black market will form',
-              'The government will succeed in lowering the price without consequences',
-              'The merchants will accept the loss and continue baking'
+              'The merchants will cut output, a shortage and black market form',
+              'The government will succeed in lowering the price with no serious cost',
+              'The merchants will swallow the loss and keep on baking bread',
             ],
             correctIndex: 0,
             explanation: 'סמית היה אומר שכשמתערבים במנגנון המחיר, התוצאה לרוב הפוכה מהמתוכננת. אם אופה מפסיד על כל לחם - הוא יאפה פחות, וייווצר מחסור. אנשים יהיו מוכנים לשלם יותר בשוק השחור. <strong>במקום שלעניים יהיה לחם זול - לא יהיה להם לחם בכלל.</strong>',
@@ -168,17 +168,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'סמית כתב שני ספרים גדולים: תיאוריית הרגשות המוסריים (1759) על אמפתיה וחמלה, ועושר העמים (1776) על אנוכיות וכלכלה. הם נראים סותרים. מה ניתן להסיק מכך שאותו אדם כתב את שניהם?',
-            questionEn: 'Smith wrote two great books: The Theory of Moral Sentiments (1759) on empathy and compassion, and The Wealth of Nations (1776) on selfishness and economics. They seem contradictory. What can be inferred from the fact that the same person wrote both?',
+            question: 'סמית כתב שני ספרים גדולים, אחד על אמפתיה וחמלה והשני על אנוכיות וכלכלה. מה ניתן להסיק מכך שאותו אדם כתב את שניהם?',
+            questionEn: 'Smith wrote two great books, one on empathy and compassion, one on self-interest and economics. What does one author of both suggest?',
             options: [
               'סמית התבלבל בסוף חייו ושינה את דעתו',
-              'סמית כתב את הספרים ביחד עם עוזרים שלא הסכימו',
-              'סמית ראה את האדם כמורכב: גם אמפתיה וגם אינטרס עצמי'
+              'סמית כתב את הספרים ביחד עם עוזרים שלא הסכימו איתו בסוף',
+              'סמית ראה את האדם כמורכב, גם אמפתיה וגם אינטרס עצמי',
             ],
             optionsEn: [
-              'Smith got confused at the end of his life and changed his mind',
-              'Smith wrote the books with assistants who disagreed',
-              'Smith saw man as complex: both empathy and self-interest'
+              'Smith became confused late in life and reversed his position',
+              'Smith wrote the books with assistants who disagreed with him on morals',
+              'Smith saw a complex human being, both empathy and self-interest',
             ],
             correctIndex: 2,
             explanation: 'הסתירה היא רק לכאורה. סמית האמין שיש באדם שני כוחות: <strong>אמפתיה (שעובדת בקשרים אישיים) ואינטרס עצמי (שעובד בשוק האנונימי)</strong>. שני הספרים הם שני צדדים של אותה מטבע. סמית לא היה כלכלן מנותק - הוא היה פילוסוף מוסרי. נחזור לזה בפרק על המוסר.',
@@ -219,17 +219,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "השוק החופשי הוא הדרך הטבעית של בני אדם להתמקח. תמיד היה ככה ותמיד יהיה." איך מרקס היה מערער על הטענה הזו?',
-            questionEn: 'A friend says: "The free market is the natural way for human beings to bargain. It has always been this way and always will be." How would Marx challenge this claim?',
+            question: 'חבר אומר, השוק החופשי הוא הדרך הטבעית של בני אדם לסחור, תמיד היה ככה ותמיד יהיה. איך מרקס היה מערער על הטענה הזו?',
+            questionEn: 'A friend says, the free market is the natural way for humans to trade, it has always been this way and always will be. Marx\'s challenge?',
             options: [
-              'קפיטליזם הוא תופעה היסטורית עם התחלה - וייתכן גם סוף',
-              'הוא צודק - קפיטליזם הוא הסדר הנצחי של הטבע',
-              'אין דבר כזה "שוק" - הכל אשליה'
+              'קפיטליזם הוא תופעה היסטורית עם התחלה וגם עם סוף',
+              'החבר צודק, קפיטליזם הוא הסדר הנצחי של הטבע האנושי',
+              'השוק כלל אינו קיים, הרעיון הוא אשליה גמורה',
             ],
             optionsEn: [
-              'Capitalism is a historical phenomenon with a beginning - and possibly an end',
-              'He is right - capitalism is the eternal order of nature',
-              'There is no such thing as "the market" - it is all an illusion'
+              'Capitalism is a historical phenomenon with a start and a close',
+              'He is right, capitalism is the eternal order of the natural world',
+              'Markets do not truly exist, the whole idea is a sheer illusion',
             ],
             correctIndex: 0,
             explanation: 'מרקס היה היסטוריון. הוא ראה שלפני 500 שנה היה פיאודליזם, ולפני 2,000 שנה - עבדות. כל מערכת כלכלית נראתה למי שחי בה כ"הסדר הטבעי" - עד שהוחלפה. <strong>הקפיטליזם דומה: הוא התחיל עם המהפכה התעשייתית.</strong> לטעון שהוא נצחי זה לבלבל בין "מה שיש כרגע" ל"מה שחייב להיות תמיד".',
@@ -240,16 +240,16 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'סמית אמר שהשוק החופשי מוביל לרווחה ציבורית. מה הטיעון העיקרי של מרקס נגד זה?',
-            questionEn: 'Smith said that the free market leads to public welfare. What is Marx\'s main argument against this?',
+            questionEn: 'Smith said the free market leads to public welfare. What is Marx\'s main argument against this?',
             options: [
-              'סמית טעה כי השוק החופשי בכלל לא קיים',
-              'השוק אינו זירת מיקוח בין שווים - בעל-ההון והפועל אינם שווים',
-              'סמית טעה כי כסף הוא רע - וצריך לבטל אותו'
+              'שוק חופשי אינו קיים כלל, לכן סמית טעה לגמרי',
+              'השוק אינו זירת מיקוח בין שווים, ההון שולט במשחק',
+              'כסף הוא רע ביסודו, לכן צריך לבטל אותו',
             ],
             optionsEn: [
-              'Smith was wrong because the free market doesn\'t exist at all',
-              'The market is not an arena of bargaining between equals - the capital-holder and the worker are not equals',
-              'Smith was wrong because money is evil - and should be abolished'
+              'Markets do not exist freely, Smith got the premise wrong',
+              'The market is no arena of bargain between equals, capital rules',
+              'Money itself is evil, Smith missed that it must be abolished',
             ],
             correctIndex: 1,
             explanation: 'מרקס לא טען שהשוק לא קיים או שכסף הוא "רע". הוא טען שסמית פספס משהו קריטי: <strong>המתמקחים אינם שווים מלכתחילה.</strong> בעל-ההון יכול לחכות; הפועל לא יכול. ולכן "ההסכמה החופשית" של הפועל לעבוד בתנאים גרועים אינה באמת חופשית. השוק לא יוצר אי-שוויון - <strong>הוא חושף ומנציח אי-שוויון שכבר קיים.</strong>',
@@ -259,17 +259,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'סטודנט אומר: "פועלים מקבלים שכר תמורת עבודתם. אם הם לא היו מרוצים, הם היו עוזבים. אין כאן ניצול." איך מרקס היה משיב?',
-            questionEn: 'A student says: "Workers receive wages for their work. If they weren\'t satisfied, they would leave. There is no exploitation here." How would Marx respond?',
+            question: 'סטודנט אומר, פועלים מקבלים שכר תמורת עבודתם, אם הם לא היו מרוצים הם היו עוזבים, אין כאן ניצול. איך מרקס היה משיב?',
+            questionEn: 'A student says, workers receive wages for their work, if they were not satisfied they would leave, there is no exploitation. Marx\'s reply?',
             options: [
-              'אתה צודק - אם הם נשארים, סימן שזה הוגן',
-              'הפועלים תמיד מנוצלים - אין שום הבדל בין עבודות',
-              'החופש "לעזוב" אינו חופש אמיתי כשהאלטרנטיבה היחידה היא רעב'
+              'אתה צודק, אם הם נשארים סימן שזה הוגן',
+              'הפועלים תמיד מנוצלים, אין שום הבדל בין עבודות שונות',
+              'החופש לעזוב אינו חופש כשרעב הוא האפשרות היחידה',
             ],
             optionsEn: [
-              'You\'re right - if they stay, it\'s a sign it\'s fair',
-              'Workers are always exploited - there is no difference between jobs',
-              'The freedom "to leave" is not a real freedom when the only alternative is starvation'
+              'You are right, if they stay then that is a sign it is fair',
+              'Workers are always exploited, there is no difference in jobs at all',
+              'Freedom to leave is not freedom when starvation is the only option',
             ],
             correctIndex: 2,
             explanation: 'זו הביקורת המרכזית של מרקס. <strong>החופש החוקי "לעזוב את העבודה" אינו חופש אמיתי כשאין לאדם מספיק הון כדי להמתין.</strong> הוא יחזור לעבוד באותם תנאים - או יגווע ברעב. "ההסכמה" שלו אינה אישור לתנאים - היא תוצאה של כורח כלכלי. סמית הניח חופש בחירה; מרקס הראה שהחופש הזה תיאורטי בלבד עבור מי שתלוי לחלוטין בשכר העבודה שלו.',
@@ -310,17 +310,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'במשבר הגדול, האבטלה בארה"ב הגיעה ל-25%. כלכלן קלאסי אומר: "תחכו - השוק יתקן את עצמו." איך קיינס היה מגיב?',
-            questionEn: 'In the Great Depression, unemployment in the US reached 25%. A classical economist says: "Wait - the market will correct itself." How would Keynes respond?',
+            question: 'במשבר הגדול, האבטלה בארה"ב הגיעה ל-25 אחוז. כלכלן קלאסי אומר, תחכו, השוק יתקן את עצמו. איך קיינס היה מגיב?',
+            questionEn: 'In the Great Depression, US unemployment reached 25 percent. A classical economist says, wait, the market will correct itself. Keynes?',
             options: [
-              'הוא צודק - צריך לחכות שהשוק יחזור לאיזון בעצמו',
+              'הכלכלן צודק, לפעמים השוק חוזר לאיזון מעצמו בלבד',
               'אין שום דבר שאפשר לעשות במשבר כזה',
-              'לפעמים השוק נתקע - והמתנה משמעותה שנים של סבל מיותר'
+              'לעיתים השוק נתקע, המתנה משמעה שנים של סבל מיותר',
             ],
             optionsEn: [
-              'He is right - we should wait for the market to return to balance on its own',
+              'The economist is right, we should wait for the market to rebalance',
               'There is nothing that can be done in such a crisis',
-              'Sometimes the market gets stuck - and waiting means years of unnecessary suffering'
+              'Sometimes markets get stuck, waiting means years of needless pain',
             ],
             correctIndex: 2,
             explanation: 'קיינס הראה שאיזון של אבטלה גבוהה הוא איזון יציב - הוא לא מתפרק לבד. בלי התערבות, המשבר יכול להימשך שנים. ובמהלך השנים האלה, מיליוני אנשים חיים בעוני. <strong>הקלאסיקנים מציעים סבלנות; קיינס מציע פעולה.</strong>',
@@ -330,17 +330,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'ממשלה במשבר כלכלי לוקחת הלוואה גדולה ומוציאה אותה על בניית כבישים ובתי ספר. חבר אומר: "זה לא הגיוני - איך אפשר לפתור משבר על ידי לקיחת חוב?" איך קיינס היה מסביר את ההיגיון?',
-            questionEn: 'A government in economic crisis takes a large loan and spends it on building roads and schools. A friend says: "It doesn\'t make sense - how can you solve a crisis by taking debt?" How would Keynes explain the logic?',
+            question: 'ממשלה במשבר כלכלי לוקחת הלוואה גדולה ומוציאה אותה על כבישים ובתי ספר. חבר אומר, איך פותרים משבר על ידי לקיחת חוב?',
+            questionEn: 'A government in crisis takes a large loan and spends it on roads and schools. A friend says, how can you solve a crisis by taking on debt?',
             options: [
-              'הידיד צודק - חוב תמיד מחמיר את המצב',
+              'החבר צודק, חוב לרוב מחמיר את המצב במשבר חמור כזה',
               'ההוצאה הציבורית יוצרת ביקוש שמפעיל מחדש את הכלכלה',
-              'ההוצאה נועדה רק לפרסום פוליטי'
+              'ההוצאה נועדה כאן לפרסום פוליטי בלבד של הממשלה',
             ],
             optionsEn: [
-              'The friend is right - debt always makes things worse',
+              'Debt will deepen the crisis greatly, the friend is right to doubt it',
               'Public spending creates demand that re-activates the economy',
-              'The spending is just for political publicity'
+              'Spending here is meant for political publicity alone',
             ],
             correctIndex: 1,
             explanation: 'ההיגיון הקיינסיאני: כשפרטים פוחדים, הם חוסכים. כשכולם חוסכים, אף אחד לא קונה, ומפעלים מפטרים עובדים. <strong>המדינה היא הצרכן האחרון שיכול להזיז את הכלכלה.</strong> היא מוציאה - עובדים מקבלים שכר - הם קונים - מפעלים מייצרים. החוב הוא השקעה במנוע, לא ויתור.',
@@ -353,14 +353,14 @@ const economicsData = {
             question: 'סמית טען שהשוק יוצר רווחה כשנותנים לו לפעול. מה ההתערבות הקיינסיאנית בטענה הזו?',
             questionEn: 'Smith argued that the market creates welfare when we let it operate. What is the Keynesian intervention in this claim?',
             options: [
-              'השוק יוצר רווחה רוב הזמן - אבל לא תמיד, ואז נדרשת התערבות',
-              'סמית טעה לחלוטין - כלכלה זה לא על שוק כלל',
-              'השוק לא יוצר רווחה - תמיד צריך תכנון מרכזי'
+              'השוק יוצר רווחה רוב הזמן אבל לא תמיד, ואז נדרשת התערבות',
+              'סמית טעה לחלוטין, כלכלה אינה על השוק כלל, אלא על הייצור',
+              'השוק אינו יוצר רווחה, תמיד נדרש תכנון מרכזי כולל',
             ],
             optionsEn: [
-              'The market creates welfare most of the time - but not always, and then intervention is needed',
-              'Smith was completely wrong - economics isn\'t about the market at all',
-              'The market doesn\'t create welfare - central planning is always needed'
+              'The market creates welfare most of the time but not always',
+              'Smith was completely wrong, economics is not about the market',
+              'The market does not create welfare, central planning is needed',
             ],
             correctIndex: 0,
             explanation: 'קיינס לא ביטל את סמית. הוא הוסיף סייג חשוב: <strong>השוק עובד טוב - בזמנים רגילים. במשברים, הוא יכול להיכשל.</strong> ההצעה שלו אינה לבטל את השוק, אלא להוסיף לו מנגנון חירום. בזמנים טובים - תנו לשוק לעבוד. בזמני משבר - תנו למדינה להפעיל את הכלכלה. זוהי "הדרך השלישית" בין סמית למרקס.',
@@ -401,17 +401,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "כלכלה זה רק על יעילות. לא קשור לחירות." איך פרידמן היה מערער על הטענה הזו?',
-            questionEn: 'A friend says: "Economics is just about efficiency. It has nothing to do with freedom." How would Friedman challenge this claim?',
+            question: 'חבר אומר, כלכלה זה רק על יעילות, לא קשור לחירות. איך פרידמן היה מערער על הטענה הזו?',
+            questionEn: 'A friend says, economics is only about efficiency, it has nothing to do with freedom. How would Friedman challenge this claim?',
             options: [
-              'כלכלה ופוליטיקה אינן נפרדות - מי ששולט בכלכלה שולט בחיים',
-              'הוא צודק - כלכלה היא תחום נפרד מערכים פוליטיים',
-              'כלכלה היא רק על כסף, לא על שום ערך עמוק יותר'
+              'כלכלה ופוליטיקה כרוכות, שליטה באחת היא שליטה בחיים',
+              'החבר צודק, כלכלה היא תחום נפרד לגמרי מערכים פוליטיים',
+              'כלכלה היא רק על כסף, ולא על שום ערך עמוק כלשהו',
             ],
             optionsEn: [
-              'Economics and politics are not separate - whoever controls the economy controls life',
-              'He\'s right - economics is a field separate from political values',
-              'Economics is only about money, not about any deeper value'
+              'Economics and politics are not separate, control of one is control',
+              'The friend is right, economics is entirely separate from politics',
+              'Economics is only about money, not about any deeper value',
             ],
             correctIndex: 0,
             explanation: 'הטענה המרכזית של פרידמן: <strong>חופש כלכלי הוא הבסיס לחופש פוליטי.</strong> כשהמדינה שולטת באמצעי הפרנסה שלך - באיזו עבודה תעבוד ובאיזו דירה תגור - היא שולטת בחיים שלך, ואז גם חופש הביטוי שלך הופך לתיאורטי בלבד.',
@@ -424,14 +424,14 @@ const economicsData = {
             question: 'קיינס טען שהמדינה חייבת להתערב במשברים כלכליים. איזו תגובה אופיינית לפרידמן?',
             questionEn: 'Keynes argued that the state must intervene in economic crises. What is a typical response from Friedman?',
             options: [
-              'קיינס צדק - התערבות ממשלתית תמיד עוזרת',
-              'ההתערבות הממשלתית גורמת לבעיות יותר ממה שהיא פותרת',
-              'המדינה צריכה להתערב עוד יותר ממה שקיינס הציע'
+              'קיינס צדק, התערבות ממשלתית תמיד עוזרת בכל מצב',
+              'ההתערבות הממשלתית גורמת ליותר בעיות ממה שהיא פותרת',
+              'המדינה צריכה להתערב עוד יותר ממה שקיינס הציע',
             ],
             optionsEn: [
-              'Keynes was right - government intervention always helps',
+              'Keynes was right, government intervention always helps society',
               'Government intervention causes more problems than it solves',
-              'The state needs to intervene even more than Keynes proposed'
+              'The state needs to intervene even more than Keynes proposed',
             ],
             correctIndex: 1,
             explanation: 'פרידמן טען שגם המשבר הגדול נגרם בעיקר על ידי טעויות של הבנק המרכזי האמריקאי - ולא על ידי כשל מולד של השוק. <strong>ההתערבות הממשלתית, גם בכוונות טובות, יוצרת עיוותים שמחמירים את המצב.</strong> הפתרון אינו עוד התערבות - אלא כללים יציבים וקבועים שמאפשרים לשוק לתפקד.',
@@ -442,16 +442,16 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'מרקס טען שהשוק מנצל את הפועלים. פרידמן ראה את העניין אחרת. מה הוויכוח?',
-            questionEn: 'Marx argued that the market exploits workers. Friedman saw the matter differently. What\'s the debate?',
+            questionEn: 'Marx argued that the market exploits workers. Friedman saw the matter differently. What is the debate?',
             options: [
-              'פרידמן הסכים עם מרקס - השוק תמיד מנצל',
-              'הם הסכימו לחלוטין - שני הוגים זהים בעמדתם',
-              'פרידמן ראה את השוק כמשחרר - נותן בחירה גם לחלשים'
+              'פרידמן הסכים עם מרקס, השוק תמיד מנצל',
+              'שני ההוגים הסכימו לחלוטין, עמדתם זהה לגמרי זה לזה',
+              'פרידמן ראה את השוק כמשחרר, נותן בחירה גם לחלשים',
             ],
             optionsEn: [
-              'Friedman agreed with Marx - the market always exploits',
-              'They agreed completely - both thinkers identical in their position',
-              'Friedman saw the market as liberating - giving choice even to the weak'
+              'Friedman agreed with Marx, the market always exploits labor',
+              'Both thinkers agreed, their positions are essentially identical',
+              'Friedman saw the market as liberating, offering choice to the weak',
             ],
             correctIndex: 2,
             explanation: 'זו המחלוקת הבסיסית ביותר. <strong>מרקס ראה את הפועל כמי שאין לו ברירה</strong> - מוכרח לעבוד או לרעוב. <strong>פרידמן ראה את הפועל כמי שיש לו אופציות</strong> הודות לתחרות בין מעסיקים, חופש לעזוב וחופש להתפתח. שני ההוגים מסתכלים על אותה מציאות בדיוק ורואים דברים הפוכים - וזהו לב הוויכוח הכלכלי-פוליטי של המאה ה-20.',
@@ -492,17 +492,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'מדינה צומחת ב-7% בשנה לאורך עשור וה-GDP (התוצר המקומי הגולמי) שלה גדל, אבל אחוז הנשים שלמדו באוניברסיטה לא השתנה כלל. איך סן היה מעריך את ההצלחה הכלכלית הזו?',
-            questionEn: 'A country grows at 7% a year for a decade and its GDP grows, but the percentage of women who studied at university did not change at all. How would Sen evaluate this economic success?',
+            question: 'מדינה צומחת ב-7 אחוז בשנה לאורך עשור וה-GDP שלה גדל, אבל אחוז הנשים שלמדו באוניברסיטה לא השתנה כלל. איך סן היה מעריך?',
+            questionEn: 'A country grows at 7 percent a year for a decade and GDP grows, but the share of women who studied at university did not change. Sen?',
             options: [
-              'הצלחה חלקית בלבד - צמיחה ללא הרחבת יכולות אינה מהווה פיתוח אמיתי',
-              'אי-הצלחה - אם הצמיחה לא רחבה, היא לא משמעותית כלל',
-              'הצלחה גדולה - הכלכלה צומחת בקצב מהיר'
+              'הצלחה חלקית, צמיחה ללא הרחבת יכולות אינה פיתוח',
+              'כישלון, צמיחה שאינה רחבה אולי אינה בעלת משמעות אמיתית',
+              'הצלחה גדולה, הכלכלה צומחת בקצב מהיר ומרשים',
             ],
             optionsEn: [
-              'Only partial success - growth without expanding capabilities is not real development',
-              'A failure - if growth is not broad, it has no meaning at all',
-              'A great success - the economy is growing rapidly'
+              'A partial success, growth without expanded capability is thin',
+              'A failure, growth that is not broad completely lacks any real meaning',
+              'A great success, the economy is growing quite rapidly',
             ],
             correctIndex: 0,
             explanation: 'סן היה אומר שצמיחה כלכלית (עליית ה-GDP) היא כלי, לא יעד. <strong>אם המדינה צומחת אך היכולות הבסיסיות של חצי מאזרחיה אינן מתרחבות, הצמיחה לא הגיעה אליהם.</strong> המספרים היבשים שקריים - הם מסתירים את הכישלון של הפיתוח האנושי האמיתי.',
@@ -513,16 +513,16 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'בבנגל של 1943, מיליוני אנשים מתו ברעב באזור שייצר מספיק אוכל לכל אוכלוסייתו. איך סן הסביר את הסיטואציה הזו?',
-            questionEn: 'In Bengal of 1943, millions of people died of hunger in a region that produced enough food for its entire population. How did Sen explain this situation?',
+            questionEn: 'In Bengal of 1943, millions died of hunger in a region that produced enough food for its entire population. How did Sen explain this?',
             options: [
-              'הייתה בעיה לוגיסטית - האוכל פשוט לא הגיע למקום הנכון',
-              'תמיד יש רעב בזמן מלחמות - אין כאן מה להסביר',
-              'הרעב נגרם מחוסר ב"זכאויות" - ולא מחוסר פיזי באוכל'
+              'הייתה בעיה לוגיסטית, האוכל לא הגיע למקום הנכון',
+              'תמיד יש רעב בזמן מלחמות, אין כאן מה להסביר',
+              'הרעב נבע מחוסר בזכאויות ולא מחוסר פיזי באוכל',
             ],
             optionsEn: [
-              'There was a logistical problem - the food simply did not reach the right place',
-              'There is always famine in wartime - there\'s nothing to explain here',
-              'The famine was caused by a lack of "entitlements" - not by a physical lack of food'
+              'There was a logistical problem, food did not reach the right place',
+              'Famine always comes in wartime, there is nothing to explain',
+              'The famine came from a lack of entitlements, not a lack of food',
             ],
             correctIndex: 2,
             explanation: 'זו התובנה המכוננת של סן: <strong>רעב אינו בעיה של ייצור, אלא בעיה של גישה ונגישות.</strong> האוכל היה קיים באסמים, אבל לאנשים לא הייתה יכולת לקנות אותו בגלל אינפלציה, אובדן מקומות עבודה והחרמה צבאית בריטית של אספקה וכלי תחבורה. זכאויות - היכולת החוקית והכלכלית לרכוש, לגדל או לקבל מזון - הן הקריטריון האמיתי, ולא נפח הייצור.',
@@ -536,13 +536,13 @@ const economicsData = {
             questionEn: 'Friedman said that a free market guarantees freedom. Sen added a caveat to this claim. What is the caveat?',
             options: [
               'שוק חופשי לעולם אינו מבטיח חירות בשום מצב',
-              'חירות פורמלית בלבד אינה מספיקה - נדרשת יכולת ממשית לפעול',
-              'סן הסכים לחלוטין עם פרידמן - אין ביניהם שום הסתייגות'
+              'חירות פורמלית לבדה אינה מספיקה, נדרשת יכולת ממשית',
+              'סן הסכים לחלוטין עם פרידמן, אין ביניהם הסתייגות כלשהי',
             ],
             optionsEn: [
-              'A free market never guarantees freedom under any circumstances',
-              'Formal freedom alone is not enough - actual capability to act is required',
-              'Sen completely agreed with Friedman - there is no caveat between them'
+              'A free market never guarantees freedom in any circumstance',
+              'Formal freedom alone is not enough, real capability is needed',
+              'Sen agreed completely with Friedman, no caveat divides them on freedom',
             ],
             correctIndex: 1,
             explanation: 'זו ההסתייגות המרכזית של סן: יש הבדל בין <strong>חופש פורמלי</strong> (המצב שבו החוק והשוק לא מונעים ממך משהו באופן רשמי) לבין <strong>חופש ממשי</strong> (המצב שבו יש לך את המשאבים, הבריאות וההשכלה לפעול). אדם רעב חופשי בשוק החופשי לקנות אוכל - אך אין לו חירות ממשית לבצע זאת כי אין לו כסף. <strong>חירות אמיתית דורשת בניית יכולות בסיסיות.</strong>',
@@ -584,17 +584,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "כלכלה היא תחום מדעי, נטול ערכים." איך הפרק כולו ערער על הטענה הזו?',
-            questionEn: 'A friend says: "Economics is a scientific, value-free field." How did the entire chapter challenge this claim?',
+            question: 'חבר אומר, כלכלה היא תחום מדעי, נטול ערכים. איך הפרק כולו ערער על הטענה הזו?',
+            questionEn: 'A friend says, economics is a scientific, value-free field. How did the entire chapter challenge this claim?',
             options: [
-              'הכלכלה מתעסקת בערכים כי כל מענה לשאלות "מה, איך, ועבור מי" מבוסס על ערכים',
-              'החבר צודק - כלכלה היא רק עניין טכני של מספרים',
-              'רק סן ערער על זה - שאר ההוגים הסכימו'
+              'הכלכלה נוגעת בערכים, כל מענה בה נשען עליהם',
+              'החבר צודק, כלכלה היא רק עניין טכני של מספרים יבשים',
+              'רק סן ערער על הטענה הזו, שאר ההוגים הסכימו',
             ],
             optionsEn: [
-              'Economics deals with values because every answer to the questions "what, how, and for whom" is based on values',
-              'The friend is right - economics is just a technical matter of numbers',
-              'Only Sen challenged this - the other thinkers agreed'
+              'Economics handles values, every answer to what and how rests on them',
+              'The friend is right, economics is just a technical matter of numbers',
+              'Only Sen challenged this view, the other thinkers agreed',
             ],
             correctIndex: 0,
             explanation: 'זו התובנה המרכזית של הפרק. <strong>השאלות הבסיסיות של הכלכלה הן ערכיות, גם אם הן נראות טכניות.</strong> "מה לייצר?" דורש החלטה אילו צרכים חשובים יותר. "איך לייצר?" דורש החלטה על תנאי עובדים. "עבור מי?" דורש החלטה על חלוקה הוגנת. <strong>אין דרך להתחמק מערכים - רק להסתיר אותם מאחורי נוסחאות.</strong>',
@@ -604,17 +604,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'פוליטיקאי אומר: "אנחנו צריכים מומחים כלכליים שיגידו לנו מה לעשות - הם יודעים את התשובות." איך תגיב לפי מה שלמדנו?',
-            questionEn: 'A politician says: "We need economic experts to tell us what to do - they know the answers." How would you respond based on what we learned?',
+            question: 'פוליטיקאי אומר, אנחנו צריכים מומחים כלכליים שיגידו לנו מה לעשות, הם יודעים את התשובות. איך תגיב לפי מה שלמדנו?',
+            questionEn: 'A politician says, we need economic experts to tell us what to do, they know the answers. How would you respond based on what we learned?',
             options: [
-              'הפוליטיקאי צודק - מומחים יודעים יותר טוב',
-              'אין "מומחה אובייקטיבי" - לכל מומחה יש הנחות ערכיות שעומדות בבסיס המלצותיו',
-              'מומחים יכולים לעזור רק במשברים, לא בהחלטות יומיומיות'
+              'הפוליטיקאי צודק, מומחים כלכליים יודעים בדרך טוב יותר',
+              'אין מומחה אובייקטיבי, לכל מומחה יש הנחות ערכיות בבסיס',
+              'מומחים יכולים לעזור רק במשברים, לא בהחלטות יומיומיות',
             ],
             optionsEn: [
-              'The politician is right - experts know better',
-              'There is no "objective expert" - every expert has value assumptions that underlie their recommendations',
-              'Experts can help only in crises, not in everyday decisions'
+              'The politician is right, experts always know much better than us',
+              'No expert is objective, every expert rests on value assumptions',
+              'Experts can help only in crises, not in everyday decisions',
             ],
             correctIndex: 1,
             explanation: 'כל הוגי הפרק היו "מומחים". סמית, מרקס, קיינס, פרידמן, סן - כולם הסיקו מסקנות הפוכות מאותן עובדות. <strong>למה?</strong> כי הם החזיקו בערכים שונים. <strong>כשפוליטיקאי או מומחה אומר "זו ההמלצה הכלכלית" - שווה לשאול: על איזה ערכים היא מבוססת?</strong> פרידמן ימליץ להוריד מסים. סן ימליץ להגדיל השקעה בחינוך. אותה מציאות - מסקנות הפוכות.',
@@ -624,17 +624,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'בכלכלן מסוים אתה רואה דגש על: יציבות, התערבות ממשלתית במשברים, וחשש משווקים שנעצרים בחוסר ביקוש. על מי מההוגים בפרק מדובר?',
-            questionEn: 'In a certain economist you see an emphasis on: stability, government intervention in crises, and concern about markets that halt due to lack of demand. Which of the thinkers in the chapter is being described?',
+            question: 'בכלכלן מסוים דגש על יציבות, התערבות ממשלתית במשברים, וחשש משווקים שנעצרים בחוסר ביקוש. על מי בפרק מדובר?',
+            questionEn: 'In an economist you see emphasis on stability, government intervention in crises, and concern about markets that halt from weak demand. Who?',
             options: [
-              'אדם סמית - האב המייסד של הליברליזם הכלכלי',
-              'מילטון פרידמן - המגן הגדול של השוק החופשי',
-              'ג\'ון מיינרד קיינס - שראה משברים כמתמשכים והציע פעולה ממשלתית'
+              'אדם סמית, האב המייסד של הליברליזם הכלכלי המודרני',
+              'מילטון פרידמן, המגן הגדול של השוק החופשי בכלכלה',
+              'ג\'ון מיינרד קיינס, שראה משברים כמתמשכים ודרש פעולה',
             ],
             optionsEn: [
-              'Adam Smith - the founding father of economic liberalism',
-              'Milton Friedman - the great defender of the free market',
-              'John Maynard Keynes - who saw crises as prolonged and proposed government action'
+              'Adam Smith, the founding father of modern economic liberalism',
+              'Milton Friedman, the great defender of the free market',
+              'John Maynard Keynes, who saw long crises and urged state action',
             ],
             correctIndex: 2,
             explanation: 'קיינס. <strong>הוא טען שהשוק יכול להישאר תקוע באבטלה גבוהה לאורך זמן</strong> - וההמתנה לתיקון עצמי משמעה בזבוז של חיי אדם. הפתרון שלו: כשהפרטים פוחדים והביקוש קורס, המדינה צריכה להוציא כסף ולעורר את הכלכלה. הגישה הזו שלטה ברוב המדינות המערביות אחרי מלחמת העולם השנייה - עד שפרידמן ערער עליה.',
@@ -685,14 +685,14 @@ const economicsData = {
             question: 'לפי סמית, למה כוס מים זולה ויהלום יקר?',
             questionEn: 'According to Smith, why is a glass of water cheap and a diamond expensive?',
             options: [
-              'כי יהלומים נדירים יותר ממים',
-              'כי נדרשת הרבה יותר עבודה כדי לחפור ולעבד יהלום',
-              'כי אנשים אוהבים יהלומים יותר ממים'
+              'כי יהלומים הרבה יותר נדירים ממים בכל מקום בעולם',
+              'כי נדרשת הרבה יותר עבודה לחפור ולעבד יהלום',
+              'כי אנשים אוהבים יהלומים יותר מאשר מים',
             ],
             optionsEn: [
-              'Because diamonds are rarer than water',
-              'Because much more labor is required to dig and process a diamond',
-              'Because people love diamonds more than water'
+              'Because diamonds are rarer than drinking water everywhere',
+              'Because a diamond requires far more labor to dig and process',
+              'Because people love diamonds much more than they love water',
             ],
             correctIndex: 1,
             explanation: '<strong>ערך-חליפין, לפי סמית, נקבע על ידי כמות העבודה שנדרשת.</strong> מים זולים כי קל להשיג אותם; יהלומים יקרים כי צריך לחפור, לעבד ולהוביל. נדירות וטעם אישי - סמית לא ראה בהם את הגורם המכריע. הגורם המכריע הוא כמות העבודה.',
@@ -702,17 +702,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'תחשוב על אדם שמשקיע 100 שעות בעבודה לעצב פסל מחימר זול. בשוק, הפסל נמכר ב-50 שקלים. לפי תיאוריית ערך-העבודה של סמית, מה הבעיה?',
-            questionEn: 'Think of a person who invests 100 hours of work designing a sculpture from cheap clay. In the market, the sculpture sells for $50. According to Smith\'s labor theory of value, what is the problem?',
+            question: 'אדם משקיע 100 שעות עבודה בעיצוב פסל מחימר זול. בשוק הפסל נמכר ב-50 דולר. לפי תיאוריית ערך-העבודה של סמית, מה הבעיה?',
+            questionEn: 'A person invests 100 hours designing a sculpture from cheap clay. In the market it sells for 50 dollars. By Smith, the problem is?',
             options: [
-              'הפסל אמור להיות שווה הרבה יותר - לפי כמות העבודה',
-              'אין בעיה - שוק חופשי קובע מה ששוק חופשי קובע',
-              'הפסל אמור להיות שווה פחות - כי החימר זול'
+              'הפסל אמור להיות שווה יותר לפי כמות העבודה',
+              'אין בעיה, השוק החופשי קובע את המחיר הנכון',
+              'הפסל אמור להיות שווה פחות כי החימר זול',
             ],
             optionsEn: [
-              'The sculpture should be worth much more - based on the amount of labor',
-              'There is no problem - the free market determines what the free market determines',
-              'The sculpture should be worth less - because the clay is cheap'
+              'The sculpture should be worth much more by the labor',
+              'There is no problem, a free market decides freely',
+              'The sculpture should be worth less because clay is cheap',
             ],
             correctIndex: 0,
             explanation: 'זו בדיוק החולשה בתיאוריה של סמית. <strong>אם ערך נקבע על ידי עבודה - אז 100 שעות עבודה צריכות לקבוע מחיר גבוה.</strong> אבל בשוק, אנשים פשוט לא מוכנים לשלם. זה רומז שיש משהו אחר שקובע ערך - והוא לא רק העבודה. כאן ייכנס לתמונה מרקס, ואחריו "המהפכה השולית".',
@@ -722,17 +722,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "ערך הוא דבר אובייקטיבי - תלוי בכמה משאבים וזמן הושקעו בייצור." איך תגיב לפי מה שלמדנו?',
-            questionEn: 'A friend says: "Value is something objective - it depends on how many resources and time were invested in production." How would you respond based on what we learned?',
+            question: 'חבר אומר שערך הוא דבר אובייקטיבי, תלוי בכמה משאבים וזמן הושקעו בייצור. איך תגיבו?',
+            questionEn: 'A friend says that value is objective, it depends on how many resources and time were invested in production. How would you respond?',
             options: [
-              'החבר צודק לחלוטין - זו עמדת סמית והיא נכונה',
-              'החבר טועה לחלוטין - ערך הוא רק עניין סובייקטיבי',
-              'זו עמדת סמית, אבל מאז 1871 הכלכלה מבינה שזה לא מספיק'
+              'זו עמדת אדם סמית הרגילה, והחבר אכן צודק בה לגמרי',
+              'זו טעות לחלוטין, שכן הערך הוא רק סובייקטיבי',
+              'זו עמדת סמית, אך מאז 1871 הכלכלה מבינה שזה לא מספיק',
             ],
             optionsEn: [
-              'The friend is completely right - this is Smith\'s position and it is correct',
-              'The friend is completely wrong - value is purely subjective',
-              'This is Smith\'s position, but since 1871 economics has understood that it\'s not enough'
+              'The friend is completely right, this is the classic view of Adam Smith',
+              'Value is purely subjective, the friend is completely wrong',
+              'This is Smith\'s view, but since 1871 economics finds it insufficient',
             ],
             correctIndex: 2,
             explanation: 'החבר מבטא את עמדת סמית - שערך טמון בחפץ עצמו, בעבודה שמושקעת בו. <strong>זו הייתה הגישה הדומיננטית במשך 100 שנה - עד "המהפכה השולית" של 1871, שהראתה שערך תלוי לא רק במה שמושקע, אלא גם בכמה אנשים רוצים את הדבר ברגע נתון.</strong> נגיע לזה בדיאלוג 3.',
@@ -773,17 +773,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "רווח הוא פרס על השקעה - בלי בעלי-הון שמסכנים את כספם, לא יהיו מפעלים." איך מרקס היה מערער על הטענה הזו?',
-            questionEn: 'A friend says: "Profit is a reward for investment - without capital-holders who risk their money, there would be no factories." How would Marx challenge this claim?',
+            question: 'חבר אומר שהרווח הוא פרס על השקעה, בלי בעלי-הון שמסכנים את כספם לא יהיו מפעלים. איך מרקס היה מערער?',
+            questionEn: 'A friend says profit rewards investment: without capital-holders who risk money there would be no factories. How would Marx challenge this?',
             options: [
-              'ההון עצמו הוא תוצר של עבודה - והרווח הוא הפער בין מה שהעובדים יצרו לבין מה ששולם להם',
-              'הוא צודק - בלי השקעה אין כלכלה',
-              'רווח הוא תוצאה של מחירי השוק, לא של פעילות המפעל'
+              'ההון עצמו תוצר של עבודה, הרווח הוא הפער הנוצר',
+              'החבר צודק, בלי השקעה אין כלכלה',
+              'הרווח נובע ממחירי השוק, לא מפעילות המפעל של העובדים',
             ],
             optionsEn: [
-              'Capital itself is a product of labor - and profit is the gap between what workers produced and what was paid to them',
-              'He is right - without investment there is no economy',
-              'Profit is a result of market prices, not of factory activity'
+              'Capital is itself a product of labor, profit is the gap between',
+              'The friend is right, without investment there is no economy',
+              'Profit results from prices, not from the factory activity of workers',
             ],
             correctIndex: 0,
             explanation: 'מרקס היה מצביע על דבר אחד: <strong>המכונות, החומרים והבניין הם גם הם תוצר של עבודה - עבודה מוקפאת מן העבר.</strong> ההון לעצמו אינו יוצר שום דבר. רק העובד החי יוצר ערך חדש. <strong>לכן הרווח אינו פרס על "סיכון" או "השקעה" - הוא הפער בין מה שהעובד יצר לבין מה ששילמו לו.</strong>',
@@ -793,17 +793,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חברה גדולה מעבירה את כל הייצור שלה מארה"ב לבנגלדש, שם השכר נמוך פי 20. הרווח שלה זינק. הבעלים מסבירים: "אנחנו פשוט מנהלים עסק יעיל." מה מרקס היה אומר?',
-            questionEn: 'A large company moves all its production from the US to Bangladesh, where wages are 20 times lower. Its profit soared. The owners explain: "We are simply running an efficient business." What would Marx say?',
+            question: 'חברה גדולה מעבירה את כל הייצור מארצות הברית לבנגלדש, שם השכר נמוך פי 20. הרווח זינק. מה מרקס היה אומר?',
+            questionEn: 'A big firm moves all production from the US to Bangladesh, where wages are 20 times lower. Profit soared. What would Marx say?',
             options: [
-              'זו תוצאה טבעית של כלכלה גלובלית',
-              'הניצול לא נעלם - הוא רק עבר מקום',
-              'זה לא ניצול אם הפועלים הבנגלים הסכימו מרצונם'
+              'זו תוצאה טבעית של כלכלה גלובלית ופתיחת שווקים',
+              'הניצול לא נעלם, הוא רק עבר למקום חדש',
+              'זה לא ניצול אם הפועלים הסכימו מרצונם',
             ],
             optionsEn: [
               'This is a natural result of a global economy',
-              'Exploitation has not disappeared - it has only changed location',
-              'It is not exploitation if the Bangladeshi workers agreed freely'
+              'The exploitation has not disappeared, it only changed location',
+              'It is not exploitation if the Bangladeshi workers freely agreed',
             ],
             correctIndex: 1,
             explanation: '<strong>המבנה לא השתנה - רק המיקום.</strong> ה"ערך העודף" שזורם לבעלים גדל, פשוט כי שלמים עכשיו פחות לעובדים. ו"ההסכמה החופשית" של הפועל הבנגלי? לפי מרקס, היא לא חופש אמיתי - הוא חתם כי האלטרנטיבה היא רעב.',
@@ -813,17 +813,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'אם תיאוריית ערך-העבודה של סמית ומרקס אינה נכונה (כפי שטענה המהפכה השולית של 1871), האם זה אומר שמרקס לא רלוונטי היום?',
-            questionEn: 'If Smith and Marx\'s labor theory of value is not correct (as the 1871 marginal revolution claimed), does that mean Marx is not relevant today?',
+            question: 'אם תיאוריית ערך-העבודה של סמית ומרקס אינה נכונה, כפי שטענה המהפכה השולית של 1871, האם מרקס אינו רלוונטי היום?',
+            questionEn: 'If Smith and Marx\'s labor theory of value is not correct, as the 1871 marginal revolution claimed, is Marx irrelevant today?',
             options: [
-              'כן - אם הבסיס שלו נפל, גם המסקנות נופלות',
-              'השאלה לא רלוונטית - מרקס היה רק היסטוריון',
-              'לא - השאלה ששאל "מאיפה בא הרווח?" עדיין נשאלת בכלכלה המודרנית'
+              'כן, אם הבסיס שלו נפל, גם המסקנות נופלות',
+              'השאלה אינה רלוונטית, מרקס היה היסטוריון בלבד',
+              'לא, השאלה מהיכן בא הרווח עדיין נשאלת היום',
             ],
             optionsEn: [
-              'Yes - if his foundation fell, the conclusions also fall',
-              'The question is not relevant - Marx was only a historian',
-              'No - the question he asked "where does profit come from?" is still being asked in modern economics'
+              'Yes, if his foundation fell, the conclusions fall too',
+              'The question is not relevant, Marx was only a historian of economies',
+              'No, the question of where profit comes from is still asked today',
             ],
             correctIndex: 2,
             explanation: 'הבסיס המתמטי של מרקס (תיאוריית ערך-העבודה) אכן נפל. <strong>אבל השאלה היותר עמוקה - מהיכן בא הרווח? - לא נפלה.</strong> היום כלכלנים בודקים את אותה שאלה בכלים אחרים: למה שכר העובדים בארה"ב לא עלה מ-1980 בעוד התפוקה גדלה פי 4? למה רווחי החברות הגדולות זינקו? <strong>מרקס פתח שאלה שעדיין מטרידה אותנו - גם אם התשובה שלו לא הייתה הכי מדויקת.</strong>',
@@ -864,17 +864,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חברה מציגה חולצה בחנות במחיר 100 שקלים. אותה חולצה בדיוק - אריג, גזרה, ייצור - נמכרת בחנות אחרת ב-500 שקלים, רק בגלל מותג יוקרה. לפי הגישה השולית, מי קובע מהו הערך האמיתי של החולצה?',
-            questionEn: 'A company displays a shirt in a store at $100. The exact same shirt - fabric, cut, production - is sold in another store for $500, just because of a luxury brand. According to the marginal approach, who determines the true value of the shirt?',
+            question: 'אותה חולצה נמכרת בחנות אחת ב-100 דולר ובאחרת ב-500 דולר, רק בגלל מותג יוקרה. לפי הגישה השולית, מי קובע את הערך?',
+            questionEn: 'The same shirt is sold at 100 dollars in one store and 500 in another, due to a luxury brand. By the marginal approach, who sets the value?',
             options: [
-              'הממשלה - שצריכה לפקח שמחירים לא יהיו מנופחים',
-              'החולצה עצמה - לפי כמה עבודה הושקעה בייצורה',
-              'הצרכן - אם מישהו מוכן לשלם 500, זה הערך האמיתי לרגע הזה'
+              'הממשלה, שצריכה לפקח על המחירים המנופחים בשוק',
+              'החולצה עצמה, לפי העבודה שהושקעה בה',
+              'הצרכן, אם מישהו משלם 500, זה הערך לרגע הזה',
             ],
             optionsEn: [
-              'The government - which should regulate so that prices are not inflated',
-              'The shirt itself - based on how much labor was invested in its production',
-              'The consumer - if someone is willing to pay $500, that is the true value for this moment'
+              'The government, which must regulate the inflated prices',
+              'The shirt itself, by the labor hours that went into producing it',
+              'The consumer, if someone pays 500 that is the value for this moment',
             ],
             correctIndex: 2,
             explanation: 'זה ליבת המהפכה השולית. <strong>ערך אינו תכונה של החולצה - הוא יחס בין הצרכן לחפץ.</strong> אם הצרכן מוכן לשלם 500 בגלל המותג - אז 500 הוא הערך, לרגע הזה. הגישה הזו רדיקלית: אין "מחיר אובייקטיבי" של החולצה. יש רק מה שמישהו מוכן לשלם תמורתה.',
@@ -884,17 +884,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'אדם רעב נכנס למסעדה ומזמין המבורגר. את הראשון הוא טורף בהנאה גדולה. המבורגר שני - עדיין מספק. את השלישי הוא בקושי גומר. את הרביעי - הוא משאיר חצי. איזה מושג מסביר מה קרה כאן?',
-            questionEn: 'A hungry person enters a restaurant and orders a hamburger. He devours the first one with great pleasure. The second hamburger - still satisfying. He barely finishes the third. He leaves half of the fourth. What concept explains what happened here?',
+            question: 'אדם רעב טורף המבורגר ראשון בהנאה, השני עדיין מספק, השלישי נגמר בקושי, את הרביעי הוא משאיר חצי. איזה מושג מסביר זאת?',
+            questionEn: 'A hungry person eats a first hamburger with pleasure, the second is still good, barely finishes a third, leaves half of the fourth. Why?',
             options: [
-              'שינוי מצב רוח - אנשים פשוט מתעייפים מאוכל',
-              'תועלת שולית פוחתת - כל המבורגר נוסף שווה לו פחות',
-              'בעיית האיכות - אולי ההמבורגרים האחרונים פחות טעימים'
+              'שינוי מצב רוח, אנשים מתעייפים מאוכל',
+              'תועלת שולית פוחתת, כל מנה נוספת שווה פחות',
+              'בעיית איכות, אולי המנות האחרונות פחות טעימות',
             ],
             optionsEn: [
-              'Change of mood - people just get tired of food',
-              'Diminishing marginal utility - each additional hamburger is worth less to him',
-              'Quality issue - perhaps the later hamburgers were less tasty'
+              'Just a change of mood, people get tired of food',
+              'Diminishing marginal utility, each extra one is worth less',
+              'Some quality issue, later hamburgers tasted worse and worse',
             ],
             correctIndex: 1,
             explanation: 'זה התרחיש הקלאסי של <strong>תועלת שולית פוחתת</strong>. ההמבורגר עצמו לא השתנה - היכולת שלך ליהנות ממנו כן. <strong>התועלת של היחידה הבאה תלויה בכמה כבר יש לך.</strong> אותו עיקרון מסביר למה כוס המים העשירית שווה פחות מהראשונה, ולמה השעה השלישית של עבודה נוספת ביום מעייפת יותר מהשעה הראשונה.',
@@ -904,17 +904,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'אם ערך הוא סובייקטיבי - מה שאני מוכן לשלם - האם מרקס היה מסכים שאין יותר ניצול בקפיטליזם? איך אפשר לשלב את שתי הגישות?',
-            questionEn: 'If value is subjective - what I\'m willing to pay - would Marx agree that there is no more exploitation in capitalism? How can the two approaches be combined?',
+            question: 'אם ערך הוא סובייקטיבי, כלומר מה שאני מוכן לשלם, האם מרקס היה מסכים שאין יותר ניצול? איך לשלב את שתי הגישות?',
+            questionEn: 'If value is subjective, what I am willing to pay, would Marx agree that exploitation no longer exists? How can the two approaches combine?',
             options: [
-              'שתי השאלות שונות - איך נקבע מחיר היא שאלה אחת, איך מתחלק הרווח היא שאלה אחרת',
-              'המהפכה השולית הוכיחה שמרקס טעה לחלוטין - אין ניצול',
-              'צריך לוותר על תועלת שולית ולחזור לתיאוריית ערך-העבודה'
+              'שתי שאלות שונות, איך נקבע מחיר ואיך מתחלק הרווח',
+              'המהפכה השולית הוכיחה שמרקס טעה לגמרי בכל',
+              'צריך לוותר על תועלת שולית ולחזור לעבודה',
             ],
             optionsEn: [
-              'The two questions are different - how a price is determined is one question, how profit is distributed is another',
-              'The marginal revolution proved Marx was completely wrong - there is no exploitation',
-              'We need to abandon marginal utility and return to the labor theory of value'
+              'The two questions differ, how a price is set and how profit is split',
+              'The marginal revolution proved Marx completely wrong on this',
+              'We must abandon marginal utility and return to labor',
             ],
             correctIndex: 0,
             explanation: 'זו תובנה מתוחכמת. <strong>המהפכה השולית פתרה איך נקבע מחיר - לא איך מתחלק הרווח.</strong> גם אם מחיר חולצה הוא 500 שקלים כי הצרכן מוכן לשלם - עדיין נשארת השאלה: כמה מתוך ה-500 הולך לעובד שתפר, וכמה לבעלי המניות? <strong>שתי השאלות נפרדות, ושתיהן עדיין רלוונטיות בכלכלה המודרנית.</strong>',
@@ -955,17 +955,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'ידיעה בעיתון: "בעקבות שריפות יער ענק, מחיר העגבניות הוכפל." איך מרשל היה מסביר את העלייה הזו?',
-            questionEn: 'A newspaper headline: "Following massive forest fires, the price of tomatoes has doubled." How would Marshall explain this rise?',
+            question: 'ידיעה בעיתון: בעקבות שריפות יער ענק, מחיר העגבניות הוכפל. איך מרשל היה מסביר את העלייה?',
+            questionEn: 'A newspaper headline: following massive forest fires, the price of tomatoes has doubled. How would Marshall explain this rise?',
             options: [
-              'ההיצע ירד - פחות עגבניות בשוק, אבל הביקוש זהה, אז נקודת המפגש זזה למחיר גבוה יותר',
-              'הביקוש לעגבניות עלה - אנשים פתאום רוצים יותר עגבניות',
-              'החקלאים הסכימו ביניהם להעלות מחירים'
+              'ההיצע ירד, הביקוש זהה, לכן נקודת המפגש עלתה',
+              'הביקוש לעגבניות עלה, אנשים פתאום רוצים יותר מהן',
+              'החקלאים הסכימו ביניהם להעלות מחירים',
             ],
             optionsEn: [
-              'Supply fell - fewer tomatoes in the market, but demand is the same, so the meeting point moves to a higher price',
-              'Demand for tomatoes rose - people suddenly want more tomatoes',
-              'The farmers agreed among themselves to raise prices'
+              'Supply fell, demand is the same, so the price meeting point rose',
+              'Demand for tomatoes rose, people suddenly want more of them now',
+              'The farmers agreed among themselves to raise prices',
             ],
             correctIndex: 0,
             explanation: 'זו דוגמה קלאסית של שינוי במחיר. <strong>השריפות פגעו בייצור - קו ההיצע נסוג שמאלה (פחות עגבניות יוצעו בכל מחיר).</strong> הביקוש לא השתנה - אנשים עדיין רוצים עגבניות. <strong>כשקו ההיצע זז ונקודת המפגש משתנה - המחיר חייב לעלות.</strong> זה אותו עיקרון שמסביר למה דלק התייקר במלחמת אוקראינה, ולמה דירות יקרות באזורי ביקוש.',
@@ -975,17 +975,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חברה חדשה משיקה אפליקציה בחינם. עשרות אלפי משתמשים נרשמים. אחרי שנה, החברה גובה 50 שקלים לחודש. הרבה משתמשים נשארים בלי בעיה. מה זה אומר על הביקוש לאפליקציה?',
-            questionEn: 'A new company launches a free app. Tens of thousands of users sign up. After a year, the company charges $50 a month. Many users stay without issue. What does this say about the demand for the app?',
+            question: 'חברה חדשה משיקה אפליקציה בחינם. אחרי שנה היא גובה 50 דולר לחודש והרבה משתמשים נשארים. מה זה אומר על הביקוש?',
+            questionEn: 'A new company launches a free app. After a year it charges 50 dollars a month. Many users stay. What does this say about demand?',
             options: [
-              'הביקוש שלהם רגיש מאוד למחיר - לכן הם נשארו',
-              'הביקוש שלהם לא רגיש למחיר - הם רוצים אותה מאוד',
-              'אין קשר בין מחיר לביקוש לפי מרשל'
+              'הביקוש שלהם רגיש מאוד למחיר, ולכן נשארו בעיר',
+              'הביקוש שלהם לא רגיש למחיר, הם רוצים אותה',
+              'אין קשר בין מחיר וביקוש לפי מרשל',
             ],
             optionsEn: [
-              'Their demand is very sensitive to price - that\'s why they stayed',
-              'Their demand is not sensitive to price - they really want it',
-              'There is no connection between price and demand according to Marshall'
+              'Their demand is very sensitive to price, so they stayed',
+              'Their demand is not sensitive to price, they want it',
+              'There is no link between price and demand by Marshall',
             ],
             correctIndex: 1,
             explanation: '<strong>כשמשתמשים נשארים גם אחרי שמחיר עולה - סימן שהביקוש שלהם "נוקשה".</strong> הם זקוקים לאפליקציה, או שאין להם תחליף. <strong>קו הביקוש שלהם הוא תלול - שינוי במחיר לא משפיע הרבה על כמות שהם רוצים.</strong> זה ההפך מ"ביקוש גמיש" - כשאנשים זזים מהר בין מוצרים בעקבות שינויי מחיר.',
@@ -995,17 +995,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "אם הצרכנים היו מסרבים לקנות בייגלים ב-15 שקלים, המאפיות היו נאלצות להוריד מחיר." האם מרשל היה מסכים?',
-            questionEn: 'A friend says: "If consumers refused to buy bagels at $15, the bakeries would be forced to lower the price." Would Marshall agree?',
+            question: 'חבר אומר שאם הצרכנים היו מסרבים לקנות בייגלים ב-15 שקלים, המאפיות היו נאלצות להוריד מחיר. האם מרשל מסכים?',
+            questionEn: 'A friend says: if consumers refused to buy bagels at 15 dollars, the bakeries would be forced to lower the price. Would Marshall agree?',
             options: [
-              'לא - מחיר נקבע רק על ידי היצרן',
-              'כן - אבל רק אם הממשלה תתערב',
-              'כן - אם כל הצרכנים יסרבו, הביקוש קורס וכוח השוק חוזר אליהם'
+              'לא, המחיר נקבע על ידי היצרן באופן בלעדי',
+              'כן, אך רק אם הממשלה תחליט להתערב מראש בשוק',
+              'כן, אם כל הצרכנים יסרבו, הביקוש קורס והכוח חוזר',
             ],
             optionsEn: [
-              'No - price is determined only by the producer',
-              'Yes - but only if the government intervenes',
-              'Yes - if all consumers refuse, demand collapses and market power returns to them'
+              'No, the price is determined only by the producer',
+              'Yes, but only if the government intervenes directly in all markets',
+              'Yes, if all consumers refuse, demand collapses and power shifts',
             ],
             correctIndex: 2,
             explanation: 'זה לב התיאוריה של מרשל. <strong>כוח הצרכן הוא לא ויכוח על מחיר אחד - הוא קולקטיבי.</strong> אם מספיק צרכנים מסרבים - קו הביקוש נסוג. <strong>נקודת המפגש זזה לכיוון מחיר נמוך יותר.</strong> זו הסיבה שחרמות צרכנים יכולים לעבוד, ולמה תחרות בין מאפיות מורידה מחירים.',
@@ -1046,17 +1046,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'בית חולים מציע: "תרום כליה - תקבל 50,000 שקלים." מספר התורמים יורד באופן ניכר. למה, לפי סנדל?',
-            questionEn: 'A hospital offers: "Donate a kidney - receive $50,000." The number of donors drops significantly. Why, according to Sandel?',
+            question: 'בית חולים מציע 50,000 שקלים עבור תרומת כליה. מספר התורמים יורד באופן ניכר. למה, לפי סנדל?',
+            questionEn: 'A hospital offers 50,000 dollars for a kidney donation. The number of donors drops significantly. Why, according to Sandel?',
             options: [
-              'הכנסת כסף שינתה את משמעות התרומה מ"מעשה של נדיבות" ל"עסקה כלכלית"',
-              'הסכום נמוך מדי - צריך להציע יותר כסף',
-              'אנשים תורמים רק בלחץ חברתי - בלי לחץ אין תרומה'
+              'הכסף שינה את משמעות התרומה ממעשה נדיבות לעסקה',
+              'הסכום נמוך מדי, צריך להציע הרבה יותר כסף',
+              'אנשים תורמים רק בלחץ חברתי כבד, בלעדיו אין תרומה',
             ],
             optionsEn: [
-              'Bringing in money changed the meaning of the donation from "an act of generosity" to "an economic transaction"',
-              'The amount is too low - they should offer more money',
-              'People donate only under social pressure - without pressure, no donation'
+              'The money changed the meaning from an act of generosity to a sale',
+              'The amount is too low, they should be offering far more',
+              'People donate only under heavy social pressure, so without it none do',
             ],
             correctIndex: 0,
             explanation: 'זו הליבה של סנדל. <strong>השוק לא ניטרלי - הוא משנה את משמעות הדבר שהוא נוגע בו.</strong> תרומה ללא תמורה מבטאת ערכים של נדיבות וסולידריות. כשהיא הופכת לעסקה ב-50,000 שקלים, היא מאבדת את האופי המוסרי שלה. <strong>תורמים שהיו עושים את זה מתוך ערכים - מפסיקים, כי "זה כבר לא אותו דבר".</strong>',
@@ -1066,17 +1066,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'בעיר מסוימת מאפשרים לשלם 1,000 דולר בשנה ולקבל גישה לנתיב מהיר בכביש שלא נחסם. הכלכלן הליברלי אומר: "זה רק יעיל. מי שמעריך את הזמן יותר, ישלם." מה תהיה התגובה של סנדל?',
-            questionEn: 'In a certain city, residents can pay $1,000 a year to access a fast lane on a road that is otherwise blocked. The liberal economist says: "This is just efficient. Those who value time more will pay." What would Sandel\'s response be?',
+            question: 'תושבים יכולים לשלם 1,000 דולר בשנה עבור גישה לנתיב מהיר בכביש. כלכלן ליברלי אומר שזה יעיל. מה התגובה של סנדל?',
+            questionEn: 'Residents can pay 1,000 dollars a year for a fast lane on a road. A liberal economist calls it efficient. What is Sandel\'s response?',
             options: [
-              'הוא יסכים - זו דוגמה לשוק חופשי שעובד טוב',
-              'הוא יציע פתרון אמצע - שכל אחד יוכל לנסוע ב-30 קמ"ש בכל נתיב',
-              'הוא יחלוק לא על היעילות, אלא על המוסר - נתיב מהיר לעשירים בלבד מעצים אי-שוויון'
+              'הוא יסכים, זו דוגמה טובה לשוק חופשי מאוזן',
+              'הוא יציע שכולם ייסעו במהירות איטית בכל נתיב',
+              'הוא יחלוק על המוסר, הנתיב מעמיק פערים',
             ],
             optionsEn: [
-              'He\'ll agree - this is an example of a free market working well',
-              'He\'ll propose a compromise - that everyone be allowed to drive 30 kph in any lane',
-              'He won\'t dispute the efficiency, but the morality - a fast lane for the wealthy only deepens inequality'
+              'He will agree, this is a clear example of a free market working',
+              'He will propose that all drive at the same slow speed in all lanes',
+              'He will contest the morality, the lane deepens inequality',
             ],
             correctIndex: 2,
             explanation: 'סנדל אינו נגד יעילות. <strong>הוא נגד מצב שבו כסף הופך לכוח שמעצב את החיים - כולל גישה לדרכים ציבוריות.</strong> כשמי שיש לו כסף מקבל גישה לנתיבים מהירים, ומי שאין לו תקוע - <strong>השוק לא רק מתחלק לפי כסף, הוא יוצר חוויית חיים שונה לחלוטין לעשירים ולעניים.</strong> וזה לא רק עניין יעילות, אלא עניין של ערכים אזרחיים.',
@@ -1086,17 +1086,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "אם אנשים מסכימים מרצונם לבצע עסקה - אז זה בסדר. אין כאן בעיה." איך סנדל היה מערער על הטיעון הזה?',
-            questionEn: 'A friend says: "If people agree freely to a transaction - then it\'s fine. There\'s no problem here." How would Sandel challenge this argument?',
+            question: 'חבר אומר שאם אנשים מסכימים מרצונם לעסקה אז זה בסדר ואין כאן שום בעיה. איך סנדל היה מערער על הטיעון?',
+            questionEn: 'A friend says that if people agree freely to a transaction, then it is fine and there is no problem. How would Sandel challenge this?',
             options: [
-              'הסכמה חופשית אינה תמיד הסכמה אמיתית - כפי שמרקס הראה בעבר',
-              'שני הטיעונים נכונים - גם הסכמה לא חופשית באמת, וגם השוק משחית',
-              'יש דברים שעצם הכנסתם לשוק משחיתה את ערכם - גם אם שני הצדדים מסכימים'
+              'הסכמה חופשית אינה תמיד הסכמה אמיתית בפועל ביומיום',
+              'שני הטיעונים נכונים, ההסכמה לא חופשית וגם השוק משחית',
+              'יש דברים שעצם כניסתם לשוק משחיתה את ערכם',
             ],
             optionsEn: [
-              'Free agreement is not always true agreement - as Marx showed earlier',
-              'Both arguments are right - both that agreement isn\'t really free, and that the market corrupts',
-              'There are things whose mere introduction into the market corrupts their value - even if both sides agree'
+              'Free agreement is not a true agreement in practice',
+              'Both arguments hold, agreement is not fully free and markets corrupt',
+              'Some things get corrupted the moment they enter any market for sale',
             ],
             correctIndex: 1,
             explanation: 'סנדל בעצם משלב שני טיעונים. <strong>ראשית</strong> - בהמשך למרקס, "ההסכמה" של מי שאין לו ברירה אינה באמת חופשית. <strong>שנית</strong> - גם אם ההסכמה חופשית, יש דברים שעצם הכנסתם לשוק משנה את אופיים. <strong>שתי הביקורות עומדות יחד.</strong> אהבה הניתנת תמורת כסף - אולי הסכמה, אבל זה כבר לא אהבה. הצבעה הניתנת תמורת כסף - אולי הסכמה, אבל זה כבר לא דמוקרטיה.',
@@ -1137,17 +1137,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'מסעדה מוסיפה לתפריט מנת יוקרה ב-450 שקלים, שכמעט אף אחד לא מזמין. בעקבותיה, המנה ב-180 שקלים - שלפני כן נראתה יקרה - פתאום מרגישה "סבירה". מה קורה כאן?',
-            questionEn: 'A restaurant adds a luxury dish to the menu priced at $450, that almost no one orders. Following that, the $180 dish - which previously seemed expensive - suddenly feels "reasonable." What\'s happening here?',
+            question: 'מסעדה מוסיפה לתפריט מנת יוקרה ב-450 שקלים, שכמעט אף אחד לא מזמין. לאחר מכן המנה ב-180 שקלים מרגישה סבירה. מה קורה?',
+            questionEn: 'A restaurant adds a luxury dish at 450 dollars that few people order. Then the 180 dollar dish suddenly feels reasonable. What is happening?',
             options: [
-              'אפקט עיגון - המנה ב-450 שקלים יצרה נקודת ייחוס שגרמה ל-180 להיראות זול',
-              'אנשים פשוט אוהבים מנות יוקרה',
-              'המסעדה הורידה את המחיר של המנה השנייה'
+              'אפקט עיגון, המחיר הגבוה גרם לאחר להיראות זול',
+              'אנשים פשוט אוהבים מנות יוקרה והמסעדה יודעת',
+              'המסעדה הורידה בשקט את מחיר המנה השנייה',
             ],
             optionsEn: [
-              'The anchoring effect - the $450 dish created a reference point that made $180 seem cheap',
-              'People just love luxury dishes',
-              'The restaurant lowered the price of the second dish'
+              'The anchoring effect, the luxury price made the other seem cheap',
+              'People just love luxury dishes and the restaurant knows it',
+              'The restaurant quietly lowered the price of the second menu dish',
             ],
             correctIndex: 0,
             explanation: 'טכניקה קלאסית בתפריטים. <strong>המנה ב-450 שקלים לא נועדה להימכר - היא נועדה לשמש כעוגן.</strong> היא הופכת את כל שאר התפריט לזול יחסית. הצרכן חושב שהוא קונה "באמצע", אבל בעצם הוא קונה במחיר שהוגדר ככזה רק בגלל שהמסעדה הציבה עוגן גבוה במכוון. <strong>זה לא רמאות - אלה ניצול שיטתי של איך המוח האנושי עובד.</strong>',
@@ -1157,17 +1157,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר טוען: "המהפכה השולית הוכיחה שערך הוא מה שצרכן מוכן לשלם. אז שוק חופשי הוא תמיד הוגן." איך קהנמן היה מערער על הטענה הזו?',
-            questionEn: 'A friend argues: "The marginal revolution proved that value is what a consumer is willing to pay. So a free market is always fair." How would Kahneman challenge this claim?',
+            question: 'חבר טוען שהמהפכה השולית הוכיחה שערך הוא מה שצרכן מוכן לשלם, אז שוק חופשי הוגן. איך קהנמן היה מערער על זה?',
+            questionEn: 'A friend argues that the marginal revolution proved value is what a consumer is willing to pay, so a free market is fair. Kahneman?',
             options: [
-              'הוא יסכים - אם הצרכן מסכים לשלם, זה הוגן',
-              'הוא יחלוק - הצרכן לא רציונלי, ולכן "מה הוא מוכן לשלם" הוא לא בהכרח "מה שווה לו"',
-              'הוא יציע פיקוח ממשלתי על מחירים'
+              'הוא יסכים, אם הצרכן משלם, זה הוגן',
+              'הוא יחלוק, הצרכן אינו רציונלי בעניין הערך',
+              'הוא יציע פיקוח ממשלתי הדוק על כל מחירי השוק',
             ],
             optionsEn: [
-              'He\'d agree - if the consumer agrees to pay, it\'s fair',
-              'He\'d disagree - the consumer is not rational, so "what he\'s willing to pay" is not necessarily "what it\'s worth to him"',
-              'He\'d propose government regulation of prices'
+              'He would agree, if the consumer pays, it is fair',
+              'He would disagree, the consumer is not rational on value',
+              'He would propose government regulation of all market prices',
             ],
             correctIndex: 1,
             explanation: 'זו הביקורת המרכזית של הכלכלה ההתנהגותית על המהפכה השולית. <strong>"מוכן לשלם" אינו זהה ל"שווה לי".</strong> הצרכן מושפע מסלידה מהפסד, מעוגן, מ"מבצעים" שמייצרים תחושת דחיפות. <strong>הוא יכול לשלם 500 שקלים על משהו ששווה לו באמת 100, פשוט כי המוח שלו עובד עליו.</strong> השאלה היא לא רק "האם הסכים?" אלא "האם הסכים בצורה רציונלית?"',
@@ -1177,17 +1177,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'כתבת מאמר עיתון: "המוח לא מקבל החלטות רציונליות. אז שוק חופשי לא יכול להיות הוגן." חבר אומר: "זה מוגזם. אם המוח לא רציונלי, גם בכלכלה מתוכננת לא נקבל החלטות טובות יותר." מי צודק לפי הדיאלוג?',
-            questionEn: 'A newspaper article writes: "The brain doesn\'t make rational decisions. So a free market cannot be fair." A friend says: "That\'s exaggerated. If the brain isn\'t rational, we won\'t make better decisions in a planned economy either." Who is right according to the dialogue?',
+            question: 'כתבת עיתון טוענת שהמוח אינו רציונלי ולכן שוק חופשי לא הוגן. חבר אומר שגם בכלכלה מתוכננת זה לא ישתפר. מי צודק?',
+            questionEn: 'A writer says the brain is not rational, so a free market cannot be fair. A friend says planned economies are not better. Who is right?',
             options: [
-              'החבר - אם המוח לא רציונלי, כל שיטה כלכלית תהיה לא רציונלית',
-              'הכתבת - המוח האנושי הוא הבעיה רק בשוק חופשי',
-              'שניהם תופסים חלק - המסקנה של קהנמן אינה "שוק לא יכול לעבוד", אלא "צריך להבין שהצרכן לא תמיד פועל לטובתו"'
+              'בעיקר החבר, אם המוח נכשל, כל שיטה כזו',
+              'הכתבת ברובה, המוח האנושי נכשל בשוק חופשי',
+              'שניהם תופסים חלק, המוח כושל בכל שיטה כלכלית ידועה',
             ],
             optionsEn: [
-              'The friend - if the brain isn\'t rational, every economic system will be irrational',
-              'The writer - the human brain is the problem only in a free market',
-              'Both capture part of it - Kahneman\'s conclusion isn\'t "the market can\'t work," but "we need to understand that the consumer doesn\'t always act in their own interest"'
+              'Mainly the friend, if the brain fails us then every system will fail',
+              'The writer is mostly right, the brain fails in free markets',
+              'Both capture a part, the brain fails everywhere, markets included',
             ],
             correctIndex: 2,
             explanation: 'קהנמן לא טען שצריך לבטל את השוק. <strong>הוא טען שצריך להבין את הצרכן טוב יותר.</strong> המסקנה האמיתית של הכלכלה ההתנהגותית היא דקה: השוק לא "לא הוגן" - אבל הוא יכול לנצל הטיות. <strong>התשובה אינה לבטל שוק, אלא לעצב מערכות בצורה שמפצה על ההטיות</strong> - למשל, ברירות מחדל שעוזרות לאנשים להחליט טוב יותר. <strong>השוק הוא כלי, וכמו כל כלי, הוא יכול להיות שימושי או מזיק.</strong>',
@@ -1229,17 +1229,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "כלכלה היא תחום מדעי, ניטרלי. לכן \'מה זה ערך\' היא שאלה טכנית בלבד." איך פרק 2 כולו ערער על הטענה הזו?',
-            questionEn: 'A friend says: "Economics is a scientific, neutral field. Therefore \'what is value\' is just a technical question." How did all of Chapter 2 challenge this claim?',
+            question: 'חבר אומר שהכלכלה היא תחום מדעי וניטרלי, לכן מה זה ערך היא שאלה טכנית בלבד. איך הפרק ערער על הטיעון הזה?',
+            questionEn: 'A friend says economics is a scientific neutral field, so what is value is just a technical question. How does the chapter challenge this?',
             options: [
-              'כל תשובה ל"מה זה ערך" טוענת גם משהו על איך החברה צריכה להיראות',
-              'החבר צודק - כלכלה היא רק עניין טכני',
-              'רק קהנמן ערער על זה - שאר ההוגים הסכימו'
+              'כל תשובה על ערך גם טוענת משהו על החברה',
+              'החבר צודק, הכלכלה היא עניין טכני לגמרי',
+              'רק קהנמן ערער, שאר ההוגים הסכימו',
             ],
             optionsEn: [
-              'Every answer to "what is value" also claims something about how society should look',
-              'The friend is right - economics is just a technical matter',
-              'Only Kahneman challenged this - the other thinkers agreed'
+              'Every answer about value also claims something about society',
+              'The friend is right, economics is just a technical matter',
+              'Only Kahneman challenged this, the other thinkers agreed',
             ],
             correctIndex: 0,
             explanation: 'זו התובנה המרכזית של הפרק. <strong>כשסמית אמר "ערך מגיע מעבודה" - הוא לא רק תיאר. הוא הצדיק את הקפיטליזם כשיטה ראויה.</strong> כשמרקס לקח את אותו רעיון לקיצון, הוא הוקיע את אותה שיטה. <strong>שאלות "טכניות" של ערך הן בעצם שאלות פוליטיות בתחפושת.</strong> אין דרך לדבר על כלכלה בלי לדבר על ערכים.',
@@ -1249,17 +1249,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר טוען: "תיאוריית ערך-העבודה של סמית ומרקס נפלה ב-1871, אז אין סיבה להמשיך לדבר עליה." האם זה נכון?',
-            questionEn: 'A friend argues: "Smith and Marx\'s labor theory of value fell in 1871, so there\'s no reason to keep talking about it." Is this correct?',
+            question: 'חבר טוען שתיאוריית ערך-העבודה של סמית ומרקס נפלה ב-1871, אז אין סיבה להמשיך לדבר עליה. האם זה נכון?',
+            questionEn: 'A friend argues that Smith and Marx\'s labor theory of value fell in 1871, so there is no reason to keep talking about it. Is this correct?',
             options: [
-              'כן - מה שנפל מדעית, צריך לזרוק',
-              'לא - השאלות שהם פתחו ("מהיכן בא הרווח?", "האם השוק הוגן?") עדיין נשאלות',
-              'אין דרך לדעת - צריך לחכות לעוד מחקרים'
+              'כן, מה שנפל מדעית, צריך לזרוק מיד לגמרי מהלימוד',
+              'לא, השאלות שהם פתחו על רווח והוגנות עדיין איתנו',
+              'אין דרך לדעת, צריך להמתין למחקרים',
             ],
             optionsEn: [
-              'Yes - what fell scientifically should be discarded',
-              'No - the questions they opened ("where does profit come from?", "is the market fair?") are still being asked',
-              'There\'s no way to know - we need more research'
+              'Yes, what fell scientifically should be discarded by the field forever',
+              'No, the questions they opened about profit and fairness still stand',
+              'There is no way to know, we need more research',
             ],
             correctIndex: 1,
             explanation: '<strong>הבסיס המתמטי של תיאוריית ערך-העבודה אכן נפל.</strong> אבל השאלות העמוקות שמרקס פתח - לא נפלו עם זה. <strong>למה שכר העובדים לא עולה כשהתפוקה גדלה? למה רווחי החברות הגדולות זינקו? למה אי-שוויון מתרחב?</strong> את השאלות האלה אנחנו עדיין שואלים היום - גם בלי לקבל את התיאוריה הספציפית של מרקס. <strong>לפעמים שאלה טובה שורדת תשובה רעה.</strong>',
@@ -1273,13 +1273,13 @@ const economicsData = {
             questionEn: 'In what sense do Sandel and Kahneman, despite their differences, point to the same problem in neo-classical economics?',
             options: [
               'שניהם טוענים שצריך לבטל את השוק החופשי',
-              'שניהם טוענים שהמהפכה השולית הייתה טעות מוחלטת',
-              'שניהם מערערים על ההנחה ש"מה שצרכן מוכן לשלם" משקף את "מה ששווה לו באמת"'
+              'שניהם טוענים שהמהפכה השולית הייתה טעות גמורה',
+              'שניהם מערערים על הקשר בין נכונות לשלם לערך',
             ],
             optionsEn: [
               'Both argue that the free market should be abolished',
               'Both argue that the marginal revolution was a complete mistake',
-              'Both challenge the assumption that "what a consumer is willing to pay" reflects "what it\'s really worth to him"'
+              'Both challenge the idea that willingness to pay reflects true worth',
             ],
             correctIndex: 2,
             explanation: 'זו תובנה חשובה. <strong>שניהם מתחילים מאותה נקודה - מה שצרכן מוכן לשלם הוא לא בהכרח מה ששווה לו.</strong> סנדל מסיבה מוסרית: יש דברים שעצם הכנסתם לשוק משחיתה אותם (אהבה, הצבעה, כליה). קהנמן מסיבה פסיכולוגית: הצרכן מושפע מהטיות שיטתיות (סלידה מהפסד, עיגון). <strong>שני הוגים מאוד שונים - אבל שניהם חולקים על הלב של הכלכלה הניאו-קלאסית: שהמחיר משקף תועלת אמיתית.</strong>',
@@ -1373,18 +1373,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "בשבוע הראשון של המלחמה מחיר הנפט זינק בעשרות אחוזים, למרות שכמות הנפט שזרמה בפועל כמעט לא השתנתה. כיצד אדם סמית היה מסביר את הקפיצה?",
-                  "questionEn": "In the first week of the war, the price of oil jumped by tens of percent, even though the amount of oil actually flowing barely changed. How would Adam Smith explain the jump?",
-                  "options": [
-                    "הקונים חששו ממחסור עתידי והתחרו זה בזה על הדלק, וכך מחיר השוק טיפס מעל המחיר הטבעי עוד לפני מחסור בפועל",
-                    "השוק טעה, ומכיוון שלא היה מחסור אמיתי, המחיר היה מנותק מהמציאות",
-                    "רק התערבות ממשלתית יכלה להעלות את המחיר כל כך מהר"
-                  ],
-                  "optionsEn": [
-                    "Buyers worried about a future shortage and competed with one another over the fuel, so the market price climbed above the natural price even before an actual shortage",
-                    "The market was wrong, and since there was no real shortage, the price was disconnected from reality",
-                    "Only government intervention could have raised the price so fast"
-                  ],
+                  "question": "מחיר הנפט זינק בעשרות אחוזים, למרות שהכמות שזרמה בפועל כמעט לא השתנתה. כיצד סמית היה מסביר זאת?",
+            "questionEn": "The price of oil jumped tens of percent, though the amount flowing barely changed. How would Smith explain it?",
+            "options": [
+                  "קונים חששו ממחסור עתידי מהמלחמה ודחפו את המחיר למעלה",
+                  "טעות שוק, שכן בלי מחסור אמיתי המחיר היה מנותק מהמציאות",
+                  "התערבות ממשלתית לבדה יכלה להעלות מחיר כה מהר בשבוע",
+            ],
+            "optionsEn": [
+                  "Buyers feared a future shortage from the war and bid the price up",
+                  "A market error, without a real shortage the price was off reality",
+                  "Government action alone could have raised the price so fast in a week",
+            ],
                   "correctIndex": 0,
                   "explanation": "זה לב הרעיון של סמית. מחיר השוק לא נקבע רק לפי הכמות הקיימת היום, אלא לפי הלהיטות של הקונים. כשמצרך חיוני כמו נפט נמצא בסיכון, החשש מהמחסור מספיק כדי להצית תחרות בין קונים ולהקפיץ את המחיר. המחיר גילם את הציפייה, לא את המחסור עצמו.",
                   "explanationEn": "This is the heart of Smith's idea. The market price is set not only by the quantity available today, but by the eagerness of the buyers. When an essential good like oil is at risk, the concern about a shortage is enough to ignite competition among buyers and send the price up. The price embodied the expectation, not the shortage itself."
@@ -1393,18 +1393,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "חבר טוען: \"אם בסוף מיצרי הורמוז לא נחסמו, אז כל ההתייקרות הייתה בלון מנופח, פאניקה מיותרת שלא שיקפה כלום.\" כיצד תגיב לו לפי הגישה של סמית?",
-                  "questionEn": "A friend argues: \"If in the end the Strait of Hormuz was not blocked, then the whole price increase was an inflated bubble, pointless panic that reflected nothing.\" How would you respond, based on Smith's approach?",
-                  "options": [
-                    "הוא צודק, מחיר שעולה בלי מחסור אמיתי הוא תמיד עיוות שיש לתקן",
-                    "הוא טועה, המחיר היה ההערכה הטובה ביותר של השוק בהינתן המידע באותו רגע, והוא מילא תפקיד אמיתי: לעודד חיסכון ולתמרץ יצרנים לשאוב יותר",
-                    "הוא צודק, כי רק אירוע שקרה בפועל יכול להצדיק שינוי מחיר"
-                  ],
-                  "optionsEn": [
-                    "He is right, a price that rises without a real shortage is always a distortion that should be corrected",
-                    "He is wrong, the price was the market's best estimate given the information at that moment, and it played a real role: encouraging conservation and incentivizing producers to pump more",
-                    "He is right, because only an event that actually happened can justify a change in price"
-                  ],
+                  "question": "חבר אומר שעליית המחיר הייתה פאניקה מיותרת, שהרי המיצרים לא נחסמו. כיצד תגיבו לפי גישת סמית?",
+            "questionEn": "A friend says the price rise was pure panic since the strait was never blocked. How would you respond based on Smith's approach?",
+            "options": [
+                  "החבר צודק, מחיר בלי מחסור אמיתי הוא עיוות שיש לתקן",
+                  "החבר טועה, המחיר שיקף את המידע הטוב הזמין",
+                  "החבר צודק, רק אירוע שקרה בפועל מצדיק שינוי מחיר",
+            ],
+            "optionsEn": [
+                  "The friend is right, a price without a real shortage is a distortion",
+                  "The friend errs, the price reflected the best available information",
+                  "The friend is right, only an event that occurred can move the price",
+            ],
                   "correctIndex": 1,
                   "explanation": "מחיר אינו נבואה, הוא הערכת הסתברות. גם אם התרחיש הגרוע לא התממש, המחיר הגבוה עשה עבודה ממשית בזמן אמת: הוא תיאם את התנהגות הצרכנים והיצרנים מול סיכון אמיתי. לשפוט אותו בדיעבד, אחרי שכבר ידוע שהכל הסתדר, זו הטיה. ברגע ההחלטה, המידע היה חלקי, והפרמיה על הסיכון הייתה רציונלית.",
                   "explanationEn": "A price is not a prophecy, it is a probability estimate. Even if the worst-case scenario did not materialize, the high price did real work in real time: it coordinated the behavior of consumers and producers against a genuine risk. To judge it in hindsight, after it is already known that everything worked out, is a bias. At the moment of decision, the information was partial, and the premium on the risk was rational."
@@ -1413,18 +1413,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "מהי הדרך המדויקת ביותר לתאר מה \"עושה\" מחיר הנפט בזמן משבר, לפי הקו שמחבר את סמית להייק?",
-                  "questionEn": "What is the most precise way to describe what the price of oil \"does\" during a crisis, according to the line that connects Smith to Hayek?",
-                  "options": [
-                    "המחיר הוא פקודה שקובע מנהל השוק כדי לשמור על יציבות",
-                    "המחיר הוא מספר אקראי שמשתנה לפי מצב הרוח של הסוחרים",
-                    "המחיר הוא מנגנון שאוסף פיסות מידע וציפיות הפזורות בין מיליוני אנשים, ומגלם אותן במספר אחד שמתאם את כולם"
-                  ],
-                  "optionsEn": [
-                    "The price is a command set by a market manager in order to maintain stability",
-                    "The price is a random number that changes according to the mood of the traders",
-                    "The price is a mechanism that gathers fragments of information and expectations scattered among millions of people, and embeds them into a single number that coordinates everyone"
-                  ],
+                  "question": "מהי הדרך המדויקת לתאר מה עושה מחיר הנפט במשבר, לפי הקו שמחבר את סמית להייק?",
+            "questionEn": "What is the most precise way to describe what the price of oil does during a crisis, per Smith and Hayek?",
+            "options": [
+                  "המחיר הוא פקודה שקובע מנהל השוק כדי לשמור יציבות",
+                  "המחיר הוא מספר אקראי שמשתנה לפי מצב רוח הסוחרים",
+                  "המחיר אוסף מידע מפוזר ומתאם בין הסוחרים",
+            ],
+            "optionsEn": [
+                  "The price is a command set by a market manager to keep stability",
+                  "The price is a random number swayed by the mood of the traders",
+                  "The price gathers scattered information from traders and coordinates",
+            ],
                   "correctIndex": 2,
                   "explanation": "זו התרומה שמחברת את שני ההוגים. סמית הראה שהמחיר נע לפי להיטות הקונים. הייק הוסיף שהמחיר הוא בעצם אמצעי תקשורת: אף אחד לא מחזיק בתמונה המלאה, אבל המחיר מסכם את כל הידע המבוזר ומשדר אותו לכולם. לכן בזמן משבר מחירים זזים כל כך מהר, הם מתמחרים מידע וציפיות, לא רק את ההווה.",
                   "explanationEn": "This is the contribution that connects the two thinkers. Smith showed that the price moves according to the eagerness of buyers. Hayek added that the price is essentially a means of communication: no one holds the full picture, but the price sums up all the distributed knowledge and broadcasts it to everyone. That is why prices move so fast during a crisis, they price in information and expectations, not just the present."
@@ -1480,18 +1480,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "שני חברים מתווכחים. האחד אומר: \"הגיוני שמחיר הנפט יעלה בערך בחמישית, כי חמישית ממנו אוימה.\" לפי ג'בונס, היכן הוא טועה?",
-                  "questionEn": "Two friends are arguing. One says: \"It makes sense that the oil price would rise by about a fifth, since a fifth of it was threatened.\" According to Jevons, where is he wrong?",
-                  "options": [
-                    "הוא צודק לגמרי, איום על חמישית מהנפט מעלה את המחיר בדיוק בחמישית",
-                    "הוא טועה, כי בפועל אבדה הרבה יותר מחמישית מהנפט במשבר",
-                    "הערך נקבע בשוליים, ולכן איום קטן מקפיץ את המחיר הרבה מעבר לחלקו"
-                  ],
-                  "optionsEn": [
-                    "He is entirely right, a threat to a fifth of the oil raises the price by exactly a fifth",
-                    "He is wrong, because in practice far more than a fifth of the oil was lost in the crisis",
-                    "Value is set at the margin, so a small threat sends the price far beyond its share"
-                  ],
+                  "question": "חבר אומר שהגיוני שהנפט יעלה בערך בחמישית, כי חמישית ממנו אוימה. לפי ג'בונס, היכן הוא טועה?",
+            "questionEn": "A friend says it makes sense that oil rose by about a fifth, since a fifth was threatened. Per Jevons, where is he wrong?",
+            "options": [
+                  "נימוקו עומד, איום על חמישית מעלה את המחיר בחמישית",
+                  "טענתו מפספסת את ההפסד, כי אבדה הרבה יותר מחמישית",
+                  "הערך נקבע בשוליים, ואיום קטן מקפיץ את המחיר רחוק",
+            ],
+            "optionsEn": [
+                  "His reasoning holds, a threat to a fifth raises the price by a fifth",
+                  "The claim misses the loss, since far more than a fifth was lost",
+                  "Value is set at the margin, so a small threat moves it far up",
+            ],
                   "correctIndex": 2,
                   "explanation": "האינטואיציה הליניארית (חמישית סיכון, חמישית עלייה) מפספסת את כל הרעיון. הערך נקבע אצל היחידה השולית, ושם הוא רגיש לנדירות. איום קטן דוחף את הנפט במעלה המצוק, והמחיר זז הרבה מעבר לגודל האיום.",
                   "explanationEn": "The linear intuition (a fifth at risk, a fifth rise) misses the whole idea. Value is set at the marginal unit, and there it is sensitive to scarcity. A small threat pushes oil up the cliff, and the price moves far beyond the size of the threat."
@@ -1500,18 +1500,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "אדם נתקע במדבר עם עשר כוסות מים. את הראשונה ישתה מיד, ובעשירית כנראה ירחץ פנים. אם תיוותר לו רק כוס אחת, מה יקרה לערך שהוא מייחס לה?",
-                  "questionEn": "A person is stranded in the desert with ten cups of water. The first they drink at once, and with the tenth they would probably wash their face. If only one cup remained, what would happen to the value they place on it?",
-                  "options": [
-                    "הוא יישאר זהה, כי מים הם מים בכל כמות שנותרה",
-                    "הוא יזנק, כי היחידה האחרונה היקרה ביותר בשיא הנדירות",
-                    "הוא יירד, כי נשאר לו פחות מים ליהנות מהם"
-                  ],
-                  "optionsEn": [
-                    "It would stay the same, since water is water in any remaining amount",
-                    "It would soar, as the last unit is the most precious at peak scarcity",
-                    "It would drop, since there is less water left for them to enjoy"
-                  ],
+                  "question": "אדם נתקע במדבר עם עשר כוסות מים. בראשונה שותה, בעשירית רוחץ פנים. מה יקרה לערך אם תיוותר רק אחת?",
+            "questionEn": "A person stranded in the desert has ten cups of water. The first they drink at once, the tenth they wash with. What if only one remained?",
+            "options": [
+                  "הערך יישאר זהה, כי מים הם מים בכל כמות שנותרה",
+                  "הערך יזנק במדבר, כי היחידה האחרונה היא היקרה",
+                  "הערך יירד, כי נשאר פחות מים ליהנות מהם בשובה",
+            ],
+            "optionsEn": [
+                  "Its value would stay the same, since water is water in any amount",
+                  "Its value would soar in the desert, as the last unit is most precious",
+                  "Its value would drop, since less water is left to enjoy at leisure",
+            ],
                   "correctIndex": 1,
                   "explanation": "זה בדיוק העיקרון. ערך אינו תכונה קבועה של המים, אלא יחס שתלוי בכמה נשאר. ככל שמתקרבים לאפס, היחידה הבאה נעשית יקרה יותר. אותו היגיון בדיוק הניע את מחיר הנפט.",
                   "explanationEn": "This is exactly the principle. Value is not a fixed property of the water, but a relation that depends on how much is left. The closer to zero, the more precious the next unit becomes. That very logic drove the price of oil."
@@ -1520,18 +1520,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "חברה מתמחרת תיק יד זהה בדיוק לזה של מתחרתה פי עשרה, רק בזכות שם המותג, ואנשים קונים. כיצד היה ג'בונס מסביר זאת?",
-                  "questionEn": "A company prices a handbag identical to its competitor's at ten times the price, purely on the strength of the brand name, and people buy it. How would Jevons explain this?",
-                  "options": [
-                    "הערך הוא יחס בין הקונה לחפץ, וזה מה שמוכנים לשלם עכשיו",
-                    "המחיר שגוי ומנופח, שהרי הערך האמיתי הוא עלות הייצור",
-                    "רק פיקוח ממשלתי יכול לקבוע את הערך הנכון של התיק"
-                  ],
-                  "optionsEn": [
-                    "Value is a relation between buyer and thing, and this is what they will pay now",
-                    "The price is wrong and inflated, since the true value is the cost of production",
-                    "Only government oversight can set the correct value of the bag"
-                  ],
+                  "question": "חברה מתמחרת תיק זהה לזה של מתחרתה פי עשרה, רק בזכות המותג, ואנשים קונים. לפי ג'בונס, מדוע?",
+            "questionEn": "A company prices a handbag identical to a rival's at ten times the price on brand alone, and people buy. Per Jevons, why?",
+            "options": [
+                  "הערך הוא יחס בין הקונה לחפץ ברגע הקנייה",
+                  "המחיר שגוי ומנופח, שהרי הערך האמיתי הוא עלות הייצור",
+                  "רק פיקוח ממשלתי יכול לקבוע את הערך הנכון של התיק",
+            ],
+            "optionsEn": [
+                  "Value is a relation between the buyer and the thing at the trade",
+                  "The price is inflated, since the true value is the cost of making",
+                  "Government oversight alone can set the correct value of such bags",
+            ],
                   "correctIndex": 0,
                   "explanation": "אין \"ערך אמיתי\" נסתר בתוך החפץ. הערך הוא מה שמישהו מקנה לו. אם הקונה מוכן לשלם פי עשרה בזכות המותג, זה הערך עבורו עכשיו. בדיוק התובנה שאקווינס יתנגד לה בדיאלוג הבא.",
                   "explanationEn": "There is no hidden \"true value\" inside the object. Value is what someone assigns to it. If the buyer is willing to pay ten times more for the brand, that is its value to them now. Exactly the insight Aquinas will resist in the next dialogue."
@@ -1587,18 +1587,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "בזמן המלחמה, שתי תחנות דלק העלו מחירים. תחנה א' העלתה בדיוק בגובה העלייה במחיר הסיטונאי ששילמה לספק. תחנה ב' העלתה הרבה מעבר לכך, כי ידעה שנהגים נואשים ישלמו. כיצד אקווינס היה מבחין בין השתיים?",
-                  "questionEn": "During the war, two gas stations raised prices. Station A raised it exactly by the increase in the wholesale price it paid its supplier. Station B raised it far beyond that, because it knew desperate drivers would pay. How would Aquinas distinguish between the two?",
-                  "options": [
-                    "תחנה א' רק גלגלה עלות אמיתית שגדלה, ותחנה ב' גבתה פרמיה על הייאוש",
-                    "שתיהן חטאו, כי כל העלאת מחיר בעת מצוקה היא ניצול אסור",
-                    "שתיהן הוגנות, כי בשוק חופשי כל מחיר מוסכם הוא צודק"
-                  ],
-                  "optionsEn": [
-                    "Station A only passed on a real cost that grew, while Station B charged a premium on desperation",
-                    "Both sinned, since any price increase in a time of distress is forbidden exploitation",
-                    "Both are just, since in a free market any agreed price is just"
-                  ],
+                  "question": "במלחמה, תחנה א' העלתה רק בגובה עלותה הסיטונאית. תחנה ב' גבתה הרבה מעבר לכך, כי ידעה שישלמו. לפי אקווינס?",
+            "questionEn": "In the war, Station A raised prices only by its wholesale cost. Station B charged far more, knowing drivers would pay. Per Aquinas?",
+            "options": [
+                  "תחנה א' גלגלה עלות אמיתית, ב' גבתה על הייאוש הרפואי",
+                  "שתיהן חטאו, שהרי העלאת מחיר במצוקה היא ניצול",
+                  "השתיים הוגנות, שכן בשוק חופשי מחיר מוסכם צודק",
+            ],
+            "optionsEn": [
+                  "Station A passed on a real added cost, B charged on customer need",
+                  "Both stations sinned, since a rise in distress is forbidden",
+                  "The two stations are just, since any agreed price is held to be just",
+            ],
                   "correctIndex": 0,
                   "explanation": "אקווינס לא נגד כל עליית מחיר. גלגול עלות אמיתית הוגן, ניצול הייאוש של הקונה הוא החטא. זה הגבול.",
                   "explanationEn": "Aquinas is not against every price increase. Passing on a real cost is just, exploiting the buyer's desperation is the sin. That is the line."
@@ -1607,18 +1607,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "חבר אומר: \"אם המחיר הגבוה גרם לאנשים לחסוך בדלק והביא ספקים להזרים עוד, סימן שהוא צודק.\" כיצד אקווינס היה עונה?",
-                  "questionEn": "A friend says: \"If the high price made people conserve fuel and brought suppliers to deliver more, that is a sign it is just.\" How would Aquinas respond?",
-                  "options": [
-                    "נכון, מחיר שמסדר את השוק ביעילות הוא בהגדרה גם צודק",
-                    "מחיר יכול להיות יעיל ועדיין לא צודק, כי יעילות לא שואלת מי משלם ובאיזה כאב",
-                    "נכון, אבל רק אם הממשלה אישרה את גובה המחיר מראש"
-                  ],
-                  "optionsEn": [
-                    "Correct, a price that organizes the market efficiently is by definition also just",
-                    "A price can be efficient and still not be just, because efficiency does not ask who pays and at what pain",
-                    "Correct, but only if the government approved the price level in advance"
-                  ],
+                  "question": "חבר אומר שאם המחיר הגבוה הביא לחיסכון ולאספקה נוספת, סימן שהוא צודק. כיצד אקווינס היה עונה?",
+            "questionEn": "A friend says that if the high price brought conservation and more supply, that shows it is just. How would Aquinas respond?",
+            "options": [
+                  "הוא צודק, מחיר שמסדר את השוק ביעילות נחשב צודק",
+                  "מחיר יעיל אינו צודק בהכרח, היעילות מתעלמת מההוגנות",
+                  "נכון, אך רק אם הממשלה אישרה מראש את גובה המחיר",
+            ],
+            "optionsEn": [
+                  "He is right, a price organizing the market well is also just",
+                  "A price is efficient but unjust, efficiency ignores fairness",
+                  "The friend is right, but only if the government approved the price",
+            ],
                   "correctIndex": 1,
                   "explanation": "סמית מודד יעילות, אקווינס מודד צדק. מחיר יכול לתאם שוק בצורה מושלמת ובו זמנית למוטט את מי שהכי זקוק לו. אלה שתי שאלות שונות.",
                   "explanationEn": "Smith measures efficiency, Aquinas measures justice. A price can coordinate a market perfectly and at the same time crush the one who needs it most. These are two different questions."
@@ -1627,18 +1627,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "חבר טוען: \"אם נהג הסכים מרצונו לשלם את המחיר הגבוה על הדלק, אז המחיר צודק, נקודה.\" מה היה אקווינס עונה?",
-                  "questionEn": "A friend argues: \"If a driver agreed of his own free will to pay the high price for fuel, then the price is just, period.\" What would Aquinas answer?",
-                  "options": [
-                    "נכון, עצם ההסכמה מרצון פותרת את שאלת הצדק",
-                    "צדק נקבע רק לפי החוק, לא לפי הסכמת הצדדים",
-                    "הסכמה מתוך מצוקה אינה בחירה חופשית, אלא כניעה למצב"
-                  ],
-                  "optionsEn": [
-                    "Correct, the act of agreeing freely settles the question of justice",
-                    "Justice is determined only by law, not by the agreement of the parties",
-                    "Agreement out of distress is not a free choice, but submission to circumstance"
-                  ],
+                  "question": "חבר טוען שאם נהג הסכים מרצונו לשלם את המחיר הגבוה על הדלק, המחיר צודק. מה אקווינס היה עונה?",
+            "questionEn": "A friend argues that if a driver freely agreed to the high fuel price, then the price is just, period. What would Aquinas say?",
+            "options": [
+                  "הוא צודק, עצם ההסכמה מרצון פותרת את השאלה",
+                  "הצדק נקבע רק לפי החוק, לא לפי הסכמת הצדדים",
+                  "הסכמה מתוך מצוקה אינה בחירה חופשית, אלא כניעה",
+            ],
+            "optionsEn": [
+                  "The friend is right, the act of agreeing freely settles the question",
+                  "Justice is set only by law here, not by any free agreement",
+                  "Agreement under distress is submission, not a truly free choice",
+            ],
                   "correctIndex": 2,
                   "explanation": "אדם שחייב דלק כדי להגיע לבית חולים לא באמת מתמקח. הסכמה תחת לחץ קיומי אינה הסכמה אמיתית, ולכן התשלום עצמו לא הופך את המחיר להוגן.",
                   "explanationEn": "A person who needs fuel to get to a hospital is not really bargaining. Agreement under existential pressure is not real agreement, so the payment itself does not make the price just."
@@ -1694,18 +1694,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "חבר אומר: \"יצרני הנפט הרוויחו הון במשבר, סימן שהם עבדו קשה והשקיעו יותר מכולם.\" לפי ריקרדו, היכן הוא טועה?",
-                  "questionEn": "A friend says: \"The oil producers made a fortune in the crisis, that is a sign they worked hard and invested more than anyone.\" According to Ricardo, where is he wrong?",
-                  "options": [
-                    "הרווח בא מעצם הבעלות על משאב שהתייקר, לא ממאמץ או השקעה",
-                    "הוא צודק, רווחי השיא הם פרי המאמץ וההשקעה שלהם",
-                    "הוא טועה, כי בפועל הם דווקא ייצרו פחות נפט מהרגיל"
-                  ],
-                  "optionsEn": [
-                    "The profit came from owning a resource that grew dearer, not from effort or investment",
-                    "He is right, the record profits are the fruit of their effort and investment",
-                    "He is wrong, because in practice they actually produced less oil than usual"
-                  ],
+                  "question": "חבר אומר שיצרני הנפט הרוויחו הון, סימן שהם עבדו קשה והשקיעו יותר מכולם. לפי ריקרדו, היכן הוא טועה?",
+            "questionEn": "A friend says oil producers earned a fortune, a sign they worked hardest and invested most. Per Ricardo, where is he wrong?",
+            "options": [
+                  "הרווח זרם מעצם הבעלות על המשאב הנדרש, לא ממאמץ",
+                  "הוא צודק, רווחי השיא הם פרי המאמץ וההשקעה שלהם",
+                  "החבר שוגה, שכן בפועל ייצרו פחות נפט מהרגיל",
+            ],
+            "optionsEn": [
+                  "Profit flowed from owning the resource, not from effort",
+                  "He is right, record profits are the fruit of hard work",
+                  "The friend is off, since in practice they produced less than usual",
+            ],
                   "correctIndex": 0,
                   "explanation": "זו הרֵנטה. אותן בארות, אותו נפט, רק מחיר גבוה יותר. הרווח לא בא מעבודה או מסיכון, אלא מעצם ההחזקה במשאב כשהוא התייקר.",
                   "explanationEn": "This is rent. The same wells, the same oil, only a higher price. The profit came not from labor or risk, but from merely holding the resource as it grew more expensive."
@@ -1714,18 +1714,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "בעל מאפייה מעלה מחיר כי הקמח והחשמל התייקרו לו. בעל באר נפט מרוויח יותר כי מחיר הנפט קפץ. במה שונה הרווח של השני מהראשון?",
-                  "questionEn": "A bakery owner raises prices because his flour and electricity got more expensive. An oil-well owner earns more because the price of oil jumped. How is the second one's profit different from the first?",
-                  "options": [
-                    "אין הבדל, שניהם פשוט הגיבו לעליית מחירים בשוק",
-                    "דווקא הרווח של המאפייה הוא הבעייתי, לא של בעל הבאר",
-                    "המאפייה כיסתה עלות שגדלה, ובעל הבאר גרף הפרש בלי שעלותו השתנתה"
-                  ],
-                  "optionsEn": [
-                    "There is no difference, both simply responded to rising market prices",
-                    "It is actually the bakery's profit that is the problem, not the well owner's",
-                    "The bakery covered a cost that grew, while the well owner reaped a margin without any change in his costs"
-                  ],
+                  "question": "מאפייה מעלה מחיר כי הקמח והחשמל התייקרו. בעל באר נפט מרוויח יותר כי הנפט קפץ. במה שונה הרווח של השני?",
+            "questionEn": "A bakery raises prices because flour and power cost more. A well owner earns more because oil jumped. How is the second profit different?",
+            "options": [
+                  "אין הבדל כלל, שניהם הגיבו לעליית מחירים בשוק הפתוח",
+                  "דווקא הרווח של המאפייה הוא הבעייתי, לא של בעל הבאר",
+                  "המאפייה כיסתה עלות שגדלה, הבאר גרפה את ההפרש בחינם",
+            ],
+            "optionsEn": [
+                  "There is no difference, both responded to rising market prices here",
+                  "The bakery's profit is the real problem, not the well owner's share",
+                  "The bakery covered a real cost, the well owner took the margin free",
+            ],
                   "correctIndex": 2,
                   "explanation": "ההבדל הוא בין כיסוי עלות לבין רֵנטה. אצל המאפייה העלות באמת גדלה. אצל בעל הבאר העלות לא זזה, רק המחיר, וכל ההפרש נפל בחיקו בלי מאמץ.",
                   "explanationEn": "The difference is between covering a cost and rent. For the bakery, the cost truly rose. For the well owner, the cost did not move, only the price, so the entire difference fell into his lap without effort."
@@ -1734,18 +1734,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "שנה אחרי המשבר, מחיר הנפט חזר לרמתו, ורווחי העתק של היצרנים נעלמו. מה זה מלמד על הרֵנטה שגרפו?",
-                  "questionEn": "A year after the crisis, the price of oil returned to its old level, and the producers' record profits vanished. What does this teach about the rent they reaped?",
-                  "options": [
-                    "שהיא הייתה קבועה ובטוחה, כי רֵנטה תמיד נשארת",
-                    "שהיא נבעה מהפחד הזמני, ולכן דעכה יחד איתו",
-                    "שהיא עברה אל העובדים בשדות במקום אל הבעלים"
-                  ],
-                  "optionsEn": [
-                    "That it was stable and secure, since rent always remains",
-                    "That it stemmed from the temporary fear, and so faded along with it",
-                    "That it passed to the field workers instead of the owners"
-                  ],
+                  "question": "שנה אחרי המשבר, מחיר הנפט חזר לרמתו, ורווחי העתק נעלמו. מה זה מלמד על הרֵנטה שגרפו?",
+            "questionEn": "A year after the crisis, the oil price returned to its old level, and the record profits vanished. What does this teach about the rent?",
+            "options": [
+                  "שהיא הייתה קבועה ובטוחה, כי רֵנטה תמיד נשארת שלמה",
+                  "שהיא נבעה מהפחד הזמני מהמלחמה, ולכן דעכה עם הזמן",
+                  "שהיא עברה אל העובדים בשדות במקום אל בעלי הבאר",
+            ],
+            "optionsEn": [
+                  "That the rent was stable and secure, since such rent always lasts",
+                  "That the rent stemmed from the passing fear of war, and faded with it",
+                  "That the rent moved to the workers in the field instead of owners",
+            ],
                   "correctIndex": 1,
                   "explanation": "הרֵנטה כאן נשענה כולה על החשש מהורמוז, לא על מחסור אמיתי. ברגע שהפחד דעך, ההפרש שגרפו הבעלים נעלם איתו. עושר שהופיע ונמוג עם הפאניקה.",
                   "explanationEn": "This rent rested entirely on the worry over Hormuz, not on a real shortage. The moment the fear faded, the margin the owners reaped vanished with it. Wealth that appeared and dissolved with the panic."
@@ -1801,18 +1801,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "חבר אומר: \"בעצם לא היה משבר נפט אמיתי, כי הנפט המשיך לזרום ואף באר לא נסגרה.\" כיצד היה סן מגיב, על סמך מה שראה בבנגל?",
-                  "questionEn": "A friend says: \"There was no real oil crisis, because the oil kept flowing and not a single well shut down.\" How would Sen respond, based on what he saw in Bengal?",
-                  "options": [
-                    "משבר אינו רק היעדר המשאב, אלא קריסה ביכולת של אנשים להרשות אותו",
-                    "הוא צודק, אם הנפט לא נעלם אז לא היה משבר אמיתי",
-                    "הוא צודק, כי משבר נמדד רק לפי כמות המשאב שאבדה"
-                  ],
-                  "optionsEn": [
-                    "A crisis is not only the absence of the resource, but a collapse in people's ability to afford it",
-                    "He is right, if the oil did not vanish then there was no real crisis",
-                    "He is right, because a crisis is measured only by how much of the resource was lost"
-                  ],
+                  "question": "חבר אומר שלא היה משבר נפט אמיתי, שכן הנפט המשיך לזרום ואף באר לא נסגרה. כיצד סן היה מגיב על סמך בנגל?",
+            "questionEn": "A friend says there was no real oil crisis, since oil kept flowing and no well shut. How would Sen respond, based on Bengal?",
+            "options": [
+                  "משבר אינו רק היעדר המשאב, אלא אובדן יכולת של אנשים",
+                  "הוא צודק, אם הנפט לא נעלם אז לא התרחש משבר אמיתי",
+                  "החבר צודק, שכן משבר נמדד רק לפי המשאב שאבד",
+            ],
+            "optionsEn": [
+                  "A crisis is not only a missing resource, but a lost ability to live",
+                  "He is right, if the oil did not vanish, no real crisis struck",
+                  "The friend is right, a crisis is measured only by lost resources",
+            ],
                   "correctIndex": 0,
                   "explanation": "זו תובנת בנגל. שם היה אוכל, ובכל זאת מיליונים מתו כי לא יכלו לקנותו. הנפט ב-2026 לא נעלם, אבל היכולת של חלק מהאנשים להרשות אותו כן קרסה. זה המשבר.",
                   "explanationEn": "This is the Bengal insight. There, food existed, yet millions died because they could not buy it. The oil in 2026 did not vanish, but some people's ability to afford it did collapse. That is the crisis."
@@ -1821,18 +1821,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "שתי משפחות ספגו בדיוק את אותה התייקרות בדלק. אחת בקושי הרגישה, השנייה לא הצליחה לסגור את החודש. מה, לפי סן, צריך למדוד כדי להבין את המשבר?",
-                  "questionEn": "Two families absorbed exactly the same rise in fuel prices. One barely felt it, the other could not make the month. What, according to Sen, should be measured to understand the crisis?",
-                  "options": [
-                    "את המחיר הממוצע, שהיה זהה לשתיהן",
-                    "את היכולת הממשית של כל משפחה לחיות, שנפגעה בצורה שונה",
-                    "את ה-GDP, שמסכם את כל הכלכלה במספר אחד"
-                  ],
-                  "optionsEn": [
-                    "The average price, which was identical for both",
-                    "Each family's real ability to live, which was harmed differently",
-                    "The GDP, which sums up the whole economy in a single number"
-                  ],
+                  "question": "שתי משפחות ספגו את אותה התייקרות בדלק. אחת בקושי הרגישה, השנייה לא סגרה את החודש. לפי סן, מה יש למדוד?",
+            "questionEn": "Two families absorbed the same rise in fuel. One barely felt it, the other could not close the month. Per Sen, what should be measured?",
+            "options": [
+                  "את המחיר הממוצע, שהיה זהה לשתי המשפחות הללו",
+                  "את היכולת הממשית של כל משפחה לחיות, שנפגעה באופן שונה",
+                  "את התמ\"ג, שמסכם את כל הכלכלה במספר יחיד אחד",
+            ],
+            "optionsEn": [
+                  "The average price in the market, which was the same across the two",
+                  "The real ability of each family to live and provide, harmed unequally",
+                  "The national GDP, which sums the whole economy into one number",
+            ],
                   "correctIndex": 1,
                   "explanation": "זו גישת היכולות. אותו מחיר עצמו משפיע אחרת על אנשים שונים. המספר הממוצע מחביא את הפער, ורק מבט על מה שאנשים יכולים לעשות בפועל חושף מי באמת נפגע.",
                   "explanationEn": "This is the capabilities approach. The same price itself affects different people differently. The average number hides the gap, and only looking at what people can actually do reveals who was truly harmed."
@@ -1841,18 +1841,18 @@ const economicsData = {
                   "type": "quiz",
                   "intro": "",
                   "introEn": "",
-                  "question": "חבר אומר: \"המחיר ירד בחזרה, אז המשבר נגמר וזהו.\" כיצד היה סן מערער על כך?",
-                  "questionEn": "A friend says: \"The price came back down, so the crisis is over, end of story.\" How would Sen challenge this?",
-                  "options": [
-                    "הוא צודק, ברגע שהמחיר חוזר לקדמותו המשבר נגמר לגמרי",
-                    "הוא צודק, כי כלכלה נמדדת רק לפי מחירים בשוק",
-                    "מי שנדחף לחוב או ויתר על צרכים בזמן המשבר נשא נזק שלא נמחק כשהמחיר ירד"
-                  ],
-                  "optionsEn": [
-                    "He is right, the moment the price returns to normal the crisis is completely over",
-                    "He is right, because an economy is measured only by market prices",
-                    "Whoever was pushed into debt or gave up necessities during the crisis bore a harm that was not erased when the price fell"
-                  ],
+                  "question": "חבר אומר שהמחיר ירד בחזרה, אז המשבר נגמר. כיצד סן היה מערער על כך?",
+            "questionEn": "A friend says the price came back down, so the crisis is over, end of story. How would Sen challenge this?",
+            "options": [
+                  "הוא צודק, ברגע שהמחיר חוזר לקדמותו המשבר תם לגמרי",
+                  "החבר צודק, שהרי כלכלה נמדדת רק לפי מחירים בשוק",
+                  "מי שנדחף לחוב כבד נשא נזק שלא נמחק עם ירידת המחיר",
+            ],
+            "optionsEn": [
+                  "He is right, once the price returns to normal the crisis ends",
+                  "The friend is right, an economy is measured only by prices in market",
+                  "Those pushed into debt bear a harm that is not erased by a price fall",
+            ],
                   "correctIndex": 2,
                   "explanation": "בשביל סן המחיר אינו התכלית. משפחה שנכנסה לחוב או ויתרה על טיפול כדי לעבור את החודשים האלה ספגה פגיעה ביכולת לחיות, ופגיעה כזו אינה מתאדה ברגע שהמחיר יורד. המדד האמיתי הוא האנשים, לא המספר.",
                   "explanationEn": "For Sen, the price is not the goal. A family that went into debt or gave up care to get through those months suffered harm to its ability to live, and such harm does not evaporate the moment the price drops. The real measure is the people, not the number."
@@ -1942,9 +1942,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מה שינה ריקרדו בדעתו ב-1821?',
-                questionEn: 'What did Ricardo change his mind about in 1821?',
-                options: ['הוא הפסיק לתמוך בשוק חופשי', 'הוא הודה שמכונות עלולות לפגוע בעובדים, ושהחשש שלהם מבוסס', 'הוא טען שמכונות אינן משפיעות על התעסוקה'],
-                optionsEn: ['He stopped supporting the free market', 'He admitted that machines can hurt workers, and that their fear is well founded', 'He argued that machines do not affect employment'],
+            questionEn: 'What did Ricardo change his mind about in 1821?',
+            options: [
+              'הוא הפסיק לתמוך בשוק חופשי',
+              'הוא הודה שמכונות פוגעות בעובדים ושהחשש מבוסס',
+              'הוא טען שמכונות אינן משפיעות על רמת התעסוקה בכלל',
+            ],
+            optionsEn: [
+              'He stopped supporting the free market',
+              'He admitted machines hurt workers, and their fear is justified',
+              'He argued that machines do not affect employment levels in any way',
+            ],
                 correctIndex: 1,
                 explanation: 'ריקרדו האמין בתחילה שמכונות הן תועלת לכולם. ב-1821 כתב שהחשש של הפועלים אינו דעה קדומה אלא תואם את העקרונות הכלכליים הנכונים.',
                 explanationEn: 'Ricardo originally believed machines benefit everyone. In 1821 he wrote that the workers\' fear is not prejudice but conforms to the correct principles of economics.'
@@ -1952,9 +1960,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מדוע לפי ריקרדו מכונה יכולה להפחית את הביקוש לעובדים?',
-                questionEn: 'According to Ricardo, why can a machine reduce demand for workers?',
-                options: ['משום שהכסף שמושקע בבניית המכונה אינו משמש לתשלום שכר', 'משום שמכונות אינן מייצרות כלום', 'משום שהעובדים מסרבים לעבוד לצד מכונות'],
-                optionsEn: ['Because the money invested in building the machine is not used to pay wages', 'Because machines produce nothing', 'Because workers refuse to work alongside machines'],
+            questionEn: 'According to Ricardo, why can a machine reduce demand for workers?',
+            options: [
+              'משום שהכסף המושקע במכונה אינו משמש לתשלום שכר',
+              'משום שמכונות אינן מייצרות כלום ואין במה לשלם שכר',
+              'משום שהעובדים מסרבים לעבוד לצד מכונות',
+            ],
+            optionsEn: [
+              'Because money invested in the machine is not used to pay wages',
+              'Because machines produce nothing of value to pay the workers with',
+              'Because workers refuse to work alongside machines',
+            ],
                 correctIndex: 0,
                 explanation: 'אם בעל המפעל מקצה כסף למכונה, נשאר פחות לשכר, ולכן בטווח הקצר פחות עובדים מועסקים, גם אם הרווח של בעל המפעל נשמר.',
                 explanationEn: 'If the factory owner allocates money to a machine, less is left for wages, so in the short run fewer workers are employed, even if the owner\'s profit is maintained.'
@@ -1962,9 +1978,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מהי ההסתייגות המרכזית לטענה של ריקרדו?',
-                questionEn: 'What is the main reservation about Ricardo\'s claim?',
-                options: ['שמכונות לא הועילו לאף אחד', 'שבטווח הארוך מכונות מוזילות מוצרים ויוצרות ענפים חדשים, אך "הטווח הארוך" עשוי להיות ארוך, ואנשים משלמים את המחיר בינתיים', 'שריקרדו התנגד לכל טכנולוגיה'],
-                optionsEn: ['That machines did not help anyone', 'That in the long run machines make goods cheaper and create new industries, but "the long run" can be long, and people pay the price in the meantime', 'That Ricardo opposed all technology'],
+            questionEn: 'What is the main reservation about Ricardo\'s claim?',
+            options: [
+              'שמכונות הזיקו רבות לעובדים ולא הועילו לאיש גם בתקופה',
+              'שהרווחים הארוכים מגיעים לאט, והעובדים משלמים בינתיים',
+              'שריקרדו התנגד לכל טכנולוגיה חדשה בכל זמן',
+            ],
+            optionsEn: [
+              'That machines did not help anyone and caused widespread damage here',
+              'That long-term benefits arrive slowly, and workers pay the price',
+              'That Ricardo always opposed every form of technology',
+            ],
                 correctIndex: 1,
                 explanation: 'ההיסטוריה מראה שהתעסוקה גדלה בסופו של דבר, אבל גם תקופות ארוכות שבהן העובדים לא נהנו מההתקדמות.',
                 explanationEn: 'History shows that employment did eventually grow, but also long periods in which workers did not share in the progress.'
@@ -2014,9 +2038,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מהי השאלה המרכזית של מרקס לגבי מכונות?',
-                questionEn: 'What is Marx\'s central question about machines?',
-                options: ['האם מכונות מהירות יותר מבני אדם', 'האם צריך לאסור מכונות', 'של מי המכונה, ולכן מי מחליט איך להשתמש בה ומי מקבל את הרווחים'],
-                optionsEn: ['Whether machines are faster than humans', 'Whether machines should be banned', 'Whose machine it is, and therefore who decides how to use it and who receives the gains'],
+            questionEn: 'What is Marx\'s central question about machines?',
+            options: [
+              'האם מכונות מהירות ומדויקות יותר מעובדים אנושיים במפעל',
+              'האם צריך לאסור שימוש במכונות בבתי חרושת',
+              'האם המכונה משרתת עובדים או בעלים, ומי מקבל את הרווחים',
+            ],
+            optionsEn: [
+              'Whether machines are faster and more precise than human workers',
+              'Whether machines should be banned by law in every factory',
+              'Whether the machine serves workers or owners, and who gets the gains',
+            ],
                 correctIndex: 2,
                 explanation: 'מרקס לא התנגד למכונות. הוא טען שכאשר הן שייכות לבעל ההון, הוא מחליט איך להשתמש בהן, ולכן הן משנות גם את יחסי הכוחות.',
                 explanationEn: 'Marx did not oppose machines. He argued that when they belong to the owner of capital, the owner decides how to use them, and so they also change the balance of power.'
@@ -2024,9 +2056,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מהו "צבא העתודה" של מרקס?',
-                questionEn: 'What is Marx\'s "reserve army"?',
-                options: ['קבוצת עובדים בלתי מיומנים שמרקס הצדיק', 'אנשים שנפלטו מהעבודה, ושהימצאותם מקשה על העובדים שנשארו לדרוש שכר גבוה', 'יחידה צבאית שמגנה על מפעלים'],
-                optionsEn: ['A group of unskilled workers whom Marx defended', 'People pushed out of work, whose presence makes it harder for the remaining workers to demand higher wages', 'A military unit that protects factories'],
+            questionEn: 'What is Marx\'s "reserve army"?',
+            options: [
+              'קבוצת עובדים בלתי מיומנים שמרקס לקח בהגנתם בפומבי בכתב',
+              'אנשים שנפלטו מהעבודה, ושהימצאותם מחלישה את דרישות השכר',
+              'יחידה צבאית שמגנה על מפעלים ואתרי תעשייה מפני חבלה',
+            ],
+            optionsEn: [
+              'A group of unskilled workers whom Marx defended',
+              'A pool of people pushed out of work, weakening wage demands',
+              'A military unit that protects factories and industrial sites',
+            ],
                 correctIndex: 1,
                 explanation: 'כשיש הרבה מובטלים, העובדים המועסקים מתקשים לדרוש שכר גבוה, כי יש מי שמוכן לעבוד תמורת פחות.',
                 explanationEn: 'When there are many unemployed people, employed workers find it hard to demand higher wages, because someone is willing to work for less.'
@@ -2034,9 +2074,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'איזו ביקורת על מרקס נכונה?',
-                questionEn: 'Which criticism of Marx is correct?',
-                options: ['שהוא חזה שמצב העובדים יידרדר והמערכת תקרוס, אך השכר הריאלי עלה ברוב המדינות העשירות', 'שהשכר הריאלי במדינות עשירות לא עלה אחרי תקופתו, בניגוד לצפי שלו', 'שהוא התעלם לחלוטין מהשפעת מכונות'],
-                optionsEn: ['That he predicted workers\' conditions would deteriorate and the system would collapse, yet real wages rose in most wealthy countries', 'That real wages in wealthy countries did not rise after his time, contrary to his expectation', 'That he completely ignored the effect of machines'],
+            questionEn: 'Which criticism of Marx is correct?',
+            options: [
+              'שהוא חזה ירידה בשכר, אך השכר הריאלי עלה במדינות עשירות',
+              'שהשכר הריאלי במדינות עשירות לא עלה אחרי תקופתו',
+              'שהוא התעלם לחלוטין מההשפעה של המכונות על העובדים בפועל',
+            ],
+            optionsEn: [
+              'That he predicted falling wages, yet real wages rose in rich nations',
+              'That real wages in rich countries never rose after his time of writing',
+              'That he completely ignored the effect of machines',
+            ],
                 correctIndex: 0,
                 explanation: 'בהמשך המאה ה-19 והמאה ה-20 השכר הריאלי במדינות עשירות עלה בהרבה, בין השאר בזכות איגודי עובדים וחקיקה.',
                 explanationEn: 'Over the rest of the 19th century and the 20th, real wages in wealthy countries rose substantially, partly thanks to labor unions and legislation.'
@@ -2086,9 +2134,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מה סבר קיינס לגבי אבטלה טכנולוגית?',
-                questionEn: 'What did Keynes believe about technological unemployment?',
-                options: ['שהיא קבועה ותחמיר עם הזמן', 'שהיא בעיה זמנית, ושבעתיד הרחוק המכונות יעלו את רמת החיים ויאפשרו לעבוד פחות', 'שהיא אינה קיימת'],
-                optionsEn: ['That it is permanent and will worsen over time', 'That it is a temporary problem, and that in the distant future machines will raise the standard of living and allow us to work less', 'That it does not exist'],
+            questionEn: 'What did Keynes believe about technological unemployment?',
+            options: [
+              'שהיא קבועה ותחמיר בהתמדה לאורך העשורים הבאים',
+              'שהיא זמנית, ומכונות יעלו בעתיד את רמת החיים',
+              'שהיא אינה קיימת בכלכלות המודרניות',
+            ],
+            optionsEn: [
+              'That it is permanent and will steadily worsen over the long run',
+              'That it is temporary, machines will eventually raise living standards',
+              'That it does not exist anywhere in modern economies',
+            ],
                 correctIndex: 1,
                 explanation: 'קיינס כינה זאת "שלב זמני של חוסר התאמה". הוא צפה שבתוך מאה שנה רמת החיים תעלה פי ארבעה עד פי שמונה, ושיספיקו שעות עבודה מועטות.',
                 explanationEn: 'Keynes called it a "temporary phase of maladjustment." He predicted that within a hundred years the standard of living would rise four to eight times, and that few working hours would suffice.'
@@ -2096,9 +2152,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מה ההבדל בין צרכים מוחלטים ליחסיים אצל קיינס?',
-                questionEn: 'What is the difference between absolute and relative needs in Keynes?',
-                options: ['צרכים מוחלטים הם דברים שמנסים להשיג כדי להרגיש טובים יותר מאחרים, ויחסיים הם אוכל ורהיטים', 'אין הבדל', 'צרכים מוחלטים הם מה שאנחנו זקוקים לו וניתן לסיימו, ויחסיים הם מה שאנחנו רוצים כדי להרגיש טובים יותר מאחרים'],
-                optionsEn: ['Absolute needs are things we strive for in order to feel better than others, and relative needs are food and furniture', 'There is no difference', 'Absolute needs are what we require and can be satisfied, and relative needs are what we want in order to feel better than others'],
+            questionEn: 'What is the difference between absolute and relative needs in Keynes?',
+            options: [
+              'צרכים מוחלטים לחוש עליונות, ויחסיים הם אוכל וגם רהיטים',
+              'אין הבדל של ממש בין שני סוגי הצרכים הללו',
+              'צרכים מוחלטים ניתן לסיימם, יחסיים נועדו לחוש עליונות',
+            ],
+            optionsEn: [
+              'Absolute needs chase status, relative needs are food and furniture',
+              'There is no difference between the two',
+              'Absolute needs are satisfied, relative needs chase status',
+            ],
                 correctIndex: 2,
                 explanation: 'קיינס חשב שאת הצרכים המוחלטים אפשר לסיים, ולכן נוכל לעבוד פחות. הצרכים היחסיים, לעומת זאת, אינם נגמרים.',
                 explanationEn: 'Keynes thought absolute needs can be satisfied, and so we will be able to work less. Relative needs, by contrast, never run out.'
@@ -2106,9 +2170,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מדוע לא הגיע שבוע של חמש עשרה שעות כפי שצפה קיינס?',
-                questionEn: 'Why did the fifteen-hour week that Keynes predicted not arrive?',
-                options: ['ייתכן שהצרכים היחסיים לא נגמרים, והרווחים לא התחלקו בצורה שמאפשרת לכולם לעבוד פחות', 'משום שרמת החיים לא עלתה', 'משום שמכונות הפסיקו לחסוך עבודה'],
-                optionsEn: ['Perhaps relative needs never run out, and the gains were not distributed in a way that lets everyone work less', 'Because the standard of living did not rise', 'Because machines stopped saving labor'],
+            questionEn: 'Why did the fifteen-hour week that Keynes predicted not arrive?',
+            options: [
+              'משום שצרכים יחסיים לא נגמרים, והרווחים לא התחלקו',
+              'משום שרמת החיים לא עלתה מספיק כדי לשנות משהו ממש',
+              'משום שמכונות הפסיקו לחסוך שעות עבודה',
+            ],
+            optionsEn: [
+              'Because relative needs never end, and gains were not shared widely',
+              'Because the standard of living did not rise enough to matter much',
+              'Because machines stopped saving significant labor hours',
+            ],
                 correctIndex: 0,
                 explanation: 'רמת החיים עלתה, אבל כשכולם עשירים יותר, אנחנו רוצים עוד, והרווחים אינם מתחלקים בהכרח שווה.',
                 explanationEn: 'The standard of living rose, but when everyone is richer, we want more, and the gains are not necessarily shared equally.'
@@ -2158,9 +2230,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מה סיימון לא הביא בחשבון בתחזית של 1960?',
-                questionEn: 'What did Simon fail to take into account in his 1960 prediction?',
-                options: ['שמכונה שמסוגלת לעשות משימה לא בהכרח תחליף עובד, ושהמכונות יתקדמו לאט ממה שציפה', 'שמכונות לא ידעו לחשב', 'שאין עוד עובדים'],
-                optionsEn: ['That a machine capable of a task will not necessarily replace a worker, and that machines would advance more slowly than he expected', 'That machines would not know how to calculate', 'That there would be no more workers'],
+            questionEn: 'What did Simon fail to take into account in his 1960 prediction?',
+            options: [
+              'שמכונה שיכולה למשימה לא תחליף עובד, וההתקדמות איטית',
+              'שמכונות לא ידעו לבצע כל סוג של חישוב מתמטי פשוט ומהיר',
+              'שלא יהיה עוד צורך בעובדים אנושיים במפעלים',
+            ],
+            optionsEn: [
+              'That capable machines need not replace workers, progress was slower',
+              'That machines would never know how to calculate simple math problems',
+              'That there would be no more need for human workers',
+            ],
                 correctIndex: 0,
                 explanation: 'סיימון העריך יתר על המידה את המהירות, וגם כתב בעצמו שיכולת אינה זהה להחלפה, כי עלות ומשימות חלקיות משפיעות.',
                 explanationEn: 'Simon overestimated the speed, and also wrote himself that capability is not the same as replacement, because cost and partial tasks matter.'
@@ -2168,9 +2248,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מה לימדה הדוגמה של הכספומטים?',
-                questionEn: 'What did the ATM example teach?',
-                options: ['שמכונה תמיד מחסלת את המשרה שהיא מחליפה', 'שמכונה מחליפה משימות, ולא תמיד משרות, ולפעמים משרות גדלות בגלל הוזלה', 'שכספומטים אינם עובדים'],
-                optionsEn: ['That a machine always eliminates the job it replaces', 'That a machine replaces tasks, not always jobs, and sometimes jobs grow because of cost reductions', 'That ATMs do not work'],
+            questionEn: 'What did the ATM example teach?',
+            options: [
+              'שמכונה תמיד מחסלת את המשרה שהיא עשויה להחליף באופן ישיר',
+              'שמכונה מחליפה משימות ולא משרות, ולפעמים משרות גדלות',
+              'שכספומטים אינם עובדים כראוי בבנקים אמיתיים',
+            ],
+            optionsEn: [
+              'That a machine eliminates a job it may replace in the factory world',
+              'That machines replace tasks, not jobs, and sometimes jobs grow',
+              'That ATMs do not work at all in large real bank branches',
+            ],
                 correctIndex: 1,
                 explanation: 'הכספומט הוזיל את פתיחת הסניפים, והפקידים עסקו יותר בשירות ובמכירות, ולכן המשרות לא נעלמו מיד.',
                 explanationEn: 'The ATM made opening branches cheaper, and tellers spent more time on service and sales, so the jobs did not disappear right away.'
@@ -2178,9 +2266,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מהו הלקח מהתחזית של סיימון?',
-                questionEn: 'What is the lesson from Simon\'s prediction?',
-                options: ['שהבינה המלאכותית היא הבטחה ריקה', 'שאסור לדבר על העתיד', 'שתחזיות על "כמה זמן" ו"אילו משרות" שגויות באופן שיטתי, גם כשהן של מומחים, ושכדאי לשאול אילו משימות מוחלפות'],
-                optionsEn: ['That AI is an empty promise', 'That one should not talk about the future', 'That forecasts about "how long" and "which jobs" are systematically wrong, even when made by experts, and that it is worth asking which tasks are replaced'],
+            questionEn: 'What is the lesson from Simon\'s prediction?',
+            options: [
+              'שהבינה המלאכותית היא רק הבטחה ריקה ללא השפעה ממשית',
+              'שאסור לדבר על העתיד של הטכנולוגיה',
+              'שתחזיות על מועד המשרות שגויות, גם אצל מומחים',
+            ],
+            optionsEn: [
+              'That AI is probably just an empty promise with no impact on society',
+              'That one should not discuss the future of technology',
+              'That forecasts on timing and jobs are often wrong, even by experts',
+            ],
                 correctIndex: 2,
                 explanation: 'הלקח אינו שהטכנולוגיה חסרת כוח, אלא שהתחזיות המדויקות קשות, והשאלה הטובה יותר היא אילו משימות מוחלפות ואילו נוצרות.',
                 explanationEn: 'The lesson is not that the technology is powerless, but that precise predictions are hard, and the better question is which tasks are replaced and which are created.'
@@ -2230,9 +2326,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מהו "אפקט ההחלפה" ומהו "אפקט היצירה מחדש"?',
-                questionEn: 'What are the "displacement effect" and the "reinstatement effect"?',
-                options: ['החלפה היא יצירת משרות חדשות, ויצירה מחדש היא פיטורים', 'שניהם אותו דבר', 'החלפה היא שמכונה מבצעת משימה שבעבר ביצע אדם, ויצירה מחדש היא שטכנולוגיה יוצרת משימות חדשות שבהן בני אדם תורמים'],
-                optionsEn: ['Displacement is the creation of new jobs, and reinstatement is layoffs', 'They are the same thing', 'Displacement is a machine performing a task a person used to perform, and reinstatement is technology creating new tasks in which humans contribute'],
+            questionEn: 'What are the "displacement effect" and the "reinstatement effect"?',
+            options: [
+              'החלפה היא יצירת משרות חדשות, ויצירה מחדש היא רק פיטורים',
+              'שניהם אותו דבר, שני שמות למושג זהה במהות',
+              'החלפה היא שמכונה מחליפה משימה, יצירה מחדש משימות חדשות',
+            ],
+            optionsEn: [
+              'Displacement is the creation of new jobs, and reinstatement is layoffs',
+              'They are the same thing in essence',
+              'Displacement replaces a task, reinstatement creates new human tasks',
+            ],
                 correctIndex: 2,
                 explanation: 'שני הכוחות פועלים בו זמנית, וההשפעה על התעסוקה תלויה ביחס ביניהם.',
                 explanationEn: 'Both forces operate at the same time, and the effect on employment depends on the balance between them.'
@@ -2240,9 +2344,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מהי אוטומציה "בינונית" לפי אסמוגלו?',
-                questionEn: 'What is "so-so" automation according to Acemoglu?',
-                options: ['אוטומציה שמחליפה עובדים אך כמעט אינה מעלה את הפריון', 'אוטומציה שמעלה מאוד את הפריון', 'אוטומציה שאינה עובדת'],
-                optionsEn: ['Automation that replaces workers but barely raises productivity', 'Automation that raises productivity greatly', 'Automation that does not work'],
+            questionEn: 'What is "so-so" automation according to Acemoglu?',
+            options: [
+              'אוטומציה שמחליפה עובדים אך כמעט אינה מעלה את הפריון',
+              'אוטומציה שמעלה את הפריון בצורה משמעותית ביותר במשק',
+              'אוטומציה שאינה עובדת ואין בה תועלת',
+            ],
+            optionsEn: [
+              'Automation that replaces workers but barely raises productivity',
+              'Automation that raises the overall productivity very significantly',
+              'Automation that does not work in practice',
+            ],
                 correctIndex: 0,
                 explanation: 'אוטומציה כזאת פוגעת בעובדים בלי להביא תועלת גדולה למשק, למשל קופות עצמיות בחנויות.',
                 explanationEn: 'This kind of automation hurts workers without bringing a large benefit to the economy, for example self-checkout machines in stores.'
@@ -2250,9 +2362,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מהי הטענה המרכזית של אסמוגלו וג\'ונסון ב"כוח והתקדמות"?',
-                questionEn: 'What is the central claim of Acemoglu and Johnson in Power and Progress?',
-                options: ['שטכנולוגיה תמיד מביאה שגשוג לכולם', 'שהתקדמות טכנולוגית אינה מבטיחה שגשוג משותף, ושהכיוון שבו היא מתפתחת הוא בחירה', 'שאסור לפתח טכנולוגיה חדשה'],
-                optionsEn: ['That technology always brings prosperity to everyone', 'That technological progress does not guarantee shared prosperity, and that the direction it develops in is a choice', 'That no new technology should be developed'],
+            questionEn: 'What is the central claim of Acemoglu and Johnson in Power and Progress?',
+            options: [
+              'שטכנולוגיה מביאה תמיד שגשוג לכל האוכלוסייה בעתיד בהחלט',
+              'שההתקדמות אינה מבטיחה שגשוג משותף, והכיוון הוא בחירה',
+              'שאסור לפתח שום טכנולוגיה חדשה בעתיד',
+            ],
+            optionsEn: [
+              'That technology brings great prosperity to everyone eventually',
+              'That progress need not bring prosperity, and direction is a choice',
+              'That no new technology should ever be developed at all',
+            ],
                 correctIndex: 1,
                 explanation: 'התוצאות תלויות באילו טכנולוגיות מפתחים, ומי מחליט. הכיוון אינו כורח.',
                 explanationEn: 'The results depend on which technologies are developed, and who decides. The direction is not inevitable.'
@@ -2303,14 +2423,14 @@ const economicsData = {
             question: 'חבר אומר: "קניתי דירה - עכשיו יש לי הון." האם הוא צודק לפי סמית?',
             questionEn: 'A friend says: "I bought an apartment - now I have capital." Is he right according to Smith?',
             options: [
-              'תלוי - אם הוא גר בה, היא לא הון. אם הוא משכיר אותה, היא כן',
-              'כן - כל נכס שאדם רוכש הוא הון',
-              'לא - דירות לעולם אינן הון, רק כלים תעשייתיים'
+              'תלוי - אם הוא גר שם זה לא, אם הוא משכיר אותה זה כן',
+              'כן - נכס שאדם רוכש בכספו נחשב להון שלו',
+              'לא - דירת מגורים אינה הון, רק כלים תעשייתיים כן',
             ],
             optionsEn: [
-              'It depends - if he lives in it, it\'s not capital. If he rents it out, it is',
-              'Yes - every asset a person acquires is capital',
-              'No - apartments are never capital, only industrial tools'
+              'It depends - if he lives there it is not, if he rents it out it is',
+              'Yes - an asset a person acquires counts as his capital',
+              'No - apartment is not capital, only industrial tools qualify',
             ],
             correctIndex: 0,
             explanation: 'סמית הגדיר הון כ<strong>דבר שאדם משתמש בו כדי לייצר הכנסה</strong>. דירה שאדם גר בה - היא חלק מהמלאי שלו, אבל היא נצרכת (הוא משתמש בה לעצמו). <strong>דירה שמושכרת - היא הון</strong>, כי היא מייצרת זרם הכנסה. אותו נכס פיזית, אבל סטטוס כלכלי שונה לחלוטין לפי השימוש.',
@@ -2318,17 +2438,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'בית קפה רוכש מכונת אספרסו ב-50,000 שקלים, וקופסה של פולי קפה ב-200 שקלים. שני הפריטים נדרשים לעסק. איך סמית היה מסווג כל אחד מהם?',
-            questionEn: 'A café acquires an espresso machine for $50,000, and a box of coffee beans for $200. Both items are required for the business. How would Smith classify each?',
+            question: 'בית קפה קונה מכונת אספרסו ב-50,000 שקלים, וקופסת פולי קפה ב-200 שקלים. שניהם נדרשים. איך סמית היה מסווג כל אחד?',
+            questionEn: 'A café buys an espresso machine for $50,000, and coffee beans for $200. Both are required. How would Smith classify each?',
             options: [
-              'שניהם הון חוזר - הם משתתפים בייצור',
-              'המכונה הון קבוע (משמשת לאורך שנים), הפולים הון חוזר (מתחלפים בכל סבב ייצור)',
-              'שניהם הון קבוע - הם נדרשים לעסק'
+              'שתי הקניות הון חוזר, שתיהן נכנסות לייצור ישירות',
+              'המכונה היא הון קבוע, הפולים הון חוזר בכל סבב',
+              'שני הפריטים הון קבוע, שניהם נדרשים לעסק',
             ],
             optionsEn: [
-              'Both are circulating capital - they participate in production',
-              'The machine is fixed capital (serves for years), the beans are circulating capital (turn over with each production cycle)',
-              'Both are fixed capital - they are required for the business'
+              'Both items are circulating capital, both go straight into production',
+              'The machine is fixed capital, the beans circulate with each cycle',
+              'Each item is fixed capital, both are required for the business',
             ],
             correctIndex: 1,
             explanation: 'זו ההבחנה המרכזית של סמית. <strong>הון קבוע נשאר במקום - הוא משמש פעם אחר פעם.</strong> <strong>הון חוזר עובר דרך התהליך ויוצא ממנו.</strong> המכונה תעבוד עוד עשור. הפולים ייגמרו השבוע. שני סוגי הון, שני זמני חיים שונים, שני אופני התנהגות פיננסי שונים.',
@@ -2336,17 +2456,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'בעל עסק קטן מתפאר: "השקעתי 200,000 שקלים ועכשיו אני מרוויח 30,000 בחודש." חבר אומר: "מאיפה בא הרווח הזה - מההון שלך או מהעבודה שלך?" איך סמית היה מתחיל לענות?',
-            questionEn: 'A small business owner boasts: "I invested $200,000 and now I\'m earning 30,000 a month." A friend asks: "Where does that profit come from - from your capital or from your labor?" How would Smith begin to answer?',
+            question: 'בעל עסק מתפאר: "השקעתי 200,000 שקלים ועכשיו מרוויח 30,000 בחודש." מאיפה בא הרווח, לפי סמית?',
+            questionEn: 'A small business owner boasts: "I invested $200,000 and now I earn 30,000 a month." Where does that profit come from, per Smith?',
             options: [
-              'הרווח כולו מההון - מי שהשקיע מקבל פרס על ההשקעה',
-              'הרווח כולו מהעבודה - ההון רק "ישב" שם',
-              'ההון מעצמו לא יוצר רווח - הוא רק כלי. השאלה היא איך הון ועבודה משתלבים ליצור ערך'
+              'הרווח מגיע מההון לבדו, המשקיע מקבל פרס',
+              'הרווח מגיע מהעבודה לבדה, ההון סתם ישב שם ללא שימוש',
+              'הרווח מגיע מהשניים, ההון כלי והעבודה יוצרת ערך',
             ],
             optionsEn: [
-              'The profit is all from capital - whoever invested receives a reward for the investment',
-              'The profit is all from labor - capital just "sat there"',
-              'Capital by itself doesn\'t produce profit - it\'s only a tool. The question is how capital and labor combine to create value'
+              'From capital alone - whoever invests receives a reward',
+              'From labor alone - the capital simply sat there untouched by anyone',
+              'From both together - capital is a tool, labor turns it into value',
             ],
             correctIndex: 2,
             explanation: 'סמית פתח את השאלה הזו, אבל לא ענה עליה במלואה. <strong>ההון מעצמו לא יוצר רווח - הוא רק כלי, "עבודה מוקפאת" מהעבר.</strong> אבל לעובד גם נדרש הון כדי לעבוד. <strong>השאלה היא איך לחלק את הערך החדש שנוצר כשהשניים נפגשים.</strong> זו השאלה שריקרדו, מרקס ופיקטי יענו עליה בדרכים שונות - ושאנחנו נחקור בדיאלוגים הבאים.',
@@ -2385,17 +2505,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'מסעדה צריכה להגדיל את הייצור שלה. הבעלים שוקלים: להוסיף עוד מלצרים או להגדיל את גודל המסעדה. לפי ריקרדו, מתי הוספת עוד מלצרים בלי הגדלת המסעדה תפסיק להיות יעילה?',
-            questionEn: 'A restaurant needs to increase its production. The owners consider: add more waiters or expand the size of the restaurant. According to Ricardo, when will adding more waiters without expanding the restaurant stop being efficient?',
+            question: 'מסעדה צריכה להגדיל ייצור. הבעלים שוקלים להוסיף מלצרים או להגדיל את המקום. לפי ריקרדו, מתי יותר מלצרים יפסיק להיות יעיל?',
+            questionEn: 'A restaurant must raise output. Owners consider adding waiters or expanding. Per Ricardo, when will more waiters stop being efficient?',
             options: [
-              'אף פעם - תמיד יותר עובדים = יותר ייצור',
-              'רק כשהמלצרים נהיים עייפים',
-              'כשהמלצרים מתחילים להפריע אחד לשני ולא מצליחים לטפל ביותר שולחנות'
+              'אף פעם - תמיד יותר עובדים יניבו יותר ייצור במסעדה',
+              'כאשר המלצרים מתחילים להרגיש עייפות קשה',
+              'כאשר המלצרים מפריעים זה לזה ולא עומדים בשולחנות',
             ],
             optionsEn: [
-              'Never - more workers always = more production',
-              'Only when the waiters get tired',
-              'When the waiters start getting in each other\'s way and fail to handle more tables'
+              'Never - more workers will always yield more production in a restaurant',
+              'Only once the waiters begin to feel genuinely tired',
+              'Once waiters get in each other\'s way and cannot cover tables',
             ],
             correctIndex: 2,
             explanation: 'זו ההמחשה של חוק התפוקה הפוחתת. <strong>כל גורם ייצור קבוע</strong> (כאן: גודל המסעדה ומספר השולחנות) <strong>יוצר גבול עליון לתפוקה.</strong> המלצר העשירי לא פחות חרוץ מהראשון - אבל אין לו מקום פיזי לעבוד. הוא חוסם מסדרון, מחכה למטבח, מתחרה על אותו לקוח. <strong>התפוקה השולית שלו נמוכה כי השדה שלו "מלא".</strong>',
@@ -2403,17 +2523,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חברת היי-טק רוצה להכפיל את התפוקה שלה. היא מחליטה להכפיל את מספר המהנדסים - אבל לא להגדיל את המשרד, להוסיף מחשבים, או לעדכן ציוד. לפי ריקרדו, מה יקרה?',
-            questionEn: 'A tech company wants to double its production. It decides to double the number of engineers - but not to expand the office, add computers, or update equipment. According to Ricardo, what will happen?',
+            question: 'חברת היי-טק מכפילה מהנדסים אך לא מגדילה משרד, לא מוסיפה מחשבים ולא מעדכנת ציוד. לפי ריקרדו, מה יקרה?',
+            questionEn: 'A tech company doubles its engineers but does not expand the office, add computers, or update equipment. Per Ricardo, what will happen?',
             options: [
-              'התפוקה תוכפל - יותר מהנדסים = יותר עבודה',
-              'התפוקה לא תוכפל - בלי להגדיל גם את שאר גורמי הייצור, הוספת עובדים מגיעה לתקרה',
-              'התפוקה תרד - מהנדסים נוספים רק מבלבלים אחד את השני'
+              'התפוקה תוכפל - יותר מהנדסים יניבו יותר עבודה',
+              'התפוקה לא תוכפל - הגיוס נעצר בלי הגדלת שאר הגורמים',
+              'התפוקה תרד - מהנדסים נוספים יבלבלו אחד את השני בעבודה',
             ],
             optionsEn: [
-              'Production will double - more engineers = more work',
-              'Production won\'t double - without also increasing the other factors of production, adding workers hits a ceiling',
-              'Production will fall - additional engineers just confuse each other'
+              'Output will double - more engineers will mean more work',
+              'Output will not double - hiring hits a ceiling without more factors',
+              'Output will fall - extra engineers will just confuse each other',
             ],
             correctIndex: 1,
             explanation: 'זו ההשלכה המרכזית של החוק. <strong>כדי להגדיל באמת את התפוקה, צריך להגדיל את כל גורמי הייצור - לא רק את העבודה.</strong> אם החברה רק מוסיפה מהנדסים בלי להגדיל את התשתית, הם יידחקו בחללים קטנים, יחכו למחשבים, יתחרו על אותם המשאבים. <strong>התפוקה תעלה - אבל פחות ממה שמצופה.</strong> זו תובנה שמסבירה למה חברות שמכפילות צוות לא מכפילות תוצאות.',
@@ -2421,17 +2541,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'ריקרדו האמין ששכר העובדים יישאר נמוך לנצח. במאה ה-20, השכר הריאלי עלה פי כמה. איך נסביר את ההפרכה הזו?',
-            questionEn: 'Ricardo believed that workers\' wages would remain low forever. In the 20th century, real wages rose several times over. How do we explain this refutation?',
+            question: 'ריקרדו האמין ששכר העובדים יישאר נמוך לנצח. במאה ה-20, השכר הריאלי עלה פי כמה. איך נסביר את זה?',
+            questionEn: 'Ricardo believed workers\' wages would stay low forever. In the 20th century, real wages rose several times over. How to explain this?',
             options: [
-              'החוק עצמו נכון, אבל הוא הניח שגורמי הייצור (הון וטכנולוגיה) קבועים - והם לא נשארו קבועים',
-              'ריקרדו פשוט טעה - חוק התפוקה הפוחתת לא נכון',
-              'השכר עלה למרות החוק - בגלל איגודי עובדים בלבד'
+              'החוק עומד, אך הוא הניח ששאר הגורמים קבועים, והם לא',
+              'ריקרדו פשוט טעה, חוק התפוקה הפוחתת אינו נכון היסטורית',
+              'השכר עלה למרות החוק, ורק בזכות איגודי העובדים',
             ],
             optionsEn: [
-              'The law itself is correct, but he assumed that the factors of production (capital and technology) were fixed - and they didn\'t stay fixed',
-              'Ricardo was simply wrong - the law of diminishing returns isn\'t true',
-              'Wages rose despite the law - only because of labor unions'
+              'The law holds, but he assumed other factors stay fixed, they did not',
+              'Ricardo was simply wrong, the law of diminishing returns proved false',
+              'Wages rose despite the law, and only thanks to the labor unions',
             ],
             correctIndex: 0,
             explanation: 'ריקרדו הניח שהקרקע וההון לא ישתנו. <strong>הוא לא יכול היה לחזות שהמהפכה התעשייתית תכפיל ותשלש את התפוקה לעובד.</strong> הטכנולוגיה החליפה גורמי ייצור קודמים - טרקטור החליף עשרה אנשים בשדה, מכונה החליפה תופרת. <strong>התפוקה השולית הפוחתת עדיין פועלת, אבל היא פועלת ביחס לגורמים החדשים.</strong> כשטכנולוגיה משתפרת, כל החוק "מתחדש" עם בסיס גבוה יותר.',
@@ -2473,14 +2593,14 @@ const economicsData = {
             question: 'באזור מרכז תל אביב, מחירי הנדל"ן עולים מדי שנה. מי, לפי ריקרדו, מרוויח הכי הרבה מהמצב הזה?',
             questionEn: 'In central Manhattan, real estate prices rise every year. Who, according to Ricardo, profits most from this situation?',
             options: [
-              'בעלי הקרקעות - שמתעשרים בלי לעשות דבר',
-              'העובדים שגרים שם - כי שכרם עולה עם המחירים',
-              'בעלי העסקים שפועלים באזור - כי המקום פופולרי'
+              'בעלי הקרקעות, שמתעשרים בלי לעשות דבר בעצמם',
+              'העובדים שגרים שם, ששכרם עולה יחד עם המחירים',
+              'בעלי העסקים באזור, שנהנים מהמקום הפופולרי',
             ],
             optionsEn: [
-              'The landowners - who get rich without doing anything',
-              'The workers who live there - because their wages rise with the prices',
-              'The business owners operating in the area - because the place is popular'
+              'The landowners, who grow richer without doing anything themselves',
+              'The workers who live there, their wages rise alongside prices too',
+              'The business owners there, who benefit from the popular area',
             ],
             correctIndex: 0,
             explanation: 'זו ההמחשה הטהורה של הרעיון של ריקרדו. <strong>בעלי קרקעות מרוויחים מעצם הבעלות שלהם - לא מעבודה, לא מהשקעה, לא מסיכון.</strong> ככל שהאזור מתפתח, הקרקע שלהם עולה בערכה. הם לא הוסיפו דבר - אבל הם מקבלים את החלק הגדול ביותר מההצלחה הכלכלית של האזור. <strong>זו הסתירה המבנית שריקרדו זיהה: מי שיש לו קרקע, מרוויח מהפיתוח של אחרים.</strong>',
@@ -2488,17 +2608,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'מדינה מנסה לפתור את משבר הדיור על ידי בנייה מסיבית של דירות במחיר נמוך. בעלי דירות קיימים מתנגדים בתוקף. למה, לפי הניתוח של ריקרדו?',
-            questionEn: 'A country tries to solve the housing crisis by mass-building apartments at low prices. Existing apartment owners strongly oppose. Why, according to Ricardo\'s analysis?',
+            question: 'מדינה בונה בהיקף רחב דירות זולות כדי לפתור את משבר הדיור. בעלי דירות קיימים מתנגדים בתוקף. למה, לפי ריקרדו?',
+            questionEn: 'A country mass-builds cheap apartments to solve its housing crisis. Existing owners strongly oppose. Why, per Ricardo\'s analysis?',
             options: [
-              'כי בעלי הדירות הם אנשים רעים שרוצים שיהיה חוסר',
-              'כי הצעת דיור גדולה תוריד את שכר הדירה - וכך תקטין את הרווח של בעלי הנדל"ן הקיימים',
-              'כי הם מודאגים מהאיכות של הדירות החדשות'
+              'כי בעלי הדירות הם אנשים רעים שרוצים שהחוסר יימשך תמיד',
+              'כי היצע חדש יוריד את שכר הדירה, ויקטין את רווחיהם',
+              'כי הם באמת דואגים לאיכות הדירות החדשות',
             ],
             optionsEn: [
-              'Because apartment owners are bad people who want there to be shortage',
-              'Because a large supply of housing will lower rent - and thus reduce the profit of existing real estate owners',
-              'Because they are concerned about the quality of the new apartments'
+              'Because owners are bad people and want the shortage to continue',
+              'Because new supply will lower rents, cutting owners\' profits',
+              'Because they are genuinely worried about the new apartments',
             ],
             correctIndex: 1,
             explanation: 'ריקרדו הסביר שבעלי קרקעות מרוויחים בדיוק כי <strong>יש מחסור</strong> באדמה טובה. אם המחסור נעלם - הם מאבדים את הכוח שלהם. <strong>זו הסיבה האמיתית לקרבות פוליטיים סביב נדל"ן.</strong> זה לא "אנשים רעים" - זו לוגיקה כלכלית טהורה. בעלי נכסים קיימים נהנים מעלייה במחירים. הם יתנגדו לכל מהלך שיוריד אותם.',
@@ -2507,16 +2627,16 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'חבר אומר: "ריקרדו תיאר את הכלכלה של 1817 - חקלאית, אנגלית, מוקדמת. זה לא רלוונטי היום." האם הוא צודק?',
-            questionEn: 'A friend says: "Ricardo described the economy of 1817 - agricultural, English, early. It\'s not relevant today." Is he right?',
+            questionEn: 'A friend says: "Ricardo described the economy of 1817 - agricultural, English, early. It is not relevant today." Is he right?',
             options: [
-              'כן - ריקרדו תיאר עולם שלא קיים יותר',
-              'חצי-חצי - חלק מהרעיונות שלו עדיין נכונים, חלק לא',
-              'לא - הסתירה שזיהה (בין בעלי קרקע, בעלי הון ועובדים) מתחדשת בכל דור עם שחקנים שונים'
+              'כן - ריקרדו תיאר עולם שכבר לא קיים יותר',
+              'חצי-חצי - חלק מהרעיונות עדיין נכונים, חלק לא',
+              'לא - הסתירה שהוא זיהה מתחדשת בכל דור מחדש',
             ],
             optionsEn: [
-              'Yes - Ricardo described a world that no longer exists',
-              'Half and half - some of his ideas are still correct, some are not',
-              'No - the contradiction he identified (between landowners, capital owners and workers) renews itself in every generation with different players'
+              'Yes - Ricardo described a world that no longer exists at all',
+              'Half - some of his main ideas still hold up today, others do not',
+              'No - the contradiction he found renews itself in every generation',
             ],
             correctIndex: 2,
             explanation: 'השמות השתנו, אבל הסתירה נשארה. <strong>בעלי קרקעות</strong> של 1817 = <strong>בעלי נדל"ן ופלטפורמות דיגיטליות</strong> של היום. <strong>בעלי הון</strong> של 1817 = <strong>בעלי מניות וקרנות הון</strong> של היום. <strong>עובדים</strong> של 1817 = <strong>עובדים שכירים</strong> של היום. <strong>המאבק על חלוקת העוגה לא נעצר</strong> - הוא רק עבר לזירות חדשות. סטרטאפים נאבקים בענקיות טק. מי שיש לו דירה נאבק במי שאין לו. <strong>זה ריקרדו, חי ב-2025.</strong>',
@@ -2555,17 +2675,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'אדם נולד למשפחה ענייה, מנסה כל חייו להתקדם, אבל בקושי מצליח להחזיק את עצמו. החברה אומרת: "הוא לא ניסה מספיק. אם רק היה עובד קשה יותר, היה מצליח." איך מרקס היה מגיב?',
-            questionEn: 'A person is born to a poor family, tries his whole life to advance, but barely manages to support himself. Society says: "He didn\'t try hard enough. If only he had worked harder, he would have succeeded." How would Marx respond?',
+            question: 'אדם שנולד למשפחה ענייה מנסה כל חייו, אך בקושי מצליח. החברה אומרת שלא ניסה מספיק. איך מרקס היה מגיב?',
+            questionEn: 'A person born poor tries all his life but barely gets by. Society says he did not try hard enough. How would Marx respond?',
             options: [
-              'הסיפור האישי לא רלוונטי - המבנה הוא שמכתיב את התוצאה, לא הבחירות',
-              'החברה צודקת - בקפיטליזם, כל אחד יכול לעלות במעמד',
-              'הוא היה מסכים - אם האדם היה משקיע יותר, היה מצליח'
+              'הסיפור האישי לא רלוונטי, המבנה מכתיב את התוצאה',
+              'החברה צודקת, בקפיטליזם כל אחד יכול לעלות במעמד במאמץ',
+              'הוא היה מסכים, אם היה משקיע יותר, היה מצליח',
             ],
             optionsEn: [
-              'The personal story isn\'t relevant - structure dictates the outcome, not choices',
-              'Society is right - in capitalism, anyone can rise in class',
-              'He would agree - if the person had invested more, he would have succeeded'
+              'The personal story is beside the point, structure dictates outcome',
+              'Society is right, in capitalism anyone can rise in class with effort',
+              'He would agree, if the person had invested more, he would succeed',
             ],
             correctIndex: 0,
             explanation: 'זו ליבת הניתוח של מרקס. <strong>המערכת אינה תוצאה של בחירות אישיות.</strong> מי שנולד בלי הון מתחיל את חייו במצב מבני שונה לחלוטין ממי שנולד עם הון. הוא חייב למכור את עבודתו, הוא לא יכול להשקיע, ילדיו יירשו את אותו מצב. <strong>"לעבוד קשה" לא משנה את המבנה</strong> - זה רק ממקסם בתוך גבולותיו.',
@@ -2573,17 +2693,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חברת ענק רוכשת סטרטאפ קטן ומבטיחה: "אנחנו תומכים בעסקים קטנים, אנחנו רק רוצים לעזור להם לגדול." איך מרקס היה מסביר את התופעה?',
-            questionEn: 'A mega-corporation acquires a small startup and promises: "We support small businesses, we just want to help them grow." How would Marx explain the phenomenon?',
+            question: 'חברת ענק רוכשת סטרטאפ קטן ומבטיחה: "אנחנו תומכים בעסקים קטנים, רק רוצים לעזור להם לגדול." איך מרקס היה מסביר?',
+            questionEn: 'A mega-corporation buys a small startup and claims: "We support small businesses, we just want them to grow." How would Marx explain this?',
             options: [
-              'החברה אכן רוצה לעזור - זה עוזר לכל הכלכלה',
-              'זה ניצול אישי של בעלי החברה הגדולה',
-              'זה ביטוי של חוק הריכוזיות - ההון נוטה להתרכז במעטים, גם בלי "כוונות רעות"'
+              'החברה אכן רוצה לעזור, וזה עוזר לכלכלה כולה',
+              'זה ניצול אישי מצד בעלי החברה הגדולה שרוכשת',
+              'זה חוק הריכוזיות, ההון נוטה להתרכז במעטים',
             ],
             optionsEn: [
-              'The company really wants to help - it helps the whole economy',
-              'It\'s personal exploitation by the owners of the large company',
-              'It\'s an expression of the law of concentration - capital tends to concentrate in the few, even without "bad intentions"'
+              'The company truly wants to help workers, and this aids the economy',
+              'It is personal exploitation by the owners of the large company',
+              'It is the law of concentration, capital tends to gather in few hands',
             ],
             correctIndex: 2,
             explanation: 'מרקס היה אומר: <strong>לא משנה מה כוונות בעלי החברה.</strong> המערכת בנויה כך שמי שגדול יבלע את הקטנים. <strong>התחרות עצמה דוחפת לכך</strong> - חברה גדולה יכולה לקנות זול יותר, להעסיק יותר, להשפיע יותר על השוק. <strong>התוצאה זהה גם אם הכוונות טהורות.</strong> זו לוגיקה מבנית, לא בחירה מוסרית.',
@@ -2591,17 +2711,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר טוען: "מרקס צדק לגבי הקפיטליזם במאה ה-19, אבל היום בעולם הסטרטאפים, כל אחד יכול לפתוח חברה ולהתעשר." איך מרקס היה עונה?',
-            questionEn: 'A friend argues: "Marx was right about 19th-century capitalism, but today in the world of startups, anyone can open a company and get rich." How would Marx respond?',
+            question: 'חבר טוען: "מרקס צדק לגבי המאה ה-19, אבל היום בעולם הסטרטאפים כל אחד יכול לפתוח חברה ולהתעשר." איך מרקס היה עונה?',
+            questionEn: 'A friend says: "Marx was right for the 19th century, but today anyone can open a startup and get rich." How would Marx respond?',
             options: [
-              'הוא היה מסכים - הקפיטליזם המודרני שונה לגמרי',
-              'הוא היה שואל: כמה אנשים באמת מתעשרים? וכמה נשארים לעבוד שכר מינימום?',
-              'הוא היה מבטל את הטענה - לא ניתן לפתוח חברה בלי הון מראש'
+              'הוא היה מסכים, הקפיטליזם המודרני שונה לגמרי מימיו',
+              'הוא היה שואל, כמה באמת מתעשרים וכמה נשארים במינימום',
+              'הוא היה מבטל, אי אפשר לפתוח חברה בלי הון מראש',
             ],
             optionsEn: [
-              'He would agree - modern capitalism is completely different',
-              'He would ask: how many people really get rich? And how many remain working minimum wage?',
-              'He would dismiss the claim - you cannot open a company without capital in advance'
+              'He would agree, modern capitalism is completely different from his day',
+              'He would ask, how many really get rich and how many stay on minimum',
+              'He would dismiss it, no company opens without capital in advance',
             ],
             correctIndex: 1,
             explanation: 'מרקס לא היה מכחיש שיש "סיפורי הצלחה". <strong>אבל הוא היה מתעקש על המבנה, לא על החריגים.</strong> אכן, מעטים יוצאי דופן מצליחים לעלות. <strong>אבל הרוב נשאר במקום.</strong> עולם הסטרטאפים יוצר כמה מיליארדרים - והרבה פועלים. <strong>אמזון יצרה את ג\'ף בזוס. אבל היא יצרה מיליון עובדי מחסן בשכר מינימום.</strong> הסיפור של המעטים לא מבטל את המבנה.',
@@ -2643,14 +2763,14 @@ const economicsData = {
             question: 'חבר אומר: "אם אתה רוצה להתעשר, פשוט תעבוד קשה יותר ותחסוך יותר." איך פיקטי היה מערער על זה?',
             questionEn: 'A friend says: "If you want to get rich, just work harder and save more." How would Piketty challenge this?',
             options: [
-              'הוא היה מראה שלאורך זמן, מי שיש לו הון מתחיל לייצר הון מעצמו - לעובד אין דרך לדבוק בקצב הזה',
-              'הוא היה מסכים - חסכון הוא הדרך היחידה',
-              'הוא היה אומר שעבודה היא חסרת תועלת לחלוטין'
+              'הוא היה מראה שההון, לאורך זמן, מייצר הון מעצמו',
+              'הוא היה מסכים, חיסכון הוא הדרך היחידה להתעשר',
+              'הוא היה אומר שעבודה היא חסרת תועלת לחלוטין',
             ],
             optionsEn: [
-              'He would show that over time, those who have capital begin to produce capital on their own - a worker has no way to keep up with that pace',
-              'He would agree - saving is the only way',
-              'He would say that work is completely useless'
+              'He would show that capital, over time, produces more capital alone',
+              'He would agree, saving more is truly the only path to wealth',
+              'He would say that work itself is completely useless in creating wealth',
             ],
             correctIndex: 0,
             explanation: 'זו הליבה של r > g. <strong>חסכון יוצר הון - אבל בקצב איטי.</strong> העובד חוסך מהשכר, ולכן ההון שלו צומח בקצב של g. <strong>אבל מי שכבר יש לו הון - צובר אותו בקצב של r, גבוה יותר.</strong> התוצאה: גם אם העובד חוסך 30% מהכנסתו, הוא לא יצליח לעקוף את מי שכבר יש לו הון. <strong>זה לא עניין של חריצות - זה מתמטי.</strong>',
@@ -2676,17 +2796,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר טוען: "אי-שוויון הוא טבעי. תמיד יהיה - אין מה לעשות נגד זה." איך פיקטי היה מערער על זה?',
-            questionEn: 'A friend argues: "Inequality is natural. It will always exist - there\'s nothing to do about it." How would Piketty challenge this?',
+            question: 'חבר טוען: "אי-שוויון הוא טבעי. תמיד יהיה, אין מה לעשות נגד זה." איך פיקטי היה מערער על זה?',
+            questionEn: 'A friend says: "Inequality is natural. It will always exist, there is nothing to do about it." How would Piketty challenge this?',
             options: [
-              'הוא היה מסכים - באמת אי אפשר לעשות שום דבר',
-              'הוא היה אומר שאי-שוויון הוא בעיה רק אם הוא רוצה להיות בעיה',
-              'הוא היה מראה שהמאה ה-20 הוכיחה שאי-שוויון יכול לרדת - דרך מיסים, חינוך, ובחירות פוליטיות'
+              'הוא היה מסכים, באמת אי אפשר לעשות שום דבר',
+              'הוא היה אומר שאי-שוויון הוא בעיה רק אם החברה רוצה',
+              'הוא היה מראה שהמאה ה-20 הוכיחה שאי-שוויון יכול לרדת',
             ],
             optionsEn: [
-              'He would agree - really nothing can be done',
-              'He would say that inequality is only a problem if it wants to be a problem',
-              'He would show that the 20th century proved inequality can decline - through taxes, education, and political choices'
+              'He would agree, really nothing can be done to change it',
+              'He would say inequality is a problem only if society wants it that way',
+              'He would show the 20th century proved inequality can decline sharply',
             ],
             correctIndex: 2,
             explanation: 'זו הליבה של פיקטי. <strong>r > g אינו חוק טבע - הוא תוצאה של מבנה כלכלי שניתן לשנות.</strong> במאה ה-20, אי-שוויון ירד בזכות מיסים גבוהים על העשירים, השקעה מסיבית בחינוך ציבורי, ומדיניות רווחה. <strong>פיקטי לא טוען שאי-שוויון נעלם לבד - הוא טוען שצריך בחירות פוליטיות פעילות כדי לעכב אותו.</strong> האדישות היא הבחירה שמאפשרת לאי-שוויון לצמוח.',
@@ -2745,16 +2865,16 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'מרקס ופיקטי הגיעו למסקנה דומה - שההון מתרכז אצל מעטים - אבל בכלים שונים. במה הם נבדלים?',
-            questionEn: 'Marx and Piketty reached a similar conclusion - that capital concentrates in the hands of the few - but with different tools. How are they different?',
+            questionEn: 'Marx and Piketty reached a similar conclusion, that capital concentrates in the few, but with different tools. How are they different?',
             options: [
-              'הם הגיעו לאותה מסקנה בדיוק אותם כלים',
+              'הם הגיעו לאותה המסקנה דרך אותם הכלים בדיוק',
               'מרקס דיבר על מבנה תיאורטי, פיקטי הציג נתונים אמפיריים',
-              'פיקטי הפריך את מרקס לחלוטין'
+              'פיקטי הפריך לגמרי את העמדה שמרקס החזיק בה',
             ],
             optionsEn: [
-              'They reached the same conclusion with exactly the same tools',
-              'Marx spoke about a theoretical structure, Piketty presented empirical data',
-              'Piketty completely refuted Marx'
+              'They reached the same conclusion with exactly the same analytic tools',
+              'Marx laid out a theoretical structure, Piketty showed empirical data',
+              'Piketty completely refuted the position that Marx had taken',
             ],
             correctIndex: 1,
             explanation: '<strong>מרקס פיתח תיאוריה</strong> מתוך ניתוח לוגי של הקפיטליזם. <strong>פיקטי, 150 שנה אחריו, אסף נתונים אמיתיים</strong> מ-30 מדינות על פני 300 שנה. הוא לא רק טען - הוא הראה. <strong>בגלל זה הספר של פיקטי הצליח לעורר ויכוח גם בקרב מי שדחה את מרקס.</strong> קל לדחות תיאוריה. קשה לדחות נתונים.',
@@ -2762,17 +2882,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'ריקרדו זיהה סתירה בין שלוש קבוצות - בעלי קרקע, בעלי הון, ועובדים. מרקס פישט את זה לשתי קבוצות בלבד. למה?',
-            questionEn: 'Ricardo identified a contradiction between three groups - landowners, capital owners, and workers. Marx simplified it to just two groups. Why?',
+            question: 'ריקרדו זיהה סתירה בין שלוש קבוצות - בעלי קרקע, בעלי הון, ועובדים. מרקס פישט את זה לשתי קבוצות. למה?',
+            questionEn: 'Ricardo identified a contradiction among three groups: landowners, capital owners, workers. Marx simplified it to two groups. Why?',
             options: [
-              'כי מרקס לא הבין את ריקרדו',
-              'כי שתי קבוצות פשוט נשמע יותר טוב',
-              'כי במאה ה-19, ההון התעשייתי הפך משמעותי יותר מהקרקע - והקרקע איבדה את מרכזיותה'
+              'כי מרקס לא הבין את ריקרדו כמו שצריך',
+              'כי שתי קבוצות פשוט נשמע הרבה יותר טוב משלוש',
+              'כי ההון התעשייתי הפך משמעותי יותר מהקרקע בימיו',
             ],
             optionsEn: [
-              'Because Marx didn\'t understand Ricardo',
-              'Because two groups simply sounds better',
-              'Because in the 19th century, industrial capital became more significant than land - and land lost its centrality'
+              'Because Marx had not actually understood Ricardo properly',
+              'Because two groups simply sounds a lot better than three',
+              'Because industrial capital grew more significant than land by his day',
             ],
             correctIndex: 2,
             explanation: '<strong>בזמנו של ריקרדו (1817), הקרקע עדיין הייתה גורם ייצור מרכזי</strong> - הכלכלה האנגלית הייתה חקלאית בעיקרה. <strong>כשמרקס כתב ב-1867, המהפכה התעשייתית כבר שינתה הכל.</strong> מפעלים החליפו שדות. <strong>הסיפור האמיתי עבר מבעלי קרקעות לבעלי מפעלים.</strong>',
@@ -2931,9 +3051,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מהי "צריכה ראוותנית"?',
-                questionEn: 'What is "conspicuous consumption"?',
-                options: ['קנייה כדי לחסוך כסף', 'קנייה של מוצרים שימושיים בלבד, שיש בהם צורך בחיי היומיום', 'קנייה בעיקר כדי לסמן מעמד'],
-                optionsEn: ['Buying in order to save money', 'Buying only products that are truly useful in everyday life', 'Buying mainly in order to signal status'],
+            questionEn: 'What is "conspicuous consumption"?',
+            options: [
+              'קנייה כדי לחסוך כסף',
+              'קנייה של מוצרים שימושיים בחיי היומיום',
+              'קנייה בעיקר כדי לסמן מעמד',
+            ],
+            optionsEn: [
+              'Buying in order to save money',
+              'Buying products that are truly useful day to day',
+              'Buying mainly in order to signal status',
+            ],
                 correctIndex: 2,
                 explanation: 'צריכה ראוותנית היא קנייה שחלק גדול מערכה הוא המסר שהיא משדרת לאחרים.',
                 explanationEn: 'Conspicuous consumption is buying in which a large part of the value is the message it sends to others.',
@@ -2941,9 +3069,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'למה הנחה עלולה לפגוע במוצר יוקרה?',
-                questionEn: 'Why might a discount hurt a luxury product?',
-                options: ['כי המוכר מרוויח פחות', 'כי ככל שהמוצר נגיש ליותר אנשים, הוא מסמן פחות מעמד', 'כי הקונים לא אוהבים מבצעים'],
-                optionsEn: ['Because the seller earns less', 'Because the more people can reach the product, the less status it signals', 'Because buyers do not like sales'],
+            questionEn: 'Why might a discount hurt a luxury product?',
+            options: [
+              'כי המוכר מרוויח פחות על כל יחידה',
+              'כי נגישות רחבה למוצר מחלישה את המעמד',
+              'כי הקונים של יוקרה לא אוהבים מבצעים גלויים',
+            ],
+            optionsEn: [
+              'Because the seller earns less profit on every unit sold at the sale',
+              'Because wider access to the product weakens its status signal',
+              'Because buyers of luxury goods dislike visible sales',
+            ],
                 correctIndex: 1,
                 explanation: 'כשהערך של המוצר הוא חלקית בנדירותו, הנחה שמרחיבה את מעגל הקונים מחלישה אותו.',
                 explanationEn: 'When part of a product\'s value is its rarity, a discount that widens the circle of buyers weakens it.',
@@ -3013,9 +3149,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'איזו דוגמה מתאימה ביותר לאפקט התלות?',
-                questionEn: 'Which example best fits the dependence effect?',
-                options: ['אדם קונה אוכל כי הוא רעב', 'אדם קונה מטרייה כי פתאום מתחיל לרדת גשם בדרך לעבודה', 'אדם קונה מוצר שלא חשב עליו עד שראה פרסומת'],
-                optionsEn: ['A person buys food because he is hungry', 'A person buys an umbrella because it suddenly starts raining on the way to work', 'A person buys a product he had not thought about until he saw an ad'],
+            questionEn: 'Which example best fits the dependence effect?',
+            options: [
+              'אדם קונה אוכל כי הוא רעב',
+              'אדם קונה מטרייה כי פתאום מתחיל לרדת גשם בדרך לעבודה',
+              'אדם קונה מוצר שלא חשב עליו עד שראה פרסומת',
+            ],
+            optionsEn: [
+              'A person buys food because he is hungry',
+              'A person buys a sturdy umbrella after rain starts on the way to work',
+              'A person buys a product he had not considered until he saw an ad',
+            ],
                 correctIndex: 2,
                 explanation: 'הרצון הופיע בעקבות ההצעה ולא לפניה, וזה בדיוק מה שגלברייט תיאר.',
                 explanationEn: 'The want appeared following the offer and not before it, which is exactly what Galbraith described.',
@@ -3023,9 +3167,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מהי הביקורת של האייק על גלברייט?',
-                questionEn: 'What is Hayek\'s criticism of Galbraith?',
-                options: ['שפרסום אסור בחוק', 'שמקור חברתי של רצון אינו הופך אותו לפחות אמיתי', 'שאנשים אינם מושפעים מפרסום'],
-                optionsEn: ['That advertising is illegal', 'That a social origin of a want does not make it any less real', 'That people are not influenced by advertising'],
+            questionEn: 'What is Hayek\'s criticism of Galbraith?',
+            options: [
+              'שפרסום צריך להיות אסור על פי החוק הישראלי',
+              'שמקור חברתי של רצון שומר על ממשותו',
+              'שאנשים אינם מושפעים כלל מפרסומת',
+            ],
+            optionsEn: [
+              'That advertising is illegal',
+              'That a social origin of a want keeps it real',
+              'That people are not influenced by advertising',
+            ],
                 correctIndex: 1,
                 explanation: 'האייק טען שגם רצונות שנוצרו בתרבות, כמו טעם באמנות, הם אמיתיים.',
                 explanationEn: 'Hayek argued that wants created in a culture, such as taste in art, are also real.',
@@ -3075,9 +3227,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מהי "תועלת עסקה" אצל ת\'יילר?',
-                questionEn: 'What is "transaction utility" in Thaler?',
-                options: ['הערך של המוצר בשימוש', 'ההנאה מהעסקה עצמה: ההפרש בין המחיר ששילמנו למחיר הייחוס שבראש', 'הרווח של המוכר'],
-                optionsEn: ['The value of the product in use', 'The pleasure of the deal itself: the difference between the price we paid and the reference price in our head', 'The seller\'s profit'],
+            questionEn: 'What is "transaction utility" in Thaler?',
+            options: [
+              'הערך של המוצר עצמו כפי שהוא מופק בשימוש',
+              'ההנאה מתשלום נמוך ממחיר הייחוס שבראש',
+              'הרווח של המוכר מהעסקה הזאת',
+            ],
+            optionsEn: [
+              'The value of the product itself when it is put to use at home',
+              'The pleasure from paying less than the reference price in mind',
+              'The seller\'s profit on the current transaction',
+            ],
                 correctIndex: 1,
                 explanation: 'תועלת עסקה היא ההרגשה של "עשיתי עסקה טובה", שנובעת מההפרש בין המחיר ששילמנו למחיר שציפינו לו.',
                 explanationEn: 'Transaction utility is the feeling of "I made a good deal," which stems from the difference between the price we paid and the price we expected.',
@@ -3085,9 +3245,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'למה מחיר "לפני" חשוב בבלאק פריידי?',
-                questionEn: 'Why is the "before" price important on Black Friday?',
-                options: ['הוא מראה את עלות הייצור', 'החוק מחייב להציג אותו', 'הוא יוצר מחיר ייחוס שמולו ההנחה נראית גדולה'],
-                optionsEn: ['It shows the cost of production', 'The law requires it to be displayed', 'It creates a reference price against which the discount looks big'],
+            questionEn: 'Why is the "before" price important on Black Friday?',
+            options: [
+              'הוא מראה את עלות הייצור ואת הרווח של העסק',
+              'החוק מחייב להציג אותו על כל מוצר',
+              'הוא יוצר ייחוס שמולו ההנחה נראית גדולה',
+            ],
+            optionsEn: [
+              'It shows the cost of production and the markup',
+              'The law requires that it be displayed on every item sold',
+              'It sets a reference against which the discount looks big',
+            ],
                 correctIndex: 2,
                 explanation: 'מחיר הייחוס משפיע על התחושה שקיבלנו עסקה טובה, גם כשהמחיר הסופי זהה.',
                 explanationEn: 'The reference price affects the feeling that we got a good deal, even when the final price is the same.',
@@ -3095,9 +3263,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מה מצא ארגון Which? בבדיקה של 2023?',
-                questionEn: 'What did the organization Which? find in its 2023 check?',
-                options: ['שרוב המבצעים היו באותו מחיר או זולים יותר במועדים אחרים בשנה', 'שכל ההנחות מזויפות', 'שבלאק פריידי הוא הזמן הזול ביותר בשנה'],
-                optionsEn: ['That most deals were the same price or cheaper at other times of the year', 'That all the discounts are fake', 'That Black Friday is the cheapest time of the year'],
+            questionEn: 'What did the organization Which? find in its 2023 check?',
+            options: [
+              'שרוב המבצעים היו באותו מחיר או זולים יותר במועדים אחרים',
+              'שההנחות שנבדקו היו מזויפות לחלוטין במחיר שהוצג בחנויות',
+              'שבלאק פריידי הוא הזמן הזול ביותר בכל השנה',
+            ],
+            optionsEn: [
+              'That most deals matched or beat the price at other times',
+              'That every discount in the sample was a complete fake by chance',
+              'That Black Friday is the cheapest time of the year',
+            ],
                 correctIndex: 0,
                 explanation: 'מבין 227 מוצרים שנבדקו בבריטניה, 92% מהמבצעים היו באותו מחיר או זולים יותר במועדים אחרים.',
                 explanationEn: 'Of 227 products checked in the UK, 92% of the deals were the same price or cheaper at other times.',
@@ -3147,9 +3323,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'מהו satisficing אצל סיימון?',
-                questionEn: 'What is satisficing in Simon?',
-                options: ['חיפוש הפתרון הטוב ביותר האפשרי, אחרי השוואה של כל האפשרויות הקיימות', 'הימנעות מקבלת החלטות', 'בחירה באפשרות הראשונה שעומדת בסף של "מספיק טוב"'],
-                optionsEn: ['Searching for the best possible solution after comparing all the available options', 'Avoiding making decisions', 'Choosing the first option that meets a threshold of "good enough"'],
+            questionEn: 'What is satisficing in Simon?',
+            options: [
+              'חיפוש הפתרון הטוב ביותר אחרי השוואה של כל האפשרויות',
+              'הימנעות מקבלת החלטות',
+              'בחירה באפשרות הראשונה שעומדת בסף מספק',
+            ],
+            optionsEn: [
+              'Searching for the best possible solution after comparing all options',
+              'Avoiding making decisions',
+              'Choosing the first option that meets a good-enough bar',
+            ],
                 correctIndex: 2,
                 explanation: 'מי שמסתפק קובע סף ובוחר את הראשון שעומד בו, במקום להשוות הכול.',
                 explanationEn: 'Someone who satisfices sets a threshold and chooses the first option that meets it, instead of comparing everything.',
@@ -3157,9 +3341,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'למה אנשים לא ממקסמים, לפי סיימון?',
-                questionEn: 'Why don\'t people maximize, according to Simon?',
-                options: ['כי יש להם מגבלות של זמן, מידע ויכולת עיבוד', 'כי הם עצלנים', 'כי אין להם העדפות'],
-                optionsEn: ['Because they have limits of time, information and processing ability', 'Because they are lazy', 'Because they have no preferences'],
+            questionEn: 'Why don\'t people maximize, according to Simon?',
+            options: [
+              'כי יש להם מגבלות של זמן, מידע ויכולת עיבוד',
+              'כי הם עצלנים לחלוטין ונמנעים מהשוואה רצינית',
+              'כי אין להם העדפות ברורות ועקביות',
+            ],
+            optionsEn: [
+              'Because time, information and processing power are limited',
+              'Because they are lazy and avoid any serious comparison work',
+              'Because they have no clear preferences',
+            ],
                 correctIndex: 0,
                 explanation: 'רציונליות מוגבלת פירושה שהמוח מוגבל, ולכן ההחלטה מבוססת על קיצורי דרך.',
                 explanationEn: 'Bounded rationality means that the mind is limited, so decisions are based on shortcuts.',
@@ -3167,9 +3359,17 @@ const economicsData = {
               {
                 type: 'quiz',
                 question: 'איזו הנחיה מתאימה ביותר לכל ההוגים בפרק?',
-                questionEn: 'Which guideline best fits all the thinkers in the chapter?',
-                options: ['לא לקנות בכלל', 'להחליט מראש מה צריך ומה התקציב, ולבדוק את המחיר הרגיל', 'לקנות כשההנחה הכי גדולה'],
-                optionsEn: ['Not to buy at all', 'To decide in advance what is needed and what the budget is, and to check the regular price', 'To buy when the discount is the biggest'],
+            questionEn: 'Which guideline best fits all the thinkers in the chapter?',
+            options: [
+              'לא לקנות בכלל במהלך תקופת המבצעים בשנה הזאת',
+              'להחליט מראש על הצורך והתקציב, ולבדוק מחיר רגיל',
+              'לקנות בכל פעם שההנחה המוצעת היא הכי גדולה',
+            ],
+            optionsEn: [
+              'Not to buy at all during the sales period of the year, in any case',
+              'To set in advance the need and budget, and check the regular price',
+              'To buy whenever the discount offered is the biggest',
+            ],
                 correctIndex: 1,
                 explanation: 'ההחלטה הטובה ביותר מתקבלת לפני שנכנסים ללחץ, כשיש זמן לבדוק.',
                 explanationEn: 'The best decision is made before entering the pressure, when there is time to check.',
@@ -3217,17 +3417,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חברת תרופות פיתחה תרופה חיונית להצלת חיים. עלות הייצור היא 100 שקלים לכדור. החברה מוכרת אותו ב-50,000 שקלים, כי חולים שצריכים אותו ישלמו כל מחיר. איך אקווינס היה מגיב?',
-            questionEn: 'A pharmaceutical company developed a life-saving drug. The production cost is $100 per pill. The company sells it for $50,000, because patients who need it will pay any price. How would Aquinas respond?',
+            question: 'תרופה חיונית עולה 100 שקלים לייצור, אך החברה מוכרת אותה ב-50,000 כי חולים ישלמו כל מחיר. כיצד אקווינס היה מגיב?',
+            questionEn: 'A drug costs 100 dollars per pill to make, but the maker sells it for 50,000 since sick patients pay anything. How would Aquinas respond?',
             options: [
-              'זה צודק, החברה השקיעה בפיתוח ומגיע לה רווח',
-              'זה לא צודק, כי החברה מנצלת מצוקה רפואית, גם אם זה חוקי',
-              'זה תלוי במחיר המתחרים בשוק'
+              'זה צודק, החברה השקיעה בפיתוח ומגיע לה רווח גדול',
+              'זה לא צודק, החברה מנצלת מצוקה רפואית, גם אם חוקי',
+              'זה תלוי במחיר המתחרים הנוכחי בשוק',
             ],
             optionsEn: [
-              'It\'s just, the company invested in development and deserves profit',
-              'It\'s not just, because the company is exploiting medical distress, even if it\'s legal',
-              'It depends on the price of competitors in the market'
+              'It is just, the firm invested in research and deserves a return',
+              'It is not just, the firm exploits medical distress, even if lawful',
+              'It depends on competitor prices in the open market',
             ],
             correctIndex: 1,
             explanation: 'זה בדיוק התרחיש שאקווינס דיבר עליו. <strong>חברה שדורשת מחיר גבוה רק בגלל שצרכן חייב לקנות מנצלת מצוקה.</strong> השאלה אינה אם זה חוקי או רווחי, אלא אם זה הוגן.',
@@ -3235,17 +3435,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'באיזה משני המצבים אקווינס היה רואה "מחיר צודק"?',
-            questionEn: 'In which of the following would Aquinas see "a just price"?',
+            question: 'באיזה מהמצבים הבאים אקווינס היה רואה מחיר צודק?',
+            questionEn: 'In which of the following would Aquinas see a just price?',
             options: [
-              'אופה שמוכר לחם במחיר שמכסה עלויות פלוס רווח סביר, בלי לנצל מצב מצוקה',
-              'שתי דירות זהות באותה שכונה, אחת ב-2 מיליון ואחת ב-4 מיליון',
-              'סוחר ששואל "כמה אתה מוכן לשלם?" ומתאים את המחיר לכל לקוח לפי יכולתו'
+              'אופה שמוכר לחם במחיר עלות בתוספת רווח מתון והוגן ביותר',
+              'אופה שמוכר לחם במחיר עלות בתוספת רווח סביר, בלי ניצול',
+              'סוחר ששואל כל קונה כמה הוא מוכן לשלם וגובה לפי זה',
             ],
             optionsEn: [
-              'A baker who sells bread at a price covering costs plus reasonable profit, without exploiting distress',
-              'Two identical apartments in the same neighborhood, one at 2 million and one at 4 million',
-              'A merchant who asks "how much are you willing to pay?" and adjusts the price for each customer according to their ability'
+              'A baker who sells bread at cost plus a modest, fair profit each day',
+              'A baker who sells bread at cost plus reasonable profit, no gouging',
+              'A merchant who asks each buyer what they will pay and charges that',
             ],
             correctIndex: 0,
             explanation: '<strong>המחיר הצודק הוא זה שמשקף את העלות האמיתית של הייצור, ולא את מצב המצוקה של הקונה.</strong> אצל אקווינס, ניצול לקוח אינדיבידואלי הוא חמור במיוחד, כי הוא מבוסס על אסימטריית כוח.',
@@ -3253,17 +3453,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר טוען: "אם שני אנשים הסכימו על מחיר מרצונם, אז זה צודק, נקודה." מה היה אקווינס עונה?',
-            questionEn: 'A friend argues: "If two people agreed on a price of their own free will, then it\'s just, period." What would Aquinas answer?',
+            question: 'חבר טוען: אם שני אנשים הסכימו על מחיר מרצון, אז זה צודק, נקודה. מה היה אקווינס עונה?',
+            questionEn: 'A friend argues: if two people agreed on a price of their own free will, then it is just, period. What would Aquinas answer?',
             options: [
-              'נכון, הסכמה מרצון פותרת את שאלת הצדק',
-              'הסכמה מרצון אינה מספיקה, כי לעיתים אנשים מסכימים רק כי אין להם בחירה',
-              'צדק הוא רק עניין של חוק, לא של הסכמה'
+              'נכון, הסכמה מרצון פותרת את שאלת הצדק המוסרי',
+              'הסכמה מרצון אינה מספיקה, אנשים מסכימים מצרה',
+              'צדק הוא רק עניין של חוק המדינה, לא של הסכמה',
             ],
             optionsEn: [
-              'Correct, voluntary agreement resolves the question of justice',
-              'Voluntary agreement is not enough, because sometimes people agree only because they have no choice',
-              'Justice is only a matter of law, not of agreement'
+              'Correct, voluntary agreement settles the question of justice',
+              'Voluntary agreement is not enough, people agree from pure need',
+              'Justice is only a matter of law, never of agreement',
             ],
             correctIndex: 1,
             explanation: 'זו הביקורת המרכזית של אקווינס. <strong>אדם שגוסס לא באמת "מסכים" בחופשיות לשלם אלפי שקלים על תרופה.</strong> הסכמה במצב של מצוקה אינה הסכמה אמיתית. הוויכוח הזה ילווה את הפרק כולו, ובמיוחד את המחלוקת בין רולס לנוזיק.',
@@ -3302,17 +3502,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'במדינה מסוימת, 95 אחוז מהעושר הלאומי מוחזק בידי אוליגרך בודד, בעוד שאר האזרחים חיים בעוני קיצוני. הממשלה שוקלת להטיל מס על האוליגרך כדי לחלק את הכסף לעניים. כיצד יגדיר כלכלן הפועל לפי הגישה המקורית של פארטו את המצב הנוכחי (לפני המס)?',
-            questionEn: 'In a certain country, 95 percent of the national wealth is held by a single oligarch, while the rest of the citizens live in extreme poverty. The government considers imposing a tax on the oligarch to distribute the money to the poor. How would an economist working according to Pareto\'s original approach define the current situation (before the tax)?',
+            question: 'במדינה אחת 95 אחוז מהעושר בידי אוליגרך אחד בעוד השאר חיים בעוני. כיצד יגדיר פארטו את המצב הנוכחי?',
+            questionEn: 'In one country 95 percent of wealth belongs to one oligarch while the rest live in deep poverty. How would Pareto define this?',
             options: [
-              'המצב הנוכחי הוא יעיל, מכיוון שאי אפשר לשפר את מצבם של העניים בלי לפגוע ברווחת האוליגרך',
-              'המצב הנוכחי אינו יעיל, מכיוון שחלוקה קיצונית כזו פוגעת בצמיחת השוק',
-              'המצב הנוכחי אינו יעיל, מכיוון שכסף בידי אדם אחד לא מייצר תועלת שולית'
+              'המצב יעיל, אי אפשר לשפר אחד בלי לפגוע באחר',
+              'המצב אינו יעיל, חלוקה קיצונית כזו פוגעת בצמיחה',
+              'המצב אינו יעיל, כסף בידי אדם אחד מניב תועלת קטנה',
             ],
             optionsEn: [
-              'The current situation is efficient, because it is impossible to improve the situation of the poor without harming the welfare of the oligarch',
-              'The current situation is not efficient, because such an extreme distribution harms market growth',
-              'The current situation is not efficient, because money in the hands of one person doesn\'t produce marginal utility'
+              'The situation is efficient, helping the poor would hurt him',
+              'The situation is not efficient, extreme gaps slow growth',
+              'The situation is not efficient, money in one hand yields little use',
             ],
             correctIndex: 0,
             explanation: 'זו המורכבות של יעילות פארטו. <strong>הגישה אינה בוחנת הוגנות או אי שוויון.</strong> מכיוון שמס יפחית את רווחת האוליגרך, המהלך לא נחשב "שיפור פארטו", והמצב הקיים מוגדר ככלכלית "אופטימלי".',
@@ -3320,17 +3520,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חברה מייצרת אלפי זוגות נעליים שיושבים במחסן, מעלים אבק ולא נמכרים. מנהל המחסן מציע: "בואו נחלק את הנעליים בחינם לאנשים חסרי בית". כיצד תוגדר חלוקת הנעליים לפי פארטו?',
-            questionEn: 'A company manufactures thousands of pairs of shoes that sit in a warehouse, gathering dust and not selling. The warehouse manager suggests: "Let\'s distribute the shoes for free to homeless people." How would the distribution of shoes be defined according to Pareto?',
+            question: 'לחברה אלפי זוגות נעליים שאינם נמכרים. המנהל מציע לחלק אותם בחינם לחסרי בית. כיצד יגדיר זאת פארטו?',
+            questionEn: 'A firm has thousands of unsold shoes in a warehouse. The manager suggests giving them to homeless people. How would Pareto define this?',
             options: [
-              'המהלך לא יעיל, כי הוא נעשה ללא תמורה ופוגע בהיגיון של השוק',
-              'המהלך הוא "שיפור פארטו", כי הוא משפר את מצבם של חסרי הבית בלי לפגוע ברווחתו של אף אדם אחר',
-              'המהלך הוא חטא מוסרי לפי דוקטרינת "המחיר הצודק" של אקווינס'
+              'המהלך לא יעיל, נעשה ללא תמורה וסותר את השוק החופשי',
+              'המהלך הוא שיפור פארטו, מיטיב עם חלק בלי לפגוע באחרים',
+              'המהלך הוא חטא מוסרי לפי המחיר הצודק של אקווינס',
             ],
             optionsEn: [
-              'The move is not efficient, because it is done without compensation and harms the logic of the market',
-              'The move is a "Pareto improvement," because it improves the situation of the homeless without harming the welfare of anyone else',
-              'The move is a moral sin according to Aquinas\'s "just price" doctrine'
+              'The move is not efficient, it gives shoes without any payment given',
+              'The move is a Pareto improvement, it helps some without harming any',
+              'The move is a moral sin by Aquinas just price doctrine',
             ],
             correctIndex: 1,
             explanation: 'מוצרים שיושבים במחסן בלי שימוש הם חוסר יעילות. <strong>חלוקתם לאנשים שזקוקים להם משפרת את מצבם, בלי לפגוע באף אחד.</strong> זהו שיפור פארטו קלאסי.',
@@ -3338,17 +3538,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'ידיד הלומד כלכלה אומר: "כשאני קובע שהשוק הגיע ליעילות פארטו, הוכחתי מדעית שהגענו לחלוקה הצודקת והמוסרית ביותר." כיצד תגיב?',
-            questionEn: 'A friend studying economics says: "When I determine that the market has reached Pareto efficiency, I have scientifically proven that we have reached the most just and moral distribution." How would you respond?',
+            question: 'ידיד שלומד כלכלה אומר: אם השוק הגיע ליעילות פארטו, הוכחתי שהחלוקה היא הצודקת והמוסרית ביותר. כיצד תגיב?',
+            questionEn: 'A friend studying econ says: once I show a market reaches Pareto efficiency, I proved the distribution is the most just and moral. Reply?',
             options: [
-              'הידיד צודק, יעילות פארטו היא הכלי האובייקטיבי שהוכיח ששוק חופשי פותר את שאלת המוסר',
-              'הידיד טועה חלקית, פארטו האמין שהשוק צודק רק אם הממשלה מחלקת הון מראש בצורה שווה',
-              'הידיד טועה, פארטו הפריד בין מדע הכלכלה (יעילות) לפילוסופיה (צדק); מצב יעיל יכול להיות בלתי צודק בעליל'
+              'הידיד צודק, יעילות פארטו מוכיחה ששוק חופשי מוסרי',
+              'הידיד טועה חלקית, פארטו רצה חלוקת הון שווה מראש בחברה',
+              'הידיד טועה, פארטו הפריד בין יעילות כלכלית לבין צדק',
             ],
             optionsEn: [
-              'The friend is right, Pareto efficiency is the objective tool that proves a free market solves the question of morality',
-              'The friend is partly wrong, Pareto believed that the market is just only if the government distributes capital equally in advance',
-              'The friend is wrong, Pareto separated economic science (efficiency) from philosophy (justice); a Pareto-efficient situation can be obviously unjust'
+              'The friend is right, Pareto efficiency proves the market is moral',
+              'The friend is partly right, Pareto wanted equal starting capital',
+              'The friend is wrong, Pareto separated efficiency from justice itself',
             ],
             correctIndex: 2,
             explanation: 'פארטו עשה מהלך מודע כדי לנתק את הכלכלה מהדיון המוסרי. <strong>תפקיד הכלכלן הוא לבדוק יעילות, לא הוגנות.</strong> השאלה אם חלוקה צודקת היא ערכית, לא כלכלית.',
@@ -3387,17 +3587,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'לפי ג\'ון רולס, מדוע בני אדם אינם מסוגלים להסכים על חוקי חלוקה צודקים והוגנים כאשר הם דנים בכך בחיי היומיום שלהם?',
+            question: 'לפי ג\'ון רולס, מדוע בני אדם אינם מסוגלים להסכים על חוקי חלוקה הוגנים כאשר הם דנים בכך בחיי היומיום?',
             questionEn: 'According to John Rawls, why are humans unable to agree on just and fair distribution rules when they discuss them in their daily lives?',
             options: [
-              'כי בני האדם הם מטבעם יצורים לא רציונליים לחלוטין, כפי שהוכיחה הכלכלה ההתנהגותית',
-              'כי כל אדם שופט את המערכת מתוך המעמד, הרכוש והאינטרס האישי שלו בהווה',
-              'כי הכלכלנים הוכיחו שכל חלוקה קיימת בשוק היא כבר יעילה לפי פארטו'
+              'כי כל אדם שופט את המערכת מהמעמד, הרכוש והאינטרס שלו',
+              'כי בני האדם הם מטבעם יצורים לא רציונליים לחלוטין',
+              'כי כלכלנים הראו שכל חלוקה בשוק היא יעילה כבר לפי פארטו',
             ],
             optionsEn: [
-              'Because humans are inherently irrational beings, as behavioral economics has proven',
-              'Because every person judges the system from their current class, property, and personal interest',
-              'Because economists have proven that every existing market distribution is already Pareto-efficient'
+              'Because humans are inherently irrational, as behavioral work shows now',
+              'Because each person judges from a current class, holdings, interest',
+              'Because every existing market outcome is already Pareto-efficient',
             ],
             correctIndex: 1,
             explanation: 'זו הבעיה שרולס זיהה. <strong>עשיר נוטה להאמין שהשוק חופשי וצודק, בעוד שאדם שנולד למצוקה רואה את המערכת כלא הוגנת.</strong> כדי לפתור את ההטיה הזו, רולס פיתח את "מסך הבערות".',
@@ -3405,17 +3605,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'מדינה מסוימת מאפשרת ליזמי הייטק להרוויח מיליארדי שקלים ולשלם מיסי חברה נמוכים, אך ורק בתנאי שהטכנולוגיה שלהם מייצרת אלפי מקומות עבודה חדשים ומממנת מערכת בריאות ציבורית מעולה לכלל האזרחים. כיצד רולס היה בוחן את אי-השוויון הכלכלי הזה?',
-            questionEn: 'A certain country allows tech entrepreneurs to earn billions of dollars and pay low corporate taxes, but only on the condition that their technology creates thousands of new jobs and finances an excellent public healthcare system for all citizens. How would Rawls examine this economic inequality?',
+            question: 'מדינה מאפשרת ליזמי הייטק להרוויח מיליארדים במס נמוך, אך רק אם זה יוצר תעסוקה ומממן בריאות ציבורית. רולס?',
+            questionEn: 'A country lets tech founders earn billions at low tax, only if the tech creates many jobs and funds strong public healthcare. Rawls?',
             options: [
-              'המצב צודק, מכיוון שאי-השוויון הכלכלי מוצדק בכך שהוא משפר את מצבם של החלשים ביותר בחברה',
-              'המצב אינו צודק, כיוון שרולס דרש שוויון מוחלט וקצבאות שוות לכל האזרחים ללא קשר לתרומתם',
-              'המצב אינו צודק, כיוון שאקווינס הוכיח שרווח של מיליארדים הוא תמיד חטא מוסרי'
+              'המצב צודק, אי-השוויון מוצדק כי הוא משפר את מצב החלשים',
+              'המצב אינו צודק, רולס דרש שוויון מוחלט וקצבאות זהות',
+              'המצב אינו צודק, אקווינס קבע שמיליארדים הם חטא מוסרי',
             ],
             optionsEn: [
-              'The situation is just, because the economic inequality is justified by improving the situation of the weakest in society',
-              'The situation is not just, because Rawls demanded absolute equality and equal allowances for all citizens regardless of their contribution',
-              'The situation is not just, because Aquinas proved that earning billions is always a moral sin'
+              'The situation is just, the inequality lifts the weakest in society',
+              'The situation is not just, Rawls wanted identical pay for everyone',
+              'The situation is not just, Aquinas showed billion profits are a sin',
             ],
             correctIndex: 0,
             explanation: 'זהו "עיקרון ההפרשיות" המפורסם של רולס. <strong>הוא אינו דורש שוויון מוחלט, אלא שאי-שוויון יצדיק את עצמו על ידי תרומה לחלשים.</strong> תמריצים כלכליים מותרים, כל עוד הם משרתים את החלשים ביותר במערכת.',
@@ -3423,17 +3623,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "אם נשווה בין פארטו לרולס, רולס בעצם מציע לנו כלי פילוסופי שמאפשר לזהות אילו מצבים מתוך כלל המצבים שיעילים-לפי-פארטו הם גם צודקים ומוסריים". האם החבר צודק?',
-            questionEn: 'A friend says: "If we compare Pareto and Rawls, Rawls is essentially offering us a philosophical tool that allows us to identify which states, out of all the Pareto-efficient states, are also just and moral." Is the friend correct?',
+            question: 'חבר אומר: רולס בעצם נותן כלי פילוסופי שמאפשר לזהות אילו מצבים יעילים-פארטו הם גם צודקים. האם הוא צודק?',
+            questionEn: 'A friend says: Rawls basically gives us a tool to pick which Pareto-efficient states are also just and moral. Is the friend correct?',
             options: [
-              'לא, כיוון שרולס טען שמצב יעיל-פארטו הוא בהכרח מצב לא צודק',
-              'לא, כיוון שרולס האמין שהכלכלנים צריכים לקבוע את המוסר ולא הפילוסופים',
-              'כן, רולס נותן לנו קריטריון לבחירה: מתוך כל החלופות היעילות בשוק, החלופה הצודקת היא זו שמטיבה ביותר עם השכבה החלשה'
+              'שגוי, רולס טען שמצב יעיל-פארטו הוא בהכרח לא צודק',
+              'מוטעה, רולס האמין שכלכלנים קובעים את המוסר ולא הוגים',
+              'נכון, מכל החלופות היעילות הצודקת היא שעוזרת לחלש ביותר',
             ],
             optionsEn: [
-              'No, because Rawls claimed that a Pareto-efficient state is necessarily unjust',
-              'No, because Rawls believed that economists should determine morality, not philosophers',
-              'Yes, Rawls gives us a criterion for choosing: out of all the efficient alternatives in the market, the just alternative is the one that benefits the weakest stratum the most'
+              'Wrong, Rawls thought a Pareto-efficient state is always deeply unjust',
+              'Misguided, Rawls let economists set morality, not philosophers',
+              'Correct, of all efficient options the just one helps the weakest',
             ],
             correctIndex: 2,
             explanation: 'זו נקודת החיבור בין השניים. <strong>פארטו הראה שיש אינסוף מצבים יעילים, כולל כאלה לא הוגנים. רולס מגיע ואומר: יעילות אינה הכל.</strong> "מסך הבערות" עוזר לנו לבחור את המצב היעיל שהוא גם מוסרי, ושהיינו מסכימים לחיות בו גם אם היינו נופלים לתחתית.',
@@ -3472,17 +3672,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'יזם צעיר פיתח אפליקציה מצליחה, ובתוך שנה צבר הון של מיליוני שקלים לאחר שמיליוני משתמשים בחרו מרצונם החופשי לשלם חמישה שקלים כדי להוריד אותה. כיצד רוברט נוזיק היה מגדיר את העושר של היזם לעומת שאר האוכלוסייה?',
-            questionEn: 'A young entrepreneur developed a successful app, and within a year accumulated wealth of millions of dollars after millions of users freely chose to pay five dollars to download it. How would Robert Nozick define the entrepreneur\'s wealth compared to the rest of the population?',
+            question: 'יזם פיתח אפליקציה פופולרית וצבר מיליונים בשנה, לאחר שמיליוני משתמשים בחרו לשלם חמישה שקלים. איך נוזיק יגדיר?',
+            questionEn: 'A founder built a popular app and earned millions, after many users chose to pay five dollars for it. How would Nozick define this?',
             options: [
-              'המצב צודק לחלוטין, כיוון שההון הושג בדרך היסטורית של בחירות חופשיות ומרצון של הצרכנים',
-              'המצב אינו צודק, כיוון שהאי-שוויון שנוצר אינו תורם לשכבות החלשות בחברה',
-              'המצב אינו צודק, כיוון שאקווינס הוכיח שרווח מהיר כזה משנה את מהות המוצר לסחורה משוחדת'
+              'המצב צודק לחלוטין, ההון הושג מבחירות חופשיות של צרכנים',
+              'המצב אינו צודק, האי-שוויון שנוצר לא תורם לשכבות החלשות',
+              'המצב אינו צודק, אקווינס הראה שרווח מהיר מקלקל את המוצר',
             ],
             optionsEn: [
-              'The situation is completely just, because the wealth was acquired through a historical path of free and voluntary choices by consumers',
-              'The situation is not just, because the inequality created does not contribute to the weakest strata of society',
-              'The situation is not just, because Aquinas proved that such rapid profit changes the nature of the product into corrupted goods'
+              'The situation is just, the wealth came from voluntary buyer choices',
+              'The situation is not just, the resulting inequality harms the weakest',
+              'The situation is not just, Aquinas showed quick profit corrupts it',
             ],
             correctIndex: 0,
             explanation: 'זהו לב "הצדק כזכאות" של נוזיק. <strong>אם היזם השיג את רכושו באמצעות העברה צודקת (סחר חופשי ומרצון), הרכוש הוא שלו בזכות מלאה.</strong> רמת האי-שוויון הסופית אינה רלוונטית, רק התהליך שהוביל אליה.',
@@ -3490,17 +3690,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'בניסוי "וילט צ\'יימברליין", נוזיק ניסה להראות:',
-            questionEn: 'In the "Wilt Chamberlain" experiment, Nozick tried to show:',
+            question: 'בניסוי וילט צ\'יימברליין, מה נוזיק ניסה להראות?',
+            questionEn: 'In the Wilt Chamberlain experiment, Nozick aimed to show what?',
             options: [
-              'שלא ניתן לחלק עושר בשוק חופשי בלי לכפות כפייה',
-              'שגם אם נתחיל מחברה שוויונית לחלוטין, בחירות חופשיות של אנשים יובילו תמיד לאי-שוויון, ולכן אי-שוויון אינו עדות לחוסר צדק',
-              'שכוכבי ספורט תורמים תרומה ייחודית שמצדיקה את שכרם'
+              'שאי אפשר לחלק עושר בשוק חופשי בלי הפעלת כפייה ישירה',
+              'שבחירה חופשית מהתחלה שוויונית מובילה לאי-שוויון',
+              'שכוכבי ספורט תורמים תרומה שמצדיקה את שכרם הגבוה',
             ],
             optionsEn: [
-              'That it is impossible to distribute wealth in a free market without coercion',
-              'That even if we begin with a completely egalitarian society, free choices of people will always lead to inequality, and therefore inequality is not evidence of a lack of justice',
-              'That sports stars contribute a unique contribution that justifies their salary'
+              'A free market cannot distribute wealth without coercive measures',
+              'Free choice from an equal start still leads to deep inequality',
+              'Sports stars give a unique contribution that justifies their salary',
             ],
             correctIndex: 1,
             explanation: 'זו הביקורת החדה של נוזיק על רולס. <strong>גם אם רולס מצליח לעצב חברה שוויונית מאחורי מסך הבערות, אנשים יפעלו בה בחופשיות ויובילו לאי-שוויון.</strong> לכן, לטענת נוזיק, לתבוע "חלוקה צודקת" משמעה לבטל ללא הרף את הבחירות החופשיות של אנשים.',
@@ -3508,17 +3708,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'אם נשווה בין אדם סמית (מפרק 1) לבין רוברט נוזיק, מהו המכנה המשותף הפילוסופי המובהק ביותר ביניהם בהקשר של השוק החופשי?',
-            questionEn: 'If we compare Adam Smith (from Chapter 1) with Robert Nozick, what is the most distinct philosophical common denominator between them in the context of the free market?',
+            question: 'אם נשווה בין אדם סמית (פרק 1) לרוברט נוזיק, מהו המכנה המשותף הפילוסופי המובהק ביותר ביניהם בשוק החופשי?',
+            questionEn: 'If we compare Adam Smith (Chapter 1) with Robert Nozick, what is the clearest philosophical common denominator between them on free markets?',
             options: [
-              'שניהם האמינו שהשוק החופשי צריך להיות מנוהל על ידי ועדות מומחים כדי להבטיח את מוסר המחירים',
-              'שניהם קיבלו את הניתוח של מרקס לגבי הערך העודף אך חיפשו פתרון פוליטי מתון יותר',
-              'שניהם רואים בחופש הפרט ובחילופין מרצון את הבסיס למערכת הכלכלית, ומסתייגים מהתערבות ממשלתית בחלוקת העושר'
+              'שניהם האמינו שהשוק צריך להתנהל דרך ועדות מומחים למחירים',
+              'שניהם קיבלו את מרקס על ערך עודף אך רצו מתינות',
+              'שניהם רואים בחילופין מרצון את הבסיס, ודוחים התערבות',
             ],
             optionsEn: [
-              'Both believed that the free market should be managed by expert committees to ensure the morality of prices',
-              'Both accepted Marx\'s analysis of surplus value but sought a more moderate political solution',
-              'Both see individual freedom and voluntary exchange as the basis for the economic system, and resist government intervention in the distribution of wealth'
+              'Both thought the market needs expert panels to set fair prices',
+              'Both accepted Marx on surplus value but wanted a milder politics',
+              'Both see voluntary exchange as the base, and reject state reshuffles',
             ],
             correctIndex: 2,
             explanation: 'נוזיק מעניק גיבוי פילוסופי לחופש הכלכלי שסמית תיאר. <strong>עבור סמית, השוק החופשי מייצר יעילות ועושר ("היד הנעלמה"). עבור נוזיק, אותם חילופין מרצון הם התנאי היחיד לצדק מוסרי.</strong> שניהם שוללים את זכותה של המדינה לכפות חלוקה.',
@@ -3557,17 +3757,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "שוק שמייצר מיליארדים לבעלי הון ומשאיר עובדים בעוני, הוא לא צודק". איך הייק היה מערער על הטענה הזו?',
-            questionEn: 'A friend says: "A market that produces billions for capital owners and leaves workers in poverty is not just." How would Hayek challenge this claim?',
+            question: 'חבר אומר: שוק שמייצר מיליארדים לבעלי הון ומשאיר עובדים בעוני אינו צודק. איך הייק היה מערער על הטענה?',
+            questionEn: 'A friend says: a market that gives billions to capital owners and leaves workers in poverty is unjust. How would Hayek challenge it?',
             options: [
-              'השוק לא מחליט, ולכן אי אפשר לכנותו "צודק" או "לא צודק"',
-              'הייק היה מסכים, אי שוויון תמיד מעיד על חוסר צדק',
-              'הייק היה מציע מס גבוה על בעלי ההון'
+              'השוק אינו מחליט, ולכן לא ניתן לקרוא לו צודק או לא',
+              'הוא היה מסכים, אי-שוויון תמיד מעיד על חוסר צדק עמוק',
+              'הייק היה מציע מס גבוה חדש על הרווחי בעלי ההון',
             ],
             optionsEn: [
-              'The market doesn\'t decide, so it can\'t be called "just" or "unjust"',
-              'Hayek would agree, inequality always indicates a lack of justice',
-              'Hayek would propose a high tax on capital owners'
+              'The market does not decide, so it is neither just nor unjust',
+              'He would agree, inequality always shows a lack of justice in system',
+              'Hayek would ask for a high new tax on the owners of capital',
             ],
             correctIndex: 0,
             explanation: 'זו הביקורת המהותית של הייק. <strong>השוק אינו "סוכן" שיכול לפעול בצדק או בעוול.</strong> הוא תוצאה של מיליוני פעולות נפרדות. לקרוא לתוצאה שלו "לא צודקת" זו טעות בשפה, בדיוק כמו לקרוא לרוח "לא צודקת".',
@@ -3575,17 +3775,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'מה ההבדל המהותי בין הביקורת של נוזיק לזו של הייק על "צדק חברתי"?',
-            questionEn: 'What is the fundamental difference between Nozick\'s and Hayek\'s critiques of "social justice"?',
+            question: 'מה ההבדל המהותי בין ביקורת נוזיק לביקורת הייק על צדק חברתי?',
+            questionEn: 'What is the fundamental difference between Nozick\'s and Hayek\'s critiques of social justice?',
             options: [
-              'אין ביניהם הבדל, שניהם ליברטריאנים',
+              'אין ביניהם הבדל, שניהם ליברטריאנים מאסכולה זהה בדיוק',
               'נוזיק נתן הצדקה מוסרית, הייק טען שהמושג חסר משמעות',
-              'נוזיק התנגד לבחירה חופשית, הייק תמך בה'
+              'נוזיק התנגד לבחירה חופשית, הייק תמך בה',
             ],
             optionsEn: [
-              'There is no difference between them, both are libertarians',
-              'Nozick gave a moral justification, Hayek claimed the concept is meaningless',
-              'Nozick opposed free choice, Hayek supported it'
+              'There is no difference between them, both are libertarians of a kind',
+              'Nozick gave a moral reason, Hayek said the term is meaningless',
+              'Nozick opposed free choice, while Hayek supported it',
             ],
             correctIndex: 1,
             explanation: 'זה ההבדל החשוב בין השניים. <strong>נוזיק נותן הצדקה חיובית לתוצאות השוק</strong> (אם התהליך היה הוגן, התוצאה צודקת). <strong>הייק נותן ביקורת שלילית על הכלי המוסרי</strong> (אנחנו פשוט לא יודעים מספיק כדי להחליט מהי חלוקה צודקת).',
@@ -3593,17 +3793,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'מדינה רוצה להגדיל מסים על מיליונרים כדי לממן מערכת חינוך טובה יותר. בהתבסס על הייק, מהי הביקורת הצפויה ביותר על המהלך?',
-            questionEn: 'A country wants to increase taxes on millionaires to fund a better education system. Based on Hayek, what is the most expected critique of this move?',
+            question: 'מדינה רוצה להעלות מסים על מיליונרים כדי לממן מערכת חינוך טובה יותר. לפי הייק, מהי הביקורת הצפויה על המהלך?',
+            questionEn: 'A country wants to raise taxes on millionaires to fund a better school system. Per Hayek, what critique is most expected?',
             options: [
-              'המהלך לא צודק כי הוא לוקח כסף מאנשים',
-              'המהלך הוא בחירה פוליטית, לא "צדק חברתי"',
-              'המהלך מצוין, יש לבצע אותו'
+              'המהלך לא צודק, הוא לוקח כסף מאנשים ספציפיים',
+              'המהלך בחירה פוליטית, לא עניין של צדק חברתי',
+              'המהלך מצוין, יש לבצע אותו במהרה בכל מדינה',
             ],
             optionsEn: [
-              'The move is unjust because it takes money from people',
-              'The move is a political choice, not "social justice"',
-              'The move is excellent, it should be implemented'
+              'The move is not just, it takes money away from certain wealthy people',
+              'The move is a political choice, not a matter of social justice',
+              'The move is excellent and ought to be carried out',
             ],
             correctIndex: 1,
             explanation: 'הייק לא היה אומר שאסור למסות. <strong>הוא היה אומר שהשפה משנה.</strong> ניתן לטעון שמערכת חינוך טובה מועילה לחברה. אבל לקרוא לזה "צדק חברתי" זה להעמיד פנים שיש תשובה אובייקטיבית, כשבעצם זו בחירה ערכית.',
@@ -3642,17 +3842,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'שני אזרחים במדינה מסוימת מקבלים מהממשלה קצבה חודשית זהה לחלוטין של 8,000 שקלים. האזרח הראשון הוא צעיר בריא ומשכיל, ואילו האזרח השני הוא קשיש סיעודי הזקוק לטיפול רפואי יקר סביב השעון. כיצד אמרטיה סן היה בוחן את מצבם הכלכלי?',
-            questionEn: 'Two citizens in a certain country receive an identical monthly allowance of $8,000 from the government. The first citizen is a young, healthy and educated person, while the second citizen is an elderly bedridden person requiring expensive 24-hour medical care. How would Amartya Sen examine their economic situation?',
+            question: 'שני אזרחים מקבלים קצבה זהה של 8,000 שקלים. הראשון צעיר ובריא, השני קשיש סיעודי שנזקק לטיפול יקר. סן?',
+            questionEn: 'Two citizens get an identical 8,000 dollar allowance. The first young and healthy, the second bedridden and needs costly care. Sen view?',
             options: [
-              'החלוקה אינה שוויונית או צודקת, כיוון שעל אף שהאמצעים הכספיים שווים, היכולת הממשית של השני לתרגם את הכסף לחיים בכבוד נמוכה בהרבה',
-              'החלוקה צודקת לחלוטין, כיוון שברגע שהכסף שחולק הוא שווה, השוק החופשי יביא את שניהם לאותה נקודת יעילות',
-              'החלוקה אינה צודקת, כיוון שלפי הייק המדינה לעולם אינה רשאית להעניק קצבאות שוות לאנשים בעלי כישורים שונים'
+              'החלוקה אינה צודקת, השני אינו יכול לתרגם כסף לחיים בכבוד',
+              'החלוקה צודקת, כסף שווה יוביל את שניהם לאותה נקודה',
+              'החלוקה אינה צודקת, הייק דחה קצבאות מדינה שוות לכולם',
             ],
             optionsEn: [
-              'The distribution is not equal or just, because although the financial means are equal, the actual ability of the second to translate the money into a life of dignity is much lower',
-              'The distribution is completely just, because once the money distributed is equal, the free market will bring both to the same point of efficiency',
-              'The distribution is not just, because according to Hayek the state is never entitled to provide equal allowances to people with different abilities'
+              'The distribution is not just, the second cannot turn money to life',
+              'The distribution is just, equal money will reach equal outcomes',
+              'The distribution is not just, Hayek rejected equal state allowances',
             ],
             correctIndex: 0,
             explanation: 'זהו לב הטיעון של סן. <strong>כסף הוא רק אמצעי.</strong> אדם חולה זקוק להרבה יותר משאבים כדי להגיע לאותה רמת יכולת בסיסית שאדם בריא משיג בקלות. <strong>שוויון בהכנסה אינו שוויון אמיתי בחירות.</strong>',
@@ -3660,17 +3860,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "הגישה של סן היא פשוט גרסה חזרתית של הסוציאליזם של מרקס. הוא רק רוצה שהמדינה תחלק את כל התוצאות הכלכליות בצורה שווה בין כולם". כיצד תערער על טענתו?',
-            questionEn: 'A friend says: "Sen\'s approach is just a recycled version of Marx\'s socialism. He only wants the state to distribute all economic outcomes equally among everyone." How would you challenge his claim?',
+            question: 'חבר אומר: הגישה של סן היא רק גרסה חדשה לסוציאליזם של מרקס, הוא רוצה שהמדינה תחלק את כל התוצאות. איך תערער?',
+            questionEn: 'A friend says: Sen\'s approach is just a recycled Marx socialism. He wants the state to distribute all outcomes equally. Challenge the claim?',
             options: [
-              'החבר צודק, סן אכן דרש לבטל את מנגנון השוק החופשי ולפקח על כל המחירים כמו אקווינס',
-              'החבר טועה, כיוון שסן האמין שהמדינה לא צריכה להתערב בכלל, בהתאמה מוחלטת לעמדת נוזיק',
-              'החבר טועה, סן הושפע מהייק ומנוזיק והדגיש שחופש בחירה הוא קריטי. המדינה לא צריכה להנדס את תוצאות החיים, אלא להבטיח את היכולות הבסיסיות לבחור'
+              'החבר צודק, סן דרש לבטל את השוק ולפקח על כל המחירים',
+              'החבר טועה, סן האמין שהמדינה לא צריכה להתערב בשוק',
+              'החבר טועה, סן דרש להבטיח את היכולות לבחור',
             ],
             optionsEn: [
-              'The friend is right, Sen did demand to abolish the free market mechanism and supervise all prices like Aquinas',
-              'The friend is wrong, because Sen believed the state shouldn\'t intervene at all, in complete alignment with Nozick\'s position',
-              'The friend is wrong. Sen was influenced by Hayek and Nozick and emphasized that free choice is critical. The state shouldn\'t engineer the outcomes of life, but ensure the basic capabilities to choose'
+              'The friend is right, Sen wanted to abolish markets and set prices',
+              'The friend is wrong, Sen said the state should not intervene at all',
+              'The friend is wrong, Sen said ensure the base capabilities to choose',
             ],
             correctIndex: 2,
             explanation: 'סן אינו סוציאליסט שמבקש שוויון בתוצאות. <strong>הוא מקבל מהייק ומנוזיק את החשיבות של חופש הבחירה.</strong> סן לא רוצה שהמדינה תחליט עבור האדם איזה חיים לחיות. הוא טוען שכדי שלחופש הזה יהיה ערך, המדינה חייבת לצייד את האדם ביכולות יסוד.',
@@ -3678,17 +3878,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'נמל תעופה מודרני מציע מערכת שלטונית מתקדמת, חנויות פטורות ממס, ומסלולים מהירים למי שמשלם כסף רב, אך אין בו אף מעלית, רמפה או שילוט נגיש לאנשים עם מוגבלויות. כיצד הגישות של פארטו וסן היו שופטות את המצב בנמל התעופה?',
-            questionEn: 'A modern airport offers an advanced signage system, duty-free shops, and fast tracks for those who pay a lot of money, but it has no elevators, ramps, or accessible signage for people with disabilities. How would the approaches of Pareto and Sen judge the situation at the airport?',
+            question: 'נמל תעופה מודרני מציע מסלולים מהירים לבעלי כסף, אך בלי מעליות או שילוט נגיש לאנשים עם מוגבלות. פארטו וסן ישפטו?',
+            questionEn: 'A modern airport offers fast lanes for payers, but no ramps or accessible signs for disabled people. How would Pareto and Sen judge it?',
             options: [
-              'שניהם היו מסכימים שהמצב אינו יעיל ואינו צודק, ויש להרוס את נמל התעופה ולבנותו מחדש',
-              'פארטו עשוי להגדיר את המצב כ"יעיל" (כי שינוי יפגע ברווחי החברות), בעוד שסן יגדיר אותו כ"לא צודק" כי הוא מונע מאנשים יכולת תנועה בסיסית',
-              'פארטו יגדיר את המצב כלא יעיל, בעוד שסן יסכים איתו שהמצב צודק לחלוטין כל עוד העסקאות נעשו מרצון'
+              'שניהם יסכימו שהמצב לא יעיל ולא צודק, יש להרסו ולבנותו',
+              'פארטו יקרא לו יעיל, סן יקרא לו לא צודק כלפי מוגבלים',
+              'פארטו יקרא לו לא יעיל, סן יסכים איתו שהמצב צודק לחלוטין',
             ],
             optionsEn: [
-              'Both would agree that the situation is neither efficient nor just, and the airport should be demolished and rebuilt',
-              'Pareto might define the situation as "efficient" (because change would harm the profits of companies), while Sen would define it as "unjust" because it denies people basic capability of movement',
-              'Pareto would define the situation as inefficient, while Sen would agree with him that the situation is completely just as long as transactions were made voluntarily'
+              'Both would agree it is neither efficient nor just, rebuild it all',
+              'Pareto would call it efficient, Sen would call it unjust to disabled',
+              'Pareto would call it inefficient, Sen would accept it as entirely just',
             ],
             correctIndex: 1,
             explanation: 'עבור הכלכלן הפארטיאני, אם חנויות הנמל מרוויחות והנוסעים העשירים מרוצים, המערכת יכולה להיחשב יעילה. <strong>עבור סן, זהו עיוות מוסרי חריף.</strong> המערכת שוללת מקבוצה שלמה של בני אדם יכולת אנושית בסיסית של חופש תנועה והשתתפות במרחב הציבורי.',
@@ -3728,17 +3928,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'אם נסכם את קווי המתאר של הפרק, איזה היגד מגדיר נכון את נקודת המחלוקת המרכזית בין ג\'ון רולס לבין רוברט נוזיק לגבי צדק כלכלי?',
-            questionEn: 'If we summarize the contours of the chapter, which statement correctly defines the central point of disagreement between John Rawls and Robert Nozick regarding economic justice?',
+            question: 'אם נסכם את הפרק, איזה היגד מגדיר נכון את נקודת המחלוקת המרכזית בין ג\'ון רולס לרוברט נוזיק על צדק כלכלי?',
+            questionEn: 'Summing up the chapter, which statement best defines the central disagreement between John Rawls and Robert Nozick on economic justice?',
             options: [
-              'רולס טען שהשוק החופשי תמיד מגיע ליעילות מושלמת, בעוד שנוזיק דרש פיקוח על כל המחירים כמו אקווינס',
-              'רולס התמקד באפיסטמולוגיה וחוסר ידע, בעוד שנוזיק ניסה לחשב את תשואת ההון ההיסטורית (r > g)',
-              'רולס האמין שצדק נמדד בתוצאה הסופית וברשת הביטחון לחלש, בעוד שנוזיק האמין שצדק נמדד אך ורק בהיסטוריה של התהליך ובחופש הבחירה'
+              'רולס טען שהשוק מגיע ליעילות מושלמת, נוזיק דרש פיקוח',
+              'רולס דיבר על אפיסטמולוגיה, נוזיק חישב את תשואת ההון',
+              'רולס מדד צדק בתוצאה הסופית, נוזיק מדד אותו בתהליך',
             ],
             optionsEn: [
-              'Rawls argued that the free market always reaches perfect efficiency, while Nozick demanded supervision of all prices like Aquinas',
-              'Rawls focused on epistemology and lack of knowledge, while Nozick tried to calculate historical capital return (r > g)',
-              'Rawls believed that justice is measured by the final outcome and the safety net for the weak, while Nozick believed that justice is measured solely by the history of the process and freedom of choice'
+              'Rawls said the free market reaches full efficiency, Nozick supervised',
+              'Rawls dealt with knowledge gaps, Nozick computed returns to capital',
+              'Rawls measured justice by outcome, Nozick measured it by the process',
             ],
             correctIndex: 2,
             explanation: 'זה ציר הוויכוח המרכזי של הפרק. <strong>עבור רולס, חברה אינה יכולה להיחשב צודקת אם התוצאה שלה מפקירה את החלשים ביותר.</strong> עבור נוזיק, אם המצב הושג ללא כפייה ובחירות חופשיות, התוצאה צודקת לחלוטין, וכל ניסיון לתקן אותה הוא עיוות מוסרי.',
@@ -3746,17 +3946,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'חבר אומר: "אני לא מבין את פרידריך הייק. המציאות מראה שיש פערים עצומים בשוק, אז איך הוא יכול להגיד שזה לא עוול חברתי?". כיצד תסביר לו את עמדתו של הייק על פי הסיכום?',
-            questionEn: 'A friend says: "I don\'t understand Friedrich Hayek. Reality shows there are enormous gaps in the market, so how can he say it\'s not a social injustice?". How would you explain Hayek\'s position according to the summary?',
+            question: 'חבר אומר: אני לא מבין את פרידריך הייק. המציאות מראה פערים עצומים בשוק, איך הוא יכול להגיד שזה לא עוול חברתי?',
+            questionEn: 'A friend says: I do not understand Friedrich Hayek. Reality shows huge gaps in the market, so how can he say it is not a social injustice?',
             options: [
-              'הייק טען שצדק או עוול הם תכונות של התנהגות אנושית מכוונת. השוק הוא סדר ספונטני ללא מתכנן מרכזי, ולכן לייחס לו "צדק" או "רשעות" זו טעות לוגית, בדיוק כמו לגבי מזג האוויר',
-              'הייק האמין שהשוק הוא אכן רשע ולא צודק, ולכן הוא קרא למדינה להלאים את כל הנכסים',
-              'הייק טען שהפערים קיימים רק בגלל שהצרכנים אינם פועלים ברציונליות מושלמת'
+              'הייק טען שהשוק הוא סדר ספונטני, לא גורם מכוון שפועל',
+              'הייק האמין שהשוק רשע ולא צודק, לכן קרא להלאים נכסים',
+              'הייק טען שהפערים קיימים כי הצרכנים אינם רציונליים לגמרי',
             ],
             optionsEn: [
-              'Hayek argued that justice or injustice are properties of intentional human behavior. The market is a spontaneous order without a central planner, so attributing "justice" or "evil" to it is a logical error, just like with the weather',
-              'Hayek believed the market is indeed evil and unjust, so he called for the state to nationalize all assets',
-              'Hayek argued that the gaps exist only because consumers don\'t act with perfect rationality'
+              'Hayek said the market is a spontaneous order, not an acting agent',
+              'Hayek thought the market is evil, so he called to nationalize all',
+              'Hayek argued the gaps exist because consumers are not fully rational',
             ],
             correctIndex: 0,
             explanation: 'זו האבחנה הייחודית של הייק. <strong>הוא אינו מכחיש את קיומם של פערים, אלא טוען שהמושג "צדק חברתי" הוא שיבוש מושגי.</strong> כיוון שאף אחד לא "החליט" את תוצאות השוק המבוזרות, אין טעם להגדיר אותן כעוול.',
@@ -3764,17 +3964,17 @@ const economicsData = {
           },
           {
             type: 'quiz',
-            question: 'במאמר דעה בעיתון נכתב: "שוויון אמיתי אינו נמדד בחלוקה יבשה של קצבאות כספיות שוות לכולם, אלא ביצירת תנאי רקע המאפשרים לכל אדם, בריא או בעל מוגבלות, משכיל או חסר השכלה, לפתח את חייו וליצור לעצמו עתיד". איזה הוגה מהפרק מייצג בצורה המובהקת ביותר את השקפה זו?',
-            questionEn: 'A newspaper op-ed states: "True equality is not measured by a dry distribution of equal monetary allowances to all, but by creating background conditions that enable every person, healthy or disabled, educated or uneducated, to develop their lives and create a future for themselves." Which thinker from the chapter most clearly represents this view?',
+            question: 'במאמר נכתב: שוויון אמיתי אינו חלוקת כספים שווה לכולם, אלא יצירת תנאים שיאפשרו לאדם לפתח חייו. איזה הוגה מתאים?',
+            questionEn: 'An op-ed says: true equality is not equal money for all, but conditions that let every person develop a life. Which thinker fits?',
             options: [
-              'וילפרדו פארטו, כיוון שהוא הגדיר את חלוקת הקצבאות כמצב שאינו אופטימלי בשוק',
-              'תומאס אקווינס, כיוון שהוא קבע שקצבאות כספיות קבועות מהוות חטא דתי חמור',
-              'אמרטיה סן, כיוון ש"גישת היכולות" שלו מדגישה שהכסף הוא רק אמצעי, והמטרה של חברה צודקת היא להבטיח את החופש הממשי של האדם לפעול ולתפקד'
+              'וילפרדו פארטו, שהגדיר חלוקת קצבאות כמצב לא אופטימלי',
+              'תומאס אקווינס, שקבע שקצבאות כספיות קבועות הן חטא דתי',
+              'אמרטיה סן, גישת היכולות שלו מדגישה את החופש הממשי לפעול',
             ],
             optionsEn: [
-              'Vilfredo Pareto, because he defined the distribution of allowances as a state not optimal in the market',
-              'Thomas Aquinas, because he ruled that fixed monetary allowances constitute a severe religious sin',
-              'Amartya Sen, because his "capability approach" emphasizes that money is only a means, and the goal of a just society is to ensure the actual freedom of the person to act and function'
+              'Vilfredo Pareto, he defined equal allowances as not market-optimal',
+              'Thomas Aquinas, he ruled that fixed allowances are a grave sin',
+              'Amartya Sen, his capability approach puts means above the real freedom',
             ],
             correctIndex: 2,
             explanation: 'זה החידוש של סן. <strong>הוא מעתיק את הפוקוס מחלוקת משאבים אל חלוקת יכולות תפקוד ממשיות.</strong> חברה צודקת לפי סן לא מהנדסת את חיי האדם, אך מחויבת לוודא שיש לו את התשתית הבריאותית, החינוכית והנגישה כדי לממש את חופש הבחירה שלו בפועל.',
@@ -3826,14 +4026,14 @@ const economicsData = {
             question: 'לפי סולו, מדוע צבירת הון לבדה אינה יכולה לייצר צמיחה מתמשכת?',
             questionEn: 'According to Solow, why can the accumulation of capital alone not produce sustained growth?',
             options: [
-              'משום שהון תמיד נשחק מהר יותר ממה שמספיקים לצבור',
-              'משום שהון כלל אינו משפיע על התפוקה',
-              'בגלל תשואה פוחתת, שבה כל יחידת הון נוספת מוסיפה פחות',
+              'בגלל שחיקה, הון נשחק מהר יותר ממה שצוברים',
+              'בגלל חוסר קשר, הון אינו משפיע על התפוקה בשום צורה',
+              'בגלל תשואה פוחתת, כל יחידת הון נוספת מוסיפה פחות',
             ],
             optionsEn: [
-              'Because capital always wears out faster than it can be accumulated',
-              'Because capital does not affect output at all',
-              'Because of diminishing returns, in which each additional unit of capital adds less',
+              'Because capital wears out faster than it is replaced',
+              'Because capital has no measurable effect on output at all here',
+              'Because of diminishing returns, each new unit adds less output',
             ],
             correctIndex: 2,
             explanation: 'המכונה הראשונה משנה הכל, והמאה כמעט לא מוסיפה דבר. בשלב מסוים כל ההשקעה החדשה הולכת רק על תחזוקת הקיים, והמשק מגיע למצב יציב.',
@@ -3845,13 +4045,13 @@ const economicsData = {
             questionEn: 'What did Solow discover when he measured the growth of the American economy between 1909 and 1949?',
             options: [
               'שרוב הצמיחה, כ-87 אחוז, הוסברה בהון שנצבר',
-              'שרק כ-12.5 אחוז מהצמיחה הוסברו בהון, והשאר נותרו בלתי מוסברים',
+              'שרק כ-12.5 אחוז הוסברו בהון, והשאר נותר בלתי מוסבר',
               'שהצמיחה חולקה בערך שווה בשווה בין הון לגורמים אחרים',
             ],
             optionsEn: [
-              'That most of the growth, about 87 percent, was explained by accumulated capital',
-              'That only about 12.5 percent of the growth was explained by capital, and the rest remained unexplained',
-              'That growth was divided roughly equally between capital and other factors',
+              'That most of the growth, about 87 percent, came from capital',
+              'That only 12.5 percent came from capital, the rest unexplained',
+              'That growth split roughly evenly between capital and other factors',
             ],
             correctIndex: 1,
             explanation: 'זו הייתה התוצאה שהפתיעה את התחום. השארית הבלתי מוסברת, שנקראה "השארית של סולו", היא מה שאנחנו מכנים היום פריון או טכנולוגיה.',
@@ -3863,13 +4063,13 @@ const economicsData = {
             questionEn: 'What is unusual about Solow calling technology "exogenous"?',
             options: [
               'שהוא טען שטכנולוגיה אינה משפיעה על הצמיחה כלל',
-              'שהוא הסביר במדויק כיצד נוצרת טכנולוגיה חדשה',
-              'שהוא זיהה את המנוע המרכזי של הצמיחה והשאיר אותו מחוץ למודל',
+              'שהוא הסביר במדויק כיצד נוצרת טכנולוגיה חדשה ומופצת',
+              'שהוא זיהה את מנוע הצמיחה והשאיר אותו מחוץ למודל',
             ],
             optionsEn: [
-              'That he argued technology does not affect growth at all',
-              'That he explained precisely how new technology is created',
-              'That he identified the central engine of growth and left it outside the model',
+              'That he claimed technology has no effect on growth at all',
+              'That he explained precisely how new technology is created and spread',
+              'That he named the central engine of growth, then left it outside',
             ],
             correctIndex: 2,
             explanation: 'זו הכנות שפתחה את התחום כולו. סולו הראה שהטכנולוגיה מניעה את הצמיחה, והודה שאין לו הסבר מאיפה היא מגיעה. הכלכלן אברמוביץ אף כינה את השארית "מדד לבורות שלנו".',
@@ -3914,13 +4114,13 @@ const economicsData = {
             questionEn: 'What is meant by saying that ideas are "non-rival"?',
             options: [
               'שאפשר להשתמש בהם במקומות רבים בו זמנית בלי שייגמרו',
-              'שאין תחרות בין חוקרים על גילוי רעיונות חדשים',
-              'שרעיונות אינם ניתנים להגנה משפטית בשום אופן',
+              'שאין תחרות בין חוקרים על גילוי של רעיונות חדשים',
+              'שרעיונות אינם ניתנים להגנה משפטית בשום אופן בעולם',
             ],
             optionsEn: [
-              'That they can be used in many places at the same time without running out',
-              'That there is no competition between researchers over the discovery of new ideas',
-              'That ideas cannot be legally protected in any way',
+              'That many places use them at the same time without running out',
+              'That researchers do not compete over the discovery of new ideas',
+              'That ideas can never be protected by law in any way whatsoever',
             ],
             correctIndex: 0,
             explanation: 'זו התכונה שמבדילה רעיון מכל נכס אחר. מכונה עובדת במקום אחד בכל רגע, ונוסחה יכולה לשמש מיליון מפעלים באותו רגע בלי שייוותר ממנה פחות.',
@@ -3932,12 +4132,12 @@ const economicsData = {
             questionEn: 'Why did Romer argue that partial protection of ideas, such as patents, is necessary?',
             options: [
               'כדי שהמדינה תוכל לגבות מסים על המצאות חדשות',
-              'משום שבלי הגנה אף אחד לא ישקיע ביצירת רעיונות שאפשר להעתיק בחינם',
-              'משום שרעיונות מאבדים מערכם כשמשתמשים בהם יותר מדי',
+              'משום שבלי הגנה לא יממנו רעיונות שאפשר להעתיק בחינם',
+              'משום שרעיונות מאבדים את ערכם כשמשתמשים בהם יותר מדי',
             ],
             optionsEn: [
-              'So that the state can collect taxes on new inventions',
-              'Because without protection nobody will invest in creating ideas that can be copied for free',
+              'So that the state can collect new taxes on inventions and ideas',
+              'Because without protection no one would fund ideas copied for free',
               'Because ideas lose their value when they are used too much',
             ],
             correctIndex: 1,
@@ -3951,12 +4151,12 @@ const economicsData = {
             options: [
               'שמספר החוקרים גדל דרמטית, אך קצב הצמיחה לא האיץ בהתאם',
               'שרעיונות אינם משפיעים כלל על הצמיחה הכלכלית',
-              'שמדינות ללא פטנטים צומחות מהר יותר מאשר מדינות עם פטנטים',
+              'שמדינות בלי פטנטים צומחות מהר יותר מעם פטנטים חזקים',
             ],
             optionsEn: [
-              'That the number of researchers grew dramatically, but the rate of growth did not accelerate accordingly',
-              'That ideas have no effect at all on economic growth',
-              'That countries without patents grow faster than countries with patents',
+              'That researchers grew in number dramatically, but growth did not',
+              'That ideas have absolutely no effect on the rate of economic growth',
+              'That countries without patents grow faster than those with them',
             ],
             correctIndex: 0,
             explanation: 'אם ידע מצטבר ומוזיל את הגילוי הבא, היינו מצפים להאצה. מחקר מ-2020 ניסח את הפער כ"רעיונות נעשים קשים יותר למציאה", כלומר נדרשים יותר משאבים לאותו שיפור.',
@@ -4005,14 +4205,14 @@ const economicsData = {
             question: 'לפי נורת, מהם "מוסדות"?',
             questionEn: 'According to North, what are "institutions"?',
             options: [
-              'הבניינים והארגונים הרשמיים של המדינה',
-              'כללי המשחק: חוקים, נורמות בלתי כתובות, והאכיפה שלהם',
-              'החברות הגדולות שפועלות במשק',
+              'הבניינים והארגונים הרשמיים של המדינה המוכרים',
+              'כללי המשחק, חוקים, נורמות בלתי כתובות, ואכיפה',
+              'החברות הגדולות שפועלות במשק הכלכלי',
             ],
             optionsEn: [
               'The buildings and official organizations of the state',
-              'The rules of the game: laws, unwritten norms, and their enforcement',
-              'The large companies operating in the economy',
+              'The rules of the game, laws, unwritten norms, and enforcement',
+              'The large companies that operate in the national economy at large',
             ],
             correctIndex: 1,
             explanation: 'נורת הבחין בין השניים במפורש. המוסדות הם כללי המשחק, והארגונים הם השחקנים. והאכיפה היא החלק שהכי קל לפספס, כי חוק שאינו נאכף אינו משנה את התמריצים.',
@@ -4028,9 +4228,9 @@ const economicsData = {
               'הוא יעבור מיד למדינה אחרת שבה החוקים טובים יותר',
             ],
             optionsEn: [
-              'He will not invest, not from a lack of entrepreneurship but because he will not be able to collect',
-              'He will set up the business anyway, since a good idea succeeds in any conditions',
-              'He will immediately move to another country where the laws are better',
+              'He will not invest, not for lack of drive but since he cannot collect',
+              'He will set up the business anyway, a good idea always succeeds',
+              'He will immediately move to a country where the laws are better',
             ],
             correctIndex: 0,
             explanation: 'זו הנקודה של נורת, ואין בה שיפוט על אנשים. אותה אנרגיה יזמית קיימת, אבל היא מופנית לאן שמשתלם. כשיצירה אינה מוגנת, תפיסה נעשית משתלמת יותר.',
@@ -4041,14 +4241,14 @@ const economicsData = {
             question: 'מהי "תלות בנתיב", ומדוע היא מסבירה שמוסדות גרועים נשמרים?',
             questionEn: 'What is "path dependence", and why does it explain that bad institutions are preserved?',
             options: [
-              'שמוסדות משתנים באופן אקראי ואין דרך לחזות את התפתחותם',
-              'שמסלולים היסטוריים מנציחים את עצמם, כי למי שמרוויח מהם יש כוח לשמרם',
+              'שמוסדות משתנים באקראי ואי אפשר לחזות את התפתחותם לעולם',
+              'שנתיבים היסטוריים מנציחים עצמם, המרוויחים שומרים עליהם',
               'שכל המדינות מתכנסות בסופו של דבר לאותם מוסדות',
             ],
             optionsEn: [
-              'That institutions change randomly and there is no way to predict their development',
-              'That historical paths perpetuate themselves, because whoever profits from them has the power to preserve them',
-              'That all countries eventually converge on the same institutions',
+              'That institutions change at random and no one can predict them',
+              'That historical paths persist, those profiting keep the power',
+              'That countries eventually converge on exactly the same institutions',
             ],
             correctIndex: 1,
             explanation: 'זו התשובה לשאלה למה לא פשוט מתקנים. מוסדות גרועים הם אינם טעות שממתינה לתיקון, הם שיווי משקל שמישהו מחזיק בו, ובדרך כלל יש לו גם הכוח למנוע שינוי.',
@@ -4094,13 +4294,13 @@ const economicsData = {
             question: 'מה מייחד את דוגמת נוגאלס בטיעון של אצ\'מוגלו ורובינסון?',
             questionEn: 'What makes the Nogales example distinctive in Acemoglu and Robinson\'s argument?',
             options: [
-              'ששני הצדדים חולקים גיאוגרפיה, אקלים ושורשים, ובכל זאת נבדלים מאוד',
-              'שהיא מראה שגיאוגרפיה ואקלים הם הגורם המכריע לפערי עושר',
+              'שהצדדים חולקים גיאוגרפיה, אקלים ושורשים, ועדיין נבדלים',
+              'שהדוגמה מצביעה על גיאוגרפיה ואקלים כגורם המכריע לחלוטין',
               'שהיא מוכיחה שתרבות משותפת מבטיחה תוצאות כלכליות דומות',
             ],
             optionsEn: [
-              'That the two sides share geography, climate and roots, and yet differ greatly',
-              'That it shows geography and climate are the decisive factor in wealth gaps',
+              'That both sides share geography, climate and roots, yet differ greatly',
+              'That it shows geography and climate as the sole decisive factor',
               'That it proves a shared culture guarantees similar economic outcomes',
             ],
             correctIndex: 0,
@@ -4112,14 +4312,14 @@ const economicsData = {
             question: 'לפי אצ\'מוגלו ורובינסון, מדוע אליטות מתנגדות למוסדות מכילים, גם כשהם מייצרים יותר עושר?',
             questionEn: 'According to Acemoglu and Robinson, why do elites resist inclusive institutions, even when they produce more wealth?',
             options: [
-              'מחוסר הבנה כלכלית של הקשר בין מוסדות לצמיחה',
+              'מחוסר הבנה כלכלית של הקשר בין מוסדות לצמיחה הכלכלית',
               'משום שמוסדות מכילים מקטינים את התוצר הכולל של המשק',
-              'משום שצמיחה כרוכה בהרס יוצר, ומי שבראש עלול להפסיד ממנה',
+              'משום שצמיחה כרוכה בהרס יוצר, ומי שבראש מפסיד ממנה',
             ],
             optionsEn: [
-              'From a lack of economic understanding of the connection between institutions and growth',
+              'From lack of economic understanding of institutions and their effect',
               'Because inclusive institutions reduce the total output of the economy',
-              'Because growth involves creative destruction, and whoever is at the top may lose from it',
+              'Because growth brings creative destruction, the top loses from it',
             ],
             correctIndex: 2,
             explanation: 'זו הנקודה שהופכת את הטיעון לפוליטי. ההתנגדות אינה בורות אלא חישוב נכון. שחקנים חדשים מחליפים ותיקים, ומי שמחזיק היום בכוח עלול לאבד אותו גם אם כולם ירוויחו.',
@@ -4131,13 +4331,13 @@ const economicsData = {
             questionEn: 'What is the danger of circularity in the claim about institutions?',
             options: [
               'שהמוסדות משתנים במעגלים קבועים לאורך ההיסטוריה',
-              'שמחליטים אם המוסדות מכילים לפי התוצאה, ואז מסבירים את התוצאה במוסדות',
-              'שכל מדינה עוברת בהכרח ממוסדות מנצלים למכילים',
+              'שמחליטים אם המוסדות מכילים לפי התוצאה ואז מסבירים בהם',
+              'שמדינה עוברת בהכרח ממוסדות מנצלים למוסדות מכילים לגמרי',
             ],
             optionsEn: [
-              'That institutions change in fixed cycles throughout history',
-              'That one decides whether institutions are inclusive according to the outcome, and then explains the outcome by the institutions',
-              'That every country necessarily moves from extractive to inclusive institutions',
+              'That institutions change in fixed cycles through history',
+              'That we call institutions inclusive by outcome, then explain by them',
+              'That countries necessarily move from extractive to inclusive',
             ],
             correctIndex: 1,
             explanation: 'זו ביקורת רצינית על כל התחום. כשההגדרה של "מוסדות טובים" נקבעת לפי מי שהצליח, הטענה מתאימה לכל תוצאה בדיעבד, ואין דרך להעמיד אותה במבחן.',
@@ -4181,14 +4381,14 @@ const economicsData = {
             question: 'לפי סן, מהו עוני?',
             questionEn: 'According to Sen, what is poverty?',
             options: [
-              'הכנסה הנמוכה מקו מסוים שנקבע בכל מדינה',
-              'היעדר גישה לאשראי ולשירותים בנקאיים',
-              'שלילה של יכולות, כלומר חסימה של מה שאדם מסוגל לעשות ולהיות',
+              'הכנסה הנמוכה מקו מסוים שנקבע בתוך כל מדינה בנפרד',
+              'היעדר גישה לאשראי ולשירותים בנקאיים רגילים',
+              'שלילה של יכולות, חסימה של מה שאדם יכול לעשות ולהיות',
             ],
             optionsEn: [
-              'Income below a certain line set in each country',
-              'A lack of access to credit and banking services',
-              'A deprivation of capabilities, that is, a blocking of what a person is able to do and to be',
+              'Income below a certain line that is set within each country separately',
+              'A lack of access to credit and to banking services',
+              'A deprivation of capabilities, blocking what one is able to do',
             ],
             correctIndex: 2,
             explanation: 'זו ההגדרה מחדש שסן הציע. הכנסה היא אמצעי, והשאלה היא מה היא מאפשרת בפועל. שני אנשים עם אותה הכנסה יכולים לעמוד מול טווחי חיים שונים לגמרי.',
@@ -4200,13 +4400,13 @@ const economicsData = {
             questionEn: 'According to Sen, why does mass famine not occur in a functioning democracy?',
             options: [
               'משום שעיתונות חופשית ובחירות מחייבות את השלטון להגיב',
-              'משום שבדמוקרטיות יש תמיד יותר מזון זמין לאוכלוסייה',
+              'משום שבדמוקרטיות יש תמיד יותר מזון זמין לכלל האזרחים',
               'משום שדמוקרטיות עשירות יותר מכל שאר המשטרים',
             ],
             optionsEn: [
               'Because a free press and elections oblige the government to respond',
-              'Because in democracies there is always more food available to the population',
-              'Because democracies are richer than all other regimes',
+              'Because in democracies more food is always available for citizens',
+              'Because democracies are richer than other regimes in the world',
             ],
             correctIndex: 0,
             explanation: 'זו הטענה שמחברת חירות לפיתוח. לא כמות המזון מכריעה אלא היכולת של הציבור לדרוש תגובה. חירות פוליטית אינה מותרות שמגיעה אחרי הפיתוח, היא חלק ממנו.',
@@ -4217,14 +4417,14 @@ const economicsData = {
             question: 'מהי הביקורת המעשית על גישת היכולות?',
             questionEn: 'What is the practical criticism of the capability approach?',
             options: [
-              'שהיא מתעלמת לחלוטין מחשיבות הבריאות והחינוך',
-              'שסן ניסח רשימה נוקשה מדי של יכולות שאינה מתאימה לכל תרבות',
-              'שהתוצר מתואם חזק עם בריאות והשכלה, ולכן הוויכוח משנה פחות בפועל',
+              'שהיא מתעלמת לחלוטין מחשיבות הבריאות והחינוך הבסיסיים',
+              'שסן ניסח רשימה נוקשה מדי של יכולות לכל תרבות',
+              'שהתוצר מתואם חזק עם בריאות והשכלה, הוויכוח משנה פחות',
             ],
             optionsEn: [
               'That it ignores entirely the importance of health and education',
-              'That Sen formulated too rigid a list of capabilities that does not suit every culture',
-              'That output is strongly correlated with health and education, and therefore the argument matters less in practice',
+              'That Sen set too rigid a list of capabilities for all every culture',
+              'That output tracks health and education, so the dispute matters less',
             ],
             correctIndex: 2,
             explanation: 'זו ביקורת שקשה להתעלם ממנה. מדינות שצמחו כלכלית שיפרו ברובן גם תוחלת חיים והשכלה. ולגבי הרשימה, סן דווקא סירב לנסח אחת, ונוסבאום היא שניסתה להשלים את החסר.',
@@ -4271,14 +4471,14 @@ const economicsData = {
             question: 'מה ההבדל בין "מתכננים" ל"מחפשים" לפי איסטרלי?',
             questionEn: 'What is the difference between "planners" and "searchers" according to Easterly?',
             options: [
-              'מתכננים עובדים בממשלות, ומחפשים עובדים בחברות פרטיות בלבד',
-              'מתכננים פועלים מלמעלה עם תוכנית כוללת, ומחפשים מתחילים מבעיה קונקרטית',
-              'מתכננים משקיעים יותר כסף, ומחפשים משקיעים פחות',
+              'מתכננים עובדים בממשלות, ומחפשים עובדים בחברות פרטיות',
+              'מתכננים פועלים מלמעלה בתוכנית כוללת, מחפשים מבעיה',
+              'מתכננים משקיעים יותר כסף, ומחפשים משקיעים הרבה פחות',
             ],
             optionsEn: [
-              'Planners work in governments, and searchers work in private companies only',
-              'Planners operate from above with a comprehensive plan, and searchers start from a concrete problem',
-              'Planners invest more money, and searchers invest less',
+              'Planners work inside governments only, searchers work in private firms',
+              'Planners act from above with a full plan, searchers from a problem',
+              'Planners invest more money, and searchers invest much less money',
             ],
             correctIndex: 1,
             explanation: 'ההבדל אינו בכוונות ואף לא בגודל התקציב. הוא בכיוון: תוכנית כוללת שיורדת מלמעלה מול חיפוש פתרון לבעיה מוגדרת במקום מסוים.',
@@ -4289,14 +4489,14 @@ const economicsData = {
             question: 'לפי איסטרלי, מדוע סוכנויות סיוע מתקשות לתקן את עצמן?',
             questionEn: 'According to Easterly, why do aid agencies have difficulty correcting themselves?',
             options: [
-              'משום שאין להן מספיק תקציב כדי לבחון את פעילותן',
-              'משום שהעובדים בהן חסרי מוטיבציה לשפר את עבודתם',
-              'משום שמי שנהנה מהתוכנית אינו מי שמממן אותה, ולכן אין משוב על כישלון',
+              'משום שאין להן מספיק תקציב כדי לבחון את פעילותן השוטפת',
+              'משום שהעובדים בהן חסרי מוטיבציה לשפר את עבודתם היומית',
+              'משום שהנהנה אינו המממן, ולכן אין משוב על כישלון בתוכנית',
             ],
             optionsEn: [
-              'Because they do not have enough budget to examine their own activity',
+              'Because they lack sufficient budget to examine their own activity well',
               'Because their employees lack motivation to improve their work',
-              'Because whoever benefits from the programme is not the one who funds it, and therefore there is no feedback on failure',
+              'Because the beneficiary is not the funder, so failure gets no feedback',
             ],
             correctIndex: 2,
             explanation: 'זו נקודת התמריצים. בעל עסק מקבל אות מיידי מהלקוחות. בסיוע, השרשרת שבין מי שמשלם למי שמקבל נשברת, והמדד הופך לכמה כסף הוצא ולא למה השתנה.',
@@ -4307,14 +4507,14 @@ const economicsData = {
             question: 'מהי המגבלה המרכזית של ניסויים מבוקרים בכלכלת פיתוח?',
             questionEn: 'What is the central limitation of controlled trials in development economics?',
             options: [
-              'שאי אפשר לבדוק בהם שום התערבות בשטח',
-              'שהם מודדים רק עלויות ולא תוצאות',
-              'שקשה להכליל מהם, ושאי אפשר לבדוק כך מוסדות או אסטרטגיות צמיחה',
+              'שאי אפשר לבדוק בהם שום התערבות ממשית בשטח',
+              'שהם מודדים רק עלויות ולא את התוצאות הכוללות לאורך הזמן',
+              'שקשה להכליל מהם, ואי אפשר לבדוק כך מוסדות או אסטרטגיות',
             ],
             optionsEn: [
-              'That no intervention in the field can be tested in them',
-              'That they measure only costs and not results',
-              'That it is hard to generalize from them, and that institutions or growth strategies cannot be tested this way',
+              'That no major intervention in the field can be tested in them clearly',
+              'That they measure only the costs and not the results',
+              'That generalizing is hard, institutions and strategies defy testing',
             ],
             correctIndex: 2,
             explanation: 'זו בעיית התוקף החיצוני. מה שעבד בכפר אחד לא בהכרח יעבוד במקום אחר, ובעיקר, השיטה מתאימה להתערבויות ממוקדות ולא לשאלות הגדולות שהפרק הזה עסק בהן.',
@@ -4363,14 +4563,14 @@ const economicsData = {
             question: 'מהו הקו שמחבר בין סולו, רומר, נורת ואצ\'מוגלו?',
             questionEn: 'What is the line that connects Solow, Romer, North and Acemoglu?',
             options: [
-              'כל אחד מהם הסביר את הצמיחה בשכבה עמוקה יותר מקודמו',
-              'כולם טענו שצבירת הון היא הגורם המרכזי לצמיחה',
-              'כולם דחו את חשיבות הטכנולוגיה בתהליך הפיתוח',
+              'שכל אחד מהם הסביר את הצמיחה בשכבה עמוקה יותר מקודמו',
+              'שכל אחד מהם הצביע על צבירת הון כגורם מרכזי בצמיחה',
+              'שכל אחד מהם דחה את חשיבות הטכנולוגיה בתהליך הפיתוח',
             ],
             optionsEn: [
-              'Each of them explained growth at a deeper layer than the one before him',
-              'All of them argued that the accumulation of capital is the central factor in growth',
-              'All of them rejected the importance of technology in the development process',
+              'That each explained growth at a deeper layer than the one before',
+              'That each pointed to accumulated capital as the central factor',
+              'That each rejected the role of technology in development entirely',
             ],
             correctIndex: 0,
             explanation: 'הפרק בנוי כשכבות. סולו ורומר הסבירו את המכניקה, נורת את הכללים שמפעילים אותה, ואצ\'מוגלו ורובינסון את הפוליטיקה שקובעת את הכללים.',
@@ -4379,15 +4579,15 @@ const economicsData = {
           {
             type: 'quiz',
             question: 'מדינה ענייה מקבלת גישה מלאה לטכנולוגיה מתקדמת ובכל זאת אינה צומחת. מי מהוגי הפרק מסביר זאת בצורה הישירה ביותר?',
-            questionEn: 'A poor country receives full access to advanced technology and still does not grow. Which of the chapter\'s thinkers explains this most directly?',
+            questionEn: 'A poor country gets full access to advanced technology and still does not grow. Which chapter thinker explains this most directly?',
             options: [
               'נורת, שכן רעיונות מיושמים רק כשהכללים מתגמלים יישום',
-              'סולו, שכן טכנולוגיה אינה משפיעה על הצמיחה',
-              'סן, שכן צמיחה כלכלית אינה רצויה מלכתחילה',
+              'סולו, שכן טכנולוגיה אינה משפיעה על הצמיחה של שום מדינות',
+              'סן, שכן צמיחה כלכלית אינה רצויה מלכתחילה בשום אופן',
             ],
             optionsEn: [
-              'North, since ideas are applied only when the rules reward application',
-              'Solow, since technology does not affect growth',
+              'North, since ideas are applied only when rules reward application',
+              'Solow, since technology does not affect the growth of any nations',
               'Sen, since economic growth is not desirable in the first place',
             ],
             correctIndex: 0,
@@ -4399,14 +4599,14 @@ const economicsData = {
             question: 'מהי המסקנה הכנה של הפרק לגבי מדיניות פיתוח?',
             questionEn: 'What is the chapter\'s honest conclusion regarding development policy?',
             options: [
-              'שאנחנו יודעים בדיוק אילו צעדים יהפכו כל מדינה ענייה לעשירה',
-              'שאנחנו מבינים היטב למה מדינות עשירות, ופחות איך להפוך ענייה לעשירה',
-              'שמדיניות פיתוח מיותרת, שכן מדינות מתפתחות מעצמן בסופו של דבר',
+              'שאנחנו יודעים בדיוק אילו צעדים יהפכו מדינה ענייה לעשירה',
+              'שאנחנו מבינים למה מדינות עשירות, פחות איך להעשיר ענייה',
+              'שמדיניות פיתוח מיותרת, מדינות מתפתחות בסופו של דבר',
             ],
             optionsEn: [
-              'That we know exactly which steps will turn any poor country into a rich one',
-              'That we understand well why countries are rich, and less how to turn a poor one into a rich one',
-              'That development policy is unnecessary, since countries develop by themselves eventually',
+              'That we know exactly which steps turn any poor country into a rich one',
+              'That we grasp why countries are rich, less how to make one rich',
+              'That development policy is unnecessary, countries develop on their own',
             ],
             correctIndex: 1,
             explanation: 'זו ההבחנה שאיסטרלי חידד. להסביר תופעה בדיעבד ולגרום לה להתרחש הן שתי משימות שונות, ורק בראשונה התחום הצליח באמת.',
@@ -4453,9 +4653,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מה הכוונה ב"הסתפקות" לפי סיימון?',
-              questionEn: 'What is meant by "satisficing" according to Simon?',
-              options: ['חיפוש עד שמוצאים אפשרות שעוברת רף שנקבע מראש, ואז עצירה', 'ויתור על שאיפות והסכמה לקבל פחות ממה שמגיע', 'בחינה של כל האפשרויות ובחירה באופטימלית שבהן'],
-              optionsEn: ['Searching until finding an option that clears a bar set in advance, and then stopping', 'Giving up on aspirations and agreeing to accept less than one deserves', 'Examining all the options and choosing the optimal one among them'],
+            questionEn: 'What is meant by "satisficing" according to Simon?',
+            options: [
+              'חיפוש עד שמוצאים אפשרות שעוברת רף שנקבע מראש, ואז עצירה',
+              'ויתור על שאיפות והסכמה לקבל פחות ממה שמגיע באמת',
+              'בחינה של כל האפשרויות ובחירה באופטימלית שבהן',
+            ],
+            optionsEn: [
+              'Searching until an option clears a bar set in advance, then stopping',
+              'Giving up on aspirations and agreeing to accept less than deserved',
+              'Examining all of the options and choosing the optimal one of them',
+            ],
               correctIndex: 0,
               explanation: 'זו אינה פשרה מתוך חולשה אלא נוהל יעיל. אדם שמחפש דירה קובע רף ולוקח את הראשונה שעומדת בו, כי סריקת כל השוק הייתה עולה יותר ממה שהייתה מניבה.',
               explanationEn: 'This is not a compromise born of weakness but an efficient procedure. A person looking for an apartment sets a bar and takes the first one that meets it, because scanning the whole market would have cost more than it would have yielded.',
@@ -4463,9 +4671,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'לפי סיימון, מדוע המודל הקלאסי חוזה לא טוב?',
-              questionEn: 'According to Simon, why does the classical model predict poorly?',
-              options: ['משום שאנשים אינם חכמים מספיק כדי לחשב נכון', 'משום שהוא מתאר יצור עם מידע מלא וזמן אינסופי, שאינו קיים', 'משום שאנשים אינם מעוניינים כלל לשפר את מצבם'],
-              optionsEn: ['Because people are not clever enough to calculate correctly', 'Because it describes a creature with complete information and infinite time, which does not exist', 'Because people have no interest at all in improving their situation'],
+            questionEn: 'According to Simon, why does the classical model predict poorly?',
+            options: [
+              'משום שאנשים אינם חכמים מספיק כדי לחשב נכון',
+              'משום שהוא מתאר יצור עם מידע מלא וזמן אינסופי',
+              'משום שאנשים אינם מעוניינים כלל לשפר את מצבם',
+            ],
+            optionsEn: [
+              'Because people are not clever enough to calculate correctly',
+              'Because it describes a being with full information and infinite time',
+              'Because people have no interest at all in improving their situation',
+            ],
               correctIndex: 1,
               explanation: 'הטענה אינה על טיפשות. היא שהמודל מתאר תנאים שאינם מתקיימים אף פעם, ולכן גם אדם חכם לחלוטין לא היה יכול לפעול לפיו.',
               explanationEn: 'The claim is not about stupidity. It is that the model describes conditions that never hold, and therefore even a perfectly clever person could not have acted according to it.',
@@ -4473,9 +4689,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מהי משמעות דימוי המספריים של סיימון?',
-              questionEn: 'What is the meaning of Simon\'s scissors image?',
-              options: ['שהמוח והסביבה הם שני להבים, ואי אפשר להסביר החלטה בלי שניהם', 'שהחלטות טובות דורשות חיתוך מהיר בין אפשרויות', 'שכל החלטה מפצלת את האפשרויות לשתי קבוצות שוות'],
-              optionsEn: ['That the mind and the environment are two blades, and a decision cannot be explained without both', 'That good decisions require cutting quickly between options', 'That every decision splits the options into two equal groups'],
+            questionEn: 'What is the meaning of Simon\'s scissors image?',
+            options: [
+              'שהמוח והסביבה הם שני להבים של החלטה אחת',
+              'שהחלטות טובות דורשות חיתוך מהיר בין אפשרויות',
+              'שכל החלטה מפצלת את האפשרויות לשתי קבוצות שוות',
+            ],
+            optionsEn: [
+              'That the mind and the environment are two blades of one decision',
+              'That good decisions need cutting quickly between options available',
+              'That every decision splits the options into two equal groups',
+            ],
               correctIndex: 0,
               explanation: 'זהו הדימוי שמחזיק את הפרק כולו. אם הסביבה היא חצי מהמשוואה, אפשר לשנות התנהגות בלי לשנות את האדם, פשוט על ידי שינוי התנאים שבהם הוא בוחר.',
               explanationEn: 'This is the image that holds the entire chapter together. If the environment is half the equation, behavior can be changed without changing the person, simply by changing the conditions in which he chooses.',
@@ -4514,9 +4738,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'אדם מקבל העלאה של 500 שקל ומרגיש מאוכזב, כי ציפה ל-1500. מה זה ממחיש?',
-              questionEn: 'A person receives a raise of $500 and feels disappointed, because he expected 1500. What does this illustrate?',
-              options: ['שאנחנו שוקלים שינויים מנקודת ייחוס, ולא סכומים סופיים', 'שהוא אינו מעריך נכון את שווי הכסף שקיבל', 'שההעלאה למעשה הקטינה את הכנסתו החודשית'],
-              optionsEn: ['That we weigh changes from a reference point, and not final sums', 'That he does not correctly assess the value of the money he received', 'That the raise in fact reduced his monthly income'],
+            questionEn: 'A person receives a raise of $500 and feels disappointed, because he expected 1500. What does this illustrate?',
+            options: [
+              'שאנחנו שוקלים שינויים מנקודת ייחוס, לא סכום סופי',
+              'שהוא אינו מעריך נכון את שווי הכסף שקיבל בפועל השנה',
+              'שההעלאה למעשה הקטינה את הכנסתו החודשית',
+            ],
+            optionsEn: [
+              'That we weigh changes from a reference point, not final sums',
+              'That he does not correctly assess the value of the money received',
+              'That the raise in fact reduced his monthly income',
+            ],
               correctIndex: 0,
               explanation: 'המודל הקלאסי מסתכל רק על הסכום שבסוף החודש. תורת הערך מסבירה למה אותה משכורת בדיוק יכולה להרגיש כהצלחה או ככישלון, תלוי מאיפה מודדים.',
               explanationEn: 'The classical model looks only at the sum at the end of the month. Prospect theory explains why exactly the same salary can feel like a success or like a failure, depending on where it is measured from.',
@@ -4524,9 +4756,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מוצע הימור בהטלת מטבע: רווח של 150 או הפסד של 100. רוב האנשים מסרבים. מדוע?',
-              questionEn: 'A coin-flip gamble is offered: a gain of 150 or a loss of 100. Most people refuse. Why?',
-              options: ['משום שהם אינם מסוגלים לחשב את התוחלת של ההימור', 'משום שהם מעדיפים תמיד סכומים קטנים על פני גדולים', 'משום שההפסד האפשרי מורגש חזק יותר מהרווח האפשרי'],
-              optionsEn: ['Because they are incapable of calculating the expected value of the gamble', 'Because they always prefer small sums over large ones', 'Because the possible loss is felt more strongly than the possible gain'],
+            questionEn: 'A coin-flip gamble is offered: a gain of 150 or a loss of 100. Most people refuse. Why?',
+            options: [
+              'משום שהם אינם מסוגלים לחשב את התוחלת של ההימור',
+              'משום שהם מעדיפים תמיד סכומים קטנים על פני גדולים',
+              'משום שההפסד האפשרי מורגש חזק יותר מהרווח האפשרי',
+            ],
+            optionsEn: [
+              'Because they fail to calculate the expected value of the gamble',
+              'Because they always prefer small sums over large ones',
+              'Because the possible loss is felt more strongly than the gain',
+            ],
               correctIndex: 2,
               explanation: 'זו שנאת ההפסד. העסקה משתלמת מבחינה חישובית, אבל האסימטריה הרגשית מכריעה. הכאב הצפוי מ-100 גדול מההנאה הצפויה מ-150.',
               explanationEn: 'This is loss aversion. The deal pays computationally, but the emotional asymmetry decides. The expected pain from 100 is greater than the expected pleasure from 150.',
@@ -4534,9 +4774,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מדוע אפקט המסגור מערער את המודל הכלכלי הקלאסי?',
-              questionEn: 'Why does the framing effect unsettle the classical economic model?',
-              options: ['משום שהוא מוכיח שאנשים אינם מעוניינים לשפר את מצבם', 'משום שאם ניסוח השאלה משנה את התשובה, ההעדפה אינה יציבה מראש', 'משום שהוא מראה שכל ההחלטות מתקבלות באופן אקראי'],
-              optionsEn: ['Because it proves that people have no interest in improving their situation', 'Because if the wording of the question changes the answer, the preference is not stable in advance', 'Because it shows that all decisions are made randomly'],
+            questionEn: 'Why does the framing effect unsettle the classical economic model?',
+            options: [
+              'משום שהוא מוכיח שאנשים אינם מעוניינים לשפר את מצבם',
+              'משום שאם הניסוח משנה את התשובה, ההעדפה אינה יציבה',
+              'משום שהוא מראה שכל ההחלטות מתקבלות באופן אקראי',
+            ],
+            optionsEn: [
+              'Because it proves that people do not want to improve their state',
+              'Because if wording changes the answer, the preference is not stable',
+              'Because it shows that all decisions are made randomly',
+            ],
               correctIndex: 1,
               explanation: 'המודל מניח שהעדפות ממתינות בפנים ורק צריך לחשוף אותן. אם אותן תוצאות בדיוק מקבלות הכרעה הפוכה לפי הניסוח, חלק מההעדפה נוצר ברגע השאלה.',
               explanationEn: 'The model assumes that preferences wait inside and only need to be revealed. If exactly the same outcomes receive the opposite decision depending on the wording, part of the preference is created at the moment of the question.',
@@ -4575,19 +4823,35 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'בניסוי הספלים, למה התרחשו כמעט אפס עסקאות?',
-              questionEn: 'In the mug experiment, why did almost zero transactions occur?',
-              options: ['משום שהספלים לא עניינו אף אחד מהמשתתפים', 'משום שהמשתתפים לא הבינו את כללי הניסוי', 'משום שהמחזיקים דרשו בערך פי שניים ממה שהקונים הסכימו לשלם, ולכן לא נמצא מחיר שמתאים לשני הצדדים'],
-              optionsEn: ['Because the mugs did not interest any of the participants', 'Because the participants did not understand the rules of the experiment', 'Because the holders demanded roughly twice what the buyers agreed to pay, and therefore no price was found that suited both sides'],
+            questionEn: 'In the mug experiment, why did almost zero transactions occur?',
+            options: [
+              'משום שהספלים לא עניינו אף אחד מהמשתתפים בניסוי',
+              'משום שהמשתתפים לא הבינו היטב את כללי הניסוי',
+              'משום שהמחזיקים דרשו בערך פי שניים ממה שהקונים הסכימו',
+            ],
+            optionsEn: [
+              'Because the mugs did not interest any of the participants',
+              'Because the participants did not understand the experiment\'s rules',
+              'Because holders demanded roughly double what buyers agreed to pay',
+            ],
               correctIndex: 2,
               explanation: 'זהו אפקט הבעלות. אותו ספל בדיוק, וההבדל היחיד הוא מי מחזיק בו. את האפשרות שהכללים לא היו ברורים החוקרים כבר שללו, כי בגרסה עם האסימונים המסחר זרם כצפוי.',
               explanationEn: 'This is the endowment effect. Exactly the same mug, and the only difference is who holds it. The possibility that the rules were unclear was already ruled out by the researchers, because in the version with the tokens trade flowed as expected.',
             },
             {
               type: 'quiz',
-              question: 'אדם שומר כסף בקופה נפרדת ל"חופשה", ומסרב לגעת בה כשהמקרר מתקלקל, אף שאין לו כסף פנוי אחר. מה זה ממחיש?',
-              questionEn: 'A person keeps money in a separate pot for a "vacation", and refuses to touch it when the refrigerator breaks down, even though he has no other free money. What does this illustrate?',
-              options: ['חשבונאות מנטלית, כלומר חלוקת הכסף לקופות נפרדות בראש', 'שהוא מעריך חופשה יותר ממקרר תקין', 'שהכסף בקופת החופשה אינו נזיל וקשה למשוך אותו'],
-              optionsEn: ['Mental accounting, that is, dividing money into separate pots in the head', 'That he values a vacation more than a working refrigerator', 'That the money in the vacation pot is illiquid and hard to withdraw'],
+              question: 'אדם שומר כסף בקופה נפרדת לחופשה, ומסרב לגעת בה כשהמקרר מתקלקל. מה זה ממחיש?',
+            questionEn: 'A person keeps money in a separate pot for a vacation, and refuses to touch it when the refrigerator breaks down. What does this illustrate?',
+            options: [
+              'חשבונאות מנטלית, חלוקת הכסף לקופות נפרדות בראש',
+              'שהוא מעריך חופשה יותר ממקרר תקין',
+              'שהכסף בקופת החופשה אינו נזיל וקשה למשוך מיידית',
+            ],
+            optionsEn: [
+              'That he uses mental accounting, dividing money into separate pots',
+              'That he values a vacation more than a working refrigerator',
+              'That the money in the vacation pot is illiquid and hard to withdraw',
+            ],
               correctIndex: 0,
               explanation: 'הכסף זהה בכל קופה, ומקרר מקולקל אינו נעשה פחות דחוף מפני שהכסף "מיועד" לדבר אחר. התיאוריה מניחה שכסף הוא כסף, ובפועל התווית שהדבקנו לו מכריעה.',
               explanationEn: 'The money is identical in every pot, and a broken refrigerator does not become less urgent because the money is "designated" for something else. The theory assumes that money is money, and in practice the label we attached to it decides.',
@@ -4595,9 +4859,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מהי הביקורת המרכזית של ג\'ון ליסט על אפקט הבעלות?',
-              questionEn: 'What is John List\'s central criticism of the endowment effect?',
-              options: ['שסוחרים מנוסים כמעט אינם מפגינים אותו, והוא נשחק עם הניסיון', 'שהאפקט אינו קיים כלל בשום מצב שנבדק', 'שהאפקט חזק הרבה יותר ממה שתיילר טען'],
-              optionsEn: ['That experienced traders barely display it, and that it erodes with experience', 'That the effect does not exist at all in any situation tested', 'That the effect is far stronger than Thaler claimed'],
+            questionEn: 'What is John List\'s central criticism of the endowment effect?',
+            options: [
+              'שהאפקט כמעט נעלם אצל סוחרים מנוסים, נשחק עם הזמן',
+              'שהאפקט אינו קיים כלל בשום מצב שנבדק',
+              'שהאפקט חזק הרבה יותר ממה שתיילר עצמו טען במחקר',
+            ],
+            optionsEn: [
+              'That the effect nearly vanishes among traders, eroding with time',
+              'That the effect does not exist at all in any situation tested so far',
+              'That the effect is far stronger than Thaler himself claimed',
+            ],
               correctIndex: 0,
               explanation: 'זו ביקורת חשובה, כי היא נוגעת בשאלה עד כמה הממצא רלוונטי לשווקים אמיתיים. אם ניסיון שוחק את האפקט, ייתכן שהוא חזק בעיקר אצל מי שנתקל במצב לראשונה.',
               explanationEn: 'This is an important criticism, because it bears on the question of how relevant the finding is to real markets. If experience erodes the effect, it may be strong mainly for those encountering the situation for the first time.',
@@ -4636,9 +4908,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מה מבדיל "דחיפה" מרגולציה?',
-              questionEn: 'What distinguishes a "nudge" from regulation?',
-              options: ['דחיפה נעשית בידי גופים פרטיים, ורגולציה בידי המדינה', 'דחיפה עולה כסף רב, ורגולציה אינה עולה דבר', 'דחיפה אינה אוסרת אף אפשרות ואינה משנה מהותית תמריצים'],
-              optionsEn: ['A nudge is carried out by private bodies, and regulation by the state', 'A nudge costs a great deal of money, and regulation costs nothing', 'A nudge does not forbid any option and does not substantially change incentives'],
+            questionEn: 'What distinguishes a "nudge" from regulation?',
+            options: [
+              'דחיפה נעשית בידי גופים פרטיים, ורגולציה בידי המדינה',
+              'דחיפה עולה כסף רב, ורגולציה אינה עולה דבר',
+              'דחיפה אינה אוסרת אף אפשרות ואינה משנה מהותית תמריצים',
+            ],
+            optionsEn: [
+              'A nudge is carried out by private bodies, regulation by the state',
+              'A nudge costs a great deal of money, regulation costs nothing',
+              'A nudge forbids no option and does not substantially change incentives',
+            ],
               correctIndex: 2,
               explanation: 'זהו התנאי שמגדיר את המושג. פירות בגובה העיניים הם דחיפה, ואיסור על מכירת משקאות מתוקים אינו. החופש לבחור אחרת חייב להישאר זול וקל.',
               explanationEn: 'This is the condition that defines the concept. Fruit at eye level is a nudge, and a ban on selling sugary drinks is not. The freedom to choose otherwise must remain cheap and easy.',
@@ -4646,9 +4926,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מדוע צירוף אוטומטי לפנסיה מעלה כל כך את שיעור ההצטרפות?',
-              questionEn: 'Why does automatic enrollment in a pension raise the enrollment rate so much?',
-              options: ['משום שהוא מגדיל את התשואה על החיסכון', 'משום שהוא מעביר את המאמץ הנדרש מההצטרפות אל הפרישה', 'משום שהוא אוסר על העובד לוותר על התוכנית'],
-              optionsEn: ['Because it increases the return on the saving', 'Because it shifts the required effort from joining to opting out', 'Because it forbids the employee to give up the plan'],
+            questionEn: 'Why does automatic enrollment in a pension raise the enrollment rate so much?',
+            options: [
+              'משום שהוא מגדיל משמעותית את התשואה על החיסכון הצפוי',
+              'משום שהוא מעביר את המאמץ הנדרש מההצטרפות אל הפרישה',
+              'משום שהוא אוסר על העובד לוותר על התוכנית',
+            ],
+            optionsEn: [
+              'Because it increases the return on the saving by a serious margin',
+              'Because it shifts the required effort from joining to opting out',
+              'Because it forbids the employee to give up the plan',
+            ],
               correctIndex: 1,
               explanation: 'אותו חופש בדיוק, ואותו כסף. מה שהשתנה הוא מי צריך למלא טופס. וזה מדגים שברירת המחדל אינה פרט טכני, אלא גורם מכריע בתוצאה.',
               explanationEn: 'Exactly the same freedom, and the same money. What changed is who has to fill in a form. And this demonstrates that the default is not a technical detail, but a decisive factor in the outcome.',
@@ -4656,9 +4944,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מהי הביקורת האמפירית העדכנית על דחיפות?',
-              questionEn: 'What is the current empirical criticism of nudges?',
-              options: ['שהן יעילות באופן אחיד בכל תחום שנבדק', 'שהן פועלות רק כאשר הן מלוות בכפייה חוקית', 'שכשמנטרלים את הנטייה לפרסם רק מחקרים שמצאו אפקט, האפקט הממוצע כמעט נעלם'],
-              optionsEn: ['That they are uniformly effective in every area tested', 'That they work only when accompanied by legal coercion', 'That when the tendency to publish only studies that found an effect is neutralized, the average effect almost disappears'],
+            questionEn: 'What is the current empirical criticism of nudges?',
+            options: [
+              'שהן יעילות באופן אחיד בכל תחום שנבדק עד היום',
+              'שהן פועלות רק כאשר הן מלוות בכפייה חוקית',
+              'שהן נראות חלשות בהרבה כשמנטרלים הטיית פרסום',
+            ],
+            optionsEn: [
+              'That they show uniform effectiveness across tested areas of life',
+              'That they work only when accompanied by legal coercion',
+              'That they look far weaker when publication bias is neutralized',
+            ],
               correctIndex: 2,
               explanation: 'התמונה התפצלה. ברירות מחדל בהחלטות גדולות ונדירות עובדות היטב ובקנה מידה גדול, בעוד שדחיפות מידע קטנות רבות לא שוחזרו, ורבות מהן נראו חזקות בעיקר בגלל מה שנבחר לפרסום.',
               explanationEn: 'The picture has split. Defaults in large and rare decisions work well and at scale, while many small informational nudges were not replicated, and many of them looked strong mainly because of what was selected for publication.',
@@ -4697,9 +4993,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מה בדיוק השווה שילר במחקרו מ-1981?',
-              questionEn: 'What exactly did Shiller compare in his 1981 study?',
-              options: ['תשואות של משקיעים מקצועיים מול תשואת השוק הכללי', 'את תנודות המחירים מול תנודות הדיבידנדים ששולמו בפועל', 'את מחירי המניות בארצות הברית מול מדינות אחרות'],
-              optionsEn: ['The returns of professional investors against the return of the market as a whole', 'The swings in prices against the swings in the dividends actually paid', 'Stock prices in the United States against other countries'],
+            questionEn: 'What exactly did Shiller compare in his 1981 study?',
+            options: [
+              'תשואות של משקיעים מקצועיים מול תשואת כלל השוק הפיננסי',
+              'את תנודות המחירים מול תנודות הדיבידנדים ששולמו בפועל',
+              'את מחירי המניות בארצות הברית מול מדינות אחרות',
+            ],
+            optionsEn: [
+              'The returns of professional investors against the return of the market',
+              'The swings of prices against the swings of the dividends actually paid',
+              'Stock prices in the United States against other countries',
+            ],
               correctIndex: 1,
               explanation: 'זו הייתה השוואה בין שתי סדרות. הדיבידנדים בפועל עלו לאט ובהדרגה, והמחירים קפצו סביבם בעוצמה גדולה פי כמה. הטענה אינה שמשקיעים נכשלו בניבוי, אלא שהעובדות עצמן לא זזו מספיק.',
               explanationEn: 'This was a comparison between two series. The actual dividends rose slowly and gradually, and prices jumped around them with an intensity several times greater. The claim is not that investors failed at prediction, but that the facts themselves did not move enough.',
@@ -4707,9 +5011,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מהי תשובתו הנגדית של פאמה לממצא התנודתיות העודפת?',
-              questionEn: 'What is Fama\'s counter-answer to the finding of excess volatility?',
-              options: ['שהנתונים של שילר היו שגויים', 'שמחירי מניות אינם קשורים כלל לדיבידנדים', 'שייתכן שמה שמשתנה הוא הפיצוי שמשקיעים דורשים על סיכון, ולא מצב הרוח'],
-              optionsEn: ['That Shiller\'s data were wrong', 'That stock prices are not connected to dividends at all', 'That it may be that what changes is the compensation investors demand for risk, and not the mood'],
+            questionEn: 'What is Fama\'s counter-answer to the finding of excess volatility?',
+            options: [
+              'שהנתונים של שילר היו שגויים בלב שלהם',
+              'שמחירי מניות אינם קשורים כלל לדיבידנדים ששולמו בפועל',
+              'שמה שמשתנה הוא הפיצוי שהמשקיעים דורשים על הסיכון',
+            ],
+            optionsEn: [
+              'That Shiller\'s data were simply wrong in their core',
+              'That stock prices are not connected to dividends at all in any way',
+              'That what shifts is the compensation investors demand for risk',
+            ],
               correctIndex: 2,
               explanation: 'זו התנגדות רצינית. אם בתקופות מפחידות אנשים דורשים יותר כדי להסכים להחזיק מניה, המחירים יכולים לנוע חזק בלי שאיש פעל בחוסר היגיון. והקושי הוא שהפיצוי הנדרש אינו נמדד ישירות.',
               explanationEn: 'This is a serious objection. If in frightening periods people demand more in order to agree to hold a stock, prices can move sharply without anyone having acted unreasonably. And the difficulty is that the required compensation is not measured directly.',
@@ -4717,9 +5029,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מה מלמד הפרט ששילר ופאמה קיבלו את פרס נובל באותה שנה?',
-              questionEn: 'What does the detail that Shiller and Fama received the Nobel Prize in the same year teach?',
-              options: ['שהשאלה אם השווקים יעילים טרם הוכרעה בתחום', 'ששניהם הגיעו בסופו של דבר לאותה מסקנה', 'שפרס נובל מוענק ללא קשר לאיכות המחקר'],
-              optionsEn: ['That the question of whether markets are efficient has not yet been settled in the field', 'That both of them eventually reached the same conclusion', 'That the Nobel Prize is awarded regardless of the quality of the research'],
+            questionEn: 'What does the detail that Shiller and Fama received the Nobel Prize in the same year teach?',
+            options: [
+              'שהשאלה אם השווקים יעילים טרם הוכרעה בתחום',
+              'ששניהם הגיעו בסופו של דבר לאותה מסקנה',
+              'שפרס נובל מוענק ללא קשר כלל לאיכות המחקר האמיתית',
+            ],
+            optionsEn: [
+              'That the question of whether markets are efficient is not yet settled',
+              'That both of them eventually reached the same conclusion',
+              'That Nobel Prize is awarded regardless of the actual research quality',
+            ],
               correctIndex: 0,
               explanation: 'שני חוקרים, אותו נושא, מסקנות הפוכות, ואותו פרס באותה שנה. זה מלמד שהוויכוח על יעילות השווקים הוא ויכוח חי ולא שאלה סגורה.',
               explanationEn: 'Two researchers, the same subject, opposite conclusions, and the same prize in the same year. This teaches that the argument over market efficiency is a live argument and not a closed question.',
@@ -4758,9 +5078,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'אדם תופס כדור באוויר בלי לחשב דבר. לפי גיגרנצר, מה זה ממחיש?',
-              questionEn: 'A person catches a ball in the air without calculating anything. According to Gigerenzer, what does this illustrate?',
-              options: ['שהוא מבצע את החישוב בלא מודע ובמהירות רבה', 'שקיצור דרך פשוט יכול להיות יעיל יותר מהנוסחה המלאה', 'שתפיסת כדורים אינה דורשת שום עיבוד מנטלי'],
-              optionsEn: ['That he performs the calculation unconsciously and very quickly', 'That a simple shortcut can be more effective than the full formula', 'That catching balls requires no mental processing at all'],
+            questionEn: 'A person catches a ball in the air without calculating anything. According to Gigerenzer, what does this illustrate?',
+            options: [
+              'שהוא מבצע את החישוב בלא מודע ובמהירות רבה מאוד',
+              'שקיצור דרך פשוט יעיל יותר מהנוסחה המלאה עצמה',
+              'שתפיסת כדורים אינה דורשת שום עיבוד מנטלי',
+            ],
+            optionsEn: [
+              'He performs the calculation unconsciously and very quickly in head',
+              'That a simple shortcut proves more effective than the full formula',
+              'That catching balls requires no mental processing at all',
+            ],
               correctIndex: 1,
               explanation: 'ההיוריסטיקה מתעלמת כמעט מכל המידע, ובכל זאת מגיעה למקום הנכון. לקרוא לה הטיה מפני שאינה הנוסחה מפספס את העיקר, שהיא עובדת.',
               explanationEn: 'The heuristic ignores almost all the information, and nevertheless arrives at the right place. To call it a bias because it is not the formula misses the main point, which is that it works.',
@@ -4768,9 +5096,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'בניסוי הערים, מדוע סטודנטים גרמנים ניחשו טוב יותר מאמריקאים לגבי ערים אמריקאיות?',
-              questionEn: 'In the cities experiment, why did German students guess better than Americans about American cities?',
-              options: ['משום שלמדו גיאוגרפיה ברמה גבוהה יותר', 'משום שניחשו באקראי וקיבלו תוצאה מוצלחת במקרה', 'משום שהכירו רק אחת מכל זוג, וההיכרות עצמה שימשה מידע'],
-              optionsEn: ['Because they studied geography at a higher level', 'Because they guessed randomly and happened to get a successful result', 'Because they knew only one of each pair, and recognition itself served as information'],
+            questionEn: 'In the cities experiment, why did German students guess better than Americans about American cities?',
+            options: [
+              'משום שלמדו גיאוגרפיה ברמה גבוהה בהרבה יותר',
+              'משום שניחשו באקראי לחלוטין וקיבלו תוצאה מוצלחת במקרה',
+              'משום שהכירו רק אחת מכל זוג, וההיכרות עצמה שימשה מידע',
+            ],
+            optionsEn: [
+              'Because they studied geography at a considerably higher level',
+              'Because they guessed randomly and happened to get a successful result',
+              'Because they knew one of each pair, and recognition served as data',
+            ],
               correctIndex: 2,
               explanation: 'זהו אפקט "פחות זה יותר". האמריקאים הכירו את שתי הערים והתלבטו, והגרמנים החזיקו בסימן פשוט ומדויק למדי. ידיעה מועטה הניבה תשובה טובה יותר.',
               explanationEn: 'This is the "less is more" effect. The Americans knew both cities and hesitated, and the Germans held a simple and reasonably accurate signal. Knowing less yielded a better answer.',
@@ -4778,9 +5114,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מהו "פער הבנייה" שממנו סובלת הכלכלה ההתנהגותית?',
-              questionEn: 'What is the "construction gap" from which behavioral economics suffers?',
-              options: ['שהיא מסבירה רק התנהגות של קבוצות ולא של יחידים', 'שאין לה שום תמיכה אמפירית בממצאיה', 'שהיא חזקה בהפרכת המודל הקלאסי וחלשה בהצעת חלופה אחת מוסכמת'],
-              optionsEn: ['That it explains only the behavior of groups and not of individuals', 'That it has no empirical support for its findings at all', 'That it is strong at refuting the classical model and weak at offering a single agreed alternative'],
+            questionEn: 'What is the "construction gap" from which behavioral economics suffers?',
+            options: [
+              'שהיא מסבירה רק התנהגות של קבוצות ולא של יחידים',
+              'שאין לה שום תמיכה אמפירית בממצאיה',
+              'שהיא חזקה בהפרכת המודל הקלאסי וחלשה בחלופה אחת',
+            ],
+            optionsEn: [
+              'That it explains only the behavior of groups, not that of individuals',
+              'That it has essentially no empirical support for its findings',
+              'That it is strong at refuting the classical model and weak at offering',
+            ],
               correctIndex: 2,
               explanation: 'סיימון הצביע על הבעיה ב-1955, ומאז הצטברו ממצאים רבים ותיקונים רבים, אך לא תיאוריה אחת שמחליפה את המודל. זו ביקורת מבנית ולא ביקורת על ממצא מסוים.',
               explanationEn: 'Simon pointed to the problem in 1955, and since then many findings and many corrections have accumulated, but not one theory that replaces the model. This is a structural criticism and not a criticism of a particular finding.',
@@ -4819,9 +5163,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מהי המסקנה המדויקת ביותר של הפרק?',
-              questionEn: 'What is the most precise conclusion of the chapter?',
-              options: ['שבני אדם אינם מסוגלים לקבל החלטות טובות', 'שהאדם שהמודל הקלאסי מתאר אינו קיים, ולא שבני אדם טיפשים', 'שהמודל הכלכלי הקלאסי חסר תועלת ויש לזנוח אותו'],
-              optionsEn: ['That human beings are incapable of making good decisions', 'That the person the classical model describes does not exist, and not that human beings are stupid', 'That the classical economic model is useless and should be abandoned'],
+            questionEn: 'What is the most precise conclusion of the chapter?',
+            options: [
+              'שבני אדם אינם מסוגלים לקבל החלטות טובות כלשהן',
+              'שהאדם שהמודל הקלאסי מתאר אינו קיים, לא שהאדם טיפש',
+              'שהמודל הכלכלי הקלאסי חסר תועלת ויש לזנוח אותו',
+            ],
+            optionsEn: [
+              'That human beings are incapable of making any good decisions alone',
+              'That the person the classical model describes does not actually exist',
+              'That the classical economic model is useless and should be abandoned',
+            ],
               correctIndex: 1,
               explanation: 'אף אחד מההוגים לא טען שאנשים טיפשים. הטענה היא שהמודל מתאר יצור עם מידע מלא, זמן אינסופי ועקביות מושלמת, וכזה אינו קיים.',
               explanationEn: 'None of the thinkers argued that people are stupid. The claim is that the model describes a creature with complete information, infinite time and perfect consistency, and such a creature does not exist.',
@@ -4829,9 +5181,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'אילו שניים מהוגי הפרק חלוקים ביותר על השאלה אם סטייה היא טעות?',
-              questionEn: 'Which two of the chapter\'s thinkers are the most divided on the question of whether a deviation is a mistake?',
-              options: ['כהנמן וגיגרנצר, כי האחד רואה בסטייה הטיה והשני כלי מותאם לסביבה', 'סיימון ותיילר, כי שניהם עסקו בחשבונאות מנטלית', 'סיימון ושילר, כי שניהם עסקו בשווקים פיננסיים'],
-              optionsEn: ['Kahneman and Gigerenzer, because the one sees a deviation as a bias and the other as a tool suited to the environment', 'Simon and Thaler, because both dealt with mental accounting', 'Simon and Shiller, because both dealt with financial markets'],
+            questionEn: 'Which two of the chapter\'s thinkers are the most divided on the question of whether a deviation is a mistake?',
+            options: [
+              'כהנמן וגיגרנצר, האחד רואה בה הטיה, השני כלי מותאם',
+              'תיילר וסיימון, כי שניהם עסקו בחשבונאות מנטלית',
+              'שילר וסיימון, כי שניהם עסקו בשווקים פיננסיים באמריקה',
+            ],
+            optionsEn: [
+              'Kahneman and Gigerenzer, the one calls it a bias, the other a tool',
+              'Thaler and Simon, because both dealt with mental accounting',
+              'Shiller and Simon, because both dealt with American financial markets',
+            ],
               correctIndex: 0,
               explanation: 'זו נקודת המחלוקת החדה בפרק. אצל כהנמן יש נורמה לוגית שממנה סוטים, ואצל גיגרנצר השאלה היא רק אם הכלי מתאים לסביבה שבה הוא פועל.',
               explanationEn: 'This is the sharp point of disagreement in the chapter. For Kahneman there is a logical norm that is deviated from, and for Gigerenzer the question is only whether the tool suits the environment in which it operates.',
@@ -4839,9 +5199,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מנהל רוצה להעלות את שיעור ההצטרפות לתוכנית הטבות. מה הפרק מציע?',
-              questionEn: 'A manager wants to raise the enrollment rate in a benefits plan. What does the chapter suggest?',
-              options: ['להסביר לעובדים בהרחבה מדוע התוכנית משתלמת', 'לשנות את ברירת המחדל להצטרפות אוטומטית, עם אפשרות קלה לפרישה', 'להגדיל משמעותית את התמריץ הכספי בתוכנית'],
-              optionsEn: ['Explaining to employees at length why the plan is worthwhile', 'Changing the default to automatic enrollment, with an easy option to opt out', 'Substantially increasing the financial incentive in the plan'],
+            questionEn: 'A manager wants to raise the enrollment rate in a benefits plan. What does the chapter suggest?',
+            options: [
+              'להסביר לעובדים בהרחבה מדוע התוכנית משתלמת',
+              'לשנות את ברירת המחדל להצטרפות אוטומטית, בפרישה קלה',
+              'להגדיל משמעותית את התמריץ הכספי בתוכנית לעובדים',
+            ],
+            optionsEn: [
+              'Explaining to employees at length why the plan is worthwhile',
+              'Changing the default to automatic enrollment, with easy opting out',
+              'Substantially increasing the financial incentive offered in the plan',
+            ],
               correctIndex: 1,
               explanation: 'זה השיעור המעשי מהפרק. הסבר פונה לחלק ששוקל, וברירת המחדל פועלת גם בלי שיקול. החופש המלא לבחור אחרת נשמר ללא מאמץ, ומה שמשתנה הוא רק מה קורה אם לא עושים דבר.',
               explanationEn: 'This is the practical lesson of the chapter. An explanation addresses the part of us that deliberates, and the default works even without deliberation. The full freedom to choose otherwise is preserved without effort, and what changes is only what happens if one does nothing.',
@@ -4887,9 +5255,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'לפי מינסקי, מה מייצר את המשבר?',
-              questionEn: 'According to Minsky, what produces the crisis?',
-              options: ['תקופת שקט ארוכה, שבה סיכון משתלם והזהירות נשחקת', 'התערבות ממשלתית מוגזמת בשווקים', 'זעזוע חיצוני שמכה במערכת יציבה'],
-              optionsEn: ['A long period of calm, in which risk pays off and caution wears away.', 'Excessive government intervention in markets.', 'An external shock that strikes a stable system.'],
+            questionEn: 'According to Minsky, what produces the crisis?',
+            options: [
+              'תקופת שקט ארוכה, שבה סיכון משתלם והזהירות נשחקת',
+              'מדיניות ממשלתית מתמשכת של התערבות כבדה במשק עצמו',
+              'זעזוע חיצוני שפוגע במערכת יציבה במשק',
+            ],
+            optionsEn: [
+              'A long period of calm, in which risk pays off and caution fades',
+              'A government policy of heavy market intervention over a long time',
+              'A sudden shock from outside that strikes a stable economy',
+            ],
               correctIndex: 0,
               explanation: 'זו ההיפוך שמינסקי הציע. כששנים ארוכות לא קורה כלום, מי שלקח סיכון הרוויח, והזהירים נשארו מאחור. השבריריות נבנית מבפנים, בלי שאיש עושה משהו חריג.',
               explanationEn: 'This is the reversal Minsky proposed. For many years nothing happens, those who took risks profited, and the cautious were left behind. The fragility is built from within, without anyone doing anything unusual.',
@@ -4897,9 +5273,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'אדם רוכש נכס כשההכנסה שלו מכסה רק את הריבית, והוא מגלגל את הקרן קדימה. באיזה שלב הוא נמצא?',
-              questionEn: 'A person buys a property when their income covers only the interest, and they roll the principal forward. At which stage are they?',
-              options: ['מימון ספקולטיבי, שכן הוא תלוי בהמשך הזמינות של האשראי', 'מימון פונזי, שכן הוא אינו מכסה דבר מהכנסתו', 'מימון מגודר, שכן הוא עומד בתשלומיו החודשיים'],
-              optionsEn: ['Speculative finance, since they depend on the continued availability of credit.', 'Ponzi finance, since they cover nothing from their income.', 'Hedge finance, since they meet their monthly payments.'],
+            questionEn: 'A person buys a property when their income covers only the interest, and they roll the principal forward. At which stage are they?',
+            options: [
+              'מימון ספקולטיבי, שכן הוא תלוי בהמשך הזמינות של האשראי',
+              'מימון פונזי, שכן אינו מכסה דבר מהכנסתו החודשית הרגילה',
+              'מימון מגודר, שכן הוא עומד בתשלומיו החודשיים',
+            ],
+            optionsEn: [
+              'Speculative finance, since they depend on continued credit access',
+              'Ponzi finance, since they cover nothing at all from their income flow',
+              'Hedge finance, since they meet their monthly payments',
+            ],
               correctIndex: 0,
               explanation: 'זהו השלב האמצעי. הוא עומד בריבית אך לא בקרן, ולכן שלומו תלוי בכך שמישהו ימשיך לממן אותו. אם האשראי נעצר, גם הוא נעצר.',
               explanationEn: 'This is the middle stage. They meet the interest but not the principal, and so their well-being depends on someone continuing to finance them. If credit stops, they stop too.',
@@ -4907,9 +5291,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מהו הפרדוקס שמינסקי הצביע עליו בנוגע לחילוץ ממשברים?',
-              questionEn: 'What is the paradox that Minsky pointed to regarding rescues from crises?',
-              options: ['שחילוץ אינו משפיע כלל על התנהגות השחקנים בשוק', 'שחילוץ מציל את המערכת וגם מתגמל את מי שלקח את הסיכון', 'שחילוץ תמיד מחמיר את המשבר הנוכחי במקום להקל עליו'],
-              optionsEn: ['That a rescue has no effect at all on the behavior of market players.', 'That a rescue saves the system and also rewards those who took the risk.', 'That a rescue always worsens the current crisis instead of easing it.'],
+            questionEn: 'What is the paradox that Minsky pointed to regarding rescues from crises?',
+            options: [
+              'שחילוץ אינו משפיע ממש על התנהגות השחקנים בשוק הפיננסי',
+              'שחילוץ מציל את המערכת וגם מתגמל את מי שלקח סיכונים',
+              'שחילוץ מחמיר את המשבר הנוכחי במקום להקל על הכאב',
+            ],
+            optionsEn: [
+              'That a rescue has no real effect on market player behavior anywhere',
+              'That a rescue saves the system and also rewards the one who took risks',
+              'That a rescue worsens the current crisis instead of easing the pain',
+            ],
               correctIndex: 1,
               explanation: 'מינסקי לא התנגד לחילוץ, אבל התעקש שיש לו מחיר. מי שהסיכון שלו נגמר טוב יסיק שכדאי לקחת אותו שוב, ובכך ההצלה מכינה את התנאים למשבר הבא.',
               explanationEn: 'Minsky did not object to rescue, but insisted that it has a price. Those whose risk ended well will conclude that it is worth taking it again, and so the rescue prepares the conditions for the next crisis.',
@@ -4948,9 +5340,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מדוע גם בנק בריא לגמרי עלול לקרוס בפאניקה?',
-              questionEn: 'Why might even a completely healthy bank collapse in a panic?',
-              options: ['משום שבנקים בריאים מחזיקים פחות מזומן מבנקים חולים', 'משום שבפאניקה הבנקים מאבדים את רישיונם', 'משום שהכסף שהופקד מולווה החוצה, ואי אפשר להחזיר לכולם בו זמנית'],
-              optionsEn: ['Because healthy banks hold less cash than sick banks.', 'Because in a panic banks lose their licenses.', 'Because the money deposited is lent out, and it cannot be returned to everyone at the same time.'],
+            questionEn: 'Why would even a completely healthy bank collapse in a panic?',
+            options: [
+              'משום שבנקים בריאים מחזיקים פחות מזומן מבנקים חולים',
+              'משום שבפאניקה הבנקים מאבדים את רישיונם',
+              'משום שהפיקדונות מולווים ואי אפשר להחזיר לכולם ביחד',
+            ],
+            optionsEn: [
+              'Because healthy banks hold even less cash than sick ones do at hand',
+              'Because during a panic the banks lose their legal licenses',
+              'Because the deposits are lent out, and cannot be returned all at once',
+            ],
               correctIndex: 2,
               explanation: 'זו הנקודה שממנה בייג\'הוט מתחיל. הכסף אינו יושב בכספת, ולכן אין בנק בעולם שיעמוד בכך שכל המפקידים יגיעו באותו יום. וזה מה שהופך את הפאניקה למגשימה את עצמה.',
               explanationEn: 'This is the point from which Bagehot starts. The money does not sit in a vault, and so there is no bank in the world that can withstand all the depositors arriving on the same day. This is what makes the panic self-fulfilling.',
@@ -4958,9 +5358,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מדוע בייג\'הוט דרש ריבית גבוהה על ההלוואות בזמן משבר?',
-              questionEn: 'Why did Bagehot demand a high interest rate on loans during a crisis?',
-              options: ['כדי להעניש את הבנקים שהגיעו למצב הזה', 'כדי שהבנק המרכזי ירוויח מהמשבר', 'כדי שרק מי שבאמת זקוק יבוא, ולא מי שיכול להסתדר בלי'],
-              optionsEn: ['To punish the banks that reached this situation.', 'So that the central bank would profit from the crisis.', 'So that only those who truly need it would come, and not those who could manage without.'],
+            questionEn: 'Why did Bagehot demand a high interest rate on loans during a crisis?',
+            options: [
+              'כדי להעניש את הבנקים שהגיעו למצב מהסוג הזה',
+              'כדי שהבנק המרכזי ירוויח מהמשבר בצורה ישירה ומיידית',
+              'כדי שרק מי שבאמת זקוק יבוא, ולא מי שיכול להסתדר',
+            ],
+            optionsEn: [
+              'To punish the banks that ever reached this kind of difficult situation',
+              'So the central bank would profit from the crisis in a direct way',
+              'So that only those who truly need it would come, not those who manage',
+            ],
               correctIndex: 2,
               explanation: 'הריבית הגבוהה אינה עונש אלא מסננת. היא מבטיחה שההלוואות יגיעו למי שאין לו ברירה אחרת, ושהן לא יהפכו למתנה שכולם יבואו לקחת.',
               explanationEn: 'The high rate is not a punishment but a filter. It ensures that the loans reach those who have no other choice, and that they do not become a gift that everyone comes to collect.',
@@ -4968,9 +5376,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מהו הקושי המרכזי ביישום הכלל של בייג\'הוט בזמן אמת?',
-              questionEn: 'What is the main difficulty in applying Bagehot\'s rule in real time?',
-              options: ['שהכלל דורש אישור של כל הבנקים במערכת', 'שקשה מאוד להבחין בין בנק חדל נזילות לבנק חדל פירעון', 'שהבנק המרכזי אינו מורשה חוקית להלוות בזמן משבר'],
-              optionsEn: ['That the rule requires the approval of all the banks in the system.', 'That it is very hard to distinguish an illiquid bank from an insolvent bank.', 'That the central bank is not legally authorized to lend during a crisis.'],
+            questionEn: 'What is the main difficulty in applying Bagehot\'s rule in real time?',
+            options: [
+              'שהכלל דורש אישור של כל הבנקים במערכת הבנקאית כולה תמיד',
+              'שקשה מאוד להבחין בין בנק חדל נזילות לבנק חדל פירעון',
+              'שהבנק המרכזי אינו מורשה חוקית להלוות במשבר',
+            ],
+            optionsEn: [
+              'That the rule requires the approval of all the banks in the system',
+              'That it is hard to distinguish an illiquid bank from one insolvent',
+              'That the central bank has no legal authority to lend in a crisis',
+            ],
               correctIndex: 1,
               explanation: 'על הנייר ההבחנה ברורה. בפועל, בפאניקה מחירי הנכסים קורסים, ולכן גם בנק שהיה יציב בבוקר עלול להיראות חדל פירעון בערב, וההכרעה מתקבלת בלילה אחד.',
               explanationEn: 'On paper the distinction is clear. In practice, in a panic asset prices collapse, and so even a bank that was stable in the morning may look insolvent in the evening, and the decision is made in a single night.',
@@ -5009,9 +5425,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'לפי פישר, מדוע ירידת מחירים מגדילה את נטל החוב?',
-              questionEn: 'According to Fisher, why does a fall in prices increase the burden of debt?',
-              options: ['משום שסכום החוב נשאר קבוע, בעוד ששווי הנכסים וההכנסות יורד', 'משום שהמדינה מחייבת להחזיר חובות מהר יותר', 'משום שהבנקים מעלים את הריבית בתקופות כאלה'],
-              optionsEn: ['Because the amount of the debt remains fixed, while the value of assets and incomes falls.', 'Because the state requires debts to be repaid faster.', 'Because banks raise interest rates in such periods.'],
+            questionEn: 'According to Fisher, why does a fall in prices increase the burden of debt?',
+            options: [
+              'משום שסכום החוב קבוע, בעוד שווי הנכסים וההכנסה יורד',
+              'משום שהמדינה מחייבת להחזיר את כל החובות הרבה יותר מהר',
+              'משום שהבנקים מעלים את שיעורי הריבית בתקופות כאלה',
+            ],
+            optionsEn: [
+              'Because the debt amount stays fixed, while assets and incomes fall',
+              'Because the state requires all debts to be repaid much faster',
+              'Because the banks raise their interest rates in periods like these',
+            ],
               correctIndex: 0,
               explanation: 'החוב נקוב במספרים, והמספרים אינם יורדים עם המחירים. הלווה לא השתנה, והעולם סביבו כן, ולכן אותו חוב בדיוק נעשה כבד יותר ביחס לכל השאר.',
               explanationEn: 'Debt is denominated in numbers, and the numbers do not fall with prices. The borrower did not change, and the world around them did, and so the very same debt becomes heavier relative to everything else.',
@@ -5019,9 +5443,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מהו הפרדוקס המרכזי שפישר תיאר?',
-              questionEn: 'What is the central paradox that Fisher described?',
-              options: ['שמי שאינו מחזיר חוב מרוויח תמיד יותר ממי שמחזיר', 'שכל אחד פועל נכון כשהוא מקטין חוב, וביחד כולם מחמירים את המצב', 'שהחזרת חוב אינה משפיעה כלל על מצבו של הלווה'],
-              optionsEn: ['That whoever does not repay debt always gains more than whoever repays.', 'That each person acts correctly when reducing debt, and together everyone worsens the situation.', 'That repaying debt has no effect at all on the borrower\'s situation.'],
+            questionEn: 'What is the central paradox that Fisher described?',
+            options: [
+              'שמי שאינו מחזיר את החוב מרוויח יותר ממי שמחזיר כעת',
+              'שכל אחד פועל נכון כשהוא מקטין חוב, וביחד כולם מפסידים',
+              'שהחזרת חוב משפיעה באופן מזערי על מצבו של הלווה הבודד',
+            ],
+            optionsEn: [
+              'That whoever does not repay debt gains more than whoever repays it now',
+              'That each person acts rightly in reducing debt, yet together they lose',
+              'That repaying a debt has a minimal effect on the borrower\'s situation',
+            ],
               correctIndex: 1,
               explanation: 'זו נקודת המפתח. מכירת נכסים וקיצוץ בהוצאות הם צעדים נכונים ליחיד, אבל כשכולם עושים אותם בו זמנית, המחירים יורדים עוד, וההוצאה של האחד היא ההכנסה של האחר.',
               explanationEn: 'This is the key point. Selling assets and cutting spending are correct steps for an individual, but when everyone takes them at the same time, prices fall further, and one person\'s spending is another\'s income.',
@@ -5029,9 +5461,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מדוע התיאוריה של פישר נדחקה לשוליים בזמנה?',
-              questionEn: 'Why was Fisher\'s theory pushed to the margins in its time?',
-              options: ['משום שהיא הייתה מורכבת מדי מכדי שכלכלנים יבינו אותה', 'משום שפישר איבד את אמינותו הציבורית אחרי תחזית שגויה ב-1929', 'משום שהוכח שהיא שגויה בניסויים מבוקרים'],
-              optionsEn: ['Because it was too complex for economists to understand.', 'Because Fisher lost his public credibility after a mistaken forecast in 1929.', 'Because it was shown to be wrong in controlled experiments.'],
+            questionEn: 'Why was Fisher\'s theory pushed to the margins in its time?',
+            options: [
+              'משום שהיא הייתה מורכבת מדי מכדי שהכלכלנים יבינו אותה',
+              'משום שפישר איבד את אמינותו הציבורית אחרי תחזית ב-1929',
+              'משום שהוכח שהיא שגויה במחקר בניסויים מבוקרים רבים',
+            ],
+            optionsEn: [
+              'Because it was too complex for economists to understand',
+              'Because Fisher lost public credibility after a bad 1929 forecast',
+              'Because it was shown to be wrong in many controlled experiments',
+            ],
               correctIndex: 1,
               explanation: 'הרעיון לא הופרך, והאיש איבד את אוזניהם של שומעיו. זו תזכורת שרעיונות אינם מתקבלים רק לפי טיבם, אלא גם לפי מי שמשמיע אותם ומתי.',
               explanationEn: 'The idea was not refuted, and the man lost the ears of his listeners. It is a reminder that ideas are not accepted only according to their merit, but also according to who voices them and when.',
@@ -5070,9 +5510,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מה קורה לכמות הכסף במשק כשבנקים קורסים בהמוניהם?',
-              questionEn: 'What happens to the money supply in the economy when banks collapse in large numbers?',
-              options: ['הפיקדונות נמחקים, וכמות הכסף במשק קטנה בפועל', 'כמות הכסף אינה משתנה, רק הבעלות עליו', 'הכסף עובר לבנקים אחרים ששרדו את המשבר'],
-              optionsEn: ['The deposits are erased, and the money supply in the economy actually shrinks.', 'The money supply does not change, only its ownership.', 'The money moves to other banks that survived the crisis.'],
+            questionEn: 'What happens to the money supply in the economy when banks collapse in large numbers?',
+            options: [
+              'הפיקדונות נמחקים, וכמות הכסף במשק קטנה בפועל',
+              'כמות הכסף אינה משתנה, אלא הבעלות עליו שעוברת',
+              'הכסף עובר לבנקים אחרים ששרדו בהצלחה את המשבר',
+            ],
+            optionsEn: [
+              'The deposits are erased, and the money supply in fact shrinks',
+              'The money supply does not shift, only its ownership changes hands',
+              'The money moves to other banks that managed to survive the crisis',
+            ],
               correctIndex: 0,
               explanation: 'רוב הכסף אינו שטרות אלא פיקדונות. כשבנק קורס, הפיקדונות אינם עוברים לאיש, הם נעלמים. וכשזה קורה באלפי בנקים, כמות הכסף במשק מתכווצת ממש.',
               explanationEn: 'Most money is not banknotes but deposits. When a bank collapses, the deposits do not pass to anyone, they vanish. And when this happens in thousands of banks, the money supply in the economy genuinely contracts.',
@@ -5080,9 +5528,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'כיצד ההסבר של פרידמן מתחבר להסבר של פישר?',
-              questionEn: 'How does Friedman\'s explanation connect to Fisher\'s explanation?',
-              options: ['שניהם מתארים את אותו מנגנון בדיוק במילים שונות', 'הם סותרים זה את זה לחלוטין, ואי אפשר לקבל את שניהם', 'פרידמן מסביר מה גרם לירידת המחירים שפישר תיאר'],
-              optionsEn: ['Both describe exactly the same mechanism in different words.', 'They contradict each other entirely, and it is impossible to accept both.', 'Friedman explains what caused the fall in prices that Fisher described.'],
+            questionEn: 'How does Friedman\'s explanation connect to Fisher\'s explanation?',
+            options: [
+              'שניהם מתארים את אותו מנגנון בדיוק במילים שונות',
+              'הם סותרים זה את זה לחלוטין, ואי אפשר לקבל את שניהם יחד',
+              'פרידמן מסביר מה גרם לירידת המחירים שפישר תיאר',
+            ],
+            optionsEn: [
+              'Both describe exactly the same mechanism in different words',
+              'They contradict each other entirely, impossible to accept both at once',
+              'Friedman explains what caused the fall in prices that Fisher described',
+            ],
               correctIndex: 2,
               explanation: 'פישר הראה איך ירידת מחירים מכבידה על חובות, ופרידמן שאל מה גרם לירידה מלכתחילה. התשובה, התכווצות כמות הכסף, הופכת את השניים לשני חלקים של הסבר אחד.',
               explanationEn: 'Fisher showed how a fall in prices burdens debts, and Friedman asked what caused the fall in the first place. The answer, the contraction of the money supply, makes the two parts of a single explanation.',
@@ -5090,9 +5546,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מהי הביקורת המרכזית על ההמלצה המעשית של פרידמן?',
-              questionEn: 'What is the main criticism of Friedman\'s practical recommendation?',
-              options: ['שהכלל להגדיל את כמות הכסף בשיעור קבוע נוסה ונכשל בפועל', 'שהיא התעלמה לחלוטין מקיומן של פאניקות בנקאיות', 'שהיא דרשה מהבנק המרכזי להתערב יותר מדי בשווקים'],
-              optionsEn: ['That the rule of increasing the money supply at a fixed rate was tried and failed in practice.', 'That it entirely ignored the existence of bank panics.', 'That it required the central bank to intervene too much in markets.'],
+            questionEn: 'What is the main criticism of Friedman\'s practical recommendation?',
+            options: [
+              'שהכלל להגדיל את כמות הכסף בשיעור קבוע נכשל בפועל',
+              'שהכלל התעלם לחלוטין מקיומן של פאניקות בנקאיות ציבוריות',
+              'שהכלל דרש מהבנק המרכזי להתערב יותר מדי בשוק',
+            ],
+            optionsEn: [
+              'That the rule to grow money supply at a fixed rate failed in use',
+              'That the rule entirely ignored the existence of bank panics',
+              'That it required the central bank to intervene too much in the markets',
+            ],
               correctIndex: 0,
               explanation: 'האבחנה ההיסטורית של פרידמן התקבלה כמעט במלואה, והמרשם פחות. בעולם פיננסי מתוחכם קשה להגדיר מהו "כסף", והפד זנח את הגישה בשנות השמונים.',
               explanationEn: 'Friedman\'s historical diagnosis was accepted almost in full, and his prescription much less so. In a sophisticated financial world it is hard to define what "money" is, and the Fed abandoned the approach in the 1980s.',
@@ -5131,9 +5595,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מדוע המשפט "הפעם זה שונה" הוא דווקא סימן אזהרה?',
-              questionEn: 'Why is the sentence "this time is different" in fact a warning sign?',
-              options: ['משום שכל משבר אכן שונה מקודמיו לחלוטין', 'משום שהוא נאמר תמיד על ידי מי שמנסה להונות אחרים', 'משום שהוא נאמר לפני כמעט כל משבר, והדפוס בכל זאת חוזר'],
-              optionsEn: ['Because every crisis really is entirely different from its predecessors.', 'Because it is always said by those who are trying to deceive others.', 'Because it is said before almost every crisis, and the pattern returns nonetheless.'],
+            questionEn: 'Why is the sentence "this time is different" in fact a warning sign?',
+            options: [
+              'משום שכל משבר אכן שונה מקודמיו לחלוטין בפועל במציאות',
+              'משום שהוא נאמר לפני כמעט כל משבר, והדפוס בכל זאת חוזר',
+              'משום שהוא נאמר על ידי מי שמנסה להונות אחרים כעת',
+            ],
+            optionsEn: [
+              'Because each crisis really is wholly different from the previous ones',
+              'Because it is said before nearly every crisis, yet the pattern returns',
+              'Because it is repeated by those who are trying to deceive other people',
+            ],
               correctIndex: 2,
               explanation: 'זו הפואנטה של הספר. ההסבר למה הכללים הישנים אינם חלים משתנה מדור לדור, והרצף של הון, חוב, עליית מחירים ושבר נשאר כמעט זהה.',
               explanationEn: 'This is the punchline of the book. The explanation of why the old rules do not apply changes from generation to generation, and the sequence of capital, debt, rising prices and a break remains almost identical.',
@@ -5151,9 +5623,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מה מלמדים ריינהרט ורוגוף על מדינות עשירות?',
-              questionEn: 'What do Reinhart and Rogoff teach about rich countries?',
-              options: ['שמשברים בנקאיים קורים רק במדינות שהיו בעבר בחדלות פירעון', 'שהן מחוסנות ממשברים בנקאיים בזכות מוסדות חזקים', 'שגם הן נפגעות ממשברים בנקאיים, ולא פחות קשה'],
-              optionsEn: ['That banking crises occur only in countries that were in default in the past.', 'That they are immune to banking crises thanks to strong institutions.', 'That they too are hit by banking crises, and no less severely.'],
+            questionEn: 'What do Reinhart and Rogoff teach about rich countries?',
+            options: [
+              'שמשברים בנקאיים קורים במדינות שהיו בעבר בחדלות פירעון',
+              'שהן מחוסנות ממשברים בנקאיים הודות למוסדות חזקים',
+              'שגם הן נפגעות ממשברים בנקאיים, ולא פחות קשה',
+            ],
+            optionsEn: [
+              'That banking crises occur in the countries that defaulted in the past',
+              'That they are immune to banking crises thanks to strong institutions',
+              'That they too are hit by banking crises, and no less severely',
+            ],
               correctIndex: 2,
               explanation: 'עד 2008 רבים חשבו שמשברים הם בעיה של שווקים מתעוררים. הנתונים לאורך מאות שנים הראו שהם פוקדים גם מדינות עשירות, וזו אחת הדרכים שבהן "הפעם זה שונה" מתגלה כטעות.',
               explanationEn: 'Until 2008 many thought that crises were a problem of emerging markets. The data over hundreds of years showed that they strike rich countries too, and this is one of the ways in which "this time is different" turns out to be a mistake.',
@@ -5192,9 +5672,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'על איזו הנחה נשען המבנה הפיננסי שקרס ב-2008?',
-              questionEn: 'On what assumption did the financial structure that collapsed in 2008 rest?',
-              options: ['שהריבית תישאר נמוכה לנצח', 'שמחירי הדיור ימשיכו לעלות', 'שחברות הדירוג יעניקו ציונים נמוכים לניירות מסוכנים'],
-              optionsEn: ['That interest rates would stay low forever.', 'That housing prices would continue to rise.', 'That the rating agencies would give low grades to risky securities.'],
+            questionEn: 'On what assumption did the financial structure that collapsed in 2008 rest?',
+            options: [
+              'שהריבית תישאר ברמות נמוכות לנצח',
+              'שמחירי הדיור ימשיכו לעלות בשנים הבאות',
+              'שחברות הדירוג יעניקו ציונים נמוכים לניירות מסוכנים',
+            ],
+            optionsEn: [
+              'That interest rates would stay at low levels forever',
+              'That housing prices would continue to rise in the years ahead',
+              'That rating agencies would give low grades to risky securities',
+            ],
               correctIndex: 1,
               explanation: 'המשכנתאות, ניירות הערך שנבנו מהן והדירוגים שהוצמדו להם, כולם הניחו שהמחירים ימשיכו לעלות. ברגע שהעלייה נעצרה, כל השרשרת נשברה יחד.',
               explanationEn: 'The mortgages, the securities built from them, and the ratings attached to them all assumed that prices would continue to rise. The moment the rise stopped, the whole chain broke together.',
@@ -5202,9 +5690,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'לפי מינסקי, מדוע משכנתה שניתנה ללווה שיכול לעמוד בה רק אם מחיר הדירה יעלה היא מקרה קלאסי?',
-              questionEn: 'According to Minsky, why is a mortgage given to a borrower who can sustain it only if the price of the home rises a classic case?',
-              options: ['זהו מימון ספקולטיבי, שכן הלווה מגלגל את הקרן', 'זהו מימון פונזי, שכן הלווה תלוי כולו בעליית מחיר הנכס', 'זהו מימון מגודר, שכן יש נכס שמגבה את ההלוואה'],
-              optionsEn: ['It is speculative finance, since the borrower rolls the principal forward.', 'It is Ponzi finance, since the borrower depends entirely on the rise in the asset\'s price.', 'It is hedge finance, since there is an asset backing the loan.'],
+            questionEn: 'According to Minsky, why is a mortgage given to a borrower who can sustain it if the home price rises a classic case?',
+            options: [
+              'זהו מימון ספקולטיבי, שכן הלווה מגלגל את הקרן והריבית',
+              'זהו מימון פונזי, שכן הלווה תלוי כולו בעליית מחיר הנכס',
+              'זהו מימון מגודר, שכן יש נכס שמגבה את ההלוואה',
+            ],
+            optionsEn: [
+              'Speculative finance, the borrower rolls the principal and interest',
+              'It is Ponzi finance, since the borrower depends on the rise in price',
+              'It is hedge finance, since an asset is backing the loan amount',
+            ],
               correctIndex: 1,
               explanation: 'זה השלב השלישי שמינסקי תיאר. ההכנסה אינה מכסה את התשלומים, והכל תלוי בכך שהמחיר ימשיך לעלות. כשהעלייה נעצרת, השלב הזה קורס ראשון.',
               explanationEn: 'This is the third stage Minsky described. Income does not cover the payments, and everything depends on the price continuing to rise. When the rise stops, this stage collapses first.',
@@ -5212,9 +5708,17 @@ const economicsData = {
             {
               type: 'quiz',
               question: 'מה מדגים המקרה של הרף שהועלה ב-2018 ושל קריסת הבנק ב-2023?',
-              questionEn: 'What does the case of the threshold raised in 2018 and the bank collapse in 2023 demonstrate?',
-              options: ['שבנקים קטנים מסוכנים יותר מבנקים גדולים', 'שרגולציה אינה משפיעה כלל על יציבות בנקים', 'שתקופת שקט הובילה להרפיית כללים, שהובילה לקריסה'],
-              optionsEn: ['That small banks are riskier than large banks.', 'That regulation has no effect at all on the stability of banks.', 'That a period of quiet led to a loosening of rules, which led to a collapse.'],
+            questionEn: 'What does the case of the threshold raised in 2018 and the bank collapse in 2023 demonstrate?',
+            options: [
+              'שבנקים קטנים מסוכנים למעשה יותר מבנקים גדולים',
+              'שרגולציה אינה משפיעה ממש על יציבותם של הבנקים המרכזיים',
+              'שתקופת שקט הובילה להרפיית כללים, שהובילה בסוף לקריסה',
+            ],
+            optionsEn: [
+              'That small banks are riskier in fact than the large banks of a system',
+              'That regulation never affects stability of banks in a nation',
+              'That a period of calm led to loosened rules, which led to a collapse',
+            ],
               correctIndex: 2,
               explanation: 'זו התזה של מינסקי בזמן אמת. עשור ללא משבר יצר תחושה שהכללים מחמירים מדי, הרף הועלה, ובנק שהיה נבדק תחת הכלל הישן לא נבדק ונפל.',
               explanationEn: 'This is Minsky\'s thesis in real time. A decade without a crisis created a sense that the rules were too strict, the threshold was raised, and a bank that would have been tested under the old rule was not tested and fell.',

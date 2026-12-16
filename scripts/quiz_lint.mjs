@@ -26,6 +26,9 @@ const HEDGE_ALLOWLIST = new Set([
   // Wundtian "can be studied" — "can" here is the content (the capability claim), not epistemic hedging.
   'psychology/1/d1/s4',
   'psychology/1/d1/s6',
+  // Popper falsifiability — "no event could refute it" is the definition of unfalsifiability
+  // (the possibility of refutation is the whole point), not epistemic hedging.
+  'philosophy/3/d6/s5',
 ]);
 
 // Rule-specific allowlists for quizzes where the flag reflects content, not a reader shortcut.
@@ -38,11 +41,18 @@ const OVER_CAP_ALLOWLIST = new Set([
 ]);
 const RATIO_ALLOWLIST = new Set([
   'psychology/1/d7/s5',
+  // Two-option True/False question — HE "נכון" (4) vs "לא נכון" (7) is 1.75x by construction.
+  // The ratio is content; no rebalance is possible without destroying the T/F form.
+  'philosophy/1/d6/s4',
 ]);
 const FIRST_WORD_ALLOWLIST = new Set([
   // Yes/No question — the natural correct answer starts with "No"/"לא" and both wrongs with "Yes"/"כן".
   // This is the content, not a bias tell.
   'psychology/bonusPsy1/d4/s6',
+  // Definition of Galbraith's "dependence effect" — the term itself is "תלות" so both wrongs
+  // start with "תלות" (literal dependence interpretations) and the correct starts with
+  // "רצונות" (wants) because that's Galbraith's actual meaning. Content-driven, not a tell.
+  'economics/bonusEcon3/d3/s4',
 ]);
 
 function loadData(path, varName) {
@@ -84,7 +94,7 @@ for (const subject of Object.keys(ALL)) {
   for (const chapter of data.weeks) {
     if (args.chapter && String(args.chapter) !== String(chapter.id)) continue;
     const chapKey = subject + '/' + chapter.id;
-    chapterRollup[chapKey] = { en: { n: 0, longest: 0 }, he: { n: 0, longest: 0 } };
+    chapterRollup[chapKey] = { en: { n: 0, longest: 0, shortest: 0 }, he: { n: 0, longest: 0, shortest: 0 } };
     for (const day of (chapter.days || [])) {
       for (let secIdx = 0; secIdx < (day.sections || []).length; secIdx++) {
         const sec = day.sections[secIdx];
@@ -116,10 +126,13 @@ for (const subject of Object.keys(ALL)) {
             findings.push(`${loc} correct/wrong-avg ratio=${(correctLen/wrongAvg).toFixed(2)} >= ${RATIO_FLAG} (c=${correctLen} wavg=${wrongAvg.toFixed(0)})`);
           }
           const longestIdx = opts.reduce((best, s, i) => s.length > opts[best].length ? i : best, 0);
+          const shortestIdx = opts.reduce((best, s, i) => s.length < opts[best].length ? i : best, 0);
           const correctIsLongest = longestIdx === correctIdx;
+          const correctIsShortest = shortestIdx === correctIdx;
 
           chapterRollup[chapKey][lang].n++;
           if (correctIsLongest) chapterRollup[chapKey][lang].longest++;
+          if (correctIsShortest) chapterRollup[chapKey][lang].shortest++;
 
           // Em-dashes.
           opts.forEach((o, i) => { if (o.includes('—')) findings.push(`${loc} opt${i} contains em-dash`); });
@@ -176,16 +189,21 @@ if (findings.length) {
   console.log('No per-quiz findings.');
 }
 
-console.log('\nPer-chapter correct-longest share:');
+console.log('\nPer-chapter correct-longest / correct-shortest shares (limit 40% each):');
+let chapterOver = 0;
 for (const key of Object.keys(chapterRollup).sort()) {
   const r = chapterRollup[key];
   for (const lang of ['en', 'he']) {
     if (!r[lang].n) continue;
-    const share = r[lang].longest / r[lang].n;
-    const flag = share > CORRECT_LONGEST_SHARE ? ' ** OVER' : '';
-    console.log(`  ${key.padEnd(18)} ${lang}  ${r[lang].longest}/${r[lang].n} (${(share*100).toFixed(0)}%)${flag}`);
+    const longShare = r[lang].longest / r[lang].n;
+    const shortShare = r[lang].shortest / r[lang].n;
+    const longFlag = longShare > CORRECT_LONGEST_SHARE ? ' ** LONGEST OVER' : '';
+    const shortFlag = shortShare > CORRECT_LONGEST_SHARE ? ' ** SHORTEST OVER' : '';
+    if (longFlag) chapterOver++;
+    if (shortFlag) chapterOver++;
+    console.log(`  ${key.padEnd(18)} ${lang}  long ${r[lang].longest}/${r[lang].n} (${(longShare*100).toFixed(0)}%)  short ${r[lang].shortest}/${r[lang].n} (${(shortShare*100).toFixed(0)}%)${longFlag}${shortFlag}`);
   }
 }
 
 const hardErrors = findings.filter(f => / > \d+:| contains em-dash| appears only in correct|first-word bias/.test(f)).length;
-process.exit(hardErrors > 0 ? 1 : 0);
+process.exit(hardErrors > 0 || chapterOver > 0 ? 1 : 0);
