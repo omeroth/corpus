@@ -1032,14 +1032,14 @@ const corpusData = {
             question: 'לפי עקרון האושר הגדול ביותר של מיל בגרסתו הפשוטה, מה תהיה ההחלטה?',
             questionEn: 'According to Mill\'s Greatest Happiness Principle in its simple version, what would be the decision?',
             options: [
-              'לבצע את הניסוי, כי הצלת מיליון עולה על סבלם של 100',
-              'לעצור את הניסוי, כי המניע של חברת התרופות הוא רק רווח',
               'לדחות את הניסוי, כי אסור להשתמש באדם כאמצעי בלבד',
+              'לעצור את הניסוי, כי המניע של חברת התרופות הוא רק רווח',
+              'לבצע את הניסוי, כי הצלת מיליון עולה על סבלם של 100',
             ],
             optionsEn: [
-              'Perform the trial, saving a million outweighs the suffering of 100',
-              'Halt the trial, the motive of the pharma company is pure profit',
               'Reject the trial, since using a person as a mere means is forbidden',
+              'Halt the trial, the motive of the pharma company is pure profit',
+              'Perform the trial, saving a million outweighs the suffering of 100',
             ],
             correctIndex: 2,
             explanation: 'זוהי הנקודה שבה התועלתנות הופכת למאתגרת. בחישוב קר של "מספרי אושר", מיליון חיים גוברים על 100. קאנט, כפי שלמדנו אתמול, היה מתנגד לכך נחרצות כי זהו שימוש באדם ככלי בלבד. מיל ניסה לפתור זאת על ידי הטענה שחברה שדורסת זכויות פרט תהיה חברה פחות מאושרת בטווח הארוך, אבל הדילמה נשארת ליבת המחלוקת בין הגישות.',

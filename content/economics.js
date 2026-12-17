@@ -5598,13 +5598,13 @@ const economicsData = {
             questionEn: 'Why is the sentence "this time is different" in fact a warning sign?',
             options: [
               'משום שכל משבר אכן שונה מקודמיו לחלוטין בפועל במציאות',
-              'משום שהוא נאמר לפני כמעט כל משבר, והדפוס בכל זאת חוזר',
               'משום שהוא נאמר על ידי מי שמנסה להונות אחרים כעת',
+              'משום שהוא נאמר לפני כמעט כל משבר, והדפוס בכל זאת חוזר',
             ],
             optionsEn: [
               'Because each crisis really is wholly different from the previous ones',
-              'Because it is said before nearly every crisis, yet the pattern returns',
               'Because it is repeated by those who are trying to deceive other people',
+              'Because it is said before nearly every crisis, yet the pattern returns',
             ],
               correctIndex: 2,
               explanation: 'זו הפואנטה של הספר. ההסבר למה הכללים הישנים אינם חלים משתנה מדור לדור, והרצף של הון, חוב, עליית מחירים ושבר נשאר כמעט זהה.',
