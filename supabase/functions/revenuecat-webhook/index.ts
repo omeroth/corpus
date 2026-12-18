@@ -116,18 +116,30 @@ async function pushSubscriptionToLoops(
 
 const LOOPS_EVENTS_URL = "https://app.loops.so/api/v1/events/send";
 
-// Fires a Loops event (/events/send) with 30-day dedup. Called from
-// the CANCELLATION / TRIAL_CANCELLED branches. Three guards:
-//   1. Skip if cancel_reason is BILLING_ERROR — RC fires CANCELLATION
-//      for payment-method failures mid-period that aren't a user
-//      decision; those get the billing-retry + grace-period flow,
-//      not a cancellation email.
-//   2. Skip if the dedup column on the subscriptions row is within
-//      the last 30 days — handles users who cancel-uncancel-cancel
-//      within a billing cycle.
-//   3. Skip if email is missing — same as pushSubscriptionToLoops.
-// Stamp is written AFTER the event-send POST succeeds; a failure
-// leaves the stamp null and the next CANCELLATION (if any) retries.
+// Dispatches the cancellation side-effects for CANCELLATION / TRIAL_CANCELLED.
+// Primary channel: a PostHog capture of `eventName` — the cancel emails now
+// fire from PostHog Workflows, so this is what the email pipeline reads.
+// Secondary channel: a Loops /events/send POST, kept as a legacy mirror
+// while Loops workflows are paused. Loops is best-effort; its failure (or
+// a missing LOOPS_API_KEY / missing email) must NOT suppress the PostHog
+// event or the dedup stamp — a prior wiring made all three depend on
+// Loops, which caused at least one past cancel to never trigger an email.
+//
+// Order:
+//   1. BILLING_ERROR skip — RC fires CANCELLATION for payment-method
+//      failures mid-period that aren't a user decision; those get the
+//      billing-retry + grace-period flow, not a cancellation email.
+//   2. 30-day dedup read on the loops_*_sent_at column — handles users
+//      who cancel-uncancel-cancel within a billing cycle. Column name
+//      is historical; it now gates BOTH the PostHog event and the Loops
+//      send so the two channels stay in lock-step.
+//   3. PostHog capture, unconditionally after guards 1+2.
+//   4. Dedup column stamp, unconditionally after the PostHog capture.
+//   5. Loops POST, only if LOOPS_API_KEY and email are present. Failure
+//      is logged, never bubbled — PostHog has already been captured and
+//      the dedup is already stamped.
+// Return shape stays { sent, reason } as callers expect; `sent` reflects
+// whether the PostHog event was dispatched.
 async function pushCancellationEventToLoops(
   db: ReturnType<typeof createClient>,
   email: string | null,
@@ -136,14 +148,17 @@ async function pushCancellationEventToLoops(
   dedupColumn: "loops_trial_cancelled_sent_at" | "loops_subscription_cancelled_sent_at",
   cancelReason: string | undefined,
   loopsApiKey: string,
+  eventProps: {
+    product_id:    string | null;
+    period_type:   RCEvent["period_type"] | null;
+    store:         RCEvent["store"] | null;
+  },
 ): Promise<{ sent: boolean; reason?: string }> {
-  if (!loopsApiKey) return { sent: false, reason: "no_api_key" };
-  if (!email) return { sent: false, reason: "no_email" };
   if (cancelReason === "BILLING_ERROR") {
-    console.log(`[rc-webhook→loops] ${eventName} skipped — cancel_reason=BILLING_ERROR`, { userId });
+    console.log(`[rc-webhook→cancel] ${eventName} skipped — cancel_reason=BILLING_ERROR`, { userId });
     return { sent: false, reason: "billing_error" };
   }
-  // Dedup read
+  // Dedup read — shared between the PostHog capture and the Loops POST.
   try {
     const { data: row } = await db.from("subscriptions")
       .select(dedupColumn)
@@ -153,42 +168,36 @@ async function pushCancellationEventToLoops(
     if (typeof lastSent === "string") {
       const ageMs = Date.now() - new Date(lastSent).getTime();
       if (ageMs < 30 * 24 * 60 * 60 * 1000) {
-        console.log(`[rc-webhook→loops] ${eventName} skipped — dedup (last sent ${Math.floor(ageMs / 86400000)}d ago)`, { userId });
+        console.log(`[rc-webhook→cancel] ${eventName} skipped — dedup (last sent ${Math.floor(ageMs / 86400000)}d ago)`, { userId });
         return { sent: false, reason: "dedup_30d" };
       }
     }
   } catch (e) {
-    // A failed dedup read shouldn't block the send — worst case is a
-    // duplicate send Loops' workflow dedups via "fire once per
+    // A failed dedup read shouldn't block the capture — worst case is a
+    // duplicate event PostHog Workflow dedups via "fire once per
     // contact per N days". Log and continue.
-    console.warn(`[rc-webhook→loops] ${eventName} dedup read threw:`, e);
+    console.warn(`[rc-webhook→cancel] ${eventName} dedup read threw:`, e);
   }
-  // Send
-  try {
-    const res = await fetch(LOOPS_EVENTS_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type":  "application/json",
-        "Authorization": `Bearer ${loopsApiKey}`,
-      },
-      body: JSON.stringify({ email, eventName, userId }),
+
+  // 3. PostHog — primary. Runs regardless of Loops configuration, and
+  // does not require an email. posthogCapture is fire-and-forget (its
+  // own failures are logged inside the shared helper; a PostHog outage
+  // will not throw back here). Anonymous RC IDs are skipped — they
+  // never match auth.users and will never be a real recipient.
+  if (userId.startsWith("$RCAnonymousID:")) {
+    console.log("[rc-webhook] skipped PostHog for anonymous id", { userId, eventName });
+  } else {
+    await posthogCapture(userId, eventName, {
+      product_id:    eventProps.product_id,
+      period_type:   eventProps.period_type ?? null,
+      store:         eventProps.store ?? null,
+      cancel_reason: cancelReason ?? null,
     });
-    if (!res.ok) {
-      let errText = "";
-      try { errText = await res.text(); } catch (_) {}
-      console.warn(`[rc-webhook→loops] ${eventName} /events/send failed: ${res.status} ${errText.slice(0, 200)}`);
-      return { sent: false, reason: "send_failed" };
-    }
-  } catch (e) {
-    console.warn(`[rc-webhook→loops] ${eventName} /events/send threw:`, e);
-    return { sent: false, reason: "send_threw" };
   }
-  // Mirror event into PostHog (same name). Fires only after Loops
-  // POST succeeded + passed every guard above.
-  await posthogCapture(userId, eventName, {});
-  // Stamp the dedup column. Service-role row update; failure here
-  // leaves the stamp null and may cause a duplicate on a near-term
-  // re-cancel. Logged, not surfaced.
+
+  // 4. Stamp dedup column AFTER PostHog capture. Failure here is logged;
+  // worst case the next CANCELLATION within 30 days re-fires PostHog (a
+  // duplicate capture, deduped downstream by the Workflow).
   try {
     const patch: Record<string, unknown> = {};
     patch[dedupColumn] = new Date().toISOString();
@@ -196,11 +205,39 @@ async function pushCancellationEventToLoops(
       .update(patch)
       .eq("user_id", userId);
     if (error) {
-      console.warn(`[rc-webhook→loops] ${eventName} stamp ${dedupColumn} failed:`, error);
+      console.warn(`[rc-webhook→cancel] ${eventName} stamp ${dedupColumn} failed:`, error);
     }
   } catch (e) {
-    console.warn(`[rc-webhook→loops] ${eventName} stamp ${dedupColumn} threw:`, e);
+    console.warn(`[rc-webhook→cancel] ${eventName} stamp ${dedupColumn} threw:`, e);
   }
+
+  // 5. Loops — secondary legacy mirror. Only attempted when both key
+  // and email are set. Any failure is logged (which side failed) and
+  // swallowed so PostHog / dedup stamp wins.
+  if (!loopsApiKey) {
+    console.log(`[rc-webhook→cancel] ${eventName} Loops skipped — no LOOPS_API_KEY`, { userId });
+  } else if (!email) {
+    console.log(`[rc-webhook→cancel] ${eventName} Loops skipped — no email on user`, { userId });
+  } else {
+    try {
+      const res = await fetch(LOOPS_EVENTS_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type":  "application/json",
+          "Authorization": `Bearer ${loopsApiKey}`,
+        },
+        body: JSON.stringify({ email, eventName, userId }),
+      });
+      if (!res.ok) {
+        let errText = "";
+        try { errText = await res.text(); } catch (_) {}
+        console.warn(`[rc-webhook→cancel] ${eventName} Loops /events/send failed: ${res.status} ${errText.slice(0, 200)}`);
+      }
+    } catch (e) {
+      console.warn(`[rc-webhook→cancel] ${eventName} Loops /events/send threw:`, e);
+    }
+  }
+
   return { sent: true };
 }
 
@@ -418,6 +455,11 @@ async function handleEvent(
       const email = await getEmailForUser(db, e.app_user_id);
       cancelResult = await pushCancellationEventToLoops(
         db, email, e.app_user_id, eventName, dedupColumn, e.cancel_reason, loopsApiKey,
+        {
+          product_id:  e.product_id ?? null,
+          period_type: e.period_type ?? null,
+          store:       e.store ?? null,
+        },
       );
     } else {
       cancelResult = { sent: false, reason: "period_type_not_eligible", period_type: e.period_type ?? null };
@@ -433,9 +475,16 @@ async function handleEvent(
 
   // Full upserts for state-carrying events.
   let row: Partial<SubRow> | null = null;
+  // Fires a `subscription_started` PostHog event AFTER the upsert succeeds.
+  // Only true for brand-new purchases — INITIAL_PURCHASE and TRIAL_STARTED.
+  // RENEWAL, TRIAL_CONVERTED, PRODUCT_CHANGE, SUBSCRIPTION_EXTENDED,
+  // EXPIRATION etc. must NEVER set this: the Paid-welcome Workflow trigger
+  // keys off this event and would re-welcome returning subscribers.
+  let isNewPurchase = false;
 
   if (t === "INITIAL_PURCHASE" || t === "TRIAL_STARTED") {
     row = fullUpsert(e, e.period_type === "TRIAL" ? "trial" : "active", true);
+    isNewPurchase = true;
   } else if (t === "NON_RENEWING_PURCHASE") {
     // Dashboard-granted promotional entitlements and lifetime grants
     // (and consumable one-off purchases) all surface as this event.
@@ -485,10 +534,58 @@ async function handleEvent(
     return { status: 200, body: { ok: true, type: t, action: "dropped-unknown" } };
   }
 
+  // Preserve originally_purchased_at across subsequent events for the
+  // same user. fullUpsert sets this field from e.original_purchase_date_ms
+  // (or e.purchased_at_ms) on EVERY event, which incorrectly flips a
+  // long-standing subscriber's "first purchase date" to the latest
+  // RENEWAL timestamp. Dec 17 incident: a Sep 17 monthly subscriber and
+  // a Dec 10 trial both looked like new buyers after a renewal landed.
+  //
+  // Read the existing row's originally_purchased_at BEFORE the upsert;
+  // if set, keep it. Only fill when the row is new or the column is
+  // null. No schema change — just a defensive select + overwrite.
+  try {
+    const { data: existing } = await db.from("subscriptions")
+      .select("originally_purchased_at")
+      .eq("user_id", e.app_user_id)
+      .maybeSingle();
+    const existingOp =
+      existing && typeof (existing as Record<string, unknown>).originally_purchased_at === "string"
+        ? (existing as Record<string, unknown>).originally_purchased_at as string
+        : null;
+    if (existingOp) {
+      (row as Partial<SubRow>).originally_purchased_at = existingOp;
+    }
+  } catch (e2) {
+    // A failed existing-row read is non-fatal: the upsert still carries
+    // the (potentially wrong) new value from fullUpsert. Log so the
+    // single-event drift is visible.
+    console.warn("[rc-webhook] originally_purchased_at preserve-read threw:", e2);
+  }
+
   const { error } = await db.from("subscriptions")
     .upsert(row as SubRow, { onConflict: "user_id" });
   if (error) return { status: 500, body: { ok: false, where: "upsert", type: t, error: String(error) } };
   await patchLoopsFromCurrentRow();
+  // Fire the server-side purchase event for new buyers only. The client
+  // also fires paywall_purchase_succeeded on a happy-path in-app purchase,
+  // but at least one past Android purchase (Nov 8) never reached the client
+  // event — the webhook is the authoritative "someone bought" signal, so
+  // we mirror it to PostHog here too. The Paid-welcome Workflow can trigger
+  // on either, with its own dedup. Anonymous RC IDs are skipped; they
+  // never match auth.users and will never resolve to a real recipient.
+  if (isNewPurchase) {
+    if (e.app_user_id.startsWith("$RCAnonymousID:")) {
+      console.log("[rc-webhook] skipped PostHog for anonymous id", { userId: e.app_user_id, eventName: "subscription_started" });
+    } else {
+      await posthogCapture(e.app_user_id, "subscription_started", {
+        product_id:  e.product_id ?? null,
+        period_type: e.period_type ?? null,
+        store:       e.store ?? null,
+        platform:    platformFor(e.store),
+      });
+    }
+  }
   return { status: 200, body: { ok: true, type: t, action: "upserted" } };
 }
 
