@@ -1760,6 +1760,26 @@ var home=function(){
         // card → next-dialogue hook). Nothing custom overlays here.
         host.classList.remove('active'); host.style.display='none';
         try{document.querySelectorAll('[id^="screen-"]').forEach(function(x){if(x.id!=='screen-ireader')x.style.display=''})}catch(_){}
+        // CRITICAL — reverse the IR's btn-bar clamp before the handoff's
+        // renderReader() paints into it.
+        //
+        // In _buildHost we clamp #reader-btn-bar to inline display:none
+        // + emptied innerHTML (and body.on-ireader hides it via !important
+        // CSS) so the previous day's stale "Complete Dialogue ✓" can't
+        // leak onto IR's first step (2bb5a7f). But the quiz_summary
+        // screen the handoff opens below NEEDS this bar to carry its
+        // own "Perfect dialogue → Complete Dialogue" CTA. Without this
+        // restore the user lands on a summary with no button and is
+        // stuck (reported on device: philosophy d3 after 2bb5a7f).
+        //
+        // Must happen BEFORE renderReader() so it paints into a visible
+        // bar. body.on-ireader removal is also required so the !important
+        // CSS rule doesn't override the inline style we're resetting.
+        try{ document.body.classList.remove('on-ireader'); }catch(_){}
+        try{
+          var _bb = document.getElementById('reader-btn-bar');
+          if(_bb){ _bb.style.display = ''; _bb.innerHTML = ''; }
+        }catch(_){}
         try{
           // Accuracy harness: v7 _showDcStats reads state.dayQuizFirstTry[dqKey]
           // for the Accuracy tile. Make sure that key is set exactly from the
