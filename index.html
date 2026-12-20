@@ -74577,7 +74577,21 @@ function _hookPillCheck(pillState) {
 
 // Opening hook: inside reader section 0. Subject-agnostic — any
 // dayKey that exists in DIALOGUE_HOOKS is eligible.
+// Interactive-arm gate: when the Interactive Reader is handling the day,
+// the opening ask / "One more thing" callback / "Next dialogue" teaser
+// are all suppressed. The IR engine has its own opener (step 0 ask) and
+// its own completion chain; stacking the legacy hooks on top produces
+// the "pre-question screen twice" user complaint. Delegates to
+// _interactiveEnabled so the hooks system and the reader router can
+// never disagree about who's in charge of this day.
+function _hooksSkippedByIR(subject, weekId) {
+  try {
+    return typeof _interactiveEnabled === 'function'
+        && _interactiveEnabled(subject, weekId);
+  } catch (_) { return false; }
+}
 function _hookOpenNeeded(dKey) {
+  if (_hooksSkippedByIR(state.subject, state.currentWeek)) return false;
   const h = _hooksGetDay(dKey);
   if (!h || !Array.isArray(h.open) || !h.open.length) return false;
   if (typeof state.currentSection === 'number' && state.currentSection > 0) return false;
@@ -74710,6 +74724,7 @@ function _hookCallbackDependency(h) {
   return null;
 }
 function _hookCallbackNeeded(dKey) {
+  if (_hooksSkippedByIR(state.subject, state.currentWeek)) return false;
   if (!_hooksActive()) return false;
   const h = _hooksGetDay(dKey);
   if (!h || !Array.isArray(h.callback) || !h.callback.length) return false;
@@ -74831,6 +74846,7 @@ function _hookTeardownTeaser() {
   try { delete window._hookTeaserBack; } catch (_) { window._hookTeaserBack = null; }
 }
 function _hookShouldEnqueueTeaser(subject, weekId, dayId) {
+  if (_hooksSkippedByIR(subject, weekId)) return false;
   if (!_hooksActive()) return false;
   const dKey = dayKey(weekId, dayId, subject);
   const h = _hooksGetDay(dKey);
