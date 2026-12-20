@@ -73453,17 +73453,42 @@ function renderProfileV7() {
   // in localStorage['_ir_debug_mode']; read by _irDebugMode() before any
   // flag resolution. Release builds never see this control (the entire
   // block is skipped when __CORPUS_DEBUG_BUILD !== true).
+  // Debug diagnostics — prominent at TOP of Profile in Debug builds. Shows
+  // every bit of state relevant to the Interactive ch1 toggle so an
+  // on-device user can diagnose why it's working or not. Moved above the
+  // Account section (previously buried near the version line) so testers
+  // don't have to scroll past the whole Profile to find it. Hidden in
+  // Release / TestFlight / App Store builds (strict __CORPUS_DEBUG_BUILD
+  // === true gate, same security contract as before).
   const _irDbgSection = (window.__CORPUS_DEBUG_BUILD === true) ? (() => {
     const cur = (function(){ try { return localStorage.getItem('_ir_debug_mode') || 'auto'; } catch(_){ return 'auto'; } })();
     const row = (val, label) => `<label class="pf7-ir-dbg-row" style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer;">
       <input type="radio" name="pf7_ir_dbg" value="${val}"${cur===val?' checked':''} style="margin:0;">
       <span>${label}</span></label>`;
-    return `<div class="pf7-card pf7-ir-dbg" style="margin-top:16px;padding:14px 16px;border:1px dashed #D4A64A;border-radius:12px;">
-      <div style="font-weight:700;color:#5B2A00;margin-bottom:8px;">Interactive ch1 (dev only)</div>
+    // Live diagnostic: shows what the subject-level gate resolves to RIGHT
+    // NOW for each subject. Any value other than 'interactive' means
+    // interactive-arm dialogues won't open for that subject.
+    const resolveFor = (s) => {
+      try { const r = window._irResolveVariant && _irResolveVariant(s); return r ? (r.variant + '/' + r.source) : 'n/a'; }
+      catch(_) { return 'err'; }
+    };
+    const dataOk = (s) => {
+      const k = 'INTERACTIVE_' + s.toUpperCase() + '_CH1';
+      return !!(window[k] && window[k].days && window[k].days.length);
+    };
+    const diagLine = `
+      <div style="font-size:11px;color:#7A6B9B;padding:6px 0;line-height:1.5;">
+        <div>build: ${APP_VERSION} · DEBUG=yes</div>
+        <div>IR data loaded: phil=${dataOk('philosophy')?'✓':'✗'} psy=${dataOk('psychology')?'✓':'✗'} econ=${dataOk('economics')?'✓':'✗'}</div>
+        <div>variant now: phil=${resolveFor('philosophy')} · psy=${resolveFor('psychology')} · econ=${resolveFor('economics')}</div>
+      </div>`;
+    return `<div class="pf7-card pf7-ir-dbg" style="margin-top:16px;padding:14px 16px;border:2px dashed #D4A64A;border-radius:12px;background:#FFFCF0;">
+      <div style="font-weight:800;color:#5B2A00;margin-bottom:8px;font-size:15px;">🧪 Interactive ch1 (dev only)</div>
       ${row('auto','Auto (honor PostHog flag)')}
       ${row('force_interactive','Force interactive')}
       ${row('force_control','Force control')}
-      <div style="font-size:11px;color:#7A6B9B;margin-top:6px;">Next openReader on chapter 1 picks up the change. Variant lock is bypassed in debug mode.</div>
+      <div style="font-size:11px;color:#7A6B9B;margin-top:6px;">Next openReader on chapter 1 picks up the change. Variant lock + existing ch1 progress are bypassed in debug mode.</div>
+      ${diagLine}
     </div>`;
   })() : '';
   const version = `<div class="pf7-ver">Corpus ${APP_VERSION}</div>`;
@@ -73473,7 +73498,7 @@ function renderProfileV7() {
   // layout so it's always visible without disturbing other screens.
   const stampLine = `<div class="pf7-stamp" style="font-size:11px;color:var(--text-muted,#9C97B5);text-align:center;padding:4px 0 14px;" id="pf7-build-stamp">build: …</div>`;
 
-  host.innerHTML = identity + guestSub + levelCard + shareCard + journalCard + settingsLabel + settings + privacyCard + account + _irDbgSection + version + stampLine;
+  host.innerHTML = identity + _irDbgSection + guestSub + levelCard + shareCard + journalCard + settingsLabel + settings + privacyCard + account + version + stampLine;
   // IR debug radio wiring — sets localStorage and re-renders so the
   // selected state is reflected on next profile open. Dev-only; bail
   // silently if the section wasn't rendered (release build).
