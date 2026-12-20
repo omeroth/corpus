@@ -19,24 +19,115 @@ const SP = {
   friedman:  { he: "פרידמן",     en: "Friedman",  chibi: "./images/chibis/hooks/friedman.png" },
   sen:       { he: "סן",         en: "Sen",       chibi: "./images/chibis/hooks/sen.png" }
 };
-const O = (he, en) => ({ he, en });
+// O(he, en) returns {he, en}. Options can carry an optional 3rd arg
+// { lean: { thinkerId: +1|-1, ... }, why: { he, en } }. `lean` is used by
+// computeThinkerMatch to score which thinker the user leans toward; `why`
+// is the user-side one-liner shown on the match-reasons screen. Hebrew
+// why lines are gender-neutral (past tense 1st-sing or nominal phrases).
+const O = (he, en, opts) => ({ he, en, ...(opts || {}) });
 const OPT = {
-  /* psychology */
-  psy_measure: [ O("כן, כמו כל דבר אחר", "Yes, like anything else"), O("לא, הנפש לא ניתנת למדידה", "No, the mind can't be measured"), O("רק חלק ממנה", "Only part of it") ],
-  psy_stream:  [ O("מחשבה אחת ברורה", "One clear thought"), O("כמה דברים בבת אחת", "Several things at once"), O("קשה להגיד, זה כל הזמן משתנה", "Hard to say, it keeps changing") ],
-  psy_aware:   [ O("כולה, חשבתי על הכל", "All of it, I thought it through"), O("רובה", "Most of it"), O("בכנות, אין לי מושג", "Honestly, no idea") ],
+  /* psychology — options with lean/why feed computeThinkerMatch. Jung is
+     not reachable as a first match yet: his only tagged touches are
+     psy_measure A (anti-Jung) and psy_cb4 (A or B), so his max score tops
+     out at 50% of the shrunk gate. When Jung gets `match` content, add
+     Jung-separating tags on more asks. */
+  psy_measure: [
+    O("כן, כמו כל דבר אחר", "Yes, like anything else",
+      { lean: { wundt: +1, freud: -1, jung: -1, rogers: -1 },
+        why: { he: "אפשר לחקור רגשות.", en: "Feelings can be studied." } }),
+    O("לא, הנפש לא ניתנת למדידה", "No, the mind can't be measured",
+      { lean: { wundt: -1, james: +1, freud: +1 },
+        why: { he: "חלק מהדברים חומקים מהמעבדה.", en: "Some things escape the lab." } }),
+    O("רק חלק ממנה", "Only part of it")
+  ],
+  psy_stream: [
+    O("מחשבה אחת ברורה", "One clear thought",
+      { lean: { wundt: +1, james: -1 },
+        why: { he: "מחשבות מגיעות אחת-אחת.", en: "Thoughts come one at a time." } }),
+    O("כמה דברים בבת אחת", "Several things at once",
+      { lean: { james: +1, wundt: -1 },
+        why: { he: "הראש שלי נהר, לא אטומים.", en: "My mind is a river, not atoms." } }),
+    O("קשה להגיד, זה כל הזמן משתנה", "Hard to say, it keeps changing",
+      { lean: { james: +1, wundt: -1 },
+        why: { he: "זה זורם מהר מדי לתייג.", en: "It moves too fast to label." } })
+  ],
+  psy_aware: [
+    O("כולה, חשבתי על הכל", "All of it, I thought it through",
+      { lean: { freud: -1, wundt: +1 },
+        why: { he: "החלטתי בידיעה מלאה.", en: "I know what I'm doing." } }),
+    O("רובה", "Most of it"),
+    O("בכנות, אין לי מושג", "Honestly, no idea",
+      { lean: { freud: +1 },
+        why: { he: "לא לגמרי ברור לי למה עשיתי את זה.", en: "I don't fully know why I did it." } })
+  ],
+  // psy_story: untagged on purpose. Every option is Jung-aligned by design,
+  // so a lean would just give Jung a free touch every time. psy_cb4 already
+  // separates Jung from Freud.
   psy_story:   [ O("גיבור שיוצא למסע", "A hero who sets out on a journey"), O("חלש שמנצח חזק", "The weak beating the strong"), O("מישהו שמוצא את עצמו", "Someone who finds themselves") ],
-  psy_phone:   [ O("כמה פעמים", "A few times"), O("הרבה", "A lot"), O("אין לי מושג", "No idea") ],
+  psy_phone: [
+    O("כמה פעמים", "A few times"),
+    O("הרבה", "A lot",
+      { lean: { skinner: +1 },
+        why: { he: "היד שלי נשלחת לשם מעצמה.", en: "My hand reaches without me asking." } }),
+    O("אין לי מושג", "No idea")
+  ],
+  // psy_told: untagged. Options A and C are both Rogers-aligned (conditions
+  // of worth vs rare self-direction), so tagging gives Rogers a free touch
+  // either way. psy_cb6 separates self-listening from listening to others.
   psy_told:    [ O("כן, הרבה פעמים", "Yes, many times"), O("פה ושם", "Here and there"), O("לא, תמיד בחרתי לבד", "No, I always chose for myself") ],
-  psy_drive:   [ O("מה שבתוכי", "What's inside me"), O("מה שסביבי", "What's around me"), O("שניהם", "Both") ],
+  psy_drive: [
+    O("מה שבתוכי", "What's inside me",
+      { lean: { freud: +1, rogers: +1, james: +1, skinner: -1 },
+        why: { he: "מה שחשוב מתחיל מבפנים.", en: "What matters starts inside." } }),
+    O("מה שסביבי", "What's around me",
+      { lean: { skinner: +1, freud: -1, rogers: -1, james: -1 },
+        why: { he: "העולם מעצב אותי.", en: "My world shapes me." } }),
+    O("שניהם", "Both")
+  ],
   psy_cb1: [ O("עדיין אותה תשובה", "Same answer"), O("שיניתי דעה", "I changed my mind") ],
-  psy_cb2: [ O("נהר", "A river"), O("עדיין רכבת", "Still a train") ],
-  psy_cb3: [ O("אותה תשובה", "Same answer"), O("כנראה פחות מודעת ממה שחשבתי", "Probably less conscious than I thought") ],
-  psy_cb4: [ O("שלי", "Mine"), O("של כולם", "Everyone's") ],
-  psy_cb5: [ O("אני", "Me"), O("כנראה החיזוק", "Probably the reinforcement") ],
-  psy_cb6: [ O("לעצמי", "Myself"), O("עדיין לאחרים", "Still others") ],
+  psy_cb2: [
+    O("נהר", "A river",
+      { lean: { james: +1, wundt: -1 },
+        why: { he: "הוא זורם, לא נעצר.", en: "It flows, it doesn't stop." } }),
+    O("עדיין רכבת", "Still a train",
+      { lean: { wundt: +1, james: -1 },
+        why: { he: "המחשבות שלי עוצרות בתחנות.", en: "I think in stations." } })
+  ],
+  psy_cb3: [
+    O("אותה תשובה", "Same answer",
+      { lean: { freud: -1 },
+        why: { he: "רובי עדיין באור.", en: "Most of me is still in the light." } }),
+    O("כנראה פחות מודעת ממה שחשבתי", "Probably less conscious than I thought",
+      { lean: { freud: +1 },
+        why: { he: "יש עוד מתחת למים.", en: "There's more under the water." } })
+  ],
+  psy_cb4: [
+    O("שלי", "Mine",
+      { lean: { freud: +1, jung: -1 },
+        why: { he: "הסיפור שלי בא ממני.", en: "My story came from me." } }),
+    O("של כולם", "Everyone's",
+      { lean: { jung: +1, freud: -1 },
+        why: { he: "כולנו חולקים את הסיפורים האלה.", en: "We share these stories." } })
+  ],
+  psy_cb5: [
+    O("אני", "Me",
+      { lean: { skinner: -1, rogers: +1 },
+        why: { he: "אני בחרתי, לא הצליל.", en: "I chose, not the ping." } }),
+    O("כנראה החיזוק", "Probably the reinforcement",
+      { lean: { skinner: +1, rogers: -1 },
+        why: { he: "הגמול הזיז לי את היד.", en: "The reward moved my hand." } })
+  ],
+  psy_cb6: [
+    O("לעצמי", "Myself",
+      { lean: { rogers: +1 },
+        why: { he: "הקול שלי נשמע לי חזק יותר עכשיו.", en: "I hear my own voice more now." } }),
+    O("עדיין לאחרים", "Still others",
+      { lean: { rogers: -1 },
+        why: { he: "קולות אחרים עדיין מובילים.", en: "Other voices still lead." } })
+  ],
   psy_cb7: [ O("אותה תשובה", "Same answer"), O("אני רואה את זה אחרת עכשיו", "I see it differently now") ],
-  /* economics */
+  /* economics — TODO: tag lean + why on each option. Pending review with partner.
+     Example shape: O("...", "...", { lean: { smith: +1, marx: -1 }, why: { he, en } }). */
   eco_scarce:  [ O("כסף", "Money"), O("זמן", "Time"), O("אנרגיה", "Energy") ],
   eco_baker:   [ O("לשרת את השכונה", "To serve the neighborhood"), O("להתפרנס", "To make a living"), O("שניהם", "Both") ],
   eco_quit:    [ O("כן, בקלות", "Yes, easily"), O("רק אם יש לי חסכונות", "Only if I have savings"), O("לא באמת", "Not really") ],

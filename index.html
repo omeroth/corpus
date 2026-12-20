@@ -379,8 +379,18 @@
     --treasure-gold: #D4AF37;
     --treasure-light: #FFD982;
     --treasure-rim: #C7892C;
-    --treasure-deep: #8B6914;
+    /* NOTE: --treasure-deep was previously #8B6914 (a dark brass) but had
+       zero live callers. Repurposed to #D97706 for the thinker-match flow's
+       darker gold tone. If the brass is needed again, resurrect as a
+       separate token (e.g. --treasure-deep-brass). */
+    --treasure-deep: #D97706;
     --treasure-shadow: #6B5010;
+    /* Thinker-match flow gold: a brighter, more saturated pair used on
+       match surfaces (card frame, pill, timeline, tipping accent). The
+       existing --treasure-gold (#D4AF37) and --treasure-light (#FFD982)
+       are too muted for this context. */
+    --treasure: #F5B800;
+    --treasure-pale: #FFFCF0;
     /* Type scale — reader foundation commit. Every reader element maps to
        one of these steps. Font-family choices unchanged. Sizes wrap through
        --text-scale so the A+/A− rail in the reader can scale all reading
@@ -28333,6 +28343,356 @@
   /* Popover bulb — bigger slot so the popover reads as about the
      bulb itself. Sits above title in the popover flow. */
 
+  /* ═════════════════════════════════════════════════════════════════
+     Thinker-match reveal overlay (screens A, B, C).
+     z:2500 sits above sk-earn (z:2000) and below levelup (z:10000).
+     Runs sequentially via celebration queue, never coexists with
+     modal-complete, streak-badge or level-up. Pinned as the last
+     queue item (after any new-card "You met X!" reveal).
+     ═════════════════════════════════════════════════════════════════ */
+  #thinker-match-overlay {
+    position: fixed; inset: 0; z-index: 2500;
+    display: none; background: var(--bg);
+    overflow: hidden;
+    padding-block-start: var(--safe-top, 0px);
+  }
+  #thinker-match-overlay.active { display: block; }
+  .tm-panel {
+    position: absolute; inset: 0;
+    display: none;
+    overflow-y: auto; overflow-x: hidden;
+    padding-block-end: 140px;
+    opacity: 0;
+    transition: opacity .35s cubic-bezier(.4,0,.2,1);
+  }
+  .tm-panel.visible { display: block; opacity: 1; }
+  /* ── Shared sticky bottom bar (SHARE + CONTINUE) ── */
+  .tm-sticky-bar {
+    position: fixed;
+    inset-inline-start: 0; inset-inline-end: 0;
+    inset-block-end: 0;
+    padding: 12px 16px calc(12px + var(--safe-bottom, 0px));
+    background: var(--surface);
+    border-block-start: 1px solid var(--border);
+    display: flex; gap: 10px;
+    z-index: 2;
+  }
+  .tm-share-btn, .tm-continue-btn {
+    flex: 1; min-height: 52px;
+    border-radius: 14px; font-size: 16px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .15s ease, background-color .15s ease;
+  }
+  .tm-share-btn {
+    background: var(--surface); color: var(--ink);
+    border: 1.5px solid var(--border-deep);
+  }
+  .tm-continue-btn {
+    background: var(--accent); color: var(--on-accent); border: none;
+    box-shadow: 0 2px 10px var(--accent-glow);
+  }
+  .tm-share-btn:active, .tm-continue-btn:active { transform: scale(0.97); }
+  .tm-share-icon { width: 18px; height: 18px; }
+
+  /* ── Panel A: buildup ── */
+  .tm-panel-a { text-align: center; padding: 32px 24px 180px; }
+  .tm-a-sub-label {
+    font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-2); margin-block-end: 20px;
+  }
+  .tm-a-title { font-size: 28px; font-weight: 800; color: var(--ink); margin: 0 0 12px; line-height: 1.2; }
+  .tm-a-sub { font-size: 15px; color: var(--text-2); margin: 0 0 32px; }
+  .tm-a-card-wrap {
+    position: relative; width: 220px; height: 300px; margin: 0 auto 40px;
+    perspective: 1000px;
+  }
+  .tm-a-rays {
+    position: absolute; inset: -40px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,184,0,0.35) 0%, rgba(245,184,0,0) 60%);
+    pointer-events: none;
+    animation: tm-rays-pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes tm-rays-pulse { 0%,100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+  /* Face-down card with a scale+fade reveal. The 3D rotateY flip ran into
+     cross-browser quirks with backface-visibility inside a rounded
+     overflow:hidden wrapper, so we use a 2D crossfade that reads as a
+     flip at this animation speed. */
+  .tm-a-card-flipper {
+    width: 100%; height: 100%; position: relative;
+    transition: transform .6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .tm-a-card-flipper.flipped { transform: scale(1.04); }
+  .tm-a-card-face {
+    position: absolute; inset: 0; border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px var(--accent-glow);
+    transition: opacity .6s ease, transform .6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .tm-a-card-back {
+    background: linear-gradient(135deg, var(--treasure) 0%, var(--amber) 100%);
+    display: grid; place-items: center;
+    font-size: 110px; color: var(--on-accent); font-weight: 900;
+    opacity: 1; z-index: 2;
+  }
+  .tm-a-card-flipper.flipped .tm-a-card-back { opacity: 0; transform: rotateY(90deg); }
+  .tm-a-card-front {
+    background: var(--surface);
+    display: grid; place-items: center;
+    opacity: 0; z-index: 1;
+    transform: rotateY(-90deg);
+  }
+  .tm-a-card-flipper.flipped .tm-a-card-front { opacity: 1; transform: rotateY(0); }
+  .tm-a-card-front img { width: 100%; height: 100%; object-fit: cover; }
+  .tm-a-reveal-btn {
+    background: var(--accent); color: var(--on-accent);
+    border: none; padding: 16px 32px; border-radius: 14px;
+    font-size: 17px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 14px var(--accent-glow);
+    transition: transform .15s ease;
+  }
+  .tm-a-reveal-btn:active { transform: scale(0.97); }
+
+  /* ── Panel B: reveal + reasons ── */
+  .tm-panel-b { padding: 24px 20px 180px; }
+  .tm-b-top { text-align: center; padding: 20px 0 24px; position: relative; }
+  .tm-b-glow {
+    position: absolute; inset: -20px -40px 40px;
+    background: radial-gradient(ellipse at top, rgba(245,184,0,0.3) 0%, rgba(245,184,0,0) 70%);
+    pointer-events: none;
+  }
+  .tm-b-confetti {
+    position: absolute; inset: 0; pointer-events: none;
+    overflow: hidden;
+  }
+  .tm-b-confetti::before, .tm-b-confetti::after {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle 3px at 15% 20%, var(--treasure) 100%, transparent),
+      radial-gradient(circle 3px at 80% 18%, var(--pink) 100%, transparent),
+      radial-gradient(circle 2px at 30% 60%, var(--accent) 100%, transparent),
+      radial-gradient(circle 3px at 70% 70%, var(--amber) 100%, transparent),
+      radial-gradient(circle 2px at 50% 30%, var(--pink) 100%, transparent),
+      radial-gradient(circle 2px at 10% 80%, var(--accent) 100%, transparent),
+      radial-gradient(circle 3px at 90% 50%, var(--treasure) 100%, transparent);
+    opacity: 0.8;
+  }
+  .tm-b-confetti::after { transform: translateY(20px) rotate(45deg); opacity: 0.5; }
+  .tm-b-eyebrow {
+    font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-2); position: relative;
+  }
+  .tm-b-title {
+    font-size: 24px; font-weight: 800; color: var(--ink);
+    margin: 10px 0 20px; line-height: 1.25; position: relative;
+  }
+  .tm-b-card {
+    width: 160px; height: 220px; margin: 0 auto 16px; border-radius: 16px;
+    overflow: hidden; background: var(--surface);
+    box-shadow: 0 10px 25px var(--shadow-lg);
+    outline: 3px solid var(--treasure);
+    outline-offset: 2px;
+    position: relative;
+    animation: tm-card-enter .6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes tm-card-enter {
+    from { transform: scale(0.8) translateY(20px); opacity: 0; }
+    to   { transform: scale(1)   translateY(0);    opacity: 1; }
+  }
+  .tm-b-card img { width: 100%; height: 100%; object-fit: cover; }
+  .tm-b-pct-pill {
+    display: inline-block;
+    padding: 6px 16px; border-radius: 999px;
+    background: var(--accent); color: var(--on-accent);
+    font-size: 15px; font-weight: 700;
+    position: relative;
+  }
+  .tm-b-switch-pills {
+    display: flex; gap: 10px; justify-content: center; margin-block-start: 12px;
+  }
+  .tm-b-switch-pills .tm-pill {
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border);
+  }
+  .tm-b-switch-pills .tm-pill.new { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .tm-b-why-cue {
+    text-align: center; color: var(--accent); font-weight: 700;
+    font-size: 15px; margin: 24px 0 14px;
+    display: inline-flex; gap: 6px; align-items: center;
+    width: 100%; justify-content: center;
+  }
+  .tm-b-why-arrow {
+    width: 14px; height: 14px; display: inline-block;
+    animation: tm-bob 1.6s ease-in-out infinite;
+  }
+  @keyframes tm-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+  .tm-b-reasons { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 10px; }
+  .tm-reason-row {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px;
+    display: grid; gap: 8px;
+  }
+  .tm-reason-row.tipping {
+    border-color: var(--treasure);
+    background: linear-gradient(135deg, var(--treasure-pale) 0%, var(--surface) 100%);
+    box-shadow: 0 4px 12px rgba(245,184,0,0.2);
+  }
+  .tm-reason-row.tipping .tm-reason-label {
+    color: var(--treasure-deep); font-weight: 700;
+  }
+  .tm-reason-row.against {
+    background: var(--surface-2);
+    border-style: dashed;
+  }
+  .tm-reason-label {
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted); font-weight: 700;
+  }
+  .tm-reason-you { font-size: 14px; color: var(--ink); line-height: 1.45; }
+  .tm-reason-you .tm-reason-who { color: var(--text-2); font-weight: 700; margin-inline-end: 4px; }
+  .tm-reason-him { font-size: 14px; color: var(--text); line-height: 1.45; }
+  .tm-reason-him .tm-reason-who { color: var(--accent); font-weight: 700; margin-inline-end: 4px; }
+  .tm-b-bars { padding: 4px 0 8px; display: grid; gap: 10px; }
+  .tm-bar-row { display: grid; grid-template-columns: 80px 1fr 40px; gap: 10px; align-items: center; font-size: 13px; }
+  .tm-bar-name { color: var(--text); font-weight: 600; }
+  .tm-bar-track { height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .tm-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: inline-size .6s ease; }
+  .tm-bar-fill.secondary { background: var(--text-muted); }
+  .tm-bar-pct { text-align: end; color: var(--text-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ── Panel C: what it means ── */
+  .tm-panel-c { padding: 0 0 180px; }
+  .tm-c-hero {
+    position: relative; height: 240px; overflow: hidden;
+    display: grid; place-items: center;
+    background: linear-gradient(180deg, rgba(123,79,212,0.08) 0%, var(--bg) 100%);
+  }
+  .tm-c-hero-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; filter: blur(20px) saturate(1.1);
+    opacity: 0.35; transform: scale(1.1);
+  }
+  .tm-c-hero-card {
+    position: relative; width: 150px; height: 200px; border-radius: 16px;
+    overflow: hidden; background: var(--surface);
+    box-shadow: 0 14px 30px var(--shadow-lg);
+    outline: 3px solid var(--treasure); outline-offset: 2px;
+  }
+  .tm-c-hero-card img { width: 100%; height: 100%; object-fit: cover; }
+  .tm-c-heading { font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); margin: 24px 20px 10px; }
+  .tm-c-trait { font-size: 24px; font-weight: 800; color: var(--ink); margin: 0 20px 12px; line-height: 1.25; }
+  .tm-c-trait-line { font-size: 15px; color: var(--text); margin: 0 20px 28px; line-height: 1.5; }
+  .tm-c-ideas-title, .tm-c-story-title { font-size: 16px; font-weight: 800; color: var(--ink); margin: 0 20px 14px; }
+  .tm-c-beliefs { list-style: none; padding: 0; margin: 0 20px 28px; display: grid; gap: 12px; }
+  .tm-c-belief {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; display: grid; grid-template-columns: 36px 1fr; gap: 12px;
+  }
+  .tm-c-belief-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(123,79,212,0.1); color: var(--accent);
+    display: grid; place-items: center; font-size: 18px;
+  }
+  .tm-c-belief-title { font-size: 14px; font-weight: 700; color: var(--ink); margin: 0 0 4px; }
+  .tm-c-belief-body { font-size: 13px; color: var(--text-2); line-height: 1.5; margin: 0; }
+  .tm-c-timeline {
+    list-style: none; padding: 0; margin: 0 20px 28px;
+    display: grid; gap: 14px;
+    position: relative;
+  }
+  .tm-c-timeline::before {
+    content: ''; position: absolute; inset-block: 8px;
+    inset-inline-start: 50px; width: 2px;
+    background: var(--border);
+  }
+  .tm-c-timeline-row { display: grid; grid-template-columns: 70px 1fr; gap: 18px; position: relative; align-items: baseline; }
+  .tm-c-timeline-label {
+    font-size: 12px; font-weight: 800; color: var(--accent);
+    text-align: end;
+  }
+  .tm-c-timeline-row::before {
+    content: ''; position: absolute;
+    inset-inline-start: 46px;
+    inset-block-start: 6px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+  }
+  .tm-c-timeline-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .tm-c-fit-box {
+    margin: 0 20px 20px; padding: 18px 20px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(245,184,0,0.12) 0%, rgba(123,79,212,0.08) 100%);
+    border: 1px solid var(--border);
+  }
+  .tm-c-fit-title { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); margin: 0 0 6px; font-weight: 700; }
+  .tm-c-fit-text { font-size: 15px; color: var(--ink); line-height: 1.5; margin: 0; font-weight: 500; }
+
+  /* ── Pantheon pin: #1 · Your match featured row ───────────────────── */
+  .pth-match-pin {
+    margin: 12px 16px 6px;
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1.5px solid var(--treasure);
+    box-shadow: 0 6px 18px rgba(245,184,0,0.18);
+    position: relative;
+  }
+  .pth-match-card {
+    width: 96px; height: 128px; border-radius: 12px; overflow: hidden;
+    background: var(--surface-2);
+    outline: 3px solid var(--treasure); outline-offset: 2px;
+  }
+  .pth-match-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pth-match-body { display: grid; gap: 4px; align-content: start; }
+  .pth-match-badge {
+    display: inline-block; width: fit-content;
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    font-weight: 800; color: var(--treasure-deep);
+    background: var(--treasure-pale); padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--treasure);
+    margin-block-end: 2px;
+  }
+  .pth-match-name { font-size: 16px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+  .pth-match-title { font-size: 12px; color: var(--text-2); line-height: 1.3; margin-block-end: 6px; }
+  .pth-match-pctrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-block-end: 8px; }
+  .pth-match-bar {
+    block-size: 6px; border-radius: 999px; background: var(--border); overflow: hidden;
+  }
+  .pth-match-bar i {
+    display: block; block-size: 100%; background: var(--accent); border-radius: 999px;
+    transition: inline-size .55s cubic-bezier(.4,0,.2,1);
+  }
+  .pth-match-pct { font-size: 12px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .pth-match-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pth-match-why, .pth-match-share {
+    min-height: 36px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: transform .12s ease;
+  }
+  .pth-match-why {
+    background: var(--surface); color: var(--ink);
+    border: 1.5px solid var(--border-deep);
+  }
+  .pth-match-share {
+    background: var(--accent); color: var(--on-accent); border: none;
+    box-shadow: 0 2px 8px var(--accent-glow);
+  }
+  .pth-match-why:active, .pth-match-share:active { transform: scale(0.97); }
+  .pth-rest-label {
+    margin: 10px 20px 4px;
+    font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--text-muted); font-weight: 700;
+  }
+  /* Entry animation on first render after a fresh match. */
+  .pth-match-pin.pth-match-pin-animate {
+    animation: pth-match-pin-in .55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes pth-match-pin-in {
+    from { transform: translateY(14px) scale(.98); opacity: 0; }
+    to   { transform: translateY(0)    scale(1);   opacity: 1; }
+  }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js"></script>
 </head>
@@ -30195,6 +30555,75 @@
   </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════════════
+     Thinker-match reveal overlay (screens A, B, C). z-index 2500.
+     Rendered empty — populated by showThinkerMatchFlow(). Participates
+     in the celebration queue as `{type:'thinker_match_flow', ...}`,
+     slotted AFTER the "You met X!" new-card reveal. Pantheon pin for
+     the matched thinker lands in the Pantheon step. ═════════════════ -->
+<div id="thinker-match-overlay" role="dialog" aria-modal="true" aria-labelledby="tm-live-title">
+  <!-- Panel A: buildup (first match only). Face-down card + reveal CTA. -->
+  <section class="tm-panel tm-panel-a">
+    <div class="tm-a-sub-label" id="tm-a-eyebrow"></div>
+    <h1 class="tm-a-title" id="tm-a-title"></h1>
+    <p class="tm-a-sub" id="tm-a-sub"></p>
+    <div class="tm-a-card-wrap">
+      <div class="tm-a-rays"></div>
+      <div class="tm-a-card-flipper" id="tm-a-flipper">
+        <div class="tm-a-card-face tm-a-card-back">?</div>
+        <div class="tm-a-card-face tm-a-card-front"><img id="tm-a-card-img" alt=""></div>
+      </div>
+    </div>
+    <button type="button" class="tm-a-reveal-btn" id="tm-a-reveal-btn" onclick="_tmRevealFromA()"></button>
+  </section>
+
+  <!-- Panel B: reveal + reasons. First-match and switch variants. -->
+  <section class="tm-panel tm-panel-b">
+    <div class="tm-b-top">
+      <div class="tm-b-glow"></div>
+      <div class="tm-b-confetti"></div>
+      <div class="tm-b-eyebrow" id="tm-b-eyebrow"></div>
+      <h1 class="tm-b-title" id="tm-live-title"></h1>
+      <div class="tm-b-card"><img id="tm-b-card-img" alt=""></div>
+      <div class="tm-b-pct-pill" id="tm-b-pct-pill"></div>
+      <div class="tm-b-switch-pills" id="tm-b-switch-pills" style="display:none"></div>
+    </div>
+    <div class="tm-b-why-cue">
+      <span id="tm-b-why-cue-text"></span>
+      <svg class="tm-b-why-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <ul class="tm-b-reasons" id="tm-b-reasons"></ul>
+    <div class="tm-b-bars" id="tm-b-bars"></div>
+    <div class="tm-sticky-bar">
+      <button type="button" class="tm-share-btn" onclick="_tmShare('match_screen')"><svg class="tm-share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a3 3 0 1 0-2.83-4l-6.37 3.18a3 3 0 1 0 0 5.64l6.37 3.18A3 3 0 1 0 18 16a3 3 0 0 0-1.83-2.77l-6.37-3.18a3 3 0 0 0 0-2.1l6.37-3.18A3 3 0 0 0 18 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="tm-share-label"></span></button>
+      <button type="button" class="tm-continue-btn" id="tm-b-continue" onclick="_tmGotoC()"></button>
+    </div>
+  </section>
+
+  <!-- Panel C: what it means. Hero, beliefs, story, timeline, fit. -->
+  <section class="tm-panel tm-panel-c">
+    <div class="tm-c-hero">
+      <img class="tm-c-hero-bg" id="tm-c-hero-bg" alt="">
+      <div class="tm-c-hero-card"><img id="tm-c-hero-card-img" alt=""></div>
+    </div>
+    <div class="tm-c-heading" id="tm-c-heading"></div>
+    <div class="tm-c-trait" id="tm-c-trait"></div>
+    <p class="tm-c-trait-line" id="tm-c-trait-line"></p>
+    <h3 class="tm-c-ideas-title" id="tm-c-ideas-title"></h3>
+    <ul class="tm-c-beliefs" id="tm-c-beliefs"></ul>
+    <h3 class="tm-c-story-title" id="tm-c-story-title"></h3>
+    <ul class="tm-c-timeline" id="tm-c-timeline"></ul>
+    <div class="tm-c-fit-box">
+      <div class="tm-c-fit-title" id="tm-c-fit-title"></div>
+      <p class="tm-c-fit-text" id="tm-c-fit-text"></p>
+    </div>
+    <div class="tm-sticky-bar">
+      <button type="button" class="tm-share-btn" onclick="_tmShare('meaning_screen')"><svg class="tm-share-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a3 3 0 1 0-2.83-4l-6.37 3.18a3 3 0 1 0 0 5.64l6.37 3.18A3 3 0 1 0 18 16a3 3 0 0 0-1.83-2.77l-6.37-3.18a3 3 0 0 0 0-2.1l6.37-3.18A3 3 0 0 0 18 8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="tm-c-share-label"></span></button>
+      <button type="button" class="tm-continue-btn" id="tm-c-continue" onclick="_tmCloseAndGoPantheon()"></button>
+    </div>
+  </section>
+</div>
+
 <!-- Thinker intro overlay — auto-shown by _showThinkerIntroIfNeeded on fresh
      entry to an uncompleted lesson whose day has a thinkerId, and reopenable
      any time via the reader-topbar reopen button (_openThinkerIntro).
@@ -31200,6 +31629,7 @@ html.dark #screen-journal .jnote-row { color: #F2EEFF; }
 <script src="content/economics.js"></script>
 <script src="content/psychology.js"></script>
 <script src="content/thinkers.js"></script>
+<script src="content/thinker-match.js"></script>
 <script src="content/streak-badges.js"></script>
 
 <script>
@@ -52193,6 +52623,17 @@ function _playNextCelebration() {
         _hookShowTeaser(item.dayKey, _onCelebrationDismissed);
         rendered = true;
       } catch (_) { rendered = false; }
+    } else if (item.type === 'thinker_match_flow') {
+      // Thinker-match reveal (screens A, B, C). Enqueued by finishDay
+      // AFTER any new-card "You met X!" reveal, so this is the final
+      // beat before the queue drains to home. _onCelebrationDismissed
+      // runs when the user taps CONTINUE on screen C.
+      try {
+        if (typeof showThinkerMatchFlow === 'function') {
+          showThinkerMatchFlow(item).then(_onCelebrationDismissed);
+          rendered = true;
+        }
+      } catch (_) { rendered = false; }
     }
   } catch (e) {
     console.error('[celebration] render failed', item, e);
@@ -60808,6 +61249,98 @@ function finishDay() {
       : { label: isEn ? 'Back to Home' : 'חזרה לבית', fn: closeCompleteModal },
     _dcRibbons
   );
+
+  // Thinker-match check. Runs ONLY at end-of-dialogue (this is finishDay).
+  // The "You met X!" new-card reveal is still reached first via the dc-stats
+  // CTA; the match flow runs AFTER as the next queue item. Guard everything
+  // so a missing module or a mid-chapter user with no eligible answers is a
+  // no-op (never breaks an existing celebration path).
+  try { _maybeAdvanceThinkerMatch(state.subject); } catch (_) {}
+}
+
+// Compute the current thinker-match for the given subject using the
+// answers the user has already given in dialogue chat hooks. If a first
+// match just qualifies or a switch beats the current one by ≥5 points,
+// persist it in state.matchBySubject and enqueue a `thinker_match_flow`
+// celebration so the reveal plays after the existing "You met X!" screen.
+function _maybeAdvanceThinkerMatch(subject) {
+  if (!subject) return;
+  if (typeof computeThinkerMatch !== 'function') return;
+  if (!state || !state.hookAnswers) return;
+  const hopts = (typeof HOOK_OPTIONS !== 'undefined') ? HOOK_OPTIONS : null;
+  if (!hopts) return;
+  const met = (typeof getUnlockedThinkerIds === 'function') ? getUnlockedThinkerIds() : [];
+  const current = state.matchBySubject && state.matchBySubject[subject] ? state.matchBySubject[subject] : null;
+  // Last-answered ask (for the switch tipping highlight). Walk hookAnswers
+  // by `at` to find the most recent tagged one for this subject.
+  var lastAsk = null;
+  try {
+    const candidates = Object.keys(state.hookAnswers).filter(k =>
+      (k.indexOf('psy_') === 0 && subject === 'psychology') ||
+      (k.indexOf('eco_') === 0 && subject === 'economics') ||
+      (k.indexOf('psy_') !== 0 && k.indexOf('eco_') !== 0 && subject === 'philosophy'));
+    candidates.sort((a, b) => String(state.hookAnswers[b].at||'').localeCompare(String(state.hookAnswers[a].at||'')));
+    if (candidates.length) {
+      const k = candidates[0];
+      lastAsk = { askKey: k, optionIdx: state.hookAnswers[k].i };
+    }
+  } catch (_) {}
+  var r;
+  try {
+    r = computeThinkerMatch(subject, {
+      hookAnswers: state.hookAnswers,
+      hookOptions: hopts,
+      metThinkerIds: met,
+      hasMatchContent: function (id) {
+        // Thinkers without a `match` object cannot become a match yet.
+        var arr = (state && state.lang === 'en' && typeof THINKERS_EN !== 'undefined') ? THINKERS_EN
+                                                                                        : (typeof THINKERS !== 'undefined' ? THINKERS : []);
+        var t = arr.find(function (x) { return x && x.id === id; });
+        return !!(t && t.match);
+      },
+      current: current,
+      lastAsk: lastAsk,
+    });
+  } catch (_) { return; }
+  if (!r || (!r.firstMatch && !r.switch)) return;
+  const top = r.ranked[0];
+  if (!top) return;
+  const prev = current;
+  // Switch surfaces the previous thinker's CURRENT computed pct. The
+  // ranked list filters to thinkers with ≥2 touches (the matchability
+  // gate), so for a thinker who's dropped below that bar we delegate to
+  // rawPctFor (content/thinker-match.js) which applies the same shrinkage
+  // formula without the touch gate. Falls back to the saved snapshot only
+  // when the thinker has zero touches in the current answer set.
+  var prevPctNow = null;
+  if (prev) {
+    const prevEntry = r.ranked.find(function (x) { return x.thinkerId === prev.thinkerId; });
+    if (prevEntry) {
+      prevPctNow = prevEntry.pct;
+    } else {
+      var raw = null;
+      try {
+        if (typeof rawPctFor === 'function') {
+          raw = rawPctFor(subject, prev.thinkerId, { hookAnswers: state.hookAnswers, hookOptions: hopts });
+        }
+      } catch (_) {}
+      prevPctNow = (raw != null) ? raw : (prev.pct != null ? prev.pct : null);
+    }
+  }
+  setThinkerMatch(subject, top.thinkerId, top.pct);
+  _enqueueThinkerMatchFlow({
+    subject:     subject,
+    kind:        r.firstMatch ? 'first' : 'switch',
+    thinkerId:   top.thinkerId,
+    pct:         top.pct,
+    prevThinker: prev ? prev.thinkerId : null,
+    prevPct:     prevPctNow,
+    tagged:      r.tagged,
+    reasons:     { agreed: top.agreed, against: top.against },
+    ranked:      r.ranked.map(function (x) { return { thinkerId: x.thinkerId, pct: x.pct }; }),
+    tipping:     r.tipping || null,
+    lang:        state.lang || 'en',
+  });
 }
 
 // closeCompleteModal(opts?)
@@ -62800,9 +63333,29 @@ function _readerFireAbandonIfNeeded(reason) {
 async function _shareCorpus(source, text, overrideUrl, extraProps) {
   const url = overrideUrl || getShareUrl();
   const full = text + ' ' + url;
-  const method = navigator.share ? 'native' : 'clipboard';
+  // Native (Capacitor iOS/Android) prefers the Share plugin — guarantees
+  // a native sheet on both platforms. Web uses navigator.share where
+  // available. Previous behavior: navigator.share was called in both
+  // cases, which worked on iOS WKWebView (opens native sheet) but was
+  // unreliable on older Android WebView and fell back to clipboard.
+  const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function'
+                      && window.Capacitor.isNativePlatform());
+  const CapShare = isNative && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+  const method = (CapShare || navigator.share) ? 'native' : 'clipboard';
   const baseProps = Object.assign({ source, method }, _shareEventProps(), extraProps || {});
   try { posthog.capture('share_initiated', baseProps); } catch(e) {}
+
+  if (CapShare) {
+    try {
+      await CapShare.share({ title: 'Corpus', text: text, url: url });
+      try { posthog.capture('share_completed', baseProps); } catch(e) {}
+      return true;
+    } catch(e) {
+      const name = (e && e.name) || (e && e.message) || 'unknown';
+      try { posthog.capture('share_cancelled', Object.assign({ reason: name }, baseProps)); } catch(_){}
+      return false;
+    }
+  }
 
   if (navigator.share) {
     try {
@@ -65599,6 +66152,14 @@ function setSubject(value) {
   // interaction. saveState routes through syncProgressToSupabase, which the
   // notify_loops_progress trigger forwards to Loops on its normal cadence.
   try { saveState(); } catch (_) {}
+  // Pantheon pin is subject-sticky — re-render on subject change so the
+  // new current-subject's pin (or lack of one) is correct while the tab
+  // is already open. setAppLang already triggers renderPantheon.
+  try {
+    if (state.currentScreen === 'pantheon' && typeof renderPantheon === 'function') {
+      renderPantheon();
+    }
+  } catch (_) {}
 }
 
 function _subjGetIdx() {
@@ -68289,6 +68850,16 @@ function renderPantheon() {
     const sectionUnlocked = subjectThinkers.filter(t => unlockedSet.has(t.id)).length;
     const sectionTotal = subjectThinkers.length;
     const slug = PANTHEON_HERO_SLUG[subj.id] || 'socrates';
+    // Thinker-match pin (slot #1). Only when state.matchBySubject[subject]
+    // is set AND the matched thinker has match content (otherwise the pin
+    // would open a modal with blank fields). Hidden until a user has a
+    // match for this subject; appears directly under the subject banner.
+    const matchPin = _renderMatchPin(subj.id, isEn);
+    const restLabel = matchPin
+      ? '<div class="pth-rest-label">' + _esc(isEn
+          ? 'The rest of your ' + label + ' cards'
+          : 'שאר הקלפים שלכם ב' + label) + '</div>'
+      : '';
     return `
       <section class="pth-section pantheon-section" data-subject="${subj.id}">
         <div class="pth-banner-sb">
@@ -68298,11 +68869,63 @@ function renderPantheon() {
             <span class="pth-banner-pill">${sectionUnlocked}/${sectionTotal}</span>
           </div>
         </div>
+        ${matchPin}
+        ${restLabel}
         <div class="pth-grid pantheon-grid">${subjectThinkers.map(t => gridCellHtml(t, subj.id)).join('')}</div>
       </section>`;
   }).join('');
 
   container.innerHTML = gridHtml;
+}
+
+// Returns the HTML for a pinned "#1 · Your match" row for a subject, or
+// '' if no match is set for that subject or the matched thinker lacks
+// match content. Called from renderPantheon for each subject section.
+function _renderMatchPin(subject, isEn) {
+  if (!state || !state.matchBySubject || !state.matchBySubject[subject]) return '';
+  const saved = state.matchBySubject[subject];
+  if (!saved || !saved.thinkerId) return '';
+  const lang = isEn ? 'en' : 'he';
+  const arr  = isEn ? (typeof THINKERS_EN !== 'undefined' ? THINKERS_EN : null)
+                    : (typeof THINKERS    !== 'undefined' ? THINKERS    : null);
+  if (!arr) return '';
+  const thinker = arr.find(t => t && t.id === saved.thinkerId);
+  if (!thinker || !thinker.match) return '';
+  const name  = thinker.name || thinker.id;
+  const title = thinker.match.title || '';
+  const pct   = (typeof saved.pct === 'number') ? saved.pct : 0;
+  const pctLabel = isEn ? (pct + '% match') : (pct + '% התאמה');
+  const badge    = isEn ? '#1 · Your match' : 'התאמה · 1#';
+  // Gender-aware "Why him?" — thinker.match.gender picks the variant.
+  const gender   = (thinker.match.gender === 'f') ? 'f' : 'm';
+  const whyLabel = isEn
+    ? (gender === 'f' ? 'Why her?' : 'Why him?')
+    : (gender === 'f' ? 'למה היא?' : 'למה הוא?');
+  const shareLabel = isEn ? 'Share'        : 'שיתוף';
+  const img = thinker.image || (thinker.images && thinker.images[subject]) || '';
+  // Animate flag: set by the match flow's Continue-on-C navigation via
+  // setPantheonMatchPinAnimate(subject). Consumed on the first render.
+  const animClass = (_pthMatchPinAnimateSubject === subject) ? ' pth-match-pin-animate' : '';
+  if (_pthMatchPinAnimateSubject === subject) _pthMatchPinAnimateSubject = null;
+  return `
+    <div class="pth-match-pin${animClass}" data-subject="${_esc(subject)}">
+      <div class="pth-match-card">
+        <img class="pth-match-img" src="${_esc(img)}" alt="">
+      </div>
+      <div class="pth-match-body">
+        <div class="pth-match-badge">${_esc(badge)}</div>
+        <div class="pth-match-name">${_esc(name)}</div>
+        <div class="pth-match-title">${_esc(title)}</div>
+        <div class="pth-match-pctrow">
+          <div class="pth-match-bar"><i style="inline-size:${Math.max(0, Math.min(100, pct))}%"></i></div>
+          <div class="pth-match-pct">${_esc(pctLabel)}</div>
+        </div>
+        <div class="pth-match-ctas">
+          <button type="button" class="pth-match-why" onclick="_tmReopenReasons('${_esc(subject)}')">${_esc(whyLabel)}</button>
+          <button type="button" class="pth-match-share" onclick="_tmSharePantheon('${_esc(subject)}')">${_esc(shareLabel)}</button>
+        </div>
+      </div>
+    </div>`;
 }
 
 // Basic HTML escape for values interpolated into templates.
@@ -75159,6 +75782,905 @@ if (window.__CORPUS_DEBUG_BUILD !== true) {
     delete window.__corpusReplayOnboardingAsNewUser;
   } catch (_) {}
 }
+
+// ═══════════════════════════════════════════════════════════════════
+// Thinker-match reveal flow (screens A, B, C).
+//
+// showThinkerMatchFlow(opts) is the single entry point. It renders the
+// three panels into #thinker-match-overlay from a thinker's `match`
+// content (content/thinkers.js), opens the overlay, and resolves its
+// Promise when the user taps CONTINUE from screen C.
+//
+// opts = {
+//   subject:     'psychology' | 'economics' | 'philosophy',
+//   kind:        'first' | 'switch',
+//   thinkerId:   string,
+//   pct:         int,
+//   prevThinker: string | null,          (switch only)
+//   prevPct:     int | null,             (switch only)
+//   reasons: {
+//     agreed:   [{askKey, optionIdx, why: {he,en}}...],
+//     against:  [{askKey, optionIdx, why: {he,en}}...],
+//   },
+//   ranked:      [{thinkerId, pct}, ...] (for bars; top 3 on first-match, both racers on switch)
+//   tipping:     {askKey, optionIdx} | null  (highlight row on switch),
+// }
+//
+// Queue integration: finishDay calls _enqueueThinkerMatchFlow(opts) to
+// push `{type:'thinker_match_flow', ...}` onto state.pendingCelebrations
+// after any existing new-card reveal. _playNextCelebration's dispatch
+// has a case for 'thinker_match_flow' that calls showThinkerMatchFlow
+// with the stashed opts and awaits before draining the next item.
+
+const TM_I18N = {
+  // Screen A fires BEFORE the thinker reveal — copy must not leak gender.
+  // "ההתאמה" (the match) is grammatically feminine so "מוכנה" agrees; in EN
+  // we swap "your thinker" → "your match" so the headline is also neutral.
+  ev_your_thinker_ready: { en: 'Your match is ready',               he: 'ההתאמה שלכם מוכנה' },
+  subject_label: {
+    psychology: { en: 'PSYCHOLOGY', he: 'פסיכולוגיה' },
+    economics:  { en: 'ECONOMICS',  he: 'כלכלה' },
+    philosophy: { en: 'PHILOSOPHY', he: 'פילוסופיה' },
+  },
+  your_thinker_subject: {
+    psychology: { en: 'Your psychology thinker', he: 'ההוגה שלכם בפסיכולוגיה' },
+    economics:  { en: 'Your economics thinker',  he: 'ההוגה שלכם בכלכלה' },
+    philosophy: { en: 'Your philosophy thinker', he: 'ההוגה שלכם בפילוסופיה' },
+  },
+  answered_q_count: { en: 'You answered {n} questions. Who do you think like?', he: 'עניתם על {n} שאלות. כמו מי אתם חושבים?' },
+  reveal_btn:        { en: 'Reveal my thinker', he: 'גלו את ההוגה שלכם' },
+  a_title:           { en: 'Ready?', he: 'מוכנים?' },
+  new_match_eyebrow: { en: 'NEW MATCH', he: 'התאמה חדשה' },
+  // Reworded to center "ההתאמה" (feminine noun, agrees in gender regardless
+  // of thinker). EN stays the same — "thinker" is gender-neutral in EN.
+  your_thinker_changed: { en: 'Your thinker changed!', he: 'ההתאמה שלכם השתנתה.' },
+  youre_now_closer: { en: "You're now closer to {new} than {old}", he: 'אתם קרובים יותר ל{new} מאשר ל{old}' },
+  you_think_like:   { en: 'You think like {name}.', he: 'אתם חושבים כמו {name}.' },
+  pct_match:        { en: '{n}% match', he: '{n}% התאמה' },
+  // Gendered: shape is { en: { m, f }, he: { m, f } }. Picked by thinker's
+  // match.gender ('m' default). _tmT reads the gender off opts.
+  why_him_cue:      { en: { m: 'Why him?', f: 'Why her?' },
+                      he: { m: 'למה הוא?', f: 'למה היא?' } },
+  what_changed_cue: { en: 'What changed?', he: 'מה השתנה?' },
+  today_label:      { en: 'Today, dialogue {d}', he: 'היום, דיאלוג {d}' },
+  where_differ:     { en: 'Where you differ', he: 'איפה אתם נבדלים' },
+  you_who:          { en: 'You', he: 'אתם' },
+  continue_btn:     { en: 'Continue', he: 'המשך' },
+  share_btn:        { en: 'Share', he: 'שיתוף' },
+  thinking_like_means: { en: 'Thinking like {name} means', he: 'לחשוב כמו {name} פירושו' },
+  three_ideas:      { en: { m: '3 ideas he lived by',  f: '3 ideas she lived by' },
+                      he: { m: 'שלושה רעיונות שהוא חי לפיהם',
+                            f: 'שלושה רעיונות שהיא חיה לפיהם' } },
+  why_fits:         { en: { m: 'Why he fits you',       f: 'Why she fits you' },
+                      he: { m: 'למה הוא מתאים לכם',       f: 'למה היא מתאימה לכם' } },
+};
+
+const _tmSubjectHooks = {
+  psychology: [
+    'psy_measure','psy_stream','psy_cb2','psy_aware','psy_cb3','psy_story',
+    'psy_cb4','psy_phone','psy_cb5','psy_told','psy_cb6','psy_drive',
+  ],
+  economics:  [],  // populated later
+  philosophy: [],  // populated later
+};
+
+let _tmState = null;         // the opts for the currently-visible flow
+let _tmResolveClose = null;  // resolve fn for the Promise returned by showThinkerMatchFlow
+
+// gender is 'm' | 'f'; defaults to 'm' when the thinker's match.gender is
+// missing. Strings whose `en` value is a plain string are returned as-is;
+// gendered strings use the shape { en: { m, f }, he: { m, f } } and pick
+// the sub-key by `gender`.
+function _tmT(key, lang, gender) {
+  const s = TM_I18N[key];
+  if (!s) return key;
+  const g = (gender === 'f') ? 'f' : 'm';
+  const slot = s[lang] || s.en;
+  if (slot && typeof slot === 'object') return slot[g] || slot.m || '';
+  return slot || key;
+}
+function _tmSubjectLabel(subject, lang) {
+  const o = TM_I18N.subject_label[subject] || {};
+  return (lang === 'he' ? o.he : o.en) || '';
+}
+function _tmFormat(str, vars) {
+  return String(str || '').replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null ? vars[k] : ''));
+}
+function _tmThinker(thinkerId, lang) {
+  const arr = (lang === 'en') ? ((typeof THINKERS_EN !== 'undefined') ? THINKERS_EN : null)
+                              : ((typeof THINKERS !== 'undefined')    ? THINKERS    : null);
+  if (!arr) return null;
+  return arr.find(t => t && t.id === thinkerId) || null;
+}
+function _tmShowPanel(which) {
+  const root = document.getElementById('thinker-match-overlay');
+  if (!root) return;
+  root.querySelectorAll('.tm-panel').forEach(p => p.classList.remove('visible'));
+  const p = root.querySelector('.tm-panel-' + which);
+  if (p) { p.scrollTop = 0; p.classList.add('visible'); }
+}
+function _tmRenderA(opts) {
+  const lang = opts.lang;
+  const sub = opts.subject;
+  const thinker = _tmThinker(opts.thinkerId, lang);
+  document.getElementById('tm-a-eyebrow').textContent = _tmSubjectLabel(sub, lang);
+  document.getElementById('tm-a-title').textContent   = _tmT('ev_your_thinker_ready', lang);
+  // Question count = tagged answers in this subject (the same answers the
+  // scoring counted). Not per-thinker touches, not total hook answers.
+  const n = (typeof opts.tagged === 'number') ? opts.tagged
+          : ((opts.reasons && (opts.reasons.agreed || []).length + (opts.reasons.against || []).length) || 0);
+  document.getElementById('tm-a-sub').textContent =
+    _tmFormat(_tmT('answered_q_count', lang), { n: String(n) });
+  document.getElementById('tm-a-card-img').src = (thinker && thinker.image) || '';
+  document.getElementById('tm-a-reveal-btn').textContent = _tmT('reveal_btn', lang);
+  const flipper = document.getElementById('tm-a-flipper');
+  if (flipper) flipper.classList.remove('flipped');
+}
+function _tmRenderB(opts) {
+  const lang = opts.lang;
+  const sub = opts.subject;
+  const thinker = _tmThinker(opts.thinkerId, lang);
+  const prev    = opts.prevThinker ? _tmThinker(opts.prevThinker, lang) : null;
+  const isSwitch = opts.kind === 'switch';
+  const gender   = (thinker && thinker.match && thinker.match.gender) || 'm';
+
+  const eyebrow = isSwitch
+    ? _tmT('new_match_eyebrow', lang)
+    : _tmSubjectLabel(sub, lang) + ' · ' + _tmT('your_thinker_subject', lang) && _tmT('your_thinker_subject', lang)[sub];
+  // Clean eyebrow: first-match uses "Your <subject> thinker"
+  const eyebrowClean = isSwitch
+    ? _tmT('new_match_eyebrow', lang)
+    : (TM_I18N.your_thinker_subject[sub] || {})[lang === 'en' ? 'en' : 'he'];
+  document.getElementById('tm-b-eyebrow').textContent = eyebrowClean || '';
+
+  const name = (thinker && thinker.name) || opts.thinkerId;
+  document.getElementById('tm-b-card-img').src = (thinker && thinker.image) || '';
+  if (isSwitch) {
+    document.getElementById('tm-live-title').textContent = _tmT('your_thinker_changed', lang);
+    // "You're now closer to X than Y"
+    const sub2 = document.createElement('p');
+    sub2.className = 'tm-b-sub-switch';
+    sub2.style.cssText = 'font-size:14px;color:var(--text-2);margin:8px 20px 0;';
+    sub2.textContent = _tmFormat(_tmT('youre_now_closer', lang), {
+      'new': name,
+      'old': (prev && prev.name) || opts.prevThinker || '',
+    });
+    const anchor = document.getElementById('tm-b-eyebrow');
+    if (anchor && anchor.nextSibling) anchor.parentNode.insertBefore(sub2, anchor.nextSibling);
+  } else {
+    document.getElementById('tm-live-title').textContent =
+      _tmFormat(_tmT('you_think_like', lang), { name: name });
+  }
+  document.getElementById('tm-b-pct-pill').textContent =
+    _tmFormat(_tmT('pct_match', lang), { n: String(opts.pct) });
+
+  // Switch pills: show both racers.
+  const switchWrap = document.getElementById('tm-b-switch-pills');
+  switchWrap.innerHTML = '';
+  if (isSwitch && prev) {
+    const newPill = document.createElement('div');
+    newPill.className = 'tm-pill new';
+    newPill.textContent = name + ' · ' + opts.pct + '%';
+    const oldPill = document.createElement('div');
+    oldPill.className = 'tm-pill';
+    oldPill.textContent = (prev.name || opts.prevThinker) + ' · ' + (opts.prevPct != null ? opts.prevPct + '%' : '');
+    switchWrap.appendChild(newPill); switchWrap.appendChild(oldPill);
+    switchWrap.style.display = 'flex';
+  } else {
+    switchWrap.style.display = 'none';
+  }
+
+  // Why-cue text.
+  document.getElementById('tm-b-why-cue-text').textContent =
+    isSwitch ? _tmT('what_changed_cue', lang) : _tmT('why_him_cue', lang, gender);
+
+  // Reasons rows. Show "You: <why>" + "<thinker>: <view>" for every agreed
+  // row. On switch, tipping row first with a gold highlight + "Today" label.
+  const ulR = document.getElementById('tm-b-reasons');
+  ulR.innerHTML = '';
+  const agreed = (opts.reasons && opts.reasons.agreed) || [];
+  const against = (opts.reasons && opts.reasons.against) || [];
+  const views = (thinker && thinker.match && thinker.match.views) || {};
+  // Ordering: on switch, tipping row first.
+  let ordered = agreed.slice();
+  if (isSwitch && opts.tipping) {
+    const idx = ordered.findIndex(r => r.askKey === opts.tipping.askKey);
+    if (idx > 0) { const [rot] = ordered.splice(idx, 1); ordered.unshift(rot); }
+  }
+  ordered.forEach(r => {
+    const isTipping = isSwitch && opts.tipping && r.askKey === opts.tipping.askKey;
+    const li = document.createElement('li');
+    li.className = 'tm-reason-row' + (isTipping ? ' tipping' : '');
+    const whyText = (r.why && (lang === 'en' ? r.why.en : r.why.he)) || '';
+    const viewText = views[r.askKey] || '';
+    if (isTipping) {
+      const label = document.createElement('div');
+      label.className = 'tm-reason-label';
+      label.textContent = _tmFormat(_tmT('today_label', lang), { d: String(state.currentDay || '') });
+      li.appendChild(label);
+    }
+    const you = document.createElement('div');
+    you.className = 'tm-reason-you';
+    you.innerHTML = '<span class="tm-reason-who">' + _tmT('you_who', lang) + ':</span>"' + whyText + '"';
+    li.appendChild(you);
+    const him = document.createElement('div');
+    him.className = 'tm-reason-him';
+    him.innerHTML = '<span class="tm-reason-who">' + name + ':</span>"' + viewText + '"';
+    li.appendChild(him);
+    ulR.appendChild(li);
+  });
+  // "Where you differ" — one row from against.
+  if (against.length) {
+    const r = against[0];
+    const li = document.createElement('li');
+    li.className = 'tm-reason-row against';
+    const label = document.createElement('div');
+    label.className = 'tm-reason-label';
+    label.textContent = _tmT('where_differ', lang);
+    li.appendChild(label);
+    const whyText = (r.why && (lang === 'en' ? r.why.en : r.why.he)) || '';
+    const viewText = views[r.askKey] || '';
+    const you = document.createElement('div');
+    you.className = 'tm-reason-you';
+    you.innerHTML = '<span class="tm-reason-who">' + _tmT('you_who', lang) + ':</span>"' + whyText + '"';
+    li.appendChild(you);
+    if (viewText) {
+      const him = document.createElement('div');
+      him.className = 'tm-reason-him';
+      him.innerHTML = '<span class="tm-reason-who">' + name + ':</span>"' + viewText + '"';
+      li.appendChild(him);
+    }
+    ulR.appendChild(li);
+  }
+
+  // Bars: top 3 (first match) or both racers (switch).
+  const bars = document.getElementById('tm-b-bars');
+  bars.innerHTML = '';
+  const ranked = opts.ranked || [];
+  const barsList = isSwitch
+    ? ranked.filter(r => r.thinkerId === opts.thinkerId || r.thinkerId === opts.prevThinker).slice(0, 2)
+    : ranked.slice(0, 3);
+  barsList.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'tm-bar-row';
+    const label = document.createElement('div'); label.className = 'tm-bar-name';
+    const t = _tmThinker(r.thinkerId, lang);
+    label.textContent = (t && t.name) || r.thinkerId;
+    const track = document.createElement('div'); track.className = 'tm-bar-track';
+    const fill  = document.createElement('div');
+    fill.className = 'tm-bar-fill' + (i > 0 ? ' secondary' : '');
+    fill.style.inlineSize = Math.max(0, Math.min(100, r.pct)) + '%';
+    track.appendChild(fill);
+    const pct = document.createElement('div'); pct.className = 'tm-bar-pct';
+    pct.textContent = r.pct + '%';
+    row.appendChild(label); row.appendChild(track); row.appendChild(pct);
+    bars.appendChild(row);
+  });
+
+  // Sticky bar labels.
+  document.getElementById('tm-share-label').textContent  = _tmT('share_btn', lang);
+  document.getElementById('tm-b-continue').textContent   = _tmT('continue_btn', lang);
+}
+
+function _tmRenderC(opts) {
+  const lang = opts.lang;
+  const thinker = _tmThinker(opts.thinkerId, lang);
+  const m = (thinker && thinker.match) || {};
+  const name = (thinker && thinker.name) || opts.thinkerId;
+  const gender = m.gender || 'm';
+  document.getElementById('tm-c-hero-bg').src = (thinker && thinker.image) || '';
+  document.getElementById('tm-c-hero-card-img').src = (thinker && thinker.image) || '';
+  document.getElementById('tm-c-heading').textContent =
+    _tmFormat(_tmT('thinking_like_means', lang), { name: name });
+  document.getElementById('tm-c-trait').textContent = m.trait || '';
+  document.getElementById('tm-c-trait-line').textContent = m.traitLine || '';
+  document.getElementById('tm-c-ideas-title').textContent = _tmT('three_ideas', lang, gender);
+  const bel = document.getElementById('tm-c-beliefs'); bel.innerHTML = '';
+  const beliefs = Array.isArray(m.beliefs) ? m.beliefs : [];
+  const ICONS = ['🔬','🧩','🌐'];
+  beliefs.slice(0, 3).forEach((b, i) => {
+    const li = document.createElement('li'); li.className = 'tm-c-belief';
+    const ic = document.createElement('div'); ic.className = 'tm-c-belief-icon'; ic.textContent = ICONS[i] || '•';
+    const col = document.createElement('div');
+    const t = document.createElement('div'); t.className = 'tm-c-belief-title'; t.textContent = b.title || '';
+    const body = document.createElement('p'); body.className = 'tm-c-belief-body'; body.textContent = b.body || '';
+    col.appendChild(t); col.appendChild(body);
+    li.appendChild(ic); li.appendChild(col);
+    bel.appendChild(li);
+  });
+  document.getElementById('tm-c-story-title').textContent = m.storyTitle || '';
+  const tl = document.getElementById('tm-c-timeline'); tl.innerHTML = '';
+  (m.timeline || []).forEach(t => {
+    const li = document.createElement('li'); li.className = 'tm-c-timeline-row';
+    const lab = document.createElement('div'); lab.className = 'tm-c-timeline-label'; lab.textContent = t.label || '';
+    const txt = document.createElement('div'); txt.className = 'tm-c-timeline-text'; txt.textContent = t.text || '';
+    li.appendChild(lab); li.appendChild(txt);
+    tl.appendChild(li);
+  });
+  document.getElementById('tm-c-fit-title').textContent = _tmT('why_fits', lang, gender);
+  document.getElementById('tm-c-fit-text').textContent = m.fit || '';
+  document.getElementById('tm-c-share-label').textContent = _tmT('share_btn', lang);
+  document.getElementById('tm-c-continue').textContent    = _tmT('continue_btn', lang);
+}
+
+function _tmRevealFromA() {
+  const flipper = document.getElementById('tm-a-flipper');
+  if (flipper) flipper.classList.add('flipped');
+  setTimeout(() => { _tmGotoB(); }, 700);
+}
+function _tmGotoB() {
+  if (!_tmState) return;
+  _tmRenderB(_tmState);
+  _tmShowPanel('b');
+  // Fire reveal event (first match) or changed event (switch).
+  try {
+    if (_tmState.kind === 'switch') {
+      _phCapture('thinker_match_changed', {
+        subject:      _tmState.subject,
+        thinker:      _tmState.thinkerId,
+        from_thinker: _tmState.prevThinker || null,
+        pct:          _tmState.pct,
+      });
+    } else {
+      _phCapture('thinker_match_revealed', {
+        subject: _tmState.subject,
+        thinker: _tmState.thinkerId,
+        pct:     _tmState.pct,
+      });
+    }
+  } catch (_) {}
+}
+function _tmGotoC() {
+  if (!_tmState) return;
+  _tmRenderC(_tmState);
+  _tmShowPanel('c');
+  try { _phCapture('thinker_match_meaning_viewed', {
+    subject: _tmState.subject, thinker: _tmState.thinkerId,
+  }); } catch (_) {}
+}
+// 1080x1920 canvas share card. Returns a Promise<Blob|null>. Draws:
+// warm orange-to-peach background with soft radial rays and sparse
+// confetti, "Corpus" + subject label at the top, "I think like {name}"
+// headline, the thinker's portrait in a gold-framed card tilted a few
+// degrees, traitFirst below (no quotes), "{n}% match" pill, "Most
+// unlike me: {name}" line, and a bottom white pill with the inviter
+// line + URL. HE flips text alignment to right, pulls Hebrew strings.
+async function _tmBuildShareCardBlob(args) {
+  try {
+    const subject   = args.subject;
+    const thinkerId = args.thinkerId;
+    const pct       = args.pct;
+    const ranked    = Array.isArray(args.ranked) ? args.ranked : [];
+    const lang      = args.lang || 'en';
+    const isEn      = lang === 'en';
+    const thinker   = _tmThinker(thinkerId, lang);
+    if (!thinker) return null;
+    const match     = thinker.match || {};
+
+    // Most-unlike: lowest pct in ranked, excluding self.
+    let unlike = null;
+    for (const r of ranked) {
+      if (!r || r.thinkerId === thinkerId) continue;
+      if (!unlike || r.pct < unlike.pct) unlike = r;
+    }
+    const unlikeThinker = unlike ? _tmThinker(unlike.thinkerId, lang) : null;
+
+    // Image resolution: per-subject override if present.
+    const imgSrc = (thinker.images && thinker.images[subject]) || thinker.image;
+
+    const W = 1080, H = 1920;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Background: warm orange → peach vertical gradient.
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0,   '#FF9A3C');
+    bg.addColorStop(0.55,'#FFB870');
+    bg.addColorStop(1,   '#FFE2C2');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Soft radial rays from upper center.
+    const rays = ctx.createRadialGradient(W/2, H*0.22, 60, W/2, H*0.22, W*0.95);
+    rays.addColorStop(0,   'rgba(255,245,210,0.55)');
+    rays.addColorStop(0.5, 'rgba(255,220,170,0.15)');
+    rays.addColorStop(1,   'rgba(255,220,170,0)');
+    ctx.fillStyle = rays;
+    ctx.fillRect(0, 0, W, H);
+
+    // Sparse confetti dots — deterministic, not random, so repeat renders
+    // stay identical (makes the sample screenshots stable).
+    const dots = [
+      [120,160,10,'#FFD37A'],[260,110,6,'#FFFFFF'],[420,200,8,'#FFD37A'],
+      [820,120,7,'#FFFFFF'],[950,220,10,'#FFEFA8'],[80,420,8,'#FFFFFF'],
+      [1000,460,9,'#FFD37A'],[60,860,10,'#FFFFFF'],[980,900,8,'#FFEFA8'],
+      [120,1460,8,'#FFFFFF'],[960,1500,10,'#FFD37A'],[200,1760,8,'#FFEFA8'],
+      [880,1780,7,'#FFFFFF'],[500,100,6,'#FFFFFF'],[700,260,7,'#FFD37A'],
+    ];
+    for (const d of dots) {
+      ctx.beginPath(); ctx.arc(d[0], d[1], d[2], 0, Math.PI*2);
+      ctx.fillStyle = d[3]; ctx.fill();
+    }
+
+    // Font stack: DM Sans is already loaded in index.html.
+    const FF = 'DM Sans, system-ui, sans-serif';
+
+    // Top: "Corpus" wordmark + subject label.
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `700 54px ${FF}`;
+    ctx.fillText('Corpus', W/2, 160);
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.font = `600 34px ${FF}`;
+    const subjLabel = _tmSubjectLabel(subject, lang) || '';
+    ctx.fillText(subjLabel, W/2, 212);
+
+    // Headline:
+    //   EN  — single line "I think like {name}".
+    //   HE  — two lines: "ההוגה שלי:" then {name}. HE first-person present
+    //         ("אני חושב") is gendered, and "אתם חושבים" shifts voice away
+    //         from the user. Noun-phrase keeps it gender-neutral.
+    const name = thinker.name || thinkerId;
+    ctx.fillStyle = '#5B2A00';
+    ctx.textAlign = 'center';
+    if (isEn) {
+      const headline = 'I think like ' + name;
+      let hSize = 70;
+      ctx.font = `800 ${hSize}px ${FF}`;
+      while (ctx.measureText(headline).width > W - 120 && hSize > 42) {
+        hSize -= 4; ctx.font = `800 ${hSize}px ${FF}`;
+      }
+      ctx.fillText(headline, W/2, 320);
+    } else {
+      ctx.font = `800 64px ${FF}`;
+      ctx.fillText('ההוגה שלי:', W/2, 290);
+      let hSize = 70;
+      ctx.font = `800 ${hSize}px ${FF}`;
+      while (ctx.measureText(name).width > W - 120 && hSize > 42) {
+        hSize -= 4; ctx.font = `800 ${hSize}px ${FF}`;
+      }
+      ctx.fillText(name, W/2, 360);
+    }
+
+    // Card: 560x720 centered-ish, tilted -3deg, gold frame.
+    const cardW = 560, cardH = 720;
+    const cardCx = W/2, cardCy = 760;
+    ctx.save();
+    ctx.translate(cardCx, cardCy);
+    ctx.rotate(-3 * Math.PI/180);
+    // Drop shadow
+    ctx.shadowColor = 'rgba(70,30,0,0.28)';
+    ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+    // White card
+    const cx = -cardW/2, cy = -cardH/2, r = 32;
+    ctx.fillStyle = '#FFFFFF';
+    _tmRoundRect(ctx, cx, cy, cardW, cardH, r); ctx.fill();
+    ctx.shadowColor = 'transparent';
+    // Gold frame
+    ctx.strokeStyle = '#D4A64A'; ctx.lineWidth = 8;
+    _tmRoundRect(ctx, cx+10, cy+10, cardW-20, cardH-20, r-8); ctx.stroke();
+    // Portrait area (inside frame)
+    const imgPad = 36;
+    const imgX = cx + imgPad, imgY = cy + imgPad;
+    const imgW = cardW - imgPad*2, imgH = cardH - imgPad*2 - 110;
+    try {
+      const img = await _tmLoadImage(imgSrc);
+      // Cover-fit
+      const ir = img.width / img.height;
+      const br = imgW / imgH;
+      let sx=0, sy=0, sw=img.width, sh=img.height;
+      if (ir > br) { sw = img.height * br; sx = (img.width - sw) / 2; }
+      else         { sh = img.width / br;  sy = (img.height - sh) / 2; }
+      ctx.save();
+      _tmRoundRect(ctx, imgX, imgY, imgW, imgH, 20); ctx.clip();
+      ctx.drawImage(img, sx, sy, sw, sh, imgX, imgY, imgW, imgH);
+      ctx.restore();
+    } catch (_) {
+      ctx.fillStyle = '#F2E5CC';
+      _tmRoundRect(ctx, imgX, imgY, imgW, imgH, 20); ctx.fill();
+    }
+    // Name under portrait, inside card
+    ctx.fillStyle = '#2A1266';
+    ctx.font = `800 46px ${FF}`;
+    ctx.textAlign = 'center';
+    let nSize = 46;
+    while (ctx.measureText(name).width > cardW - 80 && nSize > 28) {
+      nSize -= 2; ctx.font = `800 ${nSize}px ${FF}`;
+    }
+    ctx.fillText(name, 0, cy + cardH - 58);
+    // Era line (muted)
+    if (thinker.era) {
+      ctx.fillStyle = '#7A6B9B';
+      ctx.font = `500 28px ${FF}`;
+      ctx.fillText(thinker.era, 0, cy + cardH - 22);
+    }
+    ctx.restore();
+
+    // Trait line below card (traitFirst, no quotes, no em-dashes).
+    let trait = (match.traitFirst || match.trait || '').toString();
+    trait = trait.replace(/[—–]/g, ',').replace(/["“”׳״]/g, '').trim();
+    if (trait) {
+      ctx.fillStyle = '#5B2A00';
+      ctx.font = `600 38px ${FF}`;
+      ctx.textAlign = 'center';
+      _tmFillWrapped(ctx, trait, W/2, 1210, W - 160, 48, 2);
+    }
+
+    // Pct pill
+    const pctText = isEn ? (pct + '% match') : (pct + '% התאמה');
+    ctx.font = `800 44px ${FF}`;
+    const pw = ctx.measureText(pctText).width + 80;
+    const ph = 86;
+    const px = (W - pw)/2, py = 1330;
+    ctx.fillStyle = '#5B2A00';
+    _tmRoundRect(ctx, px, py, pw, ph, ph/2); ctx.fill();
+    ctx.fillStyle = '#FFE2A8';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pctText, W/2, py + ph/2 + 2);
+    ctx.textBaseline = 'alphabetic';
+
+    // Most unlike line
+    if (unlikeThinker) {
+      const uName = unlikeThinker.name || unlike.thinkerId;
+      const line = isEn ? ('Most unlike me: ' + uName) : ('הכי שונה ממני: ' + uName);
+      ctx.fillStyle = 'rgba(91,42,0,0.78)';
+      ctx.font = `600 34px ${FF}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(line, W/2, 1490);
+    }
+
+    // Bottom white pill: inviter + URL
+    const invite = isEn ? 'Which thinker are you? · corpusapp.io'
+                        : 'כמו מי אתם חושבים? · corpusapp.io';
+    ctx.font = `700 34px ${FF}`;
+    const iw = Math.min(ctx.measureText(invite).width + 70, W - 80);
+    const ih = 92;
+    const ix = (W - iw)/2, iy = H - 180;
+    ctx.fillStyle = '#FFFFFF';
+    _tmRoundRect(ctx, ix, iy, iw, ih, ih/2); ctx.fill();
+    ctx.fillStyle = '#5B2A00';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(invite, W/2, iy + ih/2 + 2);
+    ctx.textBaseline = 'alphabetic';
+
+    return await new Promise(res => canvas.toBlob(b => res(b), 'image/png'));
+  } catch (e) {
+    console.warn('[thinker-match] _tmBuildShareCardBlob threw:', e);
+    return null;
+  }
+}
+function _tmRoundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+rr, y);
+  ctx.arcTo(x+w, y,   x+w, y+h, rr);
+  ctx.arcTo(x+w, y+h, x,   y+h, rr);
+  ctx.arcTo(x,   y+h, x,   y,   rr);
+  ctx.arcTo(x,   y,   x+w, y,   rr);
+  ctx.closePath();
+}
+function _tmLoadImage(src) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => res(im);
+    im.onerror = rej;
+    im.src = src;
+  });
+}
+function _tmFillWrapped(ctx, text, cx, cy, maxW, lineH, maxLines) {
+  const words = String(text).split(/\s+/);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const t = cur ? (cur + ' ' + w) : w;
+    if (ctx.measureText(t).width <= maxW) cur = t;
+    else { if (cur) lines.push(cur); cur = w; }
+    if (lines.length >= maxLines) break;
+  }
+  if (cur && lines.length < maxLines) lines.push(cur);
+  if (lines.length === maxLines) {
+    // Ellipsize last line if truncated.
+    const joined = lines.join(' ');
+    if (joined.length < words.join(' ').length) {
+      let last = lines[maxLines-1];
+      while (ctx.measureText(last + '…').width > maxW && last.length > 1) last = last.slice(0, -1);
+      lines[maxLines-1] = last + '…';
+    }
+  }
+  const total = lines.length;
+  const startY = cy - (total - 1) * lineH / 2;
+  for (let i = 0; i < total; i++) ctx.fillText(lines[i], cx, startY + i * lineH);
+}
+
+// Share helper: builds the card, tries navigator.share({files}),
+// falls back to _shareCorpus (text + URL) on failure/unsupported.
+async function _tmShareWithCard(opts) {
+  const subject   = opts.subject;
+  const thinkerId = opts.thinkerId;
+  const pct       = opts.pct;
+  const ranked    = opts.ranked || [];
+  const lang      = opts.lang || (state && state.lang) || 'en';
+  const source    = opts.source;
+  const isEn      = lang === 'en';
+  const thinker   = _tmThinker(thinkerId, lang);
+  const name      = (thinker && thinker.name) || thinkerId;
+  const url       = 'https://corpusapp.io/t/' + thinkerId + '-' + lang + '.html';
+  const text      = isEn
+    ? ('I think like ' + name + ', a ' + pct + '% match on Corpus. Which thinker are you?')
+    : ('ההוגה שלי ב-Corpus: ' + name + ', התאמה של ' + pct + '%. ומי ההוגה שלכם?');
+
+  try { _phCapture('thinker_match_shared', { subject, thinker: thinkerId, pct, source }); } catch (_) {}
+
+  const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function'
+                      && window.Capacitor.isNativePlatform());
+
+  // Shared helper: resolve a "user cancelled" vs. "real failure" from a
+  // Share plugin / navigator.share rejection. iOS throws { message:
+  // "Share canceled" } on sheet dismissal; Web Share throws a DOMException
+  // named "AbortError". On cancel we do nothing (user closed the sheet
+  // intentionally — don't surface a toast or re-share text).
+  function _tmIsCancel(err) {
+    if (!err) return false;
+    const msg = (err.message || '').toLowerCase();
+    const name = (err.name || '').toLowerCase();
+    return name === 'aborterror' || msg.indexOf('cancel') >= 0;
+  }
+
+  // Native branch: write the PNG blob to Directory.Cache as base64, then
+  // Share.share({files:[uri], text, url}). On any error that isn't a
+  // user-cancel, fall back to _shareCorpus with text+url.
+  if (isNative) {
+    try {
+      const blob = await _tmBuildShareCardBlob({ subject, thinkerId, pct, ranked, lang });
+      const Filesystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+      const Share      = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+      if (blob && Filesystem && Share) {
+        const b64 = await new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => { const s = String(fr.result || ''); res(s.indexOf(',') >= 0 ? s.slice(s.indexOf(',')+1) : s); };
+          fr.onerror = rej;
+          fr.readAsDataURL(blob);
+        });
+        const written = await Filesystem.writeFile({
+          path: 'corpus-match-' + thinkerId + '-' + lang + '.png',
+          data: b64,
+          directory: 'CACHE',
+        });
+        try {
+          await Share.share({ files: [written.uri], text: text, url: url, title: 'Corpus' });
+          return;
+        } catch (err) {
+          if (_tmIsCancel(err)) return; // user dismissed sheet — do nothing
+          // fall through to text fallback
+        }
+      }
+    } catch (_) { /* fall through to text fallback */ }
+    if (typeof _shareCorpus === 'function') {
+      _shareCorpus(source, text, url, { thinker: thinkerId, pct });
+    }
+    return;
+  }
+
+  // Web branch: navigator.share with files where supported, else fall
+  // back to _shareCorpus (text + URL via clipboard or Web Share).
+  let fileShared = false;
+  try {
+    const blob = await _tmBuildShareCardBlob({ subject, thinkerId, pct, ranked, lang });
+    if (blob && typeof File !== 'undefined' && navigator.canShare) {
+      const file = new File([blob], 'corpus-match.png', { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], text: text, url: url, title: 'Corpus' });
+          fileShared = true;
+        } catch (err) {
+          if (_tmIsCancel(err)) return;
+        }
+      }
+    }
+  } catch (_) {}
+
+  if (!fileShared && typeof _shareCorpus === 'function') {
+    _shareCorpus(source, text, url, { thinker: thinkerId, pct });
+  }
+}
+
+function _tmShare(source) {
+  if (!_tmState) return;
+  _tmShareWithCard({
+    subject:   _tmState.subject,
+    thinkerId: _tmState.thinkerId,
+    pct:       _tmState.pct,
+    ranked:    _tmState.ranked || [],
+    lang:      _tmState.lang,
+    source:    source,
+  });
+}
+function _tmCloseAndGoPantheon() {
+  // Stash the subject BEFORE _tmClose() nulls _tmState, so the deferred
+  // navigation still knows which subject's pin to animate (Step 4).
+  const subj = _tmState && _tmState.subject;
+  // Match flow is the LAST item of the celebration chain by design — see
+  // the comment above _playNextCelebration's 'thinker_match_flow' case.
+  // By the time CONTINUE-on-C fires, the queue has already popped the
+  // match_flow entry at the top of showThinkerMatchFlow, so this clear
+  // should hit an empty array. If it ever finds items still waiting,
+  // something upstream enqueued AFTER the match or match wasn't actually
+  // last — warn loudly so we notice. Still clear defensively so the user
+  // lands on Pantheon with nothing on top in the degenerate case.
+  try {
+    if (state && Array.isArray(state.pendingCelebrations)) {
+      if (state.pendingCelebrations.length > 0) {
+        console.warn("[thinker-match] _tmCloseAndGoPantheon cleared non-empty queue — match was not last",
+          state.pendingCelebrations.map(function (x) { return x && x.type; }));
+      }
+      state.pendingCelebrations = [];
+      try { saveStateLocal(); } catch (_) {}
+    }
+  } catch (_) {}
+  // Hijack the celebration queue's post-drain continuation so the user
+  // lands on the Pantheon, not Home. _onCelebrationDismissed runs after
+  // this handler's microtask and would otherwise invoke _pendingPostQueueFn
+  // (goHome / openReader) set by the preceding "You met X!" screen's
+  // _wrapWithQueuePlay wrapper. Replacing it means Pantheon wins the race.
+  try { _pendingPostQueueFn = function () {
+    try {
+      if (typeof setPantheonMatchPinAnimate === 'function') setPantheonMatchPinAnimate(subj);
+      if (typeof showScreen === 'function') showScreen('pantheon');
+      if (typeof renderPantheon === 'function') renderPantheon();
+    } catch (_) {}
+  }; } catch (_) {}
+  _tmClose();
+}
+function _tmClose() {
+  const root = document.getElementById('thinker-match-overlay');
+  if (root) { root.classList.remove('active'); }
+  try { document.body.style.overflow = ''; } catch (_) {}
+  const r = _tmResolveClose; _tmResolveClose = null; _tmState = null;
+  if (typeof r === 'function') r();
+}
+function showThinkerMatchFlow(opts) {
+  _tmState = Object.assign({}, opts || {});
+  _tmState.lang = _tmState.lang || (state && state.lang) || 'en';
+  // Default kind.
+  _tmState.kind = _tmState.kind === 'switch' ? 'switch' : 'first';
+  const root = document.getElementById('thinker-match-overlay');
+  if (!root) return Promise.resolve();
+  root.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  if (_tmState.kind === 'first') {
+    _tmRenderA(_tmState);
+    _tmShowPanel('a');
+  } else {
+    _tmGotoB(); // switch skips A
+  }
+  return new Promise(res => { _tmResolveClose = res; });
+}
+
+// Queue enqueue helper — called by finishDay (or any late integration)
+// after _commitDialogueCompletion returns metadata and after the "You met
+// X!" new-card decision is made. Match flow must be the LAST item of the
+// chain, so we drop any pre-existing match_flow entries before pushing.
+// (In practice finishDay never enqueues two, but a replay path could.)
+function _enqueueThinkerMatchFlow(opts) {
+  if (!state || !opts) return;
+  if (!Array.isArray(state.pendingCelebrations)) state.pendingCelebrations = [];
+  state.pendingCelebrations = state.pendingCelebrations.filter(function (it) {
+    return !it || it.type !== 'thinker_match_flow';
+  });
+  state.pendingCelebrations.push(Object.assign({ type: 'thinker_match_flow' }, opts));
+  try { saveStateLocal(); } catch (_) {}
+}
+
+// Persist a confirmed match in the existing synced progress state. No
+// Supabase column change: state.matchBySubject rides on the existing
+// user_progress.state jsonb payload.
+function setThinkerMatch(subject, thinkerId, pct) {
+  if (!state || !subject || !thinkerId) return;
+  if (!state.matchBySubject) state.matchBySubject = {};
+  state.matchBySubject[subject] = { thinkerId: thinkerId, pct: pct, at: new Date().toISOString() };
+  try { saveStateLocal(); } catch (_) {}
+}
+
+// Reopens Panel B as a "Why him?" modal from a Pantheon pin tap. Rebuilds
+// opts from the saved match + current hook answers so the reasons list
+// reflects today's answers, not whatever was shown when the match first
+// saved. Share from inside this modal uses source='pantheon' (the
+// surfacing context), not 'match_screen'.
+function _tmReopenReasons(subject) {
+  try {
+    if (!state || !state.matchBySubject || !state.matchBySubject[subject]) return;
+    const saved = state.matchBySubject[subject];
+    if (typeof computeThinkerMatch !== 'function' || typeof HOOK_OPTIONS === 'undefined') return;
+    const met = (typeof getUnlockedThinkerIds === 'function') ? getUnlockedThinkerIds() : [];
+    const arr = (state.lang === 'en' && typeof THINKERS_EN !== 'undefined') ? THINKERS_EN
+                                                                            : (typeof THINKERS !== 'undefined' ? THINKERS : []);
+    const r = computeThinkerMatch(subject, {
+      hookAnswers: state.hookAnswers || {}, hookOptions: HOOK_OPTIONS,
+      metThinkerIds: met,
+      hasMatchContent: (id) => { const t = arr.find(x => x && x.id === id); return !!(t && t.match); },
+      current: saved, lastAsk: null,
+    });
+    // Prefer the ranked entry for the current match-holder for agreed/against
+    // lists; fall back to a minimal shell so the modal still renders.
+    const entry = r.ranked.find(x => x.thinkerId === saved.thinkerId);
+    const opts = {
+      subject:     subject,
+      kind:        'first',                          // modal, not a switch hero
+      thinkerId:   saved.thinkerId,
+      pct:        (entry && entry.pct) != null ? entry.pct : saved.pct,
+      tagged:      r.tagged,
+      reasons:   { agreed: (entry && entry.agreed) || [], against: (entry && entry.against) || [] },
+      ranked:      r.ranked.map(x => ({ thinkerId: x.thinkerId, pct: x.pct })),
+      tipping:     null,
+      lang:        state.lang || 'en',
+    };
+    showThinkerMatchFlow(opts);
+    // Jump straight to Panel B — we opened as "Why him?", not a reveal.
+    setTimeout(function () { try { _tmGotoB(); } catch (_) {} }, 50);
+  } catch (e) {
+    console.warn('[thinker-match] _tmReopenReasons threw:', e);
+  }
+}
+
+// Share handler for the Pantheon pin. Reuses the same share path as the
+// match flow's share button but passes source='pantheon'. Text + URL only
+// for now; Step 5 wires the 1080x1920 canvas card.
+function _tmSharePantheon(subject) {
+  try {
+    if (!state || !state.matchBySubject || !state.matchBySubject[subject]) return;
+    const saved = state.matchBySubject[subject];
+    const lang = state.lang || 'en';
+    // Rebuild ranked from current hook answers so "Most unlike me"
+    // reflects the latest state, not what was saved at match time.
+    let ranked = [];
+    try {
+      if (typeof computeThinkerMatch === 'function' && typeof HOOK_OPTIONS !== 'undefined') {
+        const met = (typeof getUnlockedThinkerIds === 'function') ? getUnlockedThinkerIds() : [];
+        const arr = (lang === 'en' && typeof THINKERS_EN !== 'undefined') ? THINKERS_EN
+                                                                          : (typeof THINKERS !== 'undefined' ? THINKERS : []);
+        const r = computeThinkerMatch(subject, {
+          hookAnswers: state.hookAnswers || {}, hookOptions: HOOK_OPTIONS,
+          metThinkerIds: met,
+          hasMatchContent: (id) => { const t = arr.find(x => x && x.id === id); return !!(t && t.match); },
+          current: saved, lastAsk: null,
+        });
+        ranked = r.ranked.map(x => ({ thinkerId: x.thinkerId, pct: x.pct }));
+      }
+    } catch (_) {}
+    _tmShareWithCard({
+      subject:   subject,
+      thinkerId: saved.thinkerId,
+      pct:       saved.pct,
+      ranked:    ranked,
+      lang:      lang,
+      source:    'pantheon',
+    });
+  } catch (_) {}
+}
+
+// Hook for the thinker-match reveal flow's Continue-on-C navigation.
+// setPantheonMatchPinAnimate marks the given subject so the next
+// renderPantheon flags its pin row with .pth-match-pin-animate (fade +
+// translate). Consumed on the next render; subsequent renders show the
+// pin statically.
+let _pthMatchPinAnimateSubject = null;
+function setPantheonMatchPinAnimate(subject) {
+  _pthMatchPinAnimateSubject = subject || null;
+}
+
+// Expose for the harness + future callers.
+try {
+  if (typeof window !== 'undefined') {
+    window.showThinkerMatchFlow = showThinkerMatchFlow;
+    window._enqueueThinkerMatchFlow = _enqueueThinkerMatchFlow;
+    window.setThinkerMatch = setThinkerMatch;
+    window._tmReopenReasons = _tmReopenReasons;
+    window._tmSharePantheon = _tmSharePantheon;
+    window._tmBuildShareCardBlob = _tmBuildShareCardBlob;
+    window.setPantheonMatchPinAnimate = setPantheonMatchPinAnimate;
+  }
+} catch (_) {}
 
 </script>
 <!-- ═══════════════════════════════════════════════════════════════

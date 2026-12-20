@@ -252,6 +252,34 @@ const THINKERS = [
     subject: 'psychology',
     bio: 'הפסיכולוג הגרמני שהקים ב-1879 את המעבדה הפסיכולוגית הראשונה בעולם, בלייפציג. הכריז שהנפש היא מושא לחקירה מדעית - ולא לספקולציה פילוסופית. השיטה שלו נזנחה; הרעיון שלו כובש עד היום.',
     quote: '"הספר שאני מגיש כאן לציבור הוא ניסיון להתוות תחום חדש של מדע."',
+    match: {
+      gender: 'm',
+      title: 'אבי הפסיכולוגיה הניסויית',
+      trait: 'אתם סומכים על מה שאפשר לבדוק',
+      traitLine: 'אתם מעדיפים לבדוק מאשר לנחש. רעיון על בני אדם שווה רק כמו הראיות שמאחוריו.',
+      traitFirst: 'רק מה שאפשר לבדוק משכנע אותי.',
+      beliefs: [
+        { title: 'למדוד את הנפש', body: 'הוא הכניס את הנפש למעבדה, עם שעונים ובדיקות מדויקות.' },
+        { title: 'למצוא את אבני הבניין', body: 'כל חוויה אפשר לפרק לחלקים פשוטים: תחושה, רגש.' },
+        { title: 'לדעת את הגבולות', body: 'שפה, מיתוס ותרבות אי אפשר למדוד בשעון. חוקרים אותם דרך ההיסטוריה.' },
+      ],
+      storyTitle: 'החולמני שבנה מעבדה',
+      timeline: [
+        { label: '1832', text: 'נולד ליד מנהיים שבגרמניה. תלמיד חולמני שנאלץ לחזור על שנה בבית הספר.' },
+        { label: '1858', text: 'אחרי לימודי רפואה הוא נעשה עוזר של המדען המפורסם הלמהולץ.' },
+        { label: '1879', text: 'בלייפציג הוא פותח את המעבדה הראשונה בעולם שכולה מוקדשת לנפש.' },
+        { label: 'בהמשך', text: 'התלמידים שלו לוקחים את הרעיון הביתה ופותחים מעבדות בכל העולם.' },
+      ],
+      fit: 'כמוכם, הוא לא הסתפק בדעות. הוא בנה דרך לבדוק אותן.',
+      views: {
+        // Wundt's side of each tagged psychology hook. Shown next to the
+        // user's `why` line on the match-reasons screen. Never quoted.
+        psy_measure: 'הנפש היא מושא למדידה, בדיוק כמו גוף.',
+        psy_stream:  'התודעה מורכבת מחלקים פשוטים שאפשר לפרק.',
+        psy_cb2:     'התודעה היא רכבת של יחידות, לא נהר.',
+        psy_aware:   'מה שאפשר לדווח עליו במעבדה, אפשר למדוד.',
+      },
+    },
   },
   {
     id: 'james',
@@ -1249,7 +1277,34 @@ const THINKERS_EN = [
   { id:'leibniz',     name:'Gottfried Wilhelm Leibniz',  era:'1646–1716', emoji:'⚖️', image:'./images/leibniz.webp',     bio:'A German philosopher and mathematician, one of the great polymaths of the seventeenth century. Developed the differential calculus in parallel with Newton, and in philosophy tried to explain suffering in the world by arguing that God, because of his goodness and ability, chose to create "the best of all possible worlds". Voltaire mocked the idea in "Candide" (1759), and the debate over theodicy has not stopped since.',                               quote:'"The present world is the best of all possible worlds."' },
   { id:'kierkegaard', name:'Søren Kierkegaard',          era:'1813–1855', emoji:'🪜', image:'./images/kierkegaard.webp', bio:'A Danish philosopher, considered the father of existentialism. He contested the habit of presenting faith as a logical conclusion from what is revealed in the world. In "Fear and Trembling" (1843) he argued that faith is a "leap": an act of the individual, not evidence, and that it is precisely when the data do not decide the matter that faith is called for.',                                                                                                              quote:'"Faith is precisely this paradox, that the single individual as the single individual is higher than the universal."' },
   // Psychology thinkers
-  { id:'wundt',   name:'Wilhelm Wundt',    era:'1832–1920', emoji:'🧪', image:'./images/wundt.webp',   subject:'psychology', bio:'The German psychologist who founded the world\'s first psychological laboratory, in Leipzig in 1879. Declared that the mind is a subject for scientific inquiry - not for philosophical speculation. His method was abandoned; his idea still rules.',                                                                                                                                                                            quote:'"The book which I here present to the public is an attempt to mark out a new domain of science."' },
+  { id:'wundt',   name:'Wilhelm Wundt',    era:'1832–1920', emoji:'🧪', image:'./images/wundt.webp',   subject:'psychology', bio:'The German psychologist who founded the world\'s first psychological laboratory, in Leipzig in 1879. Declared that the mind is a subject for scientific inquiry - not for philosophical speculation. His method was abandoned; his idea still rules.',                                                                                                                                                                            quote:'"The book which I here present to the public is an attempt to mark out a new domain of science."',
+    match: {
+      gender: 'm',
+      title: 'Father of experimental psychology',
+      trait: 'You trust what you can test',
+      traitLine: "You'd rather check than guess. An idea about people is only as good as the evidence behind it.",
+      traitFirst: 'I trust what I can test.',
+      beliefs: [
+        { title: 'Measure the mind', body: 'He brought the mind into the lab, with clocks and careful tests.' },
+        { title: 'Find the building blocks', body: 'Every experience can be split into simple parts: a sense, a feeling.' },
+        { title: 'Know the limits', body: "Language, myth and culture can't be timed. Study them through history." },
+      ],
+      storyTitle: 'The daydreamer who built a lab',
+      timeline: [
+        { label: '1832', text: 'Born near Mannheim, Germany. A dreamy pupil, he had to repeat a year of school.' },
+        { label: '1858', text: 'After medical school, he becomes assistant to the famous scientist Helmholtz.' },
+        { label: '1879', text: 'In Leipzig he opens the first lab in the world just for the mind.' },
+        { label: 'Later', text: 'His students carry the idea home and open labs across the world.' },
+      ],
+      fit: "Like you, he didn't settle for opinions. He built a way to check them.",
+      views: {
+        psy_measure: 'The mind is a subject for measurement, just like the body.',
+        psy_stream:  'Consciousness is made of simple parts that can be taken apart.',
+        psy_cb2:     'Consciousness is a train of units, not a river.',
+        psy_aware:   "What you can report in the lab, you can measure.",
+      },
+    },
+  },
   { id:'james',   name:'William James',    era:'1842–1910', emoji:'🌊', image:'./images/james.webp',   images:{ psychology:'./images/james.webp', philosophy:'./images/james-philo.webp' }, subject:'psychology', subjects:['psychology','philosophy'], bio:'An American philosopher-psychologist at Harvard. Argued against Wundt that consciousness is not a chain of discrete moments - it is a river. Coined the term "stream of consciousness" and founded functional psychology: not what consciousness is made of, but what it does.',                                                                                                                                    quote:'"Consciousness does not appear to itself chopped up in bits. It is nothing jointed - it flows."' },
   { id:'freud',   name:'Sigmund Freud',    era:'1856–1939', emoji:'🛋', image:'./images/freud.webp',   subject:'psychology', bio:'An Austrian physician from Vienna who invented psychoanalysis in the late 19th century. Discovered that most mental activity happens beneath the surface, in the unconscious, shaping every conscious act. Overturned the Western picture of the self.',                                                                                                                                                             quote:'"The division of the psychical into what is conscious and what is unconscious is the fundamental premise of psycho-analysis."' },
   { id:'jung',    name:'Carl Gustav Jung', era:'1875–1961', emoji:'🌀', image:'./images/jung.webp',    subject:'psychology', bio:'A Swiss psychologist, Freud\'s senior student and later his rival. Argued that beneath the personal unconscious lies a collective unconscious - a layer shared by all humans, holding archetypes that recur across myths, dreams, and stories in every culture.',                                                                                                                                                    quote:'"In addition to our immediate consciousness, there exists a second psychic system of a collective, universal, and impersonal nature which is identical in all individuals."' },

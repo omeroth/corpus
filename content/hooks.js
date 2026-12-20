@@ -23,6 +23,9 @@ const HOOK_SPEAKERS = {
   nicias:       { he: "ניקיאס",        en: "Nicias",          chibi: "./images/chibis/hooks/nicias.png", color: "#2E7CE2", bg: "#EAF2FD" }
 };
 
+// TODO: thinker-match tagging. Add optional { lean: { thinkerId: +1|-1 }, why: { he, en } }
+// to each option where a thinker's view is unambiguous. Pending review with partner;
+// psychology ch1 is already tagged in content/hooks-psy-eco.js.
 const HOOK_OPTIONS = {
   val:     [ { he: "צריך לעבוד קשה", en: "You must work hard" }, { he: "המשפחה קודמת לכל", en: "Family comes before everything" }, { he: "לא מדברים על כסף", en: "We don't talk about money" } ],
   how:     [ { he: "בחרתי בו בעצמי", en: "I chose it myself" }, { he: "הוא פשוט תמיד היה שם", en: "It was just always there" } ],
