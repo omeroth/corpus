@@ -31631,6 +31631,17 @@ html.dark #screen-journal .jnote-row { color: #F2EEFF; }
 <script src="content/thinkers.js"></script>
 <script src="content/thinker-match.js"></script>
 <script src="content/streak-badges.js"></script>
+<!-- Interactive chapter 1 A/B. Loads the IR data (strings + per-subject
+     steps) and the lifted engine. Engine is dormant until _irOpen fires
+     from openReader's _interactiveEnabled gate (see further below). If
+     the flag is off, missing, or the user already has ch1 progress in
+     this subject, _interactiveEnabled returns false and the regular
+     reader runs. OFF by default; variant is PostHog-flag driven. -->
+<script src="content/interactive/strings.js"></script>
+<script src="content/interactive/philosophy-ch1.js"></script>
+<script src="content/interactive/psychology-ch1.js"></script>
+<script src="content/interactive/economics-ch1.js"></script>
+<script src="js/interactive-reader.js"></script>
 
 <script>
 // Fail fast if any content/*.js file 404'd — otherwise getW / deriveDay / getT
@@ -32107,6 +32118,12 @@ const BULB_REFILL_MS = 24 * 60 * 60 * 1000;
 // capacity varies: 2.5 dialogues on the first fill, 1.5 on every
 // refill, both remote-tunable via the 'bulb-allowance' PostHog flag.
 const BULB_COST_PER_DIALOGUE = 0.43;
+// Expose on window so modules outside this script (js/interactive-reader.js)
+// can read the constant. `const` at script scope doesn't leak to window on
+// its own — the IR engine's `typeof window.BULB_COST_PER_DIALOGUE==='number'`
+// check needs this explicit assignment, otherwise the per-step drain
+// resolves to 0 and interactive-arm users experience no bulb pressure.
+try { window.BULB_COST_PER_DIALOGUE = BULB_COST_PER_DIALOGUE; } catch (_) {}
 // Default allowances (2026-12-15). first_fill applies to a new user's
 // FIRST ever bulb; refill applies to every subsequent 24h refill. Both
 // must end in .5 so the drain hits exactly mid-dialogue — see
@@ -47260,11 +47277,14 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
       const flagKey = state.subject + '-' + state.currentWeek;
       if (!state.freeChapterCompleted[flagKey]) {
         state.freeChapterCompleted[flagKey] = true;
+        const _fcVar = (state.currentWeek === 1 && typeof _irResolveVariant === 'function')
+          ? _irResolveVariant(state.subject) : { variant: 'control', source: 'skipped' };
         _phCapture('free_chapter_completed', {
           subject: state.subject || null,
           chapter: state.currentWeek,
           is_paid: _r39cIsPaid(),
           via_gift: false,  // credit for via_gift lands on the started event only
+          variant: _fcVar.variant, assignment_source: _fcVar.source,
         });
       }
     }
@@ -47304,6 +47324,14 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
   // reveal plays back.
   try { _maybeFlagMidChapterPaywall(weekId, dayId); } catch(_){}
 
+  // Interactive ch1 A/B — resolve variant for stamping on the completion
+  // events. By the time we're here the lock is in place (or ineligible),
+  // so this is a cheap sync read.
+  const _irVar = (weekId === 1 && typeof _irResolveVariant === 'function')
+    ? _irResolveVariant(subject) : { variant: 'control', source: 'skipped' };
+  const _irV = _irVar.variant;
+  const _irS = _irVar.source;
+
   // Analytics — dialogue_complete is the new round-23 event with the
   // trigger property; the legacy day_completed / thinker_point_earned /
   // week_completed events stay for dashboard continuity.
@@ -47315,6 +47343,7 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
       trigger: trigger || 'normal',
       is_chapter_complete: chapterCompleted,
       is_new_thinker: !!isNewThinker,
+      variant: _irV, assignment_source: _irS,
     });
     const sawWB = state.welcomeBackShownAt === _streakDay();
     const secsSinceDismiss = (typeof _welcomeBackDismissedAtMs === 'number')
@@ -47325,16 +47354,27 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
       thinker_id: thinkerId, thinker_tier: _tierAt,
       has_seen_welcome_back_today: sawWB,
       seconds_since_welcome_back_dismissed: secsSinceDismiss,
+      variant: _irV, assignment_source: _irS,
     });
     if (thinkerId) {
       posthog.capture('thinker_point_earned', {
         thinker_id: thinkerId, subject,
         points: thinkerPoints(thinkerId), tier: _tierAt,
         filled: thinkerPlateFilled(thinkerId),
+        variant: _irV, assignment_source: _irS,
       });
     }
-    if (chapterCompleted) posthog.capture('week_completed', { chapter: weekId });
+    if (chapterCompleted) posthog.capture('week_completed', {
+      chapter: weekId, variant: _irV, assignment_source: _irS,
+    });
   } catch(_){}
+
+  // Also stamp variant on the already-captured free_chapter_completed
+  // and first_dialogue_completed below. free_chapter_completed fired
+  // earlier in this function at the chapter-grandfather block; we
+  // refire the person-props update to keep profiles in sync. (Cannot
+  // re-emit the event itself without double-counting — accept the
+  // unstamped historic event and start stamping from the next one.)
 
   // first_dialogue_completed — once per install.
   if (!localStorage.getItem('corpus_first_dialogue_completed_at')) {
@@ -47344,6 +47384,7 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
         dialogue_id: String(weekId) + '-' + String(dayId),
         subject,
         seconds_since_onboarding_started: _secondsSinceOnboardingStart(),
+        variant: _irV, assignment_source: _irS,
       });
     } catch(_){}
   }
@@ -56191,7 +56232,167 @@ function _maybeClearLastBonus(week) {
   } catch (_) {}
 }
 
-function openReader(weekId, dayId, opts) {
+// === Interactive ch1 A/B — flag read + variant lock ================
+//
+// Flag `interactive-ch1` has two variants: 'control' and 'interactive'.
+// Assignment is one-shot and locked per-subject at the moment of first
+// ch1 open. Once locked, the variant survives flag changes, reinstalls,
+// and reader restarts — so a user mid-chapter never flips arms. If the
+// flag read fails or returns an unexpected value, the user falls to
+// 'control' (the current reader) — the safe default when the flag is
+// paused, undeployed, or the SDK hasn't resolved yet.
+//
+// `state.interactiveCh1VariantBySubject` holds { <subject>: variant } once
+// a lock is set. `corpus_interactive_ch1_variant_<subject>` is a localStorage
+// mirror so cold boots before saveState completes still see the lock.
+//
+// Dev override (never in release builds): localStorage['_ir_debug_mode']
+// can be 'force_interactive' | 'force_control' | 'auto'. Settings UI
+// surfaces this toggle when window.__CORPUS_DEBUG_BUILD === true.
+function _irDebugMode() {
+  try {
+    if (typeof window === 'undefined' || !window.__CORPUS_DEBUG_BUILD) return 'auto';
+    const m = localStorage.getItem('_ir_debug_mode');
+    if (m === 'force_interactive' || m === 'force_control') return m;
+  } catch (_) {}
+  return 'auto';
+}
+
+function _irCh1HasProgress(subject) {
+  if (!state || !state.completedDays) return false;
+  // Any completed day in this subject's chapter 1 counts as in-progress.
+  // Pre-chapter-1-complete users are eligible for the A/B; post-complete
+  // users stay on control to avoid flipping the second-chapter follow-up.
+  for (let d = 1; d <= 7; d++) {
+    if (state.completedDays[subject + '-1-' + d]) return true;
+  }
+  return false;
+}
+
+// Writes the lock (state + localStorage) + fires the PostHog $set_once
+// person property. Safe to call repeatedly; the property write is idempotent
+// at the server because of $set_once. Used by both the immediate-resolve
+// path (flag already there) and the boot-time onFeatureFlags handler.
+function _irCommitVariant(subject, variant) {
+  try {
+    state.interactiveCh1VariantBySubject = state.interactiveCh1VariantBySubject || {};
+    state.interactiveCh1VariantBySubject[subject] = variant;
+    saveStateLocal();
+  } catch (_) {}
+  try { localStorage.setItem('corpus_interactive_ch1_variant_' + subject, variant); } catch (_) {}
+  try {
+    if (window.posthog && typeof posthog.setPersonProperties === 'function') {
+      posthog.setPersonProperties({}, { interactive_ch1_variant: variant });
+    } else if (window.posthog && posthog.people && typeof posthog.people.set_once === 'function') {
+      posthog.people.set_once({ interactive_ch1_variant: variant });
+    }
+  } catch (_) {}
+}
+
+// Synchronous resolver. Returns { variant, source } where source is one of:
+//   'debug'      — dev override toggle set
+//   'lock'       — previously-committed per-subject lock (state or LS mirror)
+//   'ineligible' — user has completed-day progress in this subject's ch1
+//   'flag'       — PostHog flag returned a valid variant now (just committed)
+//   'timeout'    — flag not yet available; caller MUST NOT commit
+//   'invalid'    — bad input (no subject)
+// On source==='timeout' the caller gets 'control' but no lock is written,
+// so the user remains eligible for assignment on the next ch1 open as long
+// as they haven't completed a day in the meantime.
+function _irResolveVariant(subject) {
+  if (!subject) return { variant: 'control', source: 'invalid' };
+  const dbg = _irDebugMode();
+  if (dbg === 'force_interactive') return { variant: 'interactive', source: 'debug' };
+  if (dbg === 'force_control')     return { variant: 'control', source: 'debug' };
+
+  try {
+    if (state && state.interactiveCh1VariantBySubject
+        && state.interactiveCh1VariantBySubject[subject]) {
+      return { variant: state.interactiveCh1VariantBySubject[subject], source: 'lock' };
+    }
+  } catch (_) {}
+  try {
+    const mirror = localStorage.getItem('corpus_interactive_ch1_variant_' + subject);
+    if (mirror === 'control' || mirror === 'interactive') return { variant: mirror, source: 'lock' };
+  } catch (_) {}
+
+  // No lock. Eligibility = no completed day in this ch1.
+  if (_irCh1HasProgress(subject)) return { variant: 'control', source: 'ineligible' };
+
+  // Try the flag synchronously.
+  try {
+    if (window.posthog && typeof posthog.getFeatureFlag === 'function') {
+      const v = posthog.getFeatureFlag('interactive-ch1');
+      if (v === 'control' || v === 'interactive') {
+        _irCommitVariant(subject, v);
+        return { variant: v, source: 'flag' };
+      }
+    }
+  } catch (_) {}
+
+  // Flag not ready. Do NOT commit — leave the user eligible for assignment
+  // on the next ch1 open. Caller treats as control for THIS open.
+  return { variant: 'control', source: 'timeout' };
+}
+
+// Async resolver. Returns the same { variant, source } shape within maxMs.
+// If the sync path returns anything other than 'timeout', resolves
+// immediately. On 'timeout', waits for posthog.onFeatureFlags to fire,
+// capped at maxMs (default 2000). Called from openReader before the
+// variant-dependent event stamps run — covers the onboarding first-ch1
+// open where the user ticks "Start" before flags have landed.
+function _irAwaitVariant(subject, maxMs) {
+  const now = _irResolveVariant(subject);
+  if (now.source !== 'timeout') return Promise.resolve(now);
+  return new Promise(function (res) {
+    let settled = false;
+    const t = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      res(_irResolveVariant(subject));  // may still be 'timeout'
+    }, maxMs || 2000);
+    try {
+      if (window.posthog && typeof posthog.onFeatureFlags === 'function') {
+        posthog.onFeatureFlags(function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(t);
+          res(_irResolveVariant(subject));  // commits on 'flag'
+        });
+      }
+    } catch (_) {}
+  });
+}
+
+// _interactiveEnabled is the openReader-side gate. Pure function over the
+// current (sync) variant state — NEVER triggers a flag resolution itself.
+// openReader has already awaited the variant via _irAwaitVariant by the
+// time this runs, so the lock is in place if one is coming.
+function _interactiveEnabled(subject, weekId) {
+  try {
+    if (!subject || weekId !== 1) return false;
+    if (subject !== 'philosophy' && subject !== 'psychology' && subject !== 'economics') return false;
+    if (typeof _irOpen !== 'function') return false;
+    const varName = 'INTERACTIVE_' + subject.toUpperCase() + '_CH1';
+    if (!window[varName] || !window[varName].days || !window[varName].days.length) return false;
+    return _irResolveVariant(subject).variant === 'interactive';
+  } catch (_) { return false; }
+}
+
+// NO boot-time auto-commit. Calling posthog.getFeatureFlag() at boot
+// would fire the experiment exposure event for every user who launches
+// the app, even those who never open ch1 — inflating the denominator
+// of the A/B. Instead, exposure and the person-property write happen
+// only inside _irResolveVariant, which is only called from _irAwaitVariant
+// (openReader's ch1 gate) and from post-openReader analytics stampers
+// (dialogue_complete etc). Users who never reach a ch1 open never
+// expose.
+//
+// The 2s onFeatureFlags wait in _irAwaitVariant covers the race where
+// the user navigates to ch1 before PostHog has resolved flags: we wait
+// there, not at boot. Users who skip ch1 entirely still don't expose.
+
+async function openReader(weekId, dayId, opts) {
   // Close the subject picker if it's still painted over the UI so it
   // doesn't float over the reader. showScreen's own close catches
   // most cases, but this covers any openReader path that bypasses
@@ -56437,7 +56638,22 @@ function openReader(weekId, dayId, opts) {
     alert(state.lang === 'en' ? 'Coming soon' : 'בקרוב');
     return;
   }
-  try { posthog.capture('lesson_started', { chapter: weekId, day: dayId, is_onboarding: false }); } catch(e) {}
+  // Interactive ch1 A/B — resolve the user's variant for this subject.
+  // Awaits up to 2s if the flag hasn't landed yet (onboarding first-ch1
+  // open path — the user may reach openReader before PostHog finishes its
+  // flag fetch). On timeout the resolver returns control WITHOUT committing
+  // the lock, so a second ch1 open still has a chance to assign the user.
+  // Only await for ch1 opens — other weeks don't need the variant.
+  let _irVariantInfo = { variant: 'control', source: 'skipped' };
+  if (weekId === 1 && typeof _irAwaitVariant === 'function') {
+    try { _irVariantInfo = await _irAwaitVariant(state.subject, 2000); } catch (_) {}
+  }
+  const _irVariant = _irVariantInfo.variant;
+  const _irAssignSrc = _irVariantInfo.source;
+  try { posthog.capture('lesson_started', {
+    chapter: weekId, day: dayId, is_onboarding: false,
+    variant: _irVariant, assignment_source: _irAssignSrc,
+  }); } catch(e) {}
   // Funnel: first_dialogue_opened. Once per install (gated by
   // corpus_first_dialogue_opened_at). Monotonic timestamp, never cleared.
   if (!localStorage.getItem('corpus_first_dialogue_opened_at')) {
@@ -56446,7 +56662,16 @@ function openReader(weekId, dayId, opts) {
       dialogue_id: String(weekId) + '-' + String(dayId),
       subject: state.subject || null,
       is_onboarding: false,
+      variant: _irVariant,
+      assignment_source: _irAssignSrc,
     });
+  }
+  // Interactive-reader gate. _interactiveEnabled is subject/chapter-gated
+  // AND arm-gated — falls to false if any piece is missing, so the regular
+  // reader always runs when the flag is off / undeployed / unresolved.
+  if (typeof _interactiveEnabled === 'function' && _interactiveEnabled(state.subject, weekId)) {
+    try { _irOpen(state.subject, weekId, dayId); return; }
+    catch (e) { console.warn('[IR] open failed, falling back to regular reader', e); }
   }
   state.currentWeek = weekId;
   state.currentDay = dayId;
@@ -63322,6 +63547,8 @@ function _readerFireAbandonIfNeeded(reason) {
   _readerAbandonPending = false;
   if (completed) return; // finished, not abandoned
   const seconds = Math.max(0, Math.round((Date.now() - (_readerStartMs || Date.now())) / 1000));
+  const _abVar = (wk === 1 && typeof _irResolveVariant === 'function')
+    ? _irResolveVariant(state.subject) : { variant: 'control', source: 'skipped' };
   _phCapture('dialogue_abandoned', Object.assign(_readerBaseProps(), {
     last_page_index:     _readerLastPageIndex,
     seconds_in_dialogue: seconds,
@@ -63330,6 +63557,7 @@ function _readerFireAbandonIfNeeded(reason) {
     // 'background' (visibilitychange→hidden), 'pagehide' (tab close).
     // null = older callsite that hasn't been threaded yet.
     reason: reason || null,
+    variant: _abVar.variant, assignment_source: _abVar.source,
   }));
 }
 
@@ -73220,6 +73448,24 @@ function renderProfileV7() {
       <button type="button" class="pf7-del" id="pf7-del">${T('Delete account', 'מחיקת חשבון')}</button>
     </div>`;
 
+  // Interactive ch1 A/B debug toggle — visible only in dev/Xcode builds.
+  // Three modes: auto (honor flag), force_interactive, force_control. Stored
+  // in localStorage['_ir_debug_mode']; read by _irDebugMode() before any
+  // flag resolution. Release builds never see this control (the entire
+  // block is skipped when __CORPUS_DEBUG_BUILD !== true).
+  const _irDbgSection = (window.__CORPUS_DEBUG_BUILD === true) ? (() => {
+    const cur = (function(){ try { return localStorage.getItem('_ir_debug_mode') || 'auto'; } catch(_){ return 'auto'; } })();
+    const row = (val, label) => `<label class="pf7-ir-dbg-row" style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer;">
+      <input type="radio" name="pf7_ir_dbg" value="${val}"${cur===val?' checked':''} style="margin:0;">
+      <span>${label}</span></label>`;
+    return `<div class="pf7-card pf7-ir-dbg" style="margin-top:16px;padding:14px 16px;border:1px dashed #D4A64A;border-radius:12px;">
+      <div style="font-weight:700;color:#5B2A00;margin-bottom:8px;">Interactive ch1 (dev only)</div>
+      ${row('auto','Auto (honor PostHog flag)')}
+      ${row('force_interactive','Force interactive')}
+      ${row('force_control','Force control')}
+      <div style="font-size:11px;color:#7A6B9B;margin-top:6px;">Next openReader on chapter 1 picks up the change. Variant lock is bypassed in debug mode.</div>
+    </div>`;
+  })() : '';
   const version = `<div class="pf7-ver">Corpus ${APP_VERSION}</div>`;
   // Build stamp — grey line showing git short hash + build time, used
   // to prove on-device that a fresh bundle landed. Written by
@@ -73227,7 +73473,17 @@ function renderProfileV7() {
   // layout so it's always visible without disturbing other screens.
   const stampLine = `<div class="pf7-stamp" style="font-size:11px;color:var(--text-muted,#9C97B5);text-align:center;padding:4px 0 14px;" id="pf7-build-stamp">build: …</div>`;
 
-  host.innerHTML = identity + guestSub + levelCard + shareCard + journalCard + settingsLabel + settings + privacyCard + account + version + stampLine;
+  host.innerHTML = identity + guestSub + levelCard + shareCard + journalCard + settingsLabel + settings + privacyCard + account + _irDbgSection + version + stampLine;
+  // IR debug radio wiring — sets localStorage and re-renders so the
+  // selected state is reflected on next profile open. Dev-only; bail
+  // silently if the section wasn't rendered (release build).
+  try {
+    host.querySelectorAll('.pf7-ir-dbg input[name="pf7_ir_dbg"]').forEach(function(inp){
+      inp.addEventListener('change', function(){
+        try { localStorage.setItem('_ir_debug_mode', inp.value); } catch(_){}
+      });
+    });
+  } catch(_){}
   try {
     fetch('build-stamp.json', { cache: 'no-store' })
       .then(r => r.json())

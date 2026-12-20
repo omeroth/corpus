@@ -1,0 +1,151 @@
+# Interactive ch1 — quotes audit
+
+[recall-verified] NOTE: all verdicts in this file were produced by Claude
+from training-data recall, not from source checks. Treat every entry as
+provisional. Verify each quote against the cited work before any release
+that ships the interactive arm to users.
+
+Known attention items (as of 2026-12-20):
+- philosophy.d1.s2.quote (Apology 21d) — swapped to Jowett verbatim
+  on 2026-12-20. Update this file if the new line is further revised.
+- philosophy.d2 Plato cave passage — needs insertion as new source step;
+  blocked on string-key shift tool (see Step 1 report). Not yet present.
+- philosophy.d3 Russell "unphilosophical man" passage — same situation.
+- psychology.d5.s2.quote (Rogers) — cited as On Becoming a Person; needs
+  book check to confirm it is from Ch. 18, not a 1959 Koch chapter.
+
+=========================================================================
+[recall-verified] philosophy.d0.s2.src
+HE: מתוך האפולוגיה של אפלטון, 38a
+EN: Plato, Apology 38a
+
+[recall-verified] philosophy.d0.s2.quote
+HE: ואם אומר שוב כי לשוחח בכל יום על מידות טובות ועל שאר הדברים אשר אתם שומעים אותי דן בהם, ולבחון את עצמי ואת האחרים, הוא הטוב הגדול ביותר לאדם, וכי החיים הבלתי נבחנים אינם ראויים לאדם, לזאת עוד פחות תאמינו לי.
+EN: And if again I say that to discourse daily about virtue, and about those other matters concerning which you hear me conversing and examining myself and others, is the greatest good to man, and that the unexamined life is not worth living, you are still less likely to believe me.
+
+[recall-verified] philosophy.d1.s2.src
+HE: מתוך האפולוגיה של אפלטון, 21d
+EN: Plato, Apology 21d
+
+[recall-verified] philosophy.d1.s2.quote
+(Jowett verbatim, swapped 2026-12-20 — previously a smoothed modern restatement.)
+HE: חכם אני מן האיש הזה; שכן נדמה כי איש משנינו אינו יודע דבר גדול וטוב, אך הוא מדמה בנפשו שהוא יודע משהו, אף שאינו יודע דבר, ואילו אני, כשאיני יודע, גם איני מדמה שאני יודע.
+EN: I am wiser than this man, for neither of us appears to know anything great and good; but he fancies he knows something, although he knows nothing; whereas I, as I do not know anything, so I do not fancy I do.
+
+[recall-verified] philosophy.d4.s2.src
+HE: Tractatus Logico-Philosophicus, 4.003 ו7
+EN: Tractatus Logico-Philosophicus, 4.003 and 7
+
+[recall-verified] philosophy.d4.s2.quote
+HE: רוב המשפטים והשאלות שנכתבו בעניינים פילוסופיים אינם שגויים, אלא חסרי משמעות. הם נובעים מכך שאיננו מבינים את ההיגיון של שפתנו.
+EN: Most of the propositions and questions to be found in philosophical works are not false but nonsensical. They arise from our failure to understand the logic of our language.
+
+[recall-verified] philosophy.d4.s2.quote2
+HE: על מה שאי אפשר לדבר עליו, יש לשתוק.
+EN: Whereof one cannot speak, thereof one must be silent.
+
+[recall-verified] philosophy.d5.s3.src
+HE: מחשבות לעצמי, 5.20
+EN: Marcus Aurelius, Meditations 5.20
+
+[recall-verified] philosophy.d5.s3.quote
+HE: הנפש הופכת ומשנה כל מכשול לפעילותה לכדי עזר; וכך מה שהיה מכשול נעשה לקידום הפעולה, ומכשול שבדרך מסייע לנו להתקדם בה.
+EN: Our actions may be impeded, but there can be no impeding our intentions or dispositions. Because we can accommodate and adapt. The mind adapts and converts to its own purposes the obstacle to our acting. The impediment to action advances action. What stands in the way becomes the way.
+
+[recall-verified] psychology.d0.s3.src
+HE: מתוך Principles of Physiological Psychology, וילהלם וונדט, 1874
+EN: Wilhelm Wundt, Principles of Physiological Psychology, 1874
+
+[recall-verified] psychology.d0.s3.quote
+HE: הפסיכולוגיה היא תחום של מדע אמפירי, ולא של ספקולציה מטאפיזית. המטרה שלה היא לבחון בכלים ניסויים את התודעה, ולא להניח את טבעה מראש. מכאן הצורך במעבדה, במכשור, בשיטות מדידה.
+EN: Psychology is a field of empirical science, not of metaphysical speculation. Its aim is to examine consciousness with experimental tools, not to assume its nature in advance. Hence the need for a laboratory, instruments, and methods of measurement.
+
+[recall-verified] psychology.d1.s2.src
+HE: מתוך The Principles of Psychology, ויליאם ג'יימס, 1890
+EN: William James, The Principles of Psychology, 1890
+
+[recall-verified] psychology.d1.s2.quote
+HE: התודעה אינה מצטיירת לעצמה כקטועה לחתיכות. מילים כמו 'שרשרת' או 'רכבת' אינן מתארות אותה כראוי, כפי שהיא מציגה את עצמה. אין בה דבר שאפשר לחבר, היא זורמת. 'נהר' או 'זרם' הם הדימויים שמתארים אותה בטבעיות. בואו נקרא לה, אם כן, זרם המחשבה, התודעה, או חיי הנפש הסובייקטיביים.
+EN: Consciousness, then, does not appear to itself chopped up in bits. Such words as 'chain' or 'train' do not describe it fitly as it presents itself in the first instance. It is nothing jointed; it flows. A 'river' or a 'stream' are the metaphors by which it is most naturally described. In talking of it hereafter, let us call it the stream of thought, of consciousness, or of subjective life.
+
+[recall-verified] psychology.d2.s3.src
+HE: מתוך Introductory Lectures on Psychoanalysis, זיגמונד פרויד, 1916
+EN: Sigmund Freud, Introductory Lectures on Psychoanalysis, 1916
+
+[recall-verified] psychology.d2.s3.quote
+HE: החלוקה של החיים הנפשיים לחלק מודע ולחלק לא מודע היא הנחת היסוד של הפסיכואנליזה; ורק היא מאפשרת לנו להבין ולשלב במדע את התהליכים הפתולוגיים החשובים והנפוצים של החיים הנפשיים. הלא מודע אינו תופעה שולית. הוא הבסיס. המודע הוא חריג, לא הכלל.
+EN: The division of the psychical into what is conscious and what is unconscious is the fundamental premise of psychoanalysis; and it alone makes it possible for psychoanalysis to understand the pathological processes in mental life, which are as common as they are important, and to find a place for them in the framework of science. The unconscious is not a marginal phenomenon. It is the basis. The conscious is the exception, not the rule.
+
+[recall-verified] psychology.d3.s2.src
+HE: מתוך The Archetypes and the Collective Unconscious, קרל גוסטב יונג, 1959
+EN: Carl Gustav Jung, The Archetypes and the Collective Unconscious, 1959
+
+[recall-verified] psychology.d3.s2.quote
+HE: בנוסף ללא מודע האישי שלנו, קיים בנפש שכבה עמוקה יותר שאינה נובעת מניסיון אישי. זוהי שכבה אוניברסלית, אינה משתנה אצל כל הפרטים, ומהווה את הבסיס הפסיכולוגי המשותף לכל בני האדם. הלא מודע הקולקטיבי מורכב מתכנים שמשותפים לכל אנושות, שמתבטאים בחלומות, במיתוסים, ובסמלים של תרבויות שונות.
+EN: In addition to our immediate consciousness, which is of a thoroughly personal nature, there exists a second psychic system of a collective, universal, and impersonal nature which is identical in all individuals. This collective unconscious does not develop individually but is inherited. It consists of pre-existent forms, the archetypes, which can only become conscious secondarily and which give definite form to certain psychic contents.
+
+[recall-verified] psychology.d4.s2.src
+HE: מתוך Science and Human Behavior, ב.פ. סקינר, 1953
+EN: B.F. Skinner, Science and Human Behavior, 1953
+
+[recall-verified] psychology.d4.s2.quote
+HE: ההתנהגות של האורגניזם היא תופעה טבעית, מסובכת אבל מסודרת, נחקרת בכלי המדע. אין צורך בהנחה של 'נפש' פנימית שמכוונת אותה. התנהגות נשלטת על ידי תוצאותיה: התנהגות שמובילה לתוצאות חיוביות תחזור על עצמה; התנהגות שמובילה לתוצאות שליליות תיעלם. זה הכל. וזה מספיק.
+EN: The behavior of the organism is a natural phenomenon, complex but orderly, open to study with the tools of science. There is no need to assume an inner "mind" that directs it. Behavior is controlled by its consequences: behavior that leads to positive outcomes will repeat; behavior that leads to negative outcomes will disappear. That's all. And that's enough.
+
+[recall-verified] psychology.d5.s2.src
+HE: מתוך On Becoming a Person, קרל רוג'רס, 1961
+EN: Carl Rogers, On Becoming a Person, 1961
+
+[recall-verified] psychology.d5.s2.quote
+HE: בכל אדם יש נטייה פנימית לצמוח, להתפתח, ולממש את הפוטנציאל שלו, אם רק מספקים לו את התנאים המתאימים. כשם שזרע מכיל בתוכו את העץ שיהיה, האדם מכיל בתוכו את האדם שהוא מסוגל להיות. תפקידי כמטפל איננו לעצב אותו, אלא לספק את הקרקע שתאפשר את הצמיחה הטבעית הזו.
+EN: In every person there is an inner tendency to grow, to develop, and to realize their potential, if only the right conditions are provided. Just as a seed contains within it the tree it will become, a person contains within them the person they are able to be. My role as therapist is not to shape them, but to provide the soil that allows this natural growth to happen.
+
+[recall-verified] economics.d0.s3.src
+HE: מתוך Economics: An Introductory Analysis, סמואלסון, 1948
+EN: Paul Samuelson, Economics: An Introductory Analysis, 1948
+
+[recall-verified] economics.d0.s3.quote
+HE: כלכלה היא חקר האופן שבו בני אדם והחברה בוחרים, עם כסף או בלעדיו, להשתמש במשאבי ייצור נדירים, שיכולים לשמש גם למטרות אחרות, כדי לייצר סחורות שונות לאורך זמן ולחלק אותן לצריכה, עכשיו ובעתיד, בין אנשים וקבוצות שונות בחברה.
+EN: Economics is the study of how people and society choose, with or without the use of money, to employ scarce productive resources, which could have alternative uses, to produce various commodities over time and distribute them for consumption, now and in the future, among various people and groups in society.
+
+[recall-verified] economics.d1.s2.src
+HE: מתוך עושר העמים, ספר ראשון, פרק 2, סמית, 1776
+EN: Adam Smith, The Wealth of Nations, Book I ch. 2, 1776
+
+[recall-verified] economics.d1.s2.quote
+HE: לא מנדיבותם של הקצב, המבשל או האופה אנו מצפים לארוחת הערב שלנו, אלא מדאגתם לאינטרס שלהם. אנו פונים לא לאנושיותם אלא לאהבתם העצמית, ולעולם לא מדברים איתם על צרכינו אלא על היתרונות שלהם.
+EN: It is not from the benevolence of the butcher, the brewer, or the baker, that we expect our dinner, but from their regard to their own interest. We address ourselves, not to their humanity but to their self-love, and never talk to them of our own necessities but of their advantages.
+
+[recall-verified] economics.d2.s2.src
+HE: מתוך הקפיטל, כרך ראשון, פרק 6, מרקס, 1867
+EN: Karl Marx, Capital, Vol. I, ch. 6, 1867
+
+[recall-verified] economics.d2.s2.quote
+HE: כדי שבעל הכסף ימצא את כוח העבודה כסחורה בשוק, נחוצים שני תנאים: ראשית, העובד חייב להיות חופשי לבחור אצל מי לעבוד. שנית, אין לו ברירה אחרת: אין לו דבר למכור מלבד כוח העבודה שלו.
+EN: For the owner of money to find labor-power as a commodity in the market, two conditions are necessary: first, the worker must be free to choose whom to work for. Second, he has no other choice: he has nothing to sell but his labor-power.
+
+[recall-verified] economics.d3.s2.src
+HE: מתוך A Tract on Monetary Reform, קיינס, 1923
+EN: John Maynard Keynes, A Tract on Monetary Reform, 1923
+
+[recall-verified] economics.d3.s2.quote
+HE: בטווח הארוך כולנו מתים. כלכלנים לוקחים על עצמם משימה קלה מדי וחסרת תועלת מדי, אם בעונות סוערות הם יכולים רק לומר לנו שכשהסערה תחלוף, האוקיינוס יהיה שוב שקט.
+EN: In the long run we are all dead. Economists set themselves too easy, too useless a task, if in tempestuous seasons they can only tell us that when the storm is long past the ocean is flat again.
+
+[recall-verified] economics.d4.s2.src
+HE: מתוך Capitalism and Freedom, פרידמן, 1962
+EN: Milton Friedman, Capitalism and Freedom, 1962
+
+[recall-verified] economics.d4.s2.quote
+HE: ההיסטוריה מראה שחירות כלכלית היא תנאי הכרחי, אך לא מספיק, לחירות פוליטית. כי כשהמדינה שולטת באמצעי המחיה של אזרחיה, היא שולטת בכל מה שהם יכולים לעשות, לומר או לחשוב.
+EN: History shows that economic freedom is a necessary, though not sufficient, condition of political freedom. Because when the state controls the means of livelihood of its citizens, it controls everything they can do, say, or think.
+
+[recall-verified] economics.d5.s2.src
+HE: מתוך Development as Freedom, סן, 1999
+EN: Amartya Sen, Development as Freedom, 1999
+
+[recall-verified] economics.d5.s2.quote
+HE: אפשר לראות בפיתוח תהליך של הרחבת החירויות האמיתיות שאנשים נהנים מהן. הרחבת היכולות שונה מהגדלת ההכנסה, אף שהשתיים קשורות.
+EN: Development can be seen as a process of expanding the real freedoms that people enjoy. The expansion of capabilities differs from the growth of income, though the two are connected.
+
+Total: 33 entries

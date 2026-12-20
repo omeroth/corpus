@@ -105,8 +105,8 @@ const preComplete = await page.evaluate(() => ({
 console.log('state after reload:', JSON.stringify(preComplete));
 
 // Complete day 3 via real reader + finishDay.
-await page.evaluate(() => {
-  openReader(1, 3, { entry: 'test' });
+await page.evaluate(async () => {
+  await openReader(1, 3, { entry: 'test' });
   const opts = (window.HOOK_OPTIONS || {}).psy_aware || [];
   const text = (opts[0] && (state.lang === 'en' ? opts[0].en : opts[0].he)) || '';
   _hookStoreAnswer('psy_aware', 0, text, false, '1-3');
