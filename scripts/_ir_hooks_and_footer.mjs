@@ -226,6 +226,83 @@ for (const d of [1,2,7]) {
   console.log(` psychology/en d${d}: callbackNeeded=${row.callbackNeeded} teaserNeeded=${row.teaserNeeded}`);
 }
 
+// Dedicated control-arm callback proof: answer psy_measure (d1) + psy_stream
+// (d2), then confirm _hookCallbackNeeded returns true. This is what
+// finishDay reads just before deciding whether to route into the "One
+// more thing" screen on dc-stats. Also captures a screenshot of the
+// callback shell actually rendered.
+console.log('\n--- Control arm closing callback proof (psy d1, d2) ---');
+const ctl2Ctx = await newCtx();
+const ctl2 = await ctl2Ctx.newPage();
+await ctl2.goto(`http://127.0.0.1:${app.port}/index.html`, { waitUntil:'load', timeout:60000 });
+await ctl2.evaluate(() => {
+  try { localStorage.clear(); } catch(_){}
+  localStorage.setItem('corpus_onboarding_done','1');
+  localStorage.setItem('corpus_subject','psychology');
+  localStorage.setItem('corpus_lang','en');
+  localStorage.setItem('_ir_debug_mode', 'force_control');
+});
+await ctl2.reload({ waitUntil:'load' });
+await ctl2.waitForFunction(() => typeof window.openReader === 'function' && typeof window.setAppLang === 'function', { timeout: 15000 });
+await ctl2.evaluate(() => setAppLang('en'));
+await ctl2.evaluate(() => {
+  state.hooksVariant = 'test';
+  state.completedDays = state.completedDays || {};
+  for (const s of ['philosophy','psychology','economics']) {
+    for (let d = 1; d <= 5; d++) state.completedDays[s + '-1-' + d] = true;
+  }
+  // body.hooks-test is what scopes #screen-callback's full-screen CSS.
+  // In production it's added by _hooksApplyVariant during flag/tester
+  // setup; the test shortcuts straight to state.hooksVariant so we have
+  // to add the class by hand.
+  try { document.body.classList.add('hooks-test'); } catch(_){}
+  try { saveStateLocal(); } catch(_){}
+});
+
+const ctlCallback = {};
+for (const [dayId, openKey] of [[1,'psy_measure'], [2,'psy_stream']]) {
+  await ctl2.evaluate(async ({ dayId, openKey }) => {
+    await openReader(1, dayId, { entry: 'test' });
+    // Answer the opening ask the way _hookChat's option onClick does.
+    // _hookStoreAnswer(key, idx, text, written, day).
+    const opts = (window.HOOK_OPTIONS || {})[openKey] || [];
+    const text = (opts[0] && opts[0].en) || '';
+    _hookStoreAnswer(openKey, 0, text, false, '1-' + dayId);
+    // Clear any already-answered cb to simulate a fresh completion.
+    const cbKey = openKey === 'psy_measure' ? 'psy_cb1' : openKey === 'psy_stream' ? 'psy_cb2' : 'psy_cb3';
+    if (state.hookAnswers) delete state.hookAnswers[cbKey];
+  }, { dayId, openKey });
+  await ctl2.waitForTimeout(200);
+  const info = await ctl2.evaluate(({ dayId }) => {
+    const dk = state.subject + '-1-' + dayId;
+    return {
+      hooksActive: _hooksActive(),
+      callbackNeeded: !!_hookCallbackNeeded(dk),
+      openingAnswered: !!(state.hookAnswers && state.hookAnswers.psy_measure || state.hookAnswers.psy_stream),
+    };
+  }, { dayId });
+  console.log(` psy d${dayId}: hooksActive=${info.hooksActive} callbackNeeded=${info.callbackNeeded} openingAnswered=${info.openingAnswered}`);
+  ctlCallback[dayId] = info;
+
+  // For d1: mount the callback shell directly via the real entry point
+  // (_hookShowCallbackScreen) and screenshot it so there's visual proof
+  // that the "One more thing" UI renders under force_control.
+  if (dayId === 1) {
+    await ctl2.evaluate(() => {
+      try {
+        if (typeof window._hookShowCallbackScreen === 'function') {
+          window._hookShowCallbackScreen('psychology-1-1', () => {});
+        }
+      } catch(e){ console.warn(e); }
+    });
+    await ctl2.waitForTimeout(1200);
+    const shot = `${OUT}/control_psychology_en_d1_callback.png`;
+    await ctl2.screenshot({ path: shot, fullPage: false });
+    console.log(' callback shell screenshot:', shot);
+  }
+}
+await ctl2Ctx.close();
+
 console.log('\n--- Psych match tagged touches after d1–d3 (same Wundt-aligned answers) ---');
 const touchCtl = await matchTouchCount('control');
 const touchIr  = await matchTouchCount('force_interactive');
