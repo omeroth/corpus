@@ -340,8 +340,12 @@ var _CSS = [
   ".ir-reader{flex:1;display:flex;flex-direction:column;min-height:0}",
   ".ir-top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 0}",
   ".ir-x{border:0;background:none;font-size:18px;color:var(--mut);font-weight:800;padding:4px;cursor:pointer}",
-  ".ir-prog{flex:1;height:8px;border-radius:99px;background:var(--bub);overflow:hidden}",
-  ".ir-prog i{display:block;height:100%;width:0;background:var(--p);border-radius:99px;transition:width .4s}",
+  /* Progress bar — mirrors #screen-reader.reader-v7 .rd-prog markup and
+     styling (12 px track, 7 px radius, #ECEAF7 track, accent fill,
+     eased width transition). Identical to the regular reader. */
+  "#screen-ireader .rd-prog{flex:1;display:flex;gap:0;align-items:center}",
+  "#screen-ireader .rd-prog-track{flex:1;height:12px;border-radius:7px;background:#ECEAF7;overflow:hidden;position:relative}",
+  "#screen-ireader .rd-prog-fill{height:100%;width:0;background:var(--p);border-radius:7px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);transition:width 420ms cubic-bezier(0.34,1.2,0.64,1)}",
   /* Bulb slot in the IR header — same dimensions as the regular reader's
      cb-reader-bulb, click wired to the bulb sheet. */
   "#screen-ireader .cb-reader-bulb{display:inline-block;width:28px;height:36px;line-height:0;flex:none}",
@@ -349,10 +353,10 @@ var _CSS = [
   ".ir-meta{display:flex;justify-content:space-between;gap:10px;padding:9px 20px 6px;font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.4px;min-height:28px;text-transform:uppercase}",
   "html[dir='rtl'] #screen-ireader .ir-meta{flex-direction:row-reverse}",
   ".ir-feedwrap{flex:1;position:relative;display:flex;min-height:0}",
-  /* padding-inline-end reserves the 48 px side rail that the regular
-     reader's cb-ts-rail occupies, so the A−/A+ capsule never floats on
-     top of options, bubbles, or write-my-own. */
-  ".ir-feed{flex:1;overflow-y:auto;padding:2px 16px 22px;padding-inline-end:52px}",
+  /* No inline-end reserve — the reader lets its cb-ts-rail float over
+     content at opacity .3 at rest; IR matches that so chat bubbles use
+     the full width. */
+  ".ir-feed{flex:1;overflow-y:auto;padding:2px 16px 22px}",
   ".ir-chat{min-height:100%}",
   ".ir-below{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;border:0;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(40,20,90,.15);cursor:pointer}",
   /* Belt + braces on the [hidden] attribute — some browsers under-apply
@@ -396,18 +400,35 @@ var _CSS = [
   ".ir-more button{border:0;background:none;color:var(--p);font-weight:800;font-size:14px;padding:4px 0;text-align:left;cursor:pointer}",
   ".ir-more .mx{font-size:14.5px;line-height:1.5;color:var(--body);font-weight:600;margin-top:4px;border-left:4px solid var(--line);padding-left:12px}",
   "html[dir='rtl'] #screen-ireader .ir-more .mx{border-left:0;border-right:4px solid var(--line);padding:0 12px 0 0}",
-  /* ---- options / replies ---- */
+  /* ---- options / replies ----
+     Quiz + ask (opinion) options reuse the regular reader's v7
+     .quiz-option + .opt-letter markup and classes. Chat reply pills
+     stay as the IR-only .ir-opt.rc chip since the reader has no
+     equivalent. */
   ".ir-opts,.ir-quiz-box{margin-top:16px}",
   ".ir-qq{font-size:17px;line-height:1.35;font-weight:800;margin:4px 2px 10px;color:var(--ink)}",
-  ".ir-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.35;font-weight:700;background:#fff;margin-bottom:8px;color:var(--ink);cursor:pointer}",
+  /* quiz-option — mirrors #screen-reader.reader-v7 .quiz-option tokens */
+  "#screen-ireader .quiz-options{display:flex;flex-direction:column;gap:10px}",
+  "#screen-ireader .quiz-option{display:flex;align-items:center;gap:12px;border:2px solid #E5E5EA;border-radius:16px;box-shadow:0 4px 0 #E5E5EA;background:var(--surface,#FFF);color:#3C3C46;padding:13px 14px;cursor:pointer;font-size:calc(16px * var(--ir-fs,1));font-weight:800;line-height:1.35;transition:transform .08s;text-align:start;width:100%}",
+  "#screen-ireader .quiz-option:active{transform:translateY(3px);box-shadow:0 1px 0 #E5E5EA}",
+  "#screen-ireader .quiz-option:disabled{cursor:default;pointer-events:none}",
+  "#screen-ireader .quiz-option .opt-letter{width:32px;height:32px;border-radius:10px;border:2px solid #E5E5EA;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#8A87A0;flex:0 0 auto;background:transparent}",
+  "#screen-ireader .quiz-option .opt-letter.em{border-color:transparent;font-size:22px;color:inherit}",
+  "#screen-ireader .quiz-option.option-correct{border-color:#2E9E5B;background:#EFFAF3;box-shadow:0 4px 0 #1F7A47;color:#1F6E3F}",
+  "#screen-ireader .quiz-option.option-correct .opt-letter{border-color:#2E9E5B;background:#2E9E5B;color:#FFF}",
+  "#screen-ireader .quiz-option.option-wrong{border-color:#D9534F;background:#FDF1F0;box-shadow:0 4px 0 #A7342F;color:#B3261E;animation:rd-shk .4s}",
+  "#screen-ireader .quiz-option.option-wrong .opt-letter{border-color:#D9534F;background:#D9534F;color:#FFF}",
+  "#screen-ireader .quiz-option.option-faded{opacity:.45;pointer-events:none}",
+  "@keyframes rd-shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}",
+  "#screen-ireader .quiz-option.opt-own{border-style:dashed;color:var(--mut);font-weight:700}",
+  /* Legacy .ir-opt kept for chat reply pills (chips) + Write my own in
+     chat-reply context + Go Deeper buttons. Quiz/ask use .quiz-option. */
+  ".ir-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;font-size:calc(15px * var(--ir-fs,1));line-height:1.35;font-weight:700;background:#fff;margin-bottom:8px;color:var(--ink);cursor:pointer}",
   "html[dir='rtl'] #screen-ireader .ir-opt{text-align:right}",
   ".ir-opt:active{background:var(--bub)}",
   ".ir-opt.w{border-style:dashed;color:var(--mut);font-weight:600}",
   ".ir-opt .k{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--bub);color:var(--p);font-size:13px;font-weight:800;flex:none}",
   ".ir-opt .k.em{background:transparent;font-size:19px}",
-  ".ir-opt.ok{border-color:#2E9E5B;background:#EFFAF3}",
-  ".ir-opt.no{border-color:#D9534F;background:#FDF1F0}",
-  ".ir-opt.dim{opacity:.5}",
   ".ir-opt:disabled{cursor:default}",
   ".ir-rchips{display:flex;flex-wrap:wrap;gap:6px}",
   ".ir-opt.rc{width:auto;border-radius:99px;padding:8px 14px;font-size:14px;margin-bottom:0}",
@@ -463,7 +484,13 @@ function _injectCss(){
 // -------------------------------------------------------------------
 // Prototype helpers
 // -------------------------------------------------------------------
-var sleep=function(ms){ return new Promise(function(r){ setTimeout(r, Math.round(ms * SPEED)); }); };
+var sleep=function(ms){
+  // window._irFast collapses typing / pause / smooth-scroll delays to ~5%
+  // of real time so test harnesses can walk 8 variants in parallel without
+  // waiting for animations. Read per-call so a harness can flip it mid-run.
+  var sp = (typeof window !== 'undefined' && window._irFast) ? 0.05 : SPEED;
+  return new Promise(function(r){ setTimeout(r, Math.round(ms * sp)); });
+};
 function pause(ms){
   var r=RUN;
   return sleep(ms).then(function(){
@@ -621,12 +648,18 @@ function choose(opts, o){
     setBtn(o.wait || _tui('pick_reply', 'Pick a reply'), false);
     var el;
     if (o.cards){
+      // ask / tile / quiz-shaped card list — render with the regular
+      // reader's .quiz-option + .opt-letter markup so visuals, letter
+      // badges, correct / wrong states and shadows match the reader.
       var inner = opts.map(function(t, i){
-        return '<button class="ir-opt" data-i="'+i+'"><span class="k '+(o.keys && o.keys[i] ? 'em' : '')+'">' + (o.keys && o.keys[i] ? o.keys[i] : 'ABCDEF'[i]) + '</span><span>' + clean(t, o.emoji) + '</span></button>';
+        var isEmojiKey = !!(o.keys && o.keys[i]);
+        var key = isEmojiKey ? o.keys[i] : 'ABCDEF'[i];
+        return '<button class="quiz-option" data-i="'+i+'"><span class="opt-letter '+(isEmojiKey?'em':'')+'">' + key + '</span><span>' + clean(t, o.emoji) + '</span></button>';
       }).join('');
-      var own = o.own ? '<button class="ir-opt w" data-own><span class="k">+</span><span>' + _tui('write_my_own', 'Write my own…') + '</span></button>' : '';
-      el = add('<div class="ir-opts ir-quiz-box in">' + inner + own + '</div>');
+      var own = o.own ? '<button class="quiz-option opt-own" data-own><span class="opt-letter">+</span><span>' + _tui('write_my_own', 'Write my own…') + '</span></button>' : '';
+      el = add('<div class="ir-opts ir-quiz-box quiz-options in">' + inner + own + '</div>');
     } else {
+      // Chat reply pills — no reader equivalent; keep the IR-only chip style.
       var inner2 = opts.map(function(t, i){ return '<button class="ir-opt rc" data-i="'+i+'">' + clean(t) + '</button>'; }).join('');
       var own2 = o.own ? '<button class="ir-opt rc w" data-own>' + _tui('write_my_own', 'Write my own…') + '</button>' : '';
       el = add('<div class="ir-opts in"><div class="ir-rchips">' + inner2 + own2 + '</div><div class="ir-hint">' + (o.wait || 'Pick a reply') + '</div></div>');
@@ -649,7 +682,7 @@ function choose(opts, o){
         }
       } catch(e){ rej(e); }
     }
-    el.querySelectorAll('.ir-opt[data-i]').forEach(function(b){
+    el.querySelectorAll('[data-i]').forEach(function(b){
       b.onclick = function(){ done(+b.dataset.i, opts[+b.dataset.i]); };
     });
     var ow = el.querySelector('[data-own]');
@@ -670,6 +703,10 @@ function patchOf(q){
   var PATCH = (S && S.PATCH) || {};
   return PATCH[S.key + '|' + (q.q || q.stmt || '') + '|' + ((q.opts || [])[q.c] || '')];
 }
+// Inline hint strip shown ONLY on the first-wrong attempt of a 2-try
+// quiz. Final resolution routes to the app's modal-quiz-feedback via
+// _fbModal() instead — that keeps IR's second-try flow but renders
+// the panel identical to the regular reader's.
 function fb(ok, title, text, why, xp){
   var f = document.querySelector('#screen-ireader .ir-foot'), p = document.getElementById('ir-fbp');
   if (!f || !p) return;
@@ -678,6 +715,35 @@ function fb(ok, title, text, why, xp){
   p.innerHTML = '<div class="ir-fbt"><span>' + title + '</span>' + (ok && xp ? '<span class="ir-xpill">+' + xp + ' XP</span>' : '') + '</div>' + (text ? '<div class="ir-fbx">' + text + '</div>' : '') + (why ? '<button class="ir-whyb">Why?</button><div class="ir-whyx" hidden>' + why + '</div>' : '');
   var wb = p.querySelector('.ir-whyb');
   if (wb) wb.onclick = function(){ var x = p.querySelector('.ir-whyx'); x.hidden = !x.hidden; wb.textContent = x.hidden ? 'Why?' : 'Close'; };
+}
+// Open modal-quiz-feedback (the regular reader's component) with the
+// quiz resolution. Hijacks #qfm-continue-btn to run `onContinue` after
+// the modal closes so the IR engine's awaiting promise advances. Falls
+// back to the inline fb() path if the modal isn't available (e.g.
+// standalone test harness without the main app DOM).
+function _fbModal(ok, xp, shortText, explanation, correctText, onContinue){
+  try {
+    var modal = document.getElementById('modal-quiz-feedback');
+    var btn = document.getElementById('qfm-continue-btn');
+    if (!modal || !btn || typeof window.showQuizExplanation !== 'function'){
+      // Fallback: inline panel + direct continue.
+      var title = ok ? _tui('correct', 'Correct!') : 'Not quite';
+      fb(ok, title, shortText, explanation && explanation !== shortText ? explanation : '', xp);
+      setBtn(_tui('continue', 'Continue'), true);
+      var b = document.getElementById('ir-btn'); if (b) b.onclick = function(){ try { onContinue(); } catch(_){} };
+      return;
+    }
+    window.showQuizExplanation(xp || 0, !!ok, explanation || '', shortText || '', correctText || '', 0);
+    // Close the modal + advance the IR WITHOUT routing through
+    // closeQuizFeedbackModal() — that helper is wired for the regular
+    // reader: it fires a 120 ms-delayed nextSection()/finishDay() call
+    // (which, inside IR's state, adds a spurious +30 or advances a
+    // stale section cursor). Close inline here instead.
+    btn.onclick = function(){
+      try { modal.classList.remove('active'); } catch(_){}
+      try { onContinue(); } catch(_){}
+    };
+  } catch(e){ try { onContinue(); } catch(_){} }
 }
 async function quiz(q, o){
   o = o || {}; var r = RUN;
@@ -703,10 +769,13 @@ async function quiz(q, o){
   lastSp = null; lastLn = null;
   return new Promise(function(res, rej){
     setBtn(_tui('pick_answer', 'Pick an answer'), false);
-    var el = add('<div class="ir-quiz-box in">' + (qtext ? '<div class="ir-qq">'+clean(qtext)+'</div>' : '') + opts.map(function(t, i){
-      return '<button class="ir-opt" data-i="'+i+'">' + '<span class="k">' + 'ABCD'[i] + '</span>' + '<span>' + clean(t) + '</span></button>';
+    // Render quiz options with the reader's .quiz-option + .opt-letter
+    // classes so the card style + states are pixel-aligned with the
+    // regular reader's quiz section.
+    var el = add('<div class="ir-quiz-box quiz-options in">' + (qtext ? '<div class="ir-qq">'+clean(qtext)+'</div>' : '') + opts.map(function(t, i){
+      return '<button class="quiz-option" data-i="'+i+'">' + '<span class="opt-letter">' + 'ABCD'[i] + '</span>' + '<span>' + clean(t) + '</span></button>';
     }).join('') + '</div>');
-    var btns = [].slice.call(el.querySelectorAll('.ir-opt'));
+    var btns = [].slice.call(el.querySelectorAll('.quiz-option'));
     var tries = 0, second = opts.length > 2;
     btns.forEach(function(b, i){
       b.onclick = function(){
@@ -714,24 +783,26 @@ async function quiz(q, o){
         if (b.disabled) return;
         var ok = i === c; tries++;
         if (!ok && second && tries === 1){
-          b.disabled = true; b.classList.add('no');
+          // First-wrong: mark that option, nudge inline, allow retry.
+          b.disabled = true; b.classList.add('option-wrong');
           fb(false, _tui('try_again_badge', 'Not quite. Try again'), '');
           setBtn(_tui('pick_another', 'Pick another answer'), false);
           return;
         }
+        // Final resolution — paint every opt with its state class and
+        // route feedback through the shared modal (showQuizExplanation).
         btns.forEach(function(x, jj){
           x.disabled = true;
-          if (jj === c) x.classList.add('ok');
-          else if (jj === i) x.classList.add('no');
-          else if (!x.classList.contains('no')) x.classList.add('dim');
+          if (jj === c) x.classList.add('option-correct');
+          else if (jj === i) x.classList.add('option-wrong');
+          else if (!x.classList.contains('option-wrong')) x.classList.add('option-faded');
         });
         var xp = ok ? (tries === 1 ? 15 : 5) : 0;
         if (!q._g){ q._g = 1; D.qn++; if (ok && tries === 1){ D.score++; _scoreAdded++; } if (xp) addXP(xp); }
-        var title = ok ? (tries === 1 ? clean((q.good && q.good[0]) || 'Correct!') : 'Correct, on the second try') : 'Not quite';
         var text = clean(pt.short || (ok ? ((q.good && q.good[1]) || '') : (q.bad || '')));
-        var why = q.why && clean(q.why) !== text ? clean(q.why) : '';
-        fb(ok, title, text, why, xp);
-        res(ok);
+        var why = q.why && clean(q.why) !== text ? clean(q.why) : text;
+        var correctTxt = (opts[c] ? String(opts[c]).replace(/<[^>]+>/g, '').trim() : '');
+        _fbModal(ok, xp, text, why, correctTxt, function(){ res(ok); });
       };
     });
   });
@@ -1236,7 +1307,7 @@ async function runStep(){
   var pos = Math.max(0, vis.indexOf(s));
   var pct = 100 * (pos + 0.5) / Math.max(1, vis.length);
   if (!D._maxProgress || pct > D._maxProgress) D._maxProgress = pct;
-  var pi = document.querySelector('#screen-ireader .ir-prog i'); if (pi) pi.style.width = Math.round(D._maxProgress) + '%';
+  var pi = document.querySelector('#screen-ireader .rd-prog-fill'); if (pi) pi.style.width = Math.round(D._maxProgress) + '%';
   var lEl = document.querySelector('#screen-ireader [data-l]'); if (lEl) lEl.textContent = (s.k==='wrap' ? 'SUMMARY' : clean(s.label || '')).toUpperCase();
   var wEl = document.querySelector('#screen-ireader [data-w]'); if (wEl) wEl.textContent = clean(D.cardName && !D.finale ? D.cardName : D.who).toUpperCase();
   var backEl = document.querySelector('#screen-ireader .ir-back'); if (backEl) backEl.style.visibility = stepI > 0 ? 'visible' : 'hidden';
@@ -1430,7 +1501,7 @@ function _buildHost(subject){
       '<div class="ir-reader">',
         '<div class="ir-top">',
           '<button class="ir-x" aria-label="Close">&#10005;</button>',
-          '<div class="ir-prog"><i></i></div>',
+          '<div class="rd-prog rd-prog-cont"><div class="rd-prog-track"><div class="rd-prog-fill"></div></div></div>',
           '<span class="cb-reader-bulb" id="cb-reader-bulb" role="button" tabindex="0" aria-label="Your bulb"></span>',
         '</div>',
         '<div class="ir-meta"><span data-l></span><span data-w></span></div>',
