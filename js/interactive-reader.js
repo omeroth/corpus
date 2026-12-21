@@ -1084,16 +1084,9 @@ function _bulbDrainPage(ctx, currentPageIdx){
 // Preserved from the previous engine (~1310-1370 in old file).
 // -------------------------------------------------------------------
 async function _wrapClosingAndJournal(wrapStep){
-  // 1. Closing line: if wrapStep.say is present, append as the last bubble
-  //    of the current chat (same visual thread the user has been reading).
-  try {
-    if (wrapStep && wrapStep.say){
-      await say(wrapStep.say, { sp: D.sp, img: wrapStep.img });
-      try { var fd = feed(); if (fd) fd.scrollTop = fd.scrollHeight; } catch(_){}
-    }
-  } catch(_){}
-  // 2. Journal writes via window._hookJournalSave — exactly once per day,
-  //    with the takeaways list + the "going deeper" source summary.
+  // SPEC: in the IR arm, nothing hook-related renders or alters the flow.
+  // The previous engine's closing line (`wrapStep.say` appended as a chat
+  // bubble) is removed. Only the silent journal writes remain — no UI.
   try {
     if (typeof window._hookJournalSave !== 'function') return;
     var dayKey = _ctx.subject + '-' + _ctx.weekId + '-' + _ctx.dayId;
@@ -1475,23 +1468,11 @@ window._irOpen = function(subject, weekId, dayId, opts){
       _saveAnswers();
     }
   } catch(_){}
-  // Teaser pre-answered step 0 — if the previous day's teaser already
-  // collected the user's answer to step 0's opening ask (stored in
-  // state.hookAnswers under the ask key), mirror it into A and skip to
-  // step 1. Preserved from /tmp/old-engine.js:1706.
-  try {
-    var _s0 = D.steps[0];
-    var _hooks = (typeof state !== 'undefined' && state && state.hookAnswers) || null;
-    if (_s0 && _s0.k === 'ask' && _s0.key && _hooks && _hooks[_s0.key] && !A[_s0.key] && stepI === 0){
-      var _ans = _hooks[_s0.key];
-      var _idx = (typeof _ans.i === 'number' && _ans.i >= 0) ? _ans.i : 0;
-      var _opt = _s0.opts && _s0.opts[_idx];
-      if (_opt){ A[_s0.key] = _opt; A[_s0.key + 'I'] = _idx; }
-      else if (_ans.text){ A[_s0.key] = ['', _ans.text]; A[_s0.key + 'I'] = 0; }
-      stepI = 1;
-      _saveAnswers();
-    }
-  } catch(e){ console.warn(LOG, 'step0 pre-fill failed', e); }
+  // SPEC: in the IR arm, no hook mechanism changes the flow. The old
+  // engine's "teaser pre-answered step 0" (if state.hookAnswers already
+  // held an answer for step 0's ask key, skip step 0 and start at step 1)
+  // is removed. Every IR run starts at step 0 and the user answers the
+  // opening ask inside the IR engine.
   // Debug jump: honor opts.step for Playwright matrix tests. Clamped to
   // the day's step range. Preserved from /tmp/old-engine.js:1693.
   try {
