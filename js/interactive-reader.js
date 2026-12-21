@@ -229,46 +229,31 @@ function IMGF(key){
 }
 
 // -------------------------------------------------------------------
-// Font-size control (±) — preserved from the previous engine
+// Font-size control (±)
+// Replaced the previous bespoke capsule with the regular reader's
+// existing cb-ts-rail. IR CSS aliases --ir-fs to var(--text-scale), which
+// changeTextSize() mutates — so A−/A+ on the shared rail now scales IR
+// text just like the reader. Persists via the same corpus_text_size key.
+// Legacy per-user _corpus_ir_fs value is migrated to corpus_text_size
+// once so previously-adjusted installs keep the same visual size.
 // -------------------------------------------------------------------
 function _irFsInit(){
-  if (document.getElementById('ir-fs-ctrl')) return;
-  var ctrl=document.createElement('div'); ctrl.id='ir-fs-ctrl';
-  var plus=document.createElement('button'); plus.textContent='+'; plus.setAttribute('aria-label','Increase text size');
-  var minus=document.createElement('button'); minus.textContent='−'; minus.setAttribute('aria-label','Decrease text size');
-  ctrl.appendChild(plus); ctrl.appendChild(minus);
-  document.body.appendChild(ctrl);
-  function load(){
-    try{ var v=parseFloat(localStorage.getItem('_corpus_ir_fs')); if(v>=0.9&&v<=1.5) return v; }catch(_){}
-    return 1.0;
-  }
-  function save(v){
-    try{ localStorage.setItem('_corpus_ir_fs', String(v)); }catch(_){}
-    try{ if (typeof state!=='undefined' && state) state.irFontScale=v; }catch(_){}
-  }
-  function apply(v){
-    v = Math.max(0.9, Math.min(1.5, Math.round(v*100)/100));
-    var h=document.getElementById('screen-ireader');
-    if (h) h.style.setProperty('--ir-fs', String(v));
-    save(v); return v;
-  }
-  var cur=load(); apply(cur);
-  var boostT=null;
-  function boost(){ ctrl.classList.add('on'); clearTimeout(boostT); boostT=setTimeout(function(){ctrl.classList.remove('on')}, 2000); }
-  minus.onclick=function(){ cur=apply(cur-0.1); boost(); };
-  plus.onclick =function(){ cur=apply(cur+0.1); boost(); };
-  ctrl.addEventListener('touchstart', boost, {passive:true});
-  ctrl.addEventListener('pointerdown', boost, {passive:true});
-  function syncVis(){
-    var ir=document.getElementById('screen-ireader');
-    ctrl.style.display = (ir && ir.classList.contains('active')) ? '' : 'none';
-  }
-  syncVis();
-  new MutationObserver(syncVis).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class']});
-  try{
-    var dir=document.documentElement.getAttribute('dir');
-    if (dir==='rtl'){ ctrl.style.left='8px'; ctrl.style.right='auto'; }
-  }catch(_){}
+  try {
+    if (localStorage.getItem('corpus_text_size') == null){
+      var legacy = parseFloat(localStorage.getItem('_corpus_ir_fs'));
+      if (legacy >= 0.9 && legacy <= 1.5){
+        // Map 0.9..1.5 → 90..145 (the regular reader's percent scale).
+        var pct = Math.round(legacy * 100);
+        if (pct < 90) pct = 90; else if (pct > 145) pct = 145;
+        localStorage.setItem('corpus_text_size', String(pct));
+        if (typeof textSizeLevel !== 'undefined') textSizeLevel = pct;
+        if (document.documentElement) document.documentElement.style.setProperty('--text-scale', pct / 100);
+      }
+    }
+  } catch(_){}
+  // Clean up any leftover bespoke capsule DOM from the previous engine.
+  var stale = document.getElementById('ir-fs-ctrl');
+  if (stale) stale.remove();
 }
 try {
   if (document.readyState==='complete'||document.readyState==='interactive') _irFsInit();
@@ -333,15 +318,22 @@ function _phCap(evt, props){
 // -------------------------------------------------------------------
 var _CSS = [
   /* ---- host shell + chrome hiding (unchanged behavior from 2bb5a7f) ---- */
-  "#screen-ireader{position:fixed !important;inset:0 !important;display:none;flex-direction:column;overflow:hidden;background:#fff;padding:0;color-scheme:light;--ir-fs:1}",
+  /* --ir-fs is aliased to the regular reader's --text-scale so the
+     existing cb-ts-rail (A−/A+) drives IR font-size identically. */
+  "#screen-ireader{position:fixed !important;inset:0 !important;display:none;flex-direction:column;overflow:hidden;background:#fff;padding:0;color-scheme:light;--ir-fs:var(--text-scale,1)}",
   "#screen-ireader.active{display:flex}",
   "body.on-ireader .topbar,body.on-ireader #topbar,body.on-ireader .corpus-topbar,body.on-ireader #corpus-topbar,body.on-ireader .stats-subheader,body.on-ireader .stats-subheader-legacy,body.on-ireader .bottom-nav,body.on-ireader .drawer-toggle-btn,body.on-ireader .reader-topbar,body.on-ireader .hv-subject-sheet,body.on-ireader #reader-btn-bar,body.on-ireader .reader-btn-bar,body.on-ireader #section-dots{display:none !important}",
+  /* Show the existing text-size rail (cb-ts-rail) while IR is active. */
+  "body.on-ireader #cb-ts-rail{display:inline-flex !important}",
   /* ---- subject tints (philosophy default, psychology=psy, economics=eco) ---- */
   "#screen-ireader{--p:#7B4FD4;--pd:#5A36A8;--bub:#F1ECFB;--ink:#2A1266;--body:#5C4E7E;--line:#DCD3F2;--mut:#A99BCB;--bg:#FBFAFE;--out:#E9E3F7}",
   "#screen-ireader.subj-psychology{--p:#E8853A;--pd:#C0631E;--bub:#FCEFE3;--ink:#3B1F0E;--body:#6B5140;--line:#F0DCCB;--mut:#C2A089;--bg:#FFFCF9;--out:#F6E9DD}",
   "#screen-ireader.subj-economics{--p:#2F6FDB;--pd:#1C4FA8;--bub:#E9F0FC;--ink:#0E2A52;--body:#3B4B63;--line:#D3E0F5;--mut:#8FA3C4;--bg:#FAFCFF;--out:#DFE8F6}",
   "#screen-ireader *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}",
-  "#screen-ireader{font-family:Nunito,'DM Sans',system-ui,sans-serif;font-size:calc(16px * var(--ir-fs,1));color:var(--ink);-webkit-font-smoothing:antialiased}",
+  /* Base font 17px (matching the regular reader's body line) × --ir-fs so
+     the dialogue scales with the reader-wide A−/A+ control. Previously
+     16px which read small on iPhone. */
+  "#screen-ireader{font-family:Nunito,'DM Sans',system-ui,sans-serif;font-size:calc(17px * var(--ir-fs,1));color:var(--ink);-webkit-font-smoothing:antialiased}",
   "#screen-ireader .ir-app{background:var(--bg);display:flex;flex-direction:column;flex:1;overflow:hidden}",
   ".in{animation:ir-in .28s ease both}@keyframes ir-in{from{opacity:0;transform:translateY(6px)}}",
   /* ---- reader ---- */
@@ -350,13 +342,23 @@ var _CSS = [
   ".ir-x{border:0;background:none;font-size:18px;color:var(--mut);font-weight:800;padding:4px;cursor:pointer}",
   ".ir-prog{flex:1;height:8px;border-radius:99px;background:var(--bub);overflow:hidden}",
   ".ir-prog i{display:block;height:100%;width:0;background:var(--p);border-radius:99px;transition:width .4s}",
+  /* Bulb slot in the IR header — same dimensions as the regular reader's
+     cb-reader-bulb, click wired to the bulb sheet. */
+  "#screen-ireader .cb-reader-bulb{display:inline-block;width:28px;height:36px;line-height:0;flex:none}",
   ".ir-xp{font-size:11.5px;font-weight:800;color:var(--mut);min-width:44px;text-align:right}",
   ".ir-meta{display:flex;justify-content:space-between;gap:10px;padding:9px 20px 6px;font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.4px;min-height:28px;text-transform:uppercase}",
   "html[dir='rtl'] #screen-ireader .ir-meta{flex-direction:row-reverse}",
   ".ir-feedwrap{flex:1;position:relative;display:flex;min-height:0}",
-  ".ir-feed{flex:1;overflow-y:auto;padding:2px 16px 22px}",
+  /* padding-inline-end reserves the 48 px side rail that the regular
+     reader's cb-ts-rail occupies, so the A−/A+ capsule never floats on
+     top of options, bubbles, or write-my-own. */
+  ".ir-feed{flex:1;overflow-y:auto;padding:2px 16px 22px;padding-inline-end:52px}",
   ".ir-chat{min-height:100%}",
   ".ir-below{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;border:0;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(40,20,90,.15);cursor:pointer}",
+  /* Belt + braces on the [hidden] attribute — some browsers under-apply
+     display:none on position:absolute elements if other CSS wins
+     specificity. */
+  ".ir-below[hidden]{display:none !important}",
   /* ---- chat bubbles ---- */
   ".ir-who{font-size:11.5px;font-weight:800;color:var(--p);margin:12px 0 4px 50px;text-transform:uppercase;letter-spacing:.3px}",
   "html[dir='rtl'] #screen-ireader .ir-who{margin:12px 50px 4px 0}",
@@ -425,10 +427,16 @@ var _CSS = [
   ".ir-fbx{font-size:14px;line-height:1.4;font-weight:600;margin-top:4px}",
   ".ir-whyb{border:0;background:none;color:inherit;font-weight:800;font-size:13px;padding:6px 0 0;cursor:pointer;text-decoration:underline}",
   ".ir-whyx{font-size:14px;line-height:1.5;font-weight:600;margin-top:6px}",
-  ".ir-frow{display:flex;gap:8px;align-items:center}",
-  ".ir-back{border:1.5px solid var(--line);background:#fff;border-radius:12px;width:44px;height:44px;font-size:18px;color:var(--mut);cursor:pointer}",
-  ".ir-btn{flex:1;border:0;background:var(--p);color:#fff;font-weight:800;font-size:15px;border-radius:14px;padding:12px;cursor:pointer}",
-  ".ir-btn:disabled{background:var(--bub);color:var(--mut);cursor:default}",
+  ".ir-frow{display:flex;gap:10px;align-items:center}",
+  /* Footer Continue + Back styled to match the regular reader's
+     .btn-reader-next / .btn-reader-back (same gradient, radius, shadow,
+     min-height, letter-spacing). Font-size fixed at 16px so A−/A+ never
+     resizes footer buttons — same policy as the reader. */
+  ".ir-back{flex:0 0 30%;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:54px;padding:13px 12px;font:900 16px 'Nunito',system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;background:#fff;color:var(--ink);border:2px solid color-mix(in srgb,var(--p) 40%,transparent);border-radius:16px;box-shadow:0 3px 0 color-mix(in srgb,var(--p) 25%,transparent);cursor:pointer}",
+  ".ir-back:active{transform:scale(.97) translateY(1px)}",
+  ".ir-btn{flex:1;min-height:54px;padding:14px;font:900 16px 'Nunito',system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;background:linear-gradient(180deg,var(--pd),var(--p));color:#fff;border:0;border-radius:16px;box-shadow:0 3px 0 var(--ink),inset 0 1px 0 rgba(255,255,255,.25);cursor:pointer}",
+  ".ir-btn:active{transform:scale(.97)}",
+  ".ir-btn:disabled{background:var(--bub);color:var(--mut);box-shadow:none;cursor:default}",
   /* ---- Go Deeper card ---- */
   ".ir-deep{text-align:center;padding:18px 10px}",
   ".ir-deep small{font-size:11px;font-weight:900;letter-spacing:1.4px;color:var(--p);text-transform:uppercase}",
@@ -436,12 +444,14 @@ var _CSS = [
   ".ir-deep p{font-size:14.5px;color:var(--body);font-weight:600;margin:0 12px 14px}",
   ".ir-deep .ir-go{display:inline-flex;flex-direction:column;align-items:center;gap:1px;border:0;background:var(--p);color:#fff;font-weight:800;font-size:15px;border-radius:14px;padding:11px 24px;cursor:pointer}",
   ".ir-deep .ir-go i{font-style:normal;font-size:11px;font-weight:700;opacity:.85}",
-  ".ir-deep .ir-skip{display:block;margin-top:10px;background:none;border:0;color:var(--mut);font-weight:700;font-size:13px;text-decoration:underline;cursor:pointer}",
-  /* ---- Font-size control (unchanged behaviour) ---- */
-  "#ir-fs-ctrl{position:fixed;right:8px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:4px;z-index:5;opacity:.35;transition:opacity .3s}",
-  "#ir-fs-ctrl.on{opacity:1}",
-  "#ir-fs-ctrl button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:18px;color:var(--mut);cursor:pointer}",
-  "#screen-ireader.active ~ #ir-fs-ctrl, body.on-ireader #ir-fs-ctrl{display:flex}"
+  /* Center the Skip link under the centered primary button. */
+  ".ir-deep .ir-skip{display:block;width:100%;text-align:center;margin:10px auto 0;background:none;border:0;color:var(--mut);font-weight:700;font-size:13px;text-decoration:underline;cursor:pointer}",
+  /* Hide the footer row while the Go Deeper card is pending so the
+     disabled "Your choice" CTA doesn't read as broken. */
+  "#screen-ireader.deep-pending .ir-foot{display:none}",
+  /* Font-size control is the regular reader's cb-ts-rail (shown above) —
+     no bespoke IR capsule. */
+  "#ir-fs-ctrl{display:none !important}"
 ].join('\n');
 
 function _injectCss(){
@@ -497,8 +507,13 @@ function add(html){ var c=chat(); if(!c) return null; c.insertAdjacentHTML('befo
 function below(){
   var f=feed(), b=document.getElementById('ir-below');
   if (!f || !b) return;
-  var pad=0;
-  b.hidden = (f.scrollHeight - pad - f.scrollTop - f.clientHeight) < 48;
+  // Arrow visible only when at least one row's worth (~32 px) of content
+  // sits below the viewport bottom. Previously 48 px was too loose
+  // (arrow stuck visible on short pages) and 4 px was too tight
+  // (sub-pixel + 22 px bottom pad made it flicker). 32 px matches a
+  // chat-line height and clears the pad.
+  var delta = f.scrollHeight - f.scrollTop - f.clientHeight;
+  b.hidden = delta < 32;
 }
 function scrollDown(){ requestAnimationFrame(below); }
 function clearFb(){
@@ -1212,9 +1227,16 @@ async function runStep(){
   }
   if (fresh){ if (chat()) chat().innerHTML = ''; if (feed()) feed().scrollTop = 0; lastSp = null; lastLn = null; }
   clearFb();
+  // Progress bar: pct of (position / visible step count). Clamped to
+  // never go backwards — when Go Deeper flips a deep step to _open the
+  // visible-step list grows, which by itself would drop the fraction and
+  // snap the bar near empty. Track the max fraction seen and feed it to
+  // the bar instead.
   var vis = D.steps.filter(function(x){ return !x.deep || x._open; });
   var pos = Math.max(0, vis.indexOf(s));
-  var pi = document.querySelector('#screen-ireader .ir-prog i'); if (pi) pi.style.width = Math.round(100 * (pos + 0.5) / Math.max(1, vis.length)) + '%';
+  var pct = 100 * (pos + 0.5) / Math.max(1, vis.length);
+  if (!D._maxProgress || pct > D._maxProgress) D._maxProgress = pct;
+  var pi = document.querySelector('#screen-ireader .ir-prog i'); if (pi) pi.style.width = Math.round(D._maxProgress) + '%';
   var lEl = document.querySelector('#screen-ireader [data-l]'); if (lEl) lEl.textContent = (s.k==='wrap' ? 'SUMMARY' : clean(s.label || '')).toUpperCase();
   var wEl = document.querySelector('#screen-ireader [data-w]'); if (wEl) wEl.textContent = clean(D.cardName && !D.finale ? D.cardName : D.who).toUpperCase();
   var backEl = document.querySelector('#screen-ireader .ir-back'); if (backEl) backEl.style.visibility = stepI > 0 ? 'visible' : 'hidden';
@@ -1236,14 +1258,19 @@ async function runStep(){
     if (s.deep && !s._open){
       var w = whoOf(D.sp);
       // Go Deeper card. Copy strings pulled from the day data when present
-      // (s.deepCard), else fall back to the prototype defaults.
+      // (s.deepCard), else fall back to the prototype defaults. The
+      // footer row is hidden while the card is pending so the disabled
+      // CTA doesn't read as broken — the card itself carries Go / Skip.
       var cardText = _goDeeperCard(s, w);
       var el = add(cardText);
+      var host2 = document.getElementById('screen-ireader');
+      if (host2) host2.classList.add('deep-pending');
       setBtn('Your choice', false);
       var go = await new Promise(function(res, rej){
         el.querySelector('.ir-go').onclick = function(){ r === RUN ? res(true) : rej(ABORT); };
         el.querySelector('.ir-skip').onclick = function(){ r === RUN ? res(false) : rej(ABORT); };
       });
+      if (host2) host2.classList.remove('deep-pending');
       if (!go){ if (r === RUN){ stepI++; advance(); } return; }
       // Charge the bulb exactly like a new dialogue would.
       try {
@@ -1404,7 +1431,7 @@ function _buildHost(subject){
         '<div class="ir-top">',
           '<button class="ir-x" aria-label="Close">&#10005;</button>',
           '<div class="ir-prog"><i></i></div>',
-          '<span class="ir-xp" id="ir-xp">0 XP</span>',
+          '<span class="cb-reader-bulb" id="cb-reader-bulb" role="button" tabindex="0" aria-label="Your bulb"></span>',
         '</div>',
         '<div class="ir-meta"><span data-l></span><span data-w></span></div>',
         '<div class="ir-feedwrap">',
@@ -1422,6 +1449,10 @@ function _buildHost(subject){
   try { var bb = document.getElementById('reader-btn-bar'); if (bb){ bb.style.display='none'; bb.innerHTML=''; } } catch(_){}
   // hide every other screen-* div
   try { document.querySelectorAll('[id^="screen-"]').forEach(function(x){ if (x.id !== 'screen-ireader') x.style.display='none'; }); } catch(_){}
+  // Reader bulb SVG: delegate to the reader's own renderer so the drain
+  // level and click-to-open-sheet behaviour are identical to the regular
+  // reader's header bulb. Safe to call even if the renderer is missing.
+  try { if (typeof window._cbRenderReaderBulb === 'function') window._cbRenderReaderBulb(); } catch(_){}
   // X button, back button
   el.querySelector('.ir-x').onclick = function(){ window._irClose && window._irClose('user_leave'); };
   var backBtn = el.querySelector('.ir-back');
