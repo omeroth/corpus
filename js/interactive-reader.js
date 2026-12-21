@@ -621,7 +621,13 @@ function choose(opts, o){
       el.remove();
       try {
         if (!o.silent){
-          me((o.keys && o.keys[i] ? o.keys[i] + ' ' : '') + text, o.emoji || !!o.keys)
+          // Strip emoji from the echoed reply bubble. SPEC: emoji stays
+          // only on the selectable option, never on the chat-bubble echo
+          // of the user's chosen reply. Prototype passed `o.emoji||!!o.keys`
+          // which kept emoji; we deliberately diverge here. The key prefix
+          // (A/B/C or an emoji glyph in `o.keys[i]`) is intentionally
+          // dropped — the echo is just the clean reply text.
+          me(text, false)
             .then(function(){ res({ i: i, text: text }); }).catch(rej);
         } else {
           res({ i: i, text: text });
@@ -781,11 +787,14 @@ var K = {
     await cont();
   },
   async tiles(s){
-    await say(s.say, { img: s.img, emoji: true });
+    // SPEC: emoji only on selectable options. Strip emoji from the intro
+    // say and the per-tile label bubble; keep it on the yes/no choose()
+    // buttons, which ARE options.
+    await say(s.say, { img: s.img });
     var labs = [s.yes || 'Yes', s.no || 'No']; var right = 0;
     for (var i=0;i<s.tiles.length;i++){
       var t = s.tiles[i];
-      await say('<b>' + t[0] + '</b>', { img: s.img, emoji: true, bold: true });
+      await say('<b>' + t[0] + '</b>', { img: s.img, bold: true });
       var p = await choose(labs, { cards: true, emoji: true, wait: _tui('pick_answer', 'Pick an answer') });
       var ok = (p.i === 0) === !!t[1]; if (ok) right++;
       result(ok, ok ? '' : clean(labs[t[1] ? 0 : 1], true));
@@ -1181,6 +1190,7 @@ function _handoffToLegacy(subject, weekId, dayId){
 // -------------------------------------------------------------------
 async function runStep(){
   var r = ++RUN; var s = D.steps[stepI];
+  try { if (window.__CORPUS_DEBUG_BUILD) window._irDebugStepI = stepI; } catch(_){}
   // Handoff kinds take immediate effect without rendering.
   if (!s || K[s.k] === K.wrap || K[s.k] === K.reward || K[s.k] === K.week || K[s.k] === K.complete){
     // Round 13 wrap behaviour: if this is a day 1-6 wrap step, append the
@@ -1284,20 +1294,24 @@ function advance(){
 // -------------------------------------------------------------------
 function _goDeeperCard(s, w){
   var isEn = (typeof state !== 'undefined' && state && state.lang === 'en');
-  // Copy matches the existing bulb copy the user already sees when
-  // opening a dialogue: "This dialogue uses 1 lamp" in EN, "דיאלוג זה
-  // משתמש בנורה אחת" in HE. Same unit, no conflicting number.
+  // HE body mirrors EN: "The part of <thinker>'s story most people never
+  // hear." (previous HE text was the _moved variant, but no step in the
+  // v2 content flags _moved — the _moved branch is removed).
+  // Cost label: the app never shows a numeric bulb cost (its only
+  // cost UI is "Each dialogue uses about 40% of the bulb" on the paywall
+  // screen), so the Go Deeper button carries no numeric subtitle.
   var eyebrow = isEn ? 'GO DEEPER' : 'צלילה עמוקה';
   var title = clean(s.deep);
+  // Use D.who (lang-hydrated day speaker name) rather than the S.CH
+  // English-only table — otherwise HE readers see "החלק בסיפור של Wundt"
+  // with the English thinker name interpolated into Hebrew copy.
+  var whoName = (D && D.who) || (w.name || '');
   var copy = isEn
-    ? (s._moved
-        ? 'More from this dialogue that most readers never see.'
-        : 'The part of ' + (w.name || '') + "'s story most people never hear.")
-    : 'עוד חלק מהדיאלוג הזה שרוב הקוראים לא מגיעים אליו.';
+    ? ('The part of ' + whoName + "'s story most people never hear.")
+    : ('החלק בסיפור של ' + whoName + ' שרוב האנשים לא שומעים.');
   var goLabel = isEn ? 'Go deeper' : 'להמשיך לעומק';
-  var goCost  = isEn ? 'Costs 1 lamp' : 'עולה נורה אחת';
   var skip    = isEn ? 'Skip and miss it' : 'לדלג והחמיץ';
-  return '<div class="ir-deep in"><span class="ir-av big"><img src="' + (w.src||'') + '" alt=""></span><small>' + eyebrow + '</small><h3>' + title + '</h3><p>' + copy + '</p><button class="ir-go">' + goLabel + '<i>' + goCost + '</i></button><button class="ir-skip">' + skip + '</button></div>';
+  return '<div class="ir-deep in"><span class="ir-av big"><img src="' + (w.src||'') + '" alt=""></span><small>' + eyebrow + '</small><h3>' + title + '</h3><p>' + copy + '</p><button class="ir-go">' + goLabel + '</button><button class="ir-skip">' + skip + '</button></div>';
 }
 
 // -------------------------------------------------------------------
@@ -1457,6 +1471,9 @@ window._irOpen = function(subject, weekId, dayId, opts){
   A = {}; _ctx = { subject: subject, weekId: weekId, dayId: dayId, _bulbPlan: null };
   try { if (window._irFast) window._ctx = _ctx; } catch(_){}
   try { window._ctx = _ctx; } catch(_){}
+  // Harness hook (debug builds only): expose the hydrated day so tests can
+  // click correct quiz options without re-hydrating the content separately.
+  try { if (window.__CORPUS_DEBUG_BUILD) window._irDebugD = D; } catch(_){}
   _xpAdded = 0; _scoreAdded = 0;
   stepI = 0; FRESH = true;
   // Resume: if we were paywalled mid-dialogue and the user restored, jump back.
