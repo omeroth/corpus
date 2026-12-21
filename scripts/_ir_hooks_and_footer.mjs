@@ -94,8 +94,10 @@ async function walk(subject, lang, mode) {
       // .hook-chat-open inside #reader-content. On the IR arm this must
       // not exist.
       const openingHook = !!document.querySelector('.hook-chat-open');
-      // IR footer button at the bottom.
-      const irBtn = document.querySelector('#screen-ireader .view:not(.leave) .foot .btn, #screen-ireader .foot .btn');
+      // IR footer button at the bottom. v2 engine uses .ir-btn (and the
+      // older engine used .btn inside .foot); accept either so this
+      // harness survives the engine port.
+      const irBtn = document.querySelector('#screen-ireader .ir-btn, #screen-ireader .view:not(.leave) .foot .btn, #screen-ireader .foot .btn');
       const irBtnVisible = !!(irBtn && getComputedStyle(irBtn).display !== 'none' && irBtn.offsetHeight > 0);
       return {
         irActive: !!(ir && ir.classList.contains('active')),
@@ -109,15 +111,23 @@ async function walk(subject, lang, mode) {
     const firstShot = `${OUT}/${mode}_${subject}_${lang}_d${dayId}_first.png`;
     await page.screenshot({ path: firstShot, fullPage: false });
 
-    // Jump to the last IR step for the dialogue.
+    // Jump to the last INTERACTIVE step of the dialogue. The engine's
+    // wrap/reward/week/complete kinds trigger the legacy handoff, so a
+    // "jump to last step" would land in the legacy summary — not what
+    // this check wants. Walk back from the end to the last non-handoff
+    // kind so the IR footer is still visible.
     const lastStep = await page.evaluate(() => {
       try {
         const subj = state.subject.toUpperCase();
         const data = window['INTERACTIVE_' + subj + '_CH1'];
         const dayIdx = (state.currentDay|0) - 1;
-        const total = (data && data.days[dayIdx] && data.days[dayIdx].steps.length) || 0;
-        if (typeof window._irJumpToStep === 'function' && total > 0) window._irJumpToStep(total - 1);
-        return total - 1;
+        const steps = (data && data.days[dayIdx] && data.days[dayIdx].steps) || [];
+        if (!steps.length) return -1;
+        const HANDOFF = new Set(['wrap','reward','week','complete']);
+        let idx = steps.length - 1;
+        while (idx > 0 && HANDOFF.has(steps[idx].k)) idx--;
+        if (typeof window._irJumpToStep === 'function') window._irJumpToStep(idx);
+        return idx;
       } catch(_) { return -1; }
     });
     await page.waitForTimeout(500);

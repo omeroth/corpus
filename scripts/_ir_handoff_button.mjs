@@ -5,7 +5,10 @@
 //
 // For each subject × days [1, 2, 7]:
 //   1. Open day via force_interactive (routes to _irOpen).
-//   2. Fire ctx.onFinish('complete') to trigger the real handoff.
+//   2. Jump to the day's final (handoff-triggering) step so the v2 engine
+//      routes into the legacy quiz_summary. The old engine exposed
+//      ctx.onFinish; the v2 engine drives completion through the step
+//      loop instead (wrap/reward/week/complete kinds throw _handoff).
 //   3. Assert #reader-btn-bar is visible + non-empty + contains a
 //      tappable "Complete Dialogue" button.
 //   4. Click it and assert the flow continues to dc-stats + card.
@@ -79,15 +82,25 @@ async function run(subject, dayId) {
     state.readerXP = 85;
   }, { subject, dayId });
 
-  // Fire the engine's own completion handler to trigger the real handoff.
-  await page.evaluate(() => {
+  // Trigger the real handoff. Old engine: ctx.onFinish('complete'). New
+  // engine: jump to the day's wrap step via _irJumpToStep (wrap throws
+  // _handoff which routes through _handoffToLegacy).
+  await page.evaluate(({ subject, dayId }) => {
     try {
-      if (window._ctx && typeof window._ctx.onFinish === 'function') {
+      if (window._ctx && typeof window._ctx.onFinish === 'function'){
         window._ctx.onFinish('complete');
+        return;
       }
+      // v2 engine fallback: jump to the wrap step.
+      var data = window['INTERACTIVE_' + subject.toUpperCase() + '_CH1'];
+      var steps = data && data.days[dayId - 1] && data.days[dayId - 1].steps;
+      if (!steps || !steps.length) return;
+      var HANDOFF = new Set(['wrap','reward','week','complete']);
+      var idx = steps.findIndex(function(s){ return HANDOFF.has(s.k); });
+      if (idx >= 0 && typeof window._irJumpToStep === 'function') window._irJumpToStep(idx);
     } catch(e) { console.warn(e); }
-  });
-  await page.waitForTimeout(1200);
+  }, { subject, dayId });
+  await page.waitForTimeout(1500);
 
   // Inspect the state of #reader-btn-bar on the summary.
   const summary = await page.evaluate(() => {
