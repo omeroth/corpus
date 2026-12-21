@@ -318,64 +318,71 @@ function _phCap(evt, props){
 // -------------------------------------------------------------------
 var _CSS = [
   /* ---- host shell + chrome hiding (unchanged behavior from 2bb5a7f) ---- */
-  /* --ir-fs is aliased to the regular reader's --text-scale so the
-     existing cb-ts-rail (A−/A+) drives IR font-size identically. */
-  "#screen-ireader{position:fixed !important;inset:0 !important;display:none;flex-direction:column;overflow:hidden;background:#fff;padding:0;color-scheme:light;--ir-fs:var(--text-scale,1)}",
+  /* Every IR text element multiplies its base px against
+     var(--text-scale) — the same token the regular reader's text-size
+     control already mutates. There is no raw px font-size anywhere
+     downstream; grep -nE 'font-size:[0-9]' this file should match only
+     declarations that use calc(... * var(--text-scale, 1)). */
+  "#screen-ireader{position:fixed !important;inset:0 !important;display:none;flex-direction:column;overflow:hidden;background:#FFFCF9;padding:0;color-scheme:light}",
   "#screen-ireader.active{display:flex}",
-  "body.on-ireader .topbar,body.on-ireader #topbar,body.on-ireader .corpus-topbar,body.on-ireader #corpus-topbar,body.on-ireader .stats-subheader,body.on-ireader .stats-subheader-legacy,body.on-ireader .bottom-nav,body.on-ireader .drawer-toggle-btn,body.on-ireader .reader-topbar,body.on-ireader .hv-subject-sheet,body.on-ireader #reader-btn-bar,body.on-ireader .reader-btn-bar,body.on-ireader #section-dots{display:none !important}",
-  /* Show the existing text-size rail (cb-ts-rail) while IR is active. */
-  "body.on-ireader #cb-ts-rail{display:inline-flex !important}",
-  /* ---- subject tints (philosophy default, psychology=psy, economics=eco) ---- */
-  "#screen-ireader{--p:#7B4FD4;--pd:#5A36A8;--bub:#F1ECFB;--ink:#2A1266;--body:#5C4E7E;--line:#DCD3F2;--mut:#A99BCB;--bg:#FBFAFE;--out:#E9E3F7}",
-  "#screen-ireader.subj-psychology{--p:#E8853A;--pd:#C0631E;--bub:#FCEFE3;--ink:#3B1F0E;--body:#6B5140;--line:#F0DCCB;--mut:#C2A089;--bg:#FFFCF9;--out:#F6E9DD}",
-  "#screen-ireader.subj-economics{--p:#2F6FDB;--pd:#1C4FA8;--bub:#E9F0FC;--ink:#0E2A52;--body:#3B4B63;--line:#D3E0F5;--mut:#8FA3C4;--bg:#FAFCFF;--out:#DFE8F6}",
+  "body.on-ireader .topbar,body.on-ireader #topbar,body.on-ireader .corpus-topbar,body.on-ireader #corpus-topbar,body.on-ireader .stats-subheader,body.on-ireader .stats-subheader-legacy,body.on-ireader .bottom-nav,body.on-ireader .drawer-toggle-btn,body.on-ireader .reader-topbar,body.on-ireader .hv-subject-sheet,body.on-ireader #reader-btn-bar,body.on-ireader .reader-btn-bar,body.on-ireader #section-dots,body.on-ireader #cb-ts-rail{display:none !important}",
+  /* ---- subject tints (philosophy default, psychology=psy, economics=eco)
+     --p is the live accent, --pd its darker companion for button
+     shadows. --mut-brown is the warm muted brown used in the new
+     meta row + idle UI (matches the palette on the mock). */
+  "#screen-ireader{--p:#7B4FD4;--pd:#5A36A8;--bub:#F1ECFB;--ink:#2A1266;--body:#5C4E7E;--line:#DCD3F2;--mut:#A99BCB;--mut-brown:#B38B6D;--bg:#FFFCF9;--out:#F0E2D6;--track:#F7ECE3}",
+  "#screen-ireader.subj-psychology{--p:#E8853A;--pd:#C0631E;--bub:#FCEFE3;--ink:#3B1F0E;--body:#6B5140}",
+  "#screen-ireader.subj-economics{--p:#2F6FDB;--pd:#1C4FA8;--bub:#E9F0FC;--ink:#0E2A52;--body:#3B4B63}",
   "#screen-ireader *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}",
-  /* Base font 17px (matching the regular reader's body line) × --ir-fs so
-     the dialogue scales with the reader-wide A−/A+ control. Previously
-     16px which read small on iPhone. */
-  "#screen-ireader{font-family:Nunito,'DM Sans',system-ui,sans-serif;font-size:calc(17px * var(--ir-fs,1));color:var(--ink);-webkit-font-smoothing:antialiased}",
+  /* Body base: 18 px × --text-scale is the chat-bubble baseline per
+     spec. Every leaf repeats the pattern so growth is uniform. */
+  "#screen-ireader{font-family:Nunito,'DM Sans',system-ui,sans-serif;font-size:calc(18px * var(--text-scale, 1));color:var(--ink);-webkit-font-smoothing:antialiased}",
   "#screen-ireader .ir-app{background:var(--bg);display:flex;flex-direction:column;flex:1;overflow:hidden}",
   ".in{animation:ir-in .28s ease both}@keyframes ir-in{from{opacity:0;transform:translateY(6px)}}",
   /* ---- reader ---- */
   ".ir-reader{flex:1;display:flex;flex-direction:column;min-height:0}",
+  /* HEADER ROW ------------------------------------------------------- */
   ".ir-top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 0}",
-  ".ir-x{border:0;background:none;font-size:18px;color:var(--mut);font-weight:800;padding:4px;cursor:pointer}",
-  /* Progress bar — mirrors #screen-reader.reader-v7 .rd-prog markup and
-     styling (12 px track, 7 px radius, #ECEAF7 track, accent fill,
-     eased width transition). Identical to the regular reader. */
-  "#screen-ireader .rd-prog{flex:1;display:flex;gap:0;align-items:center}",
-  "#screen-ireader .rd-prog-track{flex:1;height:12px;border-radius:7px;background:#ECEAF7;overflow:hidden;position:relative}",
-  "#screen-ireader .rd-prog-fill{height:100%;width:0;background:var(--p);border-radius:7px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);transition:width 420ms cubic-bezier(0.34,1.2,0.64,1)}",
-  /* Bulb slot in the IR header — same dimensions as the regular reader's
-     cb-reader-bulb, click wired to the bulb sheet. */
+  ".ir-x{border:0;background:none;color:var(--mut-brown);font-weight:800;padding:4px;cursor:pointer;font-size:calc(20px * var(--text-scale,1));line-height:1}",
+  /* Progress bar: 14 px tall, fully rounded, warm cream track. Fill is
+     a left→right gradient from #F5A86A to the subject accent. A thin
+     white highlight stripe (4 px, 3 px from top, 8 px inset each side)
+     sits inside the fill via a CSS pseudo-element for the soft sheen. */
+  "#screen-ireader .ir-prog{flex:1;display:flex;align-items:center;gap:0}",
+  "#screen-ireader .ir-prog-track{flex:1;height:14px;border-radius:999px;background:var(--track);overflow:hidden;position:relative}",
+  "#screen-ireader .ir-prog-fill{position:relative;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#F5A86A,var(--p));transition:width 420ms cubic-bezier(0.34,1.2,0.64,1)}",
+  "#screen-ireader .ir-prog-fill::after{content:'';position:absolute;top:3px;left:8px;right:8px;height:4px;border-radius:999px;background:rgba(255,255,255,.35);pointer-events:none}",
+  "html[dir='rtl'] #screen-ireader .ir-prog-fill{background:linear-gradient(270deg,#F5A86A,var(--p))}",
+  /* Header bulb slot: 28 × 36 as the regular reader renders. The base
+     rects of the mounted SVG get recolored to the subject accent in JS
+     (see _irTintBulbBase); the bulb body + bolt stay as the shared app
+     asset so any future change to the base SVG picks up here too. */
   "#screen-ireader .cb-reader-bulb{display:inline-block;width:28px;height:36px;line-height:0;flex:none}",
-  ".ir-xp{font-size:11.5px;font-weight:800;color:var(--mut);min-width:44px;text-align:right}",
-  ".ir-meta{display:flex;justify-content:space-between;gap:10px;padding:9px 20px 6px;font-size:10.5px;font-weight:800;color:var(--mut);letter-spacing:.4px;min-height:28px;text-transform:uppercase}",
+  /* META ROW --------------------------------------------------------- */
+  ".ir-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 20px 6px;min-height:28px;font-size:calc(12px * var(--text-scale, 1));font-weight:800;letter-spacing:.3px;color:var(--mut-brown);text-transform:uppercase}",
   "html[dir='rtl'] #screen-ireader .ir-meta{flex-direction:row-reverse}",
   ".ir-feedwrap{flex:1;position:relative;display:flex;min-height:0}",
-  /* No inline-end reserve — the reader lets its cb-ts-rail float over
-     content at opacity .3 at rest; IR matches that so chat bubbles use
-     the full width. */
   ".ir-feed{flex:1;overflow-y:auto;padding:2px 16px 22px}",
   ".ir-chat{min-height:100%}",
-  ".ir-below{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;border:0;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(40,20,90,.15);cursor:pointer}",
-  /* Belt + braces on the [hidden] attribute — some browsers under-apply
-     display:none on position:absolute elements if other CSS wins
-     specificity. */
+  ".ir-below{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;border:0;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(40,20,90,.15);cursor:pointer;font-size:calc(16px * var(--text-scale, 1))}",
   ".ir-below[hidden]{display:none !important}",
   /* ---- chat bubbles ---- */
-  ".ir-who{font-size:11.5px;font-weight:800;color:var(--p);margin:12px 0 4px 50px;text-transform:uppercase;letter-spacing:.3px}",
+  ".ir-who{margin:12px 0 4px 50px;color:var(--p);text-transform:uppercase;letter-spacing:.3px;font-weight:900;font-size:calc(12px * var(--text-scale, 1))}",
   "html[dir='rtl'] #screen-ireader .ir-who{margin:12px 50px 4px 0}",
   ".ir-who.oth{color:#6B6480}",
-  ".ir-who.crit{color:#1a1a1a}.ir-who.crit span{background:#1a1a1a;color:#fff;padding:2px 8px;border-radius:4px;font-size:10.5px;letter-spacing:.8px}",
+  ".ir-who.crit{color:#1a1a1a}.ir-who.crit span{background:#1a1a1a;color:#fff;padding:2px 8px;border-radius:4px;letter-spacing:.8px;font-size:calc(11px * var(--text-scale, 1))}",
   ".ir-ln{display:flex;gap:8px;align-items:flex-end;margin-top:6px}",
   ".ir-av{width:42px;height:50px;flex:none;display:flex;align-items:flex-end;justify-content:center}",
   ".ir-av img{max-width:100%;max-height:100%;object-fit:contain}",
   ".ir-av.sp{visibility:hidden}",
   ".ir-av.big{width:120px;height:120px;margin:10px auto}",
-  ".ir-msg{background:var(--bub);border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:16px;line-height:1.42;font-weight:600;max-width:calc(100% - 78px);color:var(--ink)}",
+  /* Chat bubble body: 18 × --text-scale, line-height 1.42, weight 700.
+     The thinker's question bubble (added by say(…,{bold:true})) uses
+     weight 900 via .ir-msg.bold so the question reads as a heading. */
+  ".ir-msg{background:var(--bub);border-radius:18px 18px 18px 6px;padding:10px 14px;line-height:1.42;font-weight:700;max-width:calc(100% - 78px);color:var(--ink);font-size:calc(18px * var(--text-scale, 1))}",
   "html[dir='rtl'] #screen-ireader .ir-msg{border-radius:18px 18px 6px 18px}",
-  ".ir-msg b,.ir-msg em,.ir-msg.bold{font-weight:800;font-style:normal}",
+  ".ir-msg b,.ir-msg em{font-weight:900;font-style:normal}",
+  ".ir-msg.bold{font-weight:900}",
   ".ir-msg.oth{background:#F0EFF4;color:#3A3550}",
   ".ir-msg.crit{background:#fff;border:1.5px solid #1a1a1a;color:#1a1a1a}",
   ".ir-me{justify-content:flex-end;margin-top:10px}",
@@ -383,96 +390,119 @@ var _CSS = [
   ".ir-me .ir-msg{background:var(--p);color:#fff;border-radius:18px 18px 6px 18px;font-weight:700;max-width:78%}",
   "html[dir='rtl'] #screen-ireader .ir-me .ir-msg{border-radius:18px 18px 18px 6px}",
   ".ir-typing{display:inline-flex;gap:3px;padding:3px 0}.ir-typing i{width:6px;height:6px;border-radius:50%;background:var(--mut);animation:ir-dot 1s infinite}.ir-typing i:nth-child(2){animation-delay:.15s}.ir-typing i:nth-child(3){animation-delay:.3s}@keyframes ir-dot{0%,80%,100%{opacity:.3}40%{opacity:1}}",
-  ".ir-sys{text-align:center;font-size:11px;font-weight:900;letter-spacing:1px;color:var(--mut);text-transform:uppercase;margin:14px 0 4px}",
-  ".ir-note{font-size:14.5px;line-height:1.5;color:var(--body);font-weight:600;margin:14px 2px 0}.ir-note p{margin:0}",
+  ".ir-sys{text-align:center;color:var(--mut-brown);text-transform:uppercase;margin:14px 0 4px;font-weight:900;letter-spacing:1px;font-size:calc(12px * var(--text-scale, 1))}",
+  ".ir-note{line-height:1.5;color:var(--body);font-weight:600;margin:14px 2px 0;font-size:calc(16px * var(--text-scale, 1))}.ir-note p{margin:0}",
   /* ---- cards / quotes / scenarios / sources ---- */
   ".ir-cd{border-left:4px solid var(--lc,var(--p));padding:3px 0 3px 13px;margin:14px 2px 0}",
   "html[dir='rtl'] #screen-ireader .ir-cd{border-left:0;border-right:4px solid var(--lc,var(--p));padding:3px 13px 3px 0}",
-  ".ir-cd .t{font-size:11px;font-weight:900;letter-spacing:.9px;color:var(--lc,var(--p));text-transform:uppercase}",
-  ".ir-cd .d{font-size:15.5px;line-height:1.42;font-weight:600;margin-top:2px;color:var(--ink)}",
-  ".ir-cd .d b{font-weight:800}",
-  ".ir-q{margin:12px 2px 4px 50px;border-left:4px solid var(--p);padding:4px 0 4px 12px;font-style:italic;font-size:15.5px;line-height:1.45;font-weight:600;color:var(--ink)}",
+  ".ir-cd .t{color:var(--lc,var(--p));text-transform:uppercase;font-weight:900;letter-spacing:.9px;font-size:calc(12px * var(--text-scale, 1))}",
+  ".ir-cd .d{line-height:1.42;font-weight:600;margin-top:2px;color:var(--ink);font-size:calc(17px * var(--text-scale, 1))}",
+  ".ir-cd .d b{font-weight:900}",
+  ".ir-q{margin:12px 2px 4px 50px;border-left:4px solid var(--p);padding:4px 0 4px 12px;font-style:italic;line-height:1.45;font-weight:600;color:var(--ink);font-size:calc(17px * var(--text-scale, 1))}",
   "html[dir='rtl'] #screen-ireader .ir-q{margin:12px 50px 4px 2px;border-left:0;border-right:4px solid var(--p);padding:4px 12px 4px 0}",
-  ".ir-q small{display:block;font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.8px;color:var(--p);margin-bottom:3px;text-transform:uppercase}",
-  ".ir-scn{margin:12px 2px 0;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.45;font-weight:600;color:var(--body)}",
-  ".ir-scn small{display:block;font-size:10.5px;font-weight:900;letter-spacing:.8px;color:var(--mut);margin-bottom:4px;text-transform:uppercase}",
+  ".ir-q small{display:block;font-style:normal;color:var(--p);margin-bottom:3px;text-transform:uppercase;font-weight:900;letter-spacing:.8px;font-size:calc(12px * var(--text-scale, 1))}",
+  ".ir-scn{margin:12px 2px 0;background:#fff;border:1.5px solid var(--out);border-radius:16px;padding:12px 14px;line-height:1.45;font-weight:600;color:var(--body);font-size:calc(16px * var(--text-scale, 1))}",
+  ".ir-scn small{display:block;color:var(--mut-brown);margin-bottom:4px;text-transform:uppercase;font-weight:900;letter-spacing:.8px;font-size:calc(12px * var(--text-scale, 1))}",
   ".ir-more{margin:12px 2px 0}",
-  ".ir-more button{border:0;background:none;color:var(--p);font-weight:800;font-size:14px;padding:4px 0;text-align:left;cursor:pointer}",
-  ".ir-more .mx{font-size:14.5px;line-height:1.5;color:var(--body);font-weight:600;margin-top:4px;border-left:4px solid var(--line);padding-left:12px}",
-  "html[dir='rtl'] #screen-ireader .ir-more .mx{border-left:0;border-right:4px solid var(--line);padding:0 12px 0 0}",
-  /* ---- options / replies ----
-     Quiz + ask (opinion) options reuse the regular reader's v7
-     .quiz-option + .opt-letter markup and classes. Chat reply pills
-     stay as the IR-only .ir-opt.rc chip since the reader has no
-     equivalent. */
+  ".ir-more button{border:0;background:none;color:var(--p);font-weight:800;padding:4px 0;text-align:left;cursor:pointer;font-size:calc(15px * var(--text-scale, 1))}",
+  ".ir-more .mx{line-height:1.5;color:var(--body);font-weight:600;margin-top:4px;border-left:4px solid var(--out);padding-left:12px;font-size:calc(16px * var(--text-scale, 1))}",
+  "html[dir='rtl'] #screen-ireader .ir-more .mx{border-left:0;border-right:4px solid var(--out);padding:0 12px 0 0}",
+  /* ---- options / replies ---- */
   ".ir-opts,.ir-quiz-box{margin-top:16px}",
-  ".ir-qq{font-size:17px;line-height:1.35;font-weight:800;margin:4px 2px 10px;color:var(--ink)}",
-  /* quiz-option — mirrors #screen-reader.reader-v7 .quiz-option tokens */
+  ".ir-qq{margin:4px 2px 10px;color:var(--ink);line-height:1.35;font-weight:900;font-size:calc(18px * var(--text-scale, 1))}",
+  /* Answer option cards — 2px cream border, 16 px radius, 4 px shadow,
+     17 px / weight 800 label, 10 px vertical gap. Letter tile is 30 px
+     rounded square with a 2 px border. States: option-correct (green),
+     option-wrong (red), option-faded (0.5). */
   "#screen-ireader .quiz-options{display:flex;flex-direction:column;gap:10px}",
-  "#screen-ireader .quiz-option{display:flex;align-items:center;gap:12px;border:2px solid #E5E5EA;border-radius:16px;box-shadow:0 4px 0 #E5E5EA;background:var(--surface,#FFF);color:#3C3C46;padding:13px 14px;cursor:pointer;font-size:calc(16px * var(--ir-fs,1));font-weight:800;line-height:1.35;transition:transform .08s;text-align:start;width:100%}",
-  "#screen-ireader .quiz-option:active{transform:translateY(3px);box-shadow:0 1px 0 #E5E5EA}",
+  "#screen-ireader .quiz-option{display:flex;align-items:center;gap:12px;border:2px solid var(--out);border-radius:16px;box-shadow:0 4px 0 var(--out);background:#FFF;color:var(--ink);padding:13px 15px;cursor:pointer;line-height:1.35;transition:transform .08s;text-align:start;width:100%;font-weight:800;font-size:calc(17px * var(--text-scale, 1))}",
+  "#screen-ireader .quiz-option:active{transform:translateY(3px);box-shadow:0 1px 0 var(--out)}",
   "#screen-ireader .quiz-option:disabled{cursor:default;pointer-events:none}",
-  "#screen-ireader .quiz-option .opt-letter{width:32px;height:32px;border-radius:10px;border:2px solid #E5E5EA;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#8A87A0;flex:0 0 auto;background:transparent}",
-  "#screen-ireader .quiz-option .opt-letter.em{border-color:transparent;font-size:22px;color:inherit}",
-  "#screen-ireader .quiz-option.option-correct{border-color:#2E9E5B;background:#EFFAF3;box-shadow:0 4px 0 #1F7A47;color:#1F6E3F}",
-  "#screen-ireader .quiz-option.option-correct .opt-letter{border-color:#2E9E5B;background:#2E9E5B;color:#FFF}",
-  "#screen-ireader .quiz-option.option-wrong{border-color:#D9534F;background:#FDF1F0;box-shadow:0 4px 0 #A7342F;color:#B3261E;animation:rd-shk .4s}",
-  "#screen-ireader .quiz-option.option-wrong .opt-letter{border-color:#D9534F;background:#D9534F;color:#FFF}",
-  "#screen-ireader .quiz-option.option-faded{opacity:.45;pointer-events:none}",
+  "#screen-ireader .quiz-option .opt-letter{width:30px;height:30px;border-radius:9px;border:2px solid var(--out);display:flex;align-items:center;justify-content:center;color:var(--mut-brown);background:transparent;flex:0 0 auto;font-weight:900;font-size:calc(14px * var(--text-scale, 1))}",
+  "#screen-ireader .quiz-option .opt-letter.em{border-color:transparent;font-size:calc(22px * var(--text-scale, 1));color:inherit}",
+  "#screen-ireader .quiz-option.option-correct{border-color:#58CC02;background:#E9FBD9;box-shadow:0 4px 0 #58CC02;color:#2E7D0F}",
+  "#screen-ireader .quiz-option.option-correct .opt-letter{border-color:#58CC02;background:#58CC02;color:#FFF}",
+  "#screen-ireader .quiz-option.option-wrong{border-color:#E5533D;background:#FFF1EE;box-shadow:0 4px 0 #E5533D;color:#C0392B;animation:rd-shk .4s}",
+  "#screen-ireader .quiz-option.option-wrong .opt-letter{border-color:#E5533D;background:#E5533D;color:#FFF}",
+  "#screen-ireader .quiz-option.option-faded{opacity:.5;pointer-events:none}",
   "@keyframes rd-shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}",
-  "#screen-ireader .quiz-option.opt-own{border-style:dashed;color:var(--mut);font-weight:700}",
-  /* Legacy .ir-opt kept for chat reply pills (chips) + Write my own in
-     chat-reply context + Go Deeper buttons. Quiz/ask use .quiz-option. */
-  ".ir-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;font-size:calc(15px * var(--ir-fs,1));line-height:1.35;font-weight:700;background:#fff;margin-bottom:8px;color:var(--ink);cursor:pointer}",
-  "html[dir='rtl'] #screen-ireader .ir-opt{text-align:right}",
-  ".ir-opt:active{background:var(--bub)}",
-  ".ir-opt.w{border-style:dashed;color:var(--mut);font-weight:600}",
-  ".ir-opt .k{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--bub);color:var(--p);font-size:13px;font-weight:800;flex:none}",
-  ".ir-opt .k.em{background:transparent;font-size:19px}",
-  ".ir-opt:disabled{cursor:default}",
+  "#screen-ireader .quiz-option.opt-own{border-style:dashed;color:var(--mut-brown);font-weight:700}",
+  /* Chat reply pills — no reader equivalent; small inline-flex chips. */
   ".ir-rchips{display:flex;flex-wrap:wrap;gap:6px}",
-  ".ir-opt.rc{width:auto;border-radius:99px;padding:8px 14px;font-size:14px;margin-bottom:0}",
+  ".ir-opt.rc{display:inline-flex;align-items:center;gap:8px;width:auto;border:2px solid var(--out);border-radius:99px;background:#fff;color:var(--ink);padding:9px 14px;font-weight:800;cursor:pointer;margin-bottom:0;font-size:calc(16px * var(--text-scale, 1))}",
+  ".ir-opt.rc:active{transform:scale(.97)}",
+  ".ir-opt.rc.w{border-style:dashed;color:var(--mut-brown)}",
   ".ir-own{margin-bottom:8px}",
-  ".ir-own textarea{width:100%;border:1.5px solid var(--p);border-radius:14px;padding:10px 12px;font:600 16px Nunito,sans-serif;min-height:74px;resize:none;color:var(--ink);background:#fff;outline:none}",
-  ".ir-send{border:0;background:var(--p);color:#fff;font-weight:800;border-radius:12px;padding:9px 18px;font-size:14px;float:right;margin-top:6px;cursor:pointer}",
+  ".ir-own textarea{width:100%;border:2px solid var(--p);border-radius:14px;padding:10px 12px;min-height:74px;resize:none;color:var(--ink);background:#fff;outline:none;font-family:inherit;font-weight:700;font-size:calc(17px * var(--text-scale, 1))}",
+  ".ir-send{border:0;background:var(--p);color:#fff;font-weight:900;border-radius:12px;padding:9px 18px;float:right;margin-top:6px;cursor:pointer;font-size:calc(15px * var(--text-scale, 1))}",
   ".ir-send:disabled{opacity:.4}",
-  ".ir-hint{font-size:12px;color:var(--mut);font-weight:600;margin-top:4px}",
-  /* ---- footer + feedback ---- */
-  ".ir-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1.5px solid var(--line);background:var(--bg)}",
-  ".ir-fbp{margin-bottom:10px;border-left:4px solid #2E9E5B;background:#E9FBD9;padding:10px 14px;border-radius:0 12px 12px 0;color:#2E7D0F}",
-  "html[dir='rtl'] #screen-ireader .ir-fbp{border-left:0;border-right:4px solid #2E9E5B;border-radius:12px 0 0 12px}",
-  ".ir-foot.no .ir-fbp{border-color:#D9534F;background:#FFF1EE;color:#B3261E}",
-  "html[dir='rtl'] #screen-ireader .ir-foot.no .ir-fbp{border-color:#D9534F}",
-  ".ir-fbt{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px}",
-  ".ir-xpill{background:var(--p);color:#fff;border-radius:99px;padding:3px 10px;font-size:11.5px}",
-  ".ir-fbx{font-size:14px;line-height:1.4;font-weight:600;margin-top:4px}",
-  ".ir-whyb{border:0;background:none;color:inherit;font-weight:800;font-size:13px;padding:6px 0 0;cursor:pointer;text-decoration:underline}",
-  ".ir-whyx{font-size:14px;line-height:1.5;font-weight:600;margin-top:6px}",
-  ".ir-frow{display:flex;gap:10px;align-items:center}",
-  /* Footer Continue + Back styled to match the regular reader's
-     .btn-reader-next / .btn-reader-back (same gradient, radius, shadow,
-     min-height, letter-spacing). Font-size fixed at 16px so A−/A+ never
-     resizes footer buttons — same policy as the reader. */
-  ".ir-back{flex:0 0 30%;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:54px;padding:13px 12px;font:900 16px 'Nunito',system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;background:#fff;color:var(--ink);border:2px solid color-mix(in srgb,var(--p) 40%,transparent);border-radius:16px;box-shadow:0 3px 0 color-mix(in srgb,var(--p) 25%,transparent);cursor:pointer}",
-  ".ir-back:active{transform:scale(.97) translateY(1px)}",
-  ".ir-btn{flex:1;min-height:54px;padding:14px;font:900 16px 'Nunito',system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;background:linear-gradient(180deg,var(--pd),var(--p));color:#fff;border:0;border-radius:16px;box-shadow:0 3px 0 var(--ink),inset 0 1px 0 rgba(255,255,255,.25);cursor:pointer}",
-  ".ir-btn:active{transform:scale(.97)}",
-  ".ir-btn:disabled{background:var(--bub);color:var(--mut);box-shadow:none;cursor:default}",
+  ".ir-hint{color:var(--mut-brown);font-weight:700;margin-top:4px;font-size:calc(13px * var(--text-scale, 1))}",
+  /* FOOTER ----------------------------------------------------------- */
+  ".ir-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg)}",
+  ".ir-frow{display:flex;gap:10px;align-items:stretch}",
+  /* Continue: subject accent, 16 radius, 56 min-height, 5 px shadow.
+     flex:1 so it fills the footer when there's no back button. */
+  ".ir-btn{flex:1;min-height:56px;padding:14px;text-transform:uppercase;letter-spacing:.5px;background:var(--p);color:#fff;border:0;border-radius:16px;box-shadow:0 5px 0 var(--pd),inset 0 1px 0 rgba(255,255,255,.2);cursor:pointer;font-weight:900;font-size:calc(17px * var(--text-scale, 1))}",
+  ".ir-btn:active{transform:translateY(2px);box-shadow:0 3px 0 var(--pd)}",
+  ".ir-btn:disabled{background:#F7ECE3;color:#D6BBA6;box-shadow:0 5px 0 #EADBCD;cursor:default;transform:none}",
+  /* Back: 58 × 58 square pill in cream tones, 5 px drop shadow. */
+  ".ir-back{flex:0 0 58px;width:58px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);border:2px solid var(--out);border-radius:16px;box-shadow:0 5px 0 var(--out);cursor:pointer;font-weight:900;font-size:calc(18px * var(--text-scale, 1))}",
+  ".ir-back:active{transform:translateY(2px);box-shadow:0 3px 0 var(--out)}",
   /* ---- Go Deeper card ---- */
   ".ir-deep{text-align:center;padding:18px 10px}",
-  ".ir-deep small{font-size:11px;font-weight:900;letter-spacing:1.4px;color:var(--p);text-transform:uppercase}",
-  ".ir-deep h3{font-size:22px;font-weight:900;margin:8px 0 6px;color:var(--ink)}",
-  ".ir-deep p{font-size:14.5px;color:var(--body);font-weight:600;margin:0 12px 14px}",
-  ".ir-deep .ir-go{display:inline-flex;flex-direction:column;align-items:center;gap:1px;border:0;background:var(--p);color:#fff;font-weight:800;font-size:15px;border-radius:14px;padding:11px 24px;cursor:pointer}",
-  ".ir-deep .ir-go i{font-style:normal;font-size:11px;font-weight:700;opacity:.85}",
-  /* Center the Skip link under the centered primary button. */
-  ".ir-deep .ir-skip{display:block;width:100%;text-align:center;margin:10px auto 0;background:none;border:0;color:var(--mut);font-weight:700;font-size:13px;text-decoration:underline;cursor:pointer}",
-  /* Hide the footer row while the Go Deeper card is pending so the
-     disabled "Your choice" CTA doesn't read as broken. */
+  ".ir-deep small{color:var(--p);text-transform:uppercase;font-weight:900;letter-spacing:1.4px;font-size:calc(12px * var(--text-scale, 1))}",
+  ".ir-deep h3{margin:8px 0 8px;color:var(--ink);font-weight:900;font-size:calc(26px * var(--text-scale, 1))}",
+  ".ir-deep p{color:var(--body);font-weight:600;margin:0 12px 16px;font-size:calc(17px * var(--text-scale, 1))}",
+  ".ir-deep .ir-go{display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--p);color:#fff;border-radius:16px;padding:14px 26px;cursor:pointer;box-shadow:0 5px 0 var(--pd);font-weight:900;font-size:calc(17px * var(--text-scale, 1))}",
+  ".ir-deep .ir-go:active{transform:translateY(2px);box-shadow:0 3px 0 var(--pd)}",
+  ".ir-deep .ir-skip{display:block;width:100%;text-align:center;margin:12px auto 0;background:none;border:0;color:var(--mut-brown);text-decoration:underline;cursor:pointer;font-weight:700;font-size:calc(14px * var(--text-scale, 1))}",
+  /* While the Go Deeper card is pending, hide the normal footer so a
+     disabled CTA doesn't read as broken. */
   "#screen-ireader.deep-pending .ir-foot{display:none}",
-  /* Font-size control is the regular reader's cb-ts-rail (shown above) —
-     no bespoke IR capsule. */
-  "#ir-fs-ctrl{display:none !important}"
+  /* Legacy #ir-fs-ctrl is retired in favour of #ir-ts (below). */
+  "#ir-fs-ctrl{display:none !important}",
+  /* TEXT-SIZE CONTROL (new, IR-local) --------------------------------
+     Two 44 px circular buttons, stacked + above − with a 14 px gap.
+     Fixed to the right edge, vertically centered. Idle opacity .3,
+     touched opacity 1, fades back to .3 ~1.5 s after the last tap.
+     Floats over content, reserves no layout space. */
+  "#ir-ts{position:fixed;right:10px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:14px;z-index:140;opacity:.3;transition:opacity .35s ease;pointer-events:auto}",
+  "html[dir='rtl'] #ir-ts{right:auto;left:10px}",
+  "body.on-ireader #ir-ts{display:flex}",
+  "#ir-ts.on{opacity:1}",
+  "#ir-ts button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(235,225,240,.85);box-shadow:0 4px 12px rgba(80,55,50,.18);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:var(--ink);transition:transform .12s}",
+  "#ir-ts button:active{transform:scale(.92)}",
+  "#ir-ts button svg{width:22px;height:22px;display:block;stroke:currentColor;fill:none;stroke-width:3.2;stroke-linecap:round}",
+  /* QUIZ FEEDBACK PANEL (new, inline bottom sheet in IR) -------------
+     Full-width, rounded top corners, blurred backdrop, XP chip, inline
+     Why? expander, in-panel Continue. Replaces the shared
+     #modal-quiz-feedback for IR. */
+  "#ir-fb-panel{position:absolute;left:0;right:0;bottom:0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 20px rgba(80,55,50,.08);z-index:120}",
+  "#ir-fb-panel[hidden]{display:none !important}",
+  "#ir-fb-panel.ok{background:rgba(233,251,217,.82);border-top:2px solid rgba(88,204,2,.45)}",
+  "#ir-fb-panel.no{background:rgba(255,241,238,.85);border-top:2px solid rgba(229,83,61,.4)}",
+  "#ir-fb-panel .fb-head{display:flex;align-items:center;gap:10px}",
+  "#ir-fb-panel .fb-ic{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;flex:none;font-size:calc(16px * var(--text-scale, 1))}",
+  "#ir-fb-panel.ok .fb-ic{background:#58CC02}",
+  "#ir-fb-panel.no .fb-ic{background:#E5533D}",
+  "#ir-fb-panel .fb-title{flex:1;font-weight:900;font-size:calc(20px * var(--text-scale, 1))}",
+  "#ir-fb-panel.ok .fb-title{color:#2E7D0F}",
+  "#ir-fb-panel.no .fb-title{color:#C0392B}",
+  "#ir-fb-panel .fb-xp{background:#FFF6E0;color:#B7791F;border-radius:999px;padding:4px 12px;font-weight:900;font-size:calc(14px * var(--text-scale, 1))}",
+  "#ir-fb-panel .fb-body{margin-top:8px;color:var(--ink);font-weight:600;line-height:1.4;font-size:calc(17px * var(--text-scale, 1))}",
+  "#ir-fb-panel .fb-why{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 14px;background:rgba(255,255,255,.65);color:var(--ink);border:2px solid currentColor;border-radius:999px;font-weight:800;cursor:pointer;font-size:calc(14px * var(--text-scale, 1))}",
+  "#ir-fb-panel.ok .fb-why{color:#2E7D0F}",
+  "#ir-fb-panel.no .fb-why{color:#C0392B}",
+  "#ir-fb-panel .fb-why[hidden]{display:none !important}",
+  "#ir-fb-panel .fb-expl{margin-top:10px;background:rgba(255,255,255,.65);border-radius:14px;padding:12px 14px;color:var(--ink);line-height:1.5;font-weight:600;font-size:calc(16px * var(--text-scale, 1))}",
+  "#ir-fb-panel .fb-expl[hidden]{display:none !important}",
+  "#ir-fb-panel .fb-cta{margin-top:14px;width:100%;min-height:56px;border:0;border-radius:16px;color:#fff;text-transform:uppercase;letter-spacing:.5px;font-weight:900;cursor:pointer;font-size:calc(17px * var(--text-scale, 1))}",
+  "#ir-fb-panel.ok .fb-cta{background:#58CC02;box-shadow:0 5px 0 #46A302}",
+  "#ir-fb-panel.no .fb-cta{background:#E5533D;box-shadow:0 5px 0 #B8402E}",
+  "#ir-fb-panel .fb-cta:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(0,0,0,.2)}",
+  /* When the panel is open, hide the normal footer + lock any options. */
+  "#screen-ireader.fb-open .ir-foot{visibility:hidden;pointer-events:none}",
+  "#screen-ireader.fb-open .quiz-option,#screen-ireader.fb-open .ir-opt{pointer-events:none}"
 ].join('\n');
 
 function _injectCss(){
@@ -703,47 +733,82 @@ function patchOf(q){
   var PATCH = (S && S.PATCH) || {};
   return PATCH[S.key + '|' + (q.q || q.stmt || '') + '|' + ((q.opts || [])[q.c] || '')];
 }
-// Inline hint strip shown ONLY on the first-wrong attempt of a 2-try
-// quiz. Final resolution routes to the app's modal-quiz-feedback via
-// _fbModal() instead — that keeps IR's second-try flow but renders
-// the panel identical to the regular reader's.
-function fb(ok, title, text, why, xp){
-  var f = document.querySelector('#screen-ireader .ir-foot'), p = document.getElementById('ir-fbp');
-  if (!f || !p) return;
-  f.classList.add(ok ? 'ok' : 'no');
-  p.hidden = false;
-  p.innerHTML = '<div class="ir-fbt"><span>' + title + '</span>' + (ok && xp ? '<span class="ir-xpill">+' + xp + ' XP</span>' : '') + '</div>' + (text ? '<div class="ir-fbx">' + text + '</div>' : '') + (why ? '<button class="ir-whyb">Why?</button><div class="ir-whyx" hidden>' + why + '</div>' : '');
-  var wb = p.querySelector('.ir-whyb');
-  if (wb) wb.onclick = function(){ var x = p.querySelector('.ir-whyx'); x.hidden = !x.hidden; wb.textContent = x.hidden ? 'Why?' : 'Close'; };
+// Inline hint strip shown on first-wrong attempts of a 2-try quiz.
+// Kept as a light cue near the option; resolution feedback renders via
+// the new IR-local bottom panel (_fbPanel).
+function fb(ok, title /*unused*/, text /*unused*/, why /*unused*/, xp /*unused*/){
+  // Small floating hint over the chat — intentionally minimal; the
+  // retry-already-signalled option carries the visual.
+  var c = chat();
+  if (!c) return;
+  var old = c.querySelector('.ir-retry-hint');
+  if (old) old.remove();
+  var el = document.createElement('div');
+  el.className = 'ir-retry-hint';
+  el.style.cssText = 'margin:8px 2px 0;color:#C0392B;font-weight:800;font-size:calc(13px * var(--text-scale,1))';
+  el.textContent = title || '';
+  c.appendChild(el);
+  scrollDown();
 }
-// Open modal-quiz-feedback (the regular reader's component) with the
-// quiz resolution. Hijacks #qfm-continue-btn to run `onContinue` after
-// the modal closes so the IR engine's awaiting promise advances. Falls
-// back to the inline fb() path if the modal isn't available (e.g.
-// standalone test harness without the main app DOM).
-function _fbModal(ok, xp, shortText, explanation, correctText, onContinue){
-  try {
-    var modal = document.getElementById('modal-quiz-feedback');
-    var btn = document.getElementById('qfm-continue-btn');
-    if (!modal || !btn || typeof window.showQuizExplanation !== 'function'){
-      // Fallback: inline panel + direct continue.
-      var title = ok ? _tui('correct', 'Correct!') : 'Not quite';
-      fb(ok, title, shortText, explanation && explanation !== shortText ? explanation : '', xp);
-      setBtn(_tui('continue', 'Continue'), true);
-      var b = document.getElementById('ir-btn'); if (b) b.onclick = function(){ try { onContinue(); } catch(_){} };
-      return;
+// Bottom-sheet feedback panel. IR-local — never touches the app's
+// #modal-quiz-feedback (that one's close helper fires a 120 ms
+// nextSection/finishDay on close which inside IR's state added a
+// spurious +15/+30 XP).
+function _fbPanel(ok, xp, shortText, explanation, correctText, onContinue){
+  var isEn = (typeof state !== 'undefined' && state && state.lang === 'en');
+  var host = document.getElementById('screen-ireader');
+  var panel = document.getElementById('ir-fb-panel');
+  if (!host || !panel){ try { onContinue(); } catch(_){} return; }
+  var title = ok
+    ? (isEn ? 'Exactly!' : 'בדיוק!')
+    : (isEn ? 'Not quite' : 'לא בדיוק');
+  var titleEl = panel.querySelector('.fb-title'); if (titleEl) titleEl.textContent = title;
+  var icEl = panel.querySelector('.fb-ic'); if (icEl) icEl.textContent = ok ? '✓' : '✕';
+  var xpEl = panel.querySelector('.fb-xp');
+  if (xpEl){
+    if (xp && xp > 0){ xpEl.textContent = '+' + xp + ' XP'; xpEl.hidden = false; }
+    else { xpEl.hidden = true; xpEl.textContent = ''; }
+  }
+  var bodyText = (shortText || '').trim();
+  // On wrong, prepend "Correct answer: <text>." / HE equivalent.
+  if (!ok && correctText){
+    var prefix = isEn
+      ? ('Correct answer: ' + correctText + '. ')
+      : ('תשובה נכונה: ' + correctText + '. ');
+    bodyText = prefix + bodyText;
+  }
+  var bodyEl = panel.querySelector('.fb-body'); if (bodyEl) bodyEl.textContent = bodyText;
+  var expl = (explanation || '').trim();
+  if (expl && expl === bodyText) expl = '';
+  var whyBtn = panel.querySelector('.fb-why');
+  var whyBox = panel.querySelector('.fb-expl');
+  if (whyBtn && whyBox){
+    if (expl){
+      whyBtn.textContent = isEn ? 'Why?' : 'למה?';
+      whyBtn.hidden = false;
+      whyBox.hidden = true;
+      whyBox.textContent = expl;
+      whyBtn.onclick = function(){ whyBox.hidden = false; whyBtn.hidden = true; };
+    } else {
+      whyBtn.hidden = true;
+      whyBox.hidden = true;
+      whyBox.textContent = '';
     }
-    window.showQuizExplanation(xp || 0, !!ok, explanation || '', shortText || '', correctText || '', 0);
-    // Close the modal + advance the IR WITHOUT routing through
-    // closeQuizFeedbackModal() — that helper is wired for the regular
-    // reader: it fires a 120 ms-delayed nextSection()/finishDay() call
-    // (which, inside IR's state, adds a spurious +30 or advances a
-    // stale section cursor). Close inline here instead.
-    btn.onclick = function(){
-      try { modal.classList.remove('active'); } catch(_){}
+  }
+  var cta = panel.querySelector('.fb-cta');
+  if (cta){
+    cta.textContent = isEn ? 'Continue' : 'המשך';
+    cta.onclick = function(){
+      host.classList.remove('fb-open');
+      panel.hidden = true;
+      panel.classList.remove('ok','no');
       try { onContinue(); } catch(_){}
     };
-  } catch(e){ try { onContinue(); } catch(_){} }
+  }
+  panel.classList.remove('ok','no');
+  panel.classList.add(ok ? 'ok' : 'no');
+  panel.hidden = false;
+  host.classList.add('fb-open');
 }
 async function quiz(q, o){
   o = o || {}; var r = RUN;
@@ -802,7 +867,7 @@ async function quiz(q, o){
         var text = clean(pt.short || (ok ? ((q.good && q.good[1]) || '') : (q.bad || '')));
         var why = q.why && clean(q.why) !== text ? clean(q.why) : text;
         var correctTxt = (opts[c] ? String(opts[c]).replace(/<[^>]+>/g, '').trim() : '');
-        _fbModal(ok, xp, text, why, correctTxt, function(){ res(ok); });
+        _fbPanel(ok, xp, text, why, correctTxt, function(){ res(ok); });
       };
     });
   });
@@ -1307,10 +1372,13 @@ async function runStep(){
   var pos = Math.max(0, vis.indexOf(s));
   var pct = 100 * (pos + 0.5) / Math.max(1, vis.length);
   if (!D._maxProgress || pct > D._maxProgress) D._maxProgress = pct;
-  var pi = document.querySelector('#screen-ireader .rd-prog-fill'); if (pi) pi.style.width = Math.round(D._maxProgress) + '%';
+  var pi = document.querySelector('#screen-ireader .ir-prog-fill'); if (pi) pi.style.width = Math.round(D._maxProgress) + '%';
   var lEl = document.querySelector('#screen-ireader [data-l]'); if (lEl) lEl.textContent = (s.k==='wrap' ? 'SUMMARY' : clean(s.label || '')).toUpperCase();
   var wEl = document.querySelector('#screen-ireader [data-w]'); if (wEl) wEl.textContent = clean(D.cardName && !D.finale ? D.cardName : D.who).toUpperCase();
-  var backEl = document.querySelector('#screen-ireader .ir-back'); if (backEl) backEl.style.visibility = stepI > 0 ? 'visible' : 'hidden';
+  // Back button: render ONLY when a back target exists. display:none
+  // (not visibility:hidden) so Continue's flex:1 fills the footer on
+  // step 0.
+  var backEl = document.querySelector('#screen-ireader .ir-back'); if (backEl) backEl.style.display = stepI > 0 ? '' : 'none';
   setBtn('…', false);
 
   // Count the current page index (for bulb drain) and drain if this is a
@@ -1496,21 +1564,39 @@ function _buildHost(subject){
     document.body.appendChild(el);
   }
   el.className = 'active subj-' + subject;
+  // Header: X · progress bar · bulb. No XP / star pill.
+  // Meta row: section label (left) · thinker (right).
+  // Feed: chat scroller + "more below" chevron.
+  // Footer: Back (removed when not applicable) + Continue.
+  // Feedback panel: absolute child of ir-feedwrap, hidden until a quiz
+  //   resolves. Not the app's #modal-quiz-feedback — IR-local so no
+  //   closeQuizFeedbackModal side-effect fires inside IR's state.
   el.innerHTML = [
     '<div class="ir-app">',
       '<div class="ir-reader">',
         '<div class="ir-top">',
           '<button class="ir-x" aria-label="Close">&#10005;</button>',
-          '<div class="rd-prog rd-prog-cont"><div class="rd-prog-track"><div class="rd-prog-fill"></div></div></div>',
+          '<div class="ir-prog"><div class="ir-prog-track"><div class="ir-prog-fill"></div></div></div>',
           '<span class="cb-reader-bulb" id="cb-reader-bulb" role="button" tabindex="0" aria-label="Your bulb"></span>',
         '</div>',
         '<div class="ir-meta"><span data-l></span><span data-w></span></div>',
         '<div class="ir-feedwrap">',
           '<div class="ir-feed" id="ir-feed"><div class="ir-chat" id="ir-chat"></div></div>',
           '<button class="ir-below" id="ir-below" hidden aria-label="More below">&#8595;</button>',
+          '<section id="ir-fb-panel" hidden role="dialog" aria-live="polite">',
+            '<div class="fb-head"><span class="fb-ic" aria-hidden="true"></span><span class="fb-title"></span><span class="fb-xp" hidden></span></div>',
+            '<div class="fb-body"></div>',
+            '<button type="button" class="fb-why" hidden></button>',
+            '<div class="fb-expl" hidden></div>',
+            '<button type="button" class="fb-cta"></button>',
+          '</section>',
         '</div>',
-        '<div class="ir-foot"><div class="ir-fbp" id="ir-fbp" hidden></div>',
-        '<div class="ir-frow"><button class="ir-back" aria-label="Back">&#8592;</button><button class="ir-btn" id="ir-btn" disabled>…</button></div></div>',
+        '<div class="ir-foot">',
+          '<div class="ir-frow">',
+            '<button class="ir-back" aria-label="Back" style="display:none">&#8592;</button>',
+            '<button class="ir-btn" id="ir-btn" disabled>…</button>',
+          '</div>',
+        '</div>',
       '</div>',
     '</div>'
   ].join('');
@@ -1524,6 +1610,14 @@ function _buildHost(subject){
   // level and click-to-open-sheet behaviour are identical to the regular
   // reader's header bulb. Safe to call even if the renderer is missing.
   try { if (typeof window._cbRenderReaderBulb === 'function') window._cbRenderReaderBulb(); } catch(_){}
+  // Recolor the mounted bulb's base rects to the subject accent. The
+  // _cbBuildBulbSvg mount paints the two base rects #7B4FD4; we swap
+  // them to --p for psy (#E8853A) / econ (#2F6FDB) and leave as-is
+  // for philosophy. No other SVG geometry changes.
+  try { _irTintBulbBase(subject); } catch(_){}
+  // Standalone text-size control (+ over −, floats right). Lives on
+  // body so it's not torn down with IR DOM between opens.
+  try { _irMountTsControl(); } catch(_){}
   // X button, back button
   el.querySelector('.ir-x').onclick = function(){ window._irClose && window._irClose('user_leave'); };
   var backBtn = el.querySelector('.ir-back');
@@ -1538,9 +1632,59 @@ function _buildHost(subject){
   var fd = el.querySelector('#ir-feed');
   fd.addEventListener('scroll', below, { passive: true });
   el.querySelector('#ir-below').onclick = function(){ fd.scrollTo({ top: fd.scrollHeight, behavior: 'smooth' }); };
-  // Keep X-close font-size control visible.
   try { el.dir = (state && state.lang === 'he') ? 'rtl' : 'ltr'; } catch(_){}
   return el;
+}
+
+// Swap the mounted bulb's base rects (the screw cap) to the subject
+// accent. The rest of the bulb SVG — body gradient, lightning bolt,
+// outer stroke — stays exactly as _cbBuildBulbSvg paints it, so any
+// future change to the shared asset flows through here untouched.
+function _irTintBulbBase(subject){
+  var host = document.getElementById('cb-reader-bulb');
+  if (!host) return;
+  var svg = host.querySelector('svg');
+  if (!svg) return;
+  var tint = {
+    philosophy: '#7B4FD4',
+    psychology: '#E8853A',
+    economics:  '#2F6FDB',
+  }[subject] || '#7B4FD4';
+  // Only the last two <rect>s in _cbBuildBulbSvg are base rects (rx=5).
+  svg.querySelectorAll('rect[rx="5"]').forEach(function(r){ r.setAttribute('fill', tint); });
+}
+
+// Mount the IR text-size control once. Two 44 px round buttons,
+// stacked +/-, fixed to the right edge, vertically centered. Idle
+// opacity .3, touched opacity 1, fades back after 1.5 s. Drives
+// changeTextSize so the regular reader's --text-scale + persisted
+// corpus_text_size setting stay the single source of truth.
+var _irTsFadeT = null;
+function _irMountTsControl(){
+  if (document.getElementById('ir-ts')) return;
+  var box = document.createElement('div');
+  box.id = 'ir-ts';
+  // Stroke-only SVG icons — 22 × 22, 3.2 stroke, round caps.
+  var plus  = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  var minus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>';
+  box.innerHTML =
+    '<button type="button" id="ir-ts-plus" aria-label="Increase text size">' + plus + '</button>' +
+    '<button type="button" id="ir-ts-minus" aria-label="Decrease text size">' + minus + '</button>';
+  document.body.appendChild(box);
+  function wake(){
+    box.classList.add('on');
+    if (_irTsFadeT) clearTimeout(_irTsFadeT);
+    _irTsFadeT = setTimeout(function(){ box.classList.remove('on'); }, 1500);
+  }
+  function tap(dir){
+    try { if (typeof window.changeTextSize === 'function') window.changeTextSize(dir); }
+    catch(_){}
+    wake();
+  }
+  box.querySelector('#ir-ts-plus').onclick  = function(){ tap(1); };
+  box.querySelector('#ir-ts-minus').onclick = function(){ tap(-1); };
+  box.addEventListener('pointerdown', wake, { passive: true });
+  box.addEventListener('touchstart',  wake, { passive: true });
 }
 
 window._irOpen = function(subject, weekId, dayId, opts){
