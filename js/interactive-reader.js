@@ -787,14 +787,14 @@ var K = {
     await cont();
   },
   async tiles(s){
-    // SPEC: emoji only on selectable options. Strip emoji from the intro
-    // say and the per-tile label bubble; keep it on the yes/no choose()
-    // buttons, which ARE options.
-    await say(s.say, { img: s.img });
+    // Match the prototype verbatim: tile intro and per-tile label bubbles
+    // keep their emoji (passing emoji:true through clean). The emoji is
+    // the exercise's visual anchor and the prototype renders it here.
+    await say(s.say, { img: s.img, emoji: true });
     var labs = [s.yes || 'Yes', s.no || 'No']; var right = 0;
     for (var i=0;i<s.tiles.length;i++){
       var t = s.tiles[i];
-      await say('<b>' + t[0] + '</b>', { img: s.img, bold: true });
+      await say('<b>' + t[0] + '</b>', { img: s.img, emoji: true, bold: true });
       var p = await choose(labs, { cards: true, emoji: true, wait: _tui('pick_answer', 'Pick an answer') });
       var ok = (p.i === 0) === !!t[1]; if (ok) right++;
       result(ok, ok ? '' : clean(labs[t[1] ? 0 : 1], true));
