@@ -1606,14 +1606,14 @@ function _buildHost(subject){
   try { var bb = document.getElementById('reader-btn-bar'); if (bb){ bb.style.display='none'; bb.innerHTML=''; } } catch(_){}
   // hide every other screen-* div
   try { document.querySelectorAll('[id^="screen-"]').forEach(function(x){ if (x.id !== 'screen-ireader') x.style.display='none'; }); } catch(_){}
-  // Reader bulb SVG: delegate to the reader's own renderer so the drain
-  // level and click-to-open-sheet behaviour are identical to the regular
-  // reader's header bulb. Safe to call even if the renderer is missing.
+  // Wrap the reader-bulb renderer so every subsequent call (paid-trial
+  // flip, drain-level update, bulb-sheet close rebuild) re-applies the
+  // subject tint while IR is open. Must wrap BEFORE the first render.
+  try { _irWrapBulbRenderer(); } catch(_){}
+  // Mount the bulb (paid or free variant per _cbShouldShowPaidBulb).
   try { if (typeof window._cbRenderReaderBulb === 'function') window._cbRenderReaderBulb(); } catch(_){}
-  // Recolor the mounted bulb's base rects to the subject accent. The
-  // _cbBuildBulbSvg mount paints the two base rects #7B4FD4; we swap
-  // them to --p for psy (#E8853A) / econ (#2F6FDB) and leave as-is
-  // for philosophy. No other SVG geometry changes.
+  // Belt + braces: the wrapper also tints, but in case the wrap failed
+  // to install (missing renderer at init), tint directly here too.
   try { _irTintBulbBase(subject); } catch(_){}
   // Standalone text-size control (+ over −, floats right). Lives on
   // body so it's not torn down with IR DOM between opens.
@@ -1638,20 +1638,43 @@ function _buildHost(subject){
 
 // Swap the mounted bulb's base rects (the screw cap) to the subject
 // accent. The rest of the bulb SVG — body gradient, lightning bolt,
-// outer stroke — stays exactly as _cbBuildBulbSvg paints it, so any
-// future change to the shared asset flows through here untouched.
+// outer stroke — stays exactly as _cbBuildBulbSvg (free) or
+// _cbBuildPaidBulbSvg (paid/trial) paints it, so any future change to
+// the shared asset flows through here untouched.
+var _IR_SUBJECT_TINT = {
+  philosophy: '#7B4FD4',
+  psychology: '#E8853A',
+  economics:  '#2F6FDB',
+};
 function _irTintBulbBase(subject){
   var host = document.getElementById('cb-reader-bulb');
   if (!host) return;
   var svg = host.querySelector('svg');
   if (!svg) return;
-  var tint = {
-    philosophy: '#7B4FD4',
-    psychology: '#E8853A',
-    economics:  '#2F6FDB',
-  }[subject] || '#7B4FD4';
-  // Only the last two <rect>s in _cbBuildBulbSvg are base rects (rx=5).
+  var tint = _IR_SUBJECT_TINT[subject] || '#7B4FD4';
+  // Only the two base rects in both bulb SVGs carry rx="5".
   svg.querySelectorAll('rect[rx="5"]').forEach(function(r){ r.setAttribute('fill', tint); });
+}
+// Wrap window._cbRenderReaderBulb so any re-render (level change,
+// paid-trial transition, etc.) re-applies the IR tint while IR is
+// active. The wrap runs once per page load; the on-ireader body-class
+// guard makes it a no-op outside IR so the regular reader paints the
+// original base color.
+var _irBulbWrapped = false;
+function _irWrapBulbRenderer(){
+  if (_irBulbWrapped) return;
+  if (typeof window._cbRenderReaderBulb !== 'function') return;
+  var orig = window._cbRenderReaderBulb;
+  window._cbRenderReaderBulb = function(){
+    var r = orig.apply(this, arguments);
+    try {
+      if (document.body && document.body.classList.contains('on-ireader') && _ctx && _ctx.subject){
+        _irTintBulbBase(_ctx.subject);
+      }
+    } catch(_){}
+    return r;
+  };
+  _irBulbWrapped = true;
 }
 
 // Mount the IR text-size control once. Two 44 px round buttons,
