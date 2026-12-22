@@ -401,11 +401,14 @@ var _CSS = [
   /* Thinker's question bubble (say(…,{bold:true})) reads as a heading —
      weight 900. */
   ".ir-msg.bold{font-weight:900}",
-  /* Opening question next to the big thinker image — white background,
-     2 px line border, radius 20 20 20 6. Applied via .ir-msg.hero on
-     the ask step's bold question bubble. */
-  ".ir-msg.hero{background:#FFF;border:2px solid var(--out);border-radius:20px 20px 20px 6px;font-weight:800;font-size:calc(25px * var(--text-scale, 1));line-height:1.3}",
+  /* Opening lead-in bubble next to the big thinker image — white
+     background, 2 px line border, radius 20 20 20 6. Font stays at the
+     18/700 bubble default (hero applies to s.say, not the heading). */
+  ".ir-msg.hero{background:#FFF;border:2px solid var(--out);border-radius:20px 20px 20px 6px}",
   "html[dir='rtl'] #screen-ireader .ir-msg.hero{border-radius:20px 20px 6px 20px}",
+  /* Standalone ask-step heading (s.q) — not a chat bubble, full width,
+     no avatar. 25 × --text-scale / 800 / lh 1.22 / ink. */
+  ".ir-ask-q{margin:calc(18px * var(--text-scale, 1)) 0 calc(6px * var(--text-scale, 1));color:var(--ink);line-height:1.22;font-weight:800;font-size:calc(25px * var(--text-scale, 1))}",
   /* Lead line after a quote ("Now let me show you…") — 19 × --text-scale,
      weight 800, subject accent. */
   ".ir-msg.lead{font-weight:800;color:var(--p);font-size:calc(19px * var(--text-scale, 1));background:transparent;padding:0 4px}",
@@ -683,6 +686,11 @@ async function me(text, keep){
   await pause(380);
 }
 async function sys(html){ lastSp=null; lastLn=null; await pause(250); add('<div class="ir-sys in">' + clean(html) + '</div>'); }
+async function heading(html){
+  lastSp = null; lastLn = null;
+  await pause(200);
+  add('<div class="ir-ask-q in">' + clean(v(html)) + '</div>');
+}
 async function note(html){ lastSp=null; lastLn=null; await pause(250); add('<div class="ir-note in">' + clean(v(html)) + '</div>'); }
 async function cards(list){
   lastSp = null; lastLn = null;
@@ -946,10 +954,12 @@ async function runScript(script){
 var K = {
   async ask(s){
     if (s.key === 'test') A.courageI = A.courageI == null ? 1 : A.courageI;
-    if (s.say) await say(s.say, { img: s.img });
-    // Opening question renders as the hero bubble (white, 2 px border,
-    // 25 px heading) next to the big thinker image.
-    if (s.q) await say(s.q, { img: s.img, bold: true, hero: true });
+    // s.say (if present) → the hero bubble (white, 2 px border,
+    // radius 20 20 20 6, 18/700) next to the big thinker image.
+    if (s.say) await say(s.say, { img: s.img, hero: true });
+    // s.q → standalone heading (NOT a bubble, no avatar), full width,
+    // 25/800, line-height 1.22, ink.
+    if (s.q) await heading(s.q);
     var texts = s.opts.map(function(o){ return o[1]; });
     var p = await choose(texts, { own: true, cards: true, wait: _tui('pick_answer', 'Pick an answer'), keys: s.opts.map(function(o){ return o[0]; }) });
     if (p.i >= 0){ A[s.key] = ['', clean(texts[p.i])]; A[s.key + 'I'] = p.i; }
