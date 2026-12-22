@@ -993,7 +993,10 @@ async function quiz(q, o){
     if (simg) o = Object.assign({}, o, { imgs: q._ord.map(function(i){ return simg[i]; }) });
     c = q._ord.indexOf(c);
   }
-  var qtext = pt.q2 || q.q;
+  // Always render the third-person `q` — `q2` (first-person variant from
+  // when the question was a thinker bubble) is intentionally ignored now
+  // that questions render as a narrator heading.
+  var qtext = q.q;
   // Render the question prompt as a full-width heading above the options
   // (NOT as a chat bubble). If a lead-in line is supplied (q.lead or
   // o.lead), print it as a small accent context line above the heading.
@@ -1630,13 +1633,41 @@ function _handoffToLegacy(subject, weekId, dayId){
 async function runStep(){
   var r = ++RUN; var s = D.steps[stepI];
   try { if (window.__CORPUS_DEBUG_BUILD) window._irDebugStepI = stepI; } catch(_){}
-  // Persist resume state for every step entry.
+  // Persist resume state for every step entry. Captures enough to rebuild
+  // score + answered quizzes so the summary medallions and XP match an
+  // uninterrupted run exactly — stepIndex, deep-open set, D.qn/D.score,
+  // _scoreAdded, state.readerXP, the A answers map, and the set of
+  // quiz paths that have already been answered (quiz._g).
   try {
     if (_ctx && _ctx.subject && _ctx.weekId != null && _ctx.dayId != null){
       var _rkey2 = 'ir_resume_' + _ctx.subject + '_' + _ctx.weekId + '_' + _ctx.dayId;
       var _dOpen = {};
       if (D && D.open){ for (var _o in D.open){ if (Object.prototype.hasOwnProperty.call(D.open, _o) && D.open[_o]) _dOpen[_o] = true; } }
-      localStorage.setItem(_rkey2, JSON.stringify({ stepIndex: stepI, deepOpen: _dOpen, ts: Date.now() }));
+      var _answered = {};
+      if (D && D.steps){
+        D.steps.forEach(function(st, _si){
+          if (!st) return;
+          if ((st.k === 'quiz' || st.k === 'tf' || st.k === 'tiles' || st.k === 'sort' || st.k === 'match') && st._g){
+            _answered['s' + _si] = 1;
+          }
+          if (st.script){
+            st.script.forEach(function(it, _j){
+              if (it && it.quiz && it.quiz._g) _answered['s' + _si + '.scr' + _j] = 1;
+            });
+          }
+        });
+      }
+      localStorage.setItem(_rkey2, JSON.stringify({
+        stepIndex: stepI,
+        deepOpen: _dOpen,
+        qn: D ? (D.qn | 0) : 0,
+        score: D ? (D.score | 0) : 0,
+        scoreAdded: _scoreAdded | 0,
+        readerXP: (state && typeof state.readerXP === 'number') ? state.readerXP : 0,
+        A: A || {},
+        answered: _answered,
+        ts: Date.now()
+      }));
     }
   } catch(_){}
   // Handoff kinds take immediate effect without rendering.
@@ -2087,6 +2118,25 @@ window._irOpen = function(subject, weekId, dayId, opts){
         if (_r.deepOpen && typeof _r.deepOpen === 'object'){
           for (var _gk in _r.deepOpen){ if (Object.prototype.hasOwnProperty.call(_r.deepOpen, _gk)) D.open[_gk] = true; }
           D.steps.forEach(function(st){ if (st && st.deep && st._grp && D.open[st._grp]) st._open = true; });
+        }
+        // Restore score + XP + answered flags so the summary matches an
+        // uninterrupted run and no XP / bulb cost is re-awarded.
+        if (typeof _r.qn === 'number') D.qn = _r.qn | 0;
+        if (typeof _r.score === 'number') D.score = _r.score | 0;
+        if (typeof _r.scoreAdded === 'number') _scoreAdded = _r.scoreAdded | 0;
+        if (typeof _r.readerXP === 'number'){ try { state.readerXP = _r.readerXP | 0; } catch(_){} _xpAdded = _r.readerXP | 0; }
+        if (_r.A && typeof _r.A === 'object') A = Object.assign(A || {}, _r.A);
+        if (_r.answered && typeof _r.answered === 'object'){
+          var _ans = _r.answered;
+          D.steps.forEach(function(st, _si){
+            if (!st) return;
+            if (_ans['s' + _si]) st._g = 1;
+            if (st.script){
+              st.script.forEach(function(it, _j){
+                if (it && it.quiz && _ans['s' + _si + '.scr' + _j]) it.quiz._g = 1;
+              });
+            }
+          });
         }
       }
     }
