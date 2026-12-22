@@ -1136,7 +1136,10 @@ var K = {
       var p = await choose(labs, { cards: true, emoji: true, wait: _tui('pick_answer', 'Pick an answer') });
       var ok = (p.i === 0) === !!t[1]; if (ok) right++;
       var correctLbl = clean(labs[t[1] ? 0 : 1], true);
-      await _fbPanelAwait(ok, ok ? 10 : 0, '', '', correctLbl);
+      var perItemText = clean((Array.isArray(t) && typeof t[2] === 'string') ? t[2] : '', true);
+      var isLast = (i === s.tiles.length - 1);
+      var xpChip = (isLast && right === s.tiles.length) ? 10 : 0;
+      await _fbPanelAwait(ok, xpChip, perItemText, '', correctLbl);
     }
     if (!s._g){ s._g = 1; D.qn++; if (right === s.tiles.length){ D.score++; _scoreAdded++; addXP(10); } }
     if (s.after) await say(s.after, { img: s.img });
@@ -1158,7 +1161,9 @@ var K = {
       var ok = p.i === it[2]; if (ok) right++;
       var expl = clean(s.toasts ? (s.toasts[it[2]] || '') : '', true);
       var correctBin = clean(bins[it[2]], true);
-      await _fbPanelAwait(ok, ok ? 15 : 0, '', expl, correctBin);
+      var isLast = (i === s.items.length - 1);
+      var xpChip = (isLast && right === s.items.length) ? 15 : 0;
+      await _fbPanelAwait(ok, xpChip, expl, '', correctBin);
     }
     if (!s._g){ s._g = 1; D.qn++; if (right === s.items.length){ D.score++; _scoreAdded++; addXP(15); } }
     if (s.after) await say(s.after, { img: s.img });
@@ -1175,7 +1180,9 @@ var K = {
       var p = await choose(bins, { cards: true, emoji: true, wait: _tui('pick_answer', 'Pick an answer') });
       var ok = p.i === it[3]; if (ok) right++;
       var correctBin2 = clean(bins[it[3]], true);
-      await _fbPanelAwait(ok, ok ? 15 : 0, '', '', correctBin2);
+      var isLastM = (i === s.items.length - 1);
+      var xpChipM = (isLastM && right === s.items.length) ? 15 : 0;
+      await _fbPanelAwait(ok, xpChipM, '', '', correctBin2);
     }
     if (!s._g){ s._g = 1; D.qn++; if (right === s.items.length){ D.score++; _scoreAdded++; addXP(15); } }
     if (s.after) await say(s.after, { img: s.img });
