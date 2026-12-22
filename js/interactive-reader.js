@@ -375,8 +375,9 @@ var _CSS = [
      rects of the mounted SVG get recolored to the subject accent in JS
      (see _irTintBulbBase); the bulb body + bolt stay as the shared app
      asset so any future change to the base SVG picks up here too. */
-  "#screen-ireader .cb-reader-bulb{display:inline-flex !important;align-items:center;gap:4px;min-width:28px;height:36px;line-height:0;flex:none}",
-  "#screen-ireader .cb-reader-bulb .cb-bulb{display:block;width:28px;height:36px;overflow:visible}",
+  "#screen-ireader .cb-reader-bulb{display:inline-flex !important;align-items:center;gap:0;width:auto;height:30px;line-height:0;flex:none}",
+  "#screen-ireader .cb-reader-bulb .cb-bulb{display:block;width:23px;height:30px;overflow:visible}",
+  "#screen-ireader .cb-reader-bulb .cb-bulb-inf,#screen-ireader .cb-reader-bulb .cb-bulb-count,#screen-ireader .cb-reader-bulb .cb-bulb-pill{display:none !important}",
   /* META ROW — section label (left) · thinker name (right). Normal
      capitalization, no letter-spacing, no uppercase. */
   ".ir-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 20px 6px;min-height:28px;color:var(--mut-brown);text-transform:none;letter-spacing:normal;font-weight:700;font-size:calc(13.5px * var(--text-scale, 1))}",
@@ -1029,7 +1030,11 @@ async function quiz(q, o){
           else if (!x.classList.contains('option-wrong')) x.classList.add('option-faded');
         });
         var xp = ok ? (tries === 1 ? 15 : 5) : 0;
-        if (!q._g){ q._g = 1; D.qn++; if (ok && tries === 1){ D.score++; _scoreAdded++; } if (xp) addXP(xp); }
+        // Summary medallions count only MAIN-dialogue quiz/tf (exclude
+        // Go Deeper). XP is unchanged either way.
+        var _curStep = (D && D.steps && D.steps[stepI]) || null;
+        var _isDeep = !!(_curStep && _curStep.deep);
+        if (!q._g){ q._g = 1; if (!_isDeep){ D.qn++; if (ok && tries === 1){ D.score++; _scoreAdded++; } } if (xp) addXP(xp); }
         var text = clean(pt.short || (ok ? ((q.good && q.good[1]) || '') : (q.bad || '')));
         // Keep why as the raw explanation (q.why). _fbPanel decides
         // whether to surface the Why? pill — it shows the pill whenever
@@ -1066,6 +1071,20 @@ async function runScript(script){
       // question stands on its own (heading + options only).
       await _qpageBreak();
       await quiz(it.quiz);
+      // After the panel's Continue, start a NEW page for any follow-up
+      // lines (say / me / sys / reply / quiz) in this script, so the
+      // user never sees the quiz page lingering with new content below.
+      var hasMore = false;
+      for (var j2 = i+1; j2 < script.length; j2++){
+        var itj = script[j2];
+        if (itj && (itj.s || itj.me || itj.sys || itj.paper || itj.reply || itj.quiz)){ hasMore = true; break; }
+      }
+      if (hasMore){
+        // Fresh page: don't let the panel Continue swallow the cont() the
+        // script will issue after its follow-up lines render.
+        _panelAutoNextCont = false;
+        var ch0 = chat(); if (ch0) ch0.innerHTML = ''; lastSp = null; lastLn = null;
+      }
     }
   }
 }
@@ -1141,7 +1160,8 @@ var K = {
       var xpChip = (isLast && right === s.tiles.length) ? 10 : 0;
       await _fbPanelAwait(ok, xpChip, perItemText, '', correctLbl);
     }
-    if (!s._g){ s._g = 1; D.qn++; if (right === s.tiles.length){ D.score++; _scoreAdded++; addXP(10); } }
+    // Exclude exercises from summary medallions; XP unchanged.
+    if (!s._g){ s._g = 1; if (right === s.tiles.length){ _scoreAdded++; addXP(10); } }
     if (s.after) await say(s.after, { img: s.img });
     await cont();
   },
@@ -1165,7 +1185,8 @@ var K = {
       var xpChip = (isLast && right === s.items.length) ? 15 : 0;
       await _fbPanelAwait(ok, xpChip, expl, '', correctBin);
     }
-    if (!s._g){ s._g = 1; D.qn++; if (right === s.items.length){ D.score++; _scoreAdded++; addXP(15); } }
+    // Exclude exercises from summary medallions; XP unchanged.
+    if (!s._g){ s._g = 1; if (right === s.items.length){ _scoreAdded++; addXP(15); } }
     if (s.after) await say(s.after, { img: s.img });
     await cont();
   },
@@ -1184,7 +1205,8 @@ var K = {
       var xpChipM = (isLastM && right === s.items.length) ? 15 : 0;
       await _fbPanelAwait(ok, xpChipM, '', '', correctBin2);
     }
-    if (!s._g){ s._g = 1; D.qn++; if (right === s.items.length){ D.score++; _scoreAdded++; addXP(15); } }
+    // Exclude exercises from summary medallions; XP unchanged.
+    if (!s._g){ s._g = 1; if (right === s.items.length){ _scoreAdded++; addXP(15); } }
     if (s.after) await say(s.after, { img: s.img });
     await cont();
   },
@@ -1485,6 +1507,9 @@ function _saveAnswers(){
 // as of commit 7bb7cab — do not touch the control-arm summary/card path).
 // -------------------------------------------------------------------
 function _handoffToLegacy(subject, weekId, dayId){
+  // Dialogue complete — drop the resume marker so the next open starts
+  // from step 0 cleanly.
+  try { localStorage.removeItem('ir_resume_' + subject + '_' + weekId + '_' + dayId); } catch(_){}
   var el = host();
   if (el){ el.classList.remove('active'); el.style.display = 'none'; }
   try { document.body.classList.remove('on-ireader'); } catch(_){}
@@ -1555,6 +1580,40 @@ function _handoffToLegacy(subject, weekId, dayId){
           }
         }
       } catch(_){}
+      // Patch the summary title so counts > 3 don't collapse to
+      // "Perfect dialogue!" — the legacy HL table only has slots 0..3.
+      try {
+        var _correct = D ? (D.score | 0) : 0;
+        var _total   = D ? (D.qn | 0) : 0;
+        var hl = document.querySelector('#reader-content .qs-hl');
+        if (hl && _total >= 1 && _correct < _total){
+          var _isEn = (state && state.lang === 'en');
+          var _nums = { en: ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight'],
+                        he: ['אפס','תשובה נכונה אחת','שתי','שלוש','ארבע','חמש','שש','שבע','שמונה'] };
+          var _word = (_correct >= 0 && _correct < 9)
+            ? (_isEn ? _nums.en[_correct] : _nums.he[_correct]) : String(_correct);
+          hl.innerHTML = _isEn
+            ? ('<em>' + _word + '</em> correct ' + (_correct === 1 ? 'answer' : 'answers') + '!')
+            : (_correct === 1 ? _word + '!' : '<em>' + _word + '</em> תשובות נכונות!');
+        }
+      } catch(_){}
+      // Scale the medallion row so counts > 3 don't overflow the 390 px
+      // viewport. Fixed 86 px tiles become a shared ~328 px budget split
+      // across N with 8 px gaps.
+      try {
+        var _meds = document.querySelectorAll('#reader-content .qs-sum .qs-med');
+        if (_meds && _meds.length > 3){
+          var _row = _meds[0].parentElement;
+          var _budget = 328;
+          var _gap = 8;
+          var _size = Math.max(44, Math.floor((_budget - (_meds.length - 1) * _gap) / _meds.length));
+          if (_row){ _row.style.gap = _gap + 'px'; _row.style.flexWrap = 'nowrap'; }
+          for (var _k = 0; _k < _meds.length; _k++){
+            _meds[_k].style.width  = _size + 'px';
+            _meds[_k].style.height = _size + 'px';
+          }
+        }
+      } catch(_){}
     } else {
       try { document.body.classList.add('on-reader-v7'); } catch(_){}
       if (typeof window.finishDay === 'function') window.finishDay();
@@ -1571,6 +1630,15 @@ function _handoffToLegacy(subject, weekId, dayId){
 async function runStep(){
   var r = ++RUN; var s = D.steps[stepI];
   try { if (window.__CORPUS_DEBUG_BUILD) window._irDebugStepI = stepI; } catch(_){}
+  // Persist resume state for every step entry.
+  try {
+    if (_ctx && _ctx.subject && _ctx.weekId != null && _ctx.dayId != null){
+      var _rkey2 = 'ir_resume_' + _ctx.subject + '_' + _ctx.weekId + '_' + _ctx.dayId;
+      var _dOpen = {};
+      if (D && D.open){ for (var _o in D.open){ if (Object.prototype.hasOwnProperty.call(D.open, _o) && D.open[_o]) _dOpen[_o] = true; } }
+      localStorage.setItem(_rkey2, JSON.stringify({ stepIndex: stepI, deepOpen: _dOpen, ts: Date.now() }));
+    }
+  } catch(_){}
   // Handoff kinds take immediate effect without rendering.
   if (!s || K[s.k] === K.wrap || K[s.k] === K.reward || K[s.k] === K.week || K[s.k] === K.complete){
     // Round 13 wrap behaviour: if this is a day 1-6 wrap step, append the
@@ -1761,7 +1829,7 @@ function _buildSubjectTable(subject){
         skinner:{ n: 'Skinner', i: 'skinner-curious' },
         rogers: { n: 'Rogers',  i: 'rogers-curious' },
         friend: { n: 'A friend',i: 'friend-talk' },
-        critic: { n: 'The critic', i: 'critic' },
+        critic: { n: 'The critic', i: 'friend-argue' },
       },
       PATCH: (window.IR_QUIZ_PATCH || {}),
     };
@@ -1777,7 +1845,7 @@ function _buildSubjectTable(subject){
       friedman: { n: 'Friedman',  i: 'friedman-curious' },
       sen:      { n: 'Sen',       i: 'sen-curious' },
       friend:   { n: 'A friend',  i: 'friend-talk' },
-      critic:   { n: 'The critic',i: 'critic' },
+      critic:   { n: 'The critic',i: 'friend-talk' },
     },
     PATCH: (window.IR_QUIZ_PATCH || {}),
   };
@@ -1849,7 +1917,25 @@ function _buildHost(subject){
   // body so it's not torn down with IR DOM between opens.
   try { _irMountTsControl(); } catch(_){}
   // X button, back button
-  el.querySelector('.ir-x').onclick = function(){ window._irClose && window._irClose('user_leave'); };
+  // X must always close IR — mid-typing, panel open, Go Deeper card,
+  // exercises. iOS webkit routes the first tap in a focused textarea to
+  // blur rather than the X's click handler, so listen to both pointerup
+  // and click, blur any focused control, raise z-index above every
+  // overlay, and call _irClose regardless of app state.
+  (function(){
+    var xBtn = el.querySelector('.ir-x');
+    if (!xBtn) return;
+    xBtn.style.position = 'relative';
+    xBtn.style.zIndex = '10000';
+    function doClose(e){
+      try { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); } catch(_){}
+      try { if (document.activeElement && typeof document.activeElement.blur === 'function') document.activeElement.blur(); } catch(_){}
+      _irHaptic('nav');
+      try { window._irClose && window._irClose('user_leave'); } catch(_){}
+    }
+    xBtn.addEventListener('pointerup', doClose, { capture: true });
+    xBtn.addEventListener('click', doClose, { capture: true });
+  })();
   var backBtn = el.querySelector('.ir-back');
   backBtn.onclick = function(){
     _irHaptic('nav');
@@ -1984,6 +2070,25 @@ window._irOpen = function(subject, weekId, dayId, opts){
       stepI = Math.min(br.stepIndex || 0, D.steps.length - 1);
       state.bulbResume = null;
       _saveAnswers();
+    }
+  } catch(_){}
+  // Mid-dialogue / mid-Go-Deeper resume via localStorage. Survives X,
+  // app background and kill. On restore we jump straight to the saved
+  // stepIndex and re-open any Go Deeper group the user had opened, so
+  // XP + bulb aren't re-awarded or re-charged (we don't replay earlier
+  // steps, we skip to where the user left off).
+  try {
+    var _rkey = 'ir_resume_' + subject + '_' + weekId + '_' + dayId;
+    var _raw = localStorage.getItem(_rkey);
+    if (_raw){
+      var _r = JSON.parse(_raw);
+      if (_r && typeof _r.stepIndex === 'number' && _r.stepIndex > 0 && _r.stepIndex < D.steps.length){
+        stepI = _r.stepIndex;
+        if (_r.deepOpen && typeof _r.deepOpen === 'object'){
+          for (var _gk in _r.deepOpen){ if (Object.prototype.hasOwnProperty.call(_r.deepOpen, _gk)) D.open[_gk] = true; }
+          D.steps.forEach(function(st){ if (st && st.deep && st._grp && D.open[st._grp]) st._open = true; });
+        }
+      }
     }
   } catch(_){}
   // SPEC: in the IR arm, no hook mechanism changes the flow. The old
