@@ -1495,11 +1495,21 @@ function _handoffToLegacy(subject, weekId, dayId){
       try { var ret = document.querySelector('.qs-retry'); if (ret) ret.remove(); } catch(_){}
       // Swap the summary thinker image to the DAY'S thinker (e.g. econ d1
       // = Samuelson, not Smith). Legacy _rdSubjectSlug returns the subject
-      // mascot; the per-chapter chibi lives at images/chibis/hooks/<id>.png.
+      // mascot. Preload the candidate and only swap on success; on error
+      // keep the original. Socrates has no chibis/hooks/ file but does
+      // have an onb-thinkers variant, so prefer that for his id.
       try {
         if (day && day.thinkerId){
           var cel = document.querySelector('#reader-content .qs-cel');
-          if (cel) cel.src = './images/chibis/hooks/' + day.thinkerId + '.png';
+          if (cel){
+            var cand = (day.thinkerId === 'socrates')
+              ? './images/onb-thinkers/socrates-celebrate.png'
+              : './images/chibis/hooks/' + day.thinkerId + '.png';
+            var probe = new Image();
+            probe.onload = function(){ try { cel.src = cand; } catch(_){} };
+            probe.onerror = function(){};
+            probe.src = cand;
+          }
         }
       } catch(_){}
     } else {
