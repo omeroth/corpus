@@ -375,7 +375,8 @@ var _CSS = [
      rects of the mounted SVG get recolored to the subject accent in JS
      (see _irTintBulbBase); the bulb body + bolt stay as the shared app
      asset so any future change to the base SVG picks up here too. */
-  "#screen-ireader .cb-reader-bulb{display:inline-block;width:28px;height:36px;line-height:0;flex:none}",
+  "#screen-ireader .cb-reader-bulb{display:inline-flex !important;align-items:center;gap:4px;min-width:28px;height:36px;line-height:0;flex:none}",
+  "#screen-ireader .cb-reader-bulb .cb-bulb{display:block;width:28px;height:36px;overflow:visible}",
   /* META ROW — section label (left) · thinker name (right). Normal
      capitalization, no letter-spacing, no uppercase. */
   ".ir-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 20px 6px;min-height:28px;color:var(--mut-brown);text-transform:none;letter-spacing:normal;font-weight:700;font-size:calc(13.5px * var(--text-scale, 1))}",
@@ -669,7 +670,7 @@ function cont(label){
   }
   return new Promise(function(res, rej){
     var b = setBtn(label, true);
-    b.onclick = function(){ b.onclick=null; r===RUN ? res() : rej(ABORT); };
+    b.onclick = function(){ _irHaptic('nav'); b.onclick=null; r===RUN ? res() : rej(ABORT); };
   });
 }
 function addXP(n){
@@ -765,6 +766,7 @@ function more(m){
   var el = add('<div class="ir-more in"><button><small>THE SOURCE</small><b>' + clean(v(m[0])) + '</b><span>Tap to read</span></button><div class="mx" hidden>' + clean(v(m[1])) + '</div></div>');
   var btn = el.querySelector('button');
   btn.onclick = function(){
+    _irHaptic('answer');
     var x = el.querySelector('.mx'); x.hidden = !x.hidden;
     btn.querySelector('span').textContent = x.hidden ? 'Tap to read' : 'Tap to close';
     el.classList.toggle('open', !x.hidden);
@@ -813,11 +815,12 @@ function choose(opts, o){
       } catch(e){ rej(e); }
     }
     el.querySelectorAll('[data-i]').forEach(function(b){
-      b.onclick = function(){ done(+b.dataset.i, opts[+b.dataset.i]); };
+      b.onclick = function(){ _irHaptic('answer'); done(+b.dataset.i, opts[+b.dataset.i]); };
     });
     var ow = el.querySelector('[data-own]');
     if (ow){
       ow.onclick = function(){
+        _irHaptic('answer');
         var hint = el.querySelector('.ir-hint'); if (hint) hint.remove();
         ow.outerHTML = '<div class="ir-own"><textarea maxlength="120" placeholder="Write here…"></textarea><button class="ir-send" disabled>Send</button></div>';
         var ta = el.querySelector('textarea'), sd = el.querySelector('.ir-send');
@@ -887,7 +890,7 @@ function _fbPanel(ok, xp, shortText, explanation, correctText, onContinue){
       whyBtn.hidden = false;
       whyBox.hidden = true;
       whyBox.textContent = expl;
-      whyBtn.onclick = function(){ whyBox.hidden = false; whyBtn.hidden = true; };
+      whyBtn.onclick = function(){ _irHaptic('answer'); whyBox.hidden = false; whyBtn.hidden = true; };
     } else {
       whyBtn.hidden = true;
       whyBox.hidden = true;
@@ -898,6 +901,7 @@ function _fbPanel(ok, xp, shortText, explanation, correctText, onContinue){
   if (cta){
     cta.textContent = isEn ? 'Continue' : 'המשך';
     cta.onclick = function(){
+      _irHaptic('nav');
       host.classList.remove('fb-open');
       try { document.body.classList.remove('on-ireader-fb-open'); } catch(_){}
       panel.hidden = true;
@@ -926,6 +930,35 @@ function _fbPanel(ok, xp, shortText, explanation, correctText, onContinue){
       }
     } catch(_){}
   }
+}
+// Promise-wrapped panel so tiles/sort/match can `await` a single-tap
+// Continue just like quiz() does.
+function _fbPanelAwait(ok, xp, shortText, explanation, correctText){
+  return new Promise(function(res){ _fbPanel(ok, xp, shortText, explanation, correctText, function(){ res(); }); });
+}
+// Light haptic for every tap. Routes through the app's _haptic() so the
+// state.hapticsEnabled setting (and throttles) are honored. Never throws.
+function _irHaptic(kind){
+  try {
+    if (typeof state !== 'undefined' && state && state.hapticsEnabled === false) return;
+    if (typeof window._haptic === 'function'){ window._haptic(kind || 'answer'); return; }
+    var Cap = window.Capacitor;
+    if (!Cap || typeof Cap.isNativePlatform !== 'function' || !Cap.isNativePlatform()) return;
+    var H = Cap.Plugins && Cap.Plugins.Haptics;
+    if (H && typeof H.impact === 'function'){ var p = H.impact({ style: 'LIGHT' }); if (p && p.catch) p.catch(function(){}); }
+  } catch(_){}
+}
+// Lower-case the first alpha character of a label when building an auto-
+// generated EN heading from Yes/No / bin labels. Skips emoji, whitespace,
+// and punctuation at the start so "🧪 Raw consciousness" → "🧪 raw consciousness".
+function _lcFirst(s){
+  s = String(s || '');
+  for (var i = 0; i < s.length; i++){
+    var ch = s[i];
+    if (ch >= 'A' && ch <= 'Z'){ return s.slice(0,i) + ch.toLowerCase() + s.slice(i+1); }
+    if ((ch >= 'a' && ch <= 'z')) return s;
+  }
+  return s;
 }
 // XP chip count-up (400 ms, requestAnimationFrame).
 function _irCountUpXp(el, target){
@@ -978,6 +1011,7 @@ async function quiz(q, o){
       b.onclick = function(){
         if (r !== RUN) return rej(ABORT);
         if (b.disabled) return;
+        _irHaptic('answer');
         var ok = i === c; tries++;
         if (!ok && second && tries === 1){
           // First-wrong: mark that option, nudge inline, allow retry.
@@ -1086,11 +1120,12 @@ var K = {
   },
   async tiles(s){
     // Classify page: single heading ("Is this …?") + a bold item card
-    // per iteration + yes/no options. No per-tile chat bubble.
+    // per iteration + yes/no options. Feedback routes through the bottom
+    // panel (same as quiz), not an inline "Right" line.
     var labs = [s.yes || 'Yes', s.no || 'No']; var right = 0;
     var isEn = (typeof state !== 'undefined' && state && state.lang === 'en');
     var headingTxt = s.q || (isEn
-      ? ('Is it ' + clean(labs[0], true) + ' or ' + clean(labs[1], true) + '?')
+      ? ('Is it ' + _lcFirst(clean(labs[0], true)) + ' or ' + _lcFirst(clean(labs[1], true)) + '?')
       : ('זה ' + clean(labs[0], true) + ' או ' + clean(labs[1], true) + '?'));
     if (s.say) add('<div class="ir-ctx in">' + clean(v(s.say), true) + '</div>');
     for (var i=0;i<s.tiles.length;i++){
@@ -1100,8 +1135,8 @@ var K = {
       add('<div class="ir-item in">' + clean(t[0], true) + '</div>');
       var p = await choose(labs, { cards: true, emoji: true, wait: _tui('pick_answer', 'Pick an answer') });
       var ok = (p.i === 0) === !!t[1]; if (ok) right++;
-      result(ok, ok ? '' : clean(labs[t[1] ? 0 : 1], true));
-      await pause(350);
+      var correctLbl = clean(labs[t[1] ? 0 : 1], true);
+      await _fbPanelAwait(ok, ok ? 10 : 0, '', '', correctLbl);
     }
     if (!s._g){ s._g = 1; D.qn++; if (right === s.tiles.length){ D.score++; _scoreAdded++; addXP(10); } }
     if (s.after) await say(s.after, { img: s.img });
@@ -1111,7 +1146,7 @@ var K = {
     var bins = s.bins || ['Not in my control','In my control']; var right = 0;
     var isEn = (typeof state !== 'undefined' && state && state.lang === 'en');
     var headingTxt = s.q || (isEn
-      ? ('Is this ' + clean(bins[0], true) + ' or ' + clean(bins[1], true) + '?')
+      ? ('Is this ' + _lcFirst(clean(bins[0], true)) + ' or ' + _lcFirst(clean(bins[1], true)) + '?')
       : ('זה ' + clean(bins[0], true) + ' או ' + clean(bins[1], true) + '?'));
     if (s.say) add('<div class="ir-ctx in">' + clean(v(s.say), true) + '</div>');
     for (var i=0;i<s.items.length;i++){
@@ -1121,8 +1156,9 @@ var K = {
       add('<div class="ir-item in">' + clean(it[0] + ' ' + it[1], true) + '</div>');
       var p = await choose(bins, { cards: true, emoji: true, wait: _tui('pick_answer', 'Pick an answer') });
       var ok = p.i === it[2]; if (ok) right++;
-      result(ok, ok ? '' : clean(s.toasts ? s.toasts[it[2]] : bins[it[2]], true));
-      await pause(350);
+      var expl = clean(s.toasts ? (s.toasts[it[2]] || '') : '', true);
+      var correctBin = clean(bins[it[2]], true);
+      await _fbPanelAwait(ok, ok ? 15 : 0, '', expl, correctBin);
     }
     if (!s._g){ s._g = 1; D.qn++; if (right === s.items.length){ D.score++; _scoreAdded++; addXP(15); } }
     if (s.after) await say(s.after, { img: s.img });
@@ -1138,8 +1174,8 @@ var K = {
       add('<div class="ir-item in">' + clean(it[0] + ' ' + it[1], true) + (it[2] ? '<br>' + clean(it[2]) : '') + '</div>');
       var p = await choose(bins, { cards: true, emoji: true, wait: _tui('pick_answer', 'Pick an answer') });
       var ok = p.i === it[3]; if (ok) right++;
-      result(ok, ok ? '' : clean(bins[it[3]], true));
-      await pause(350);
+      var correctBin2 = clean(bins[it[3]], true);
+      await _fbPanelAwait(ok, ok ? 15 : 0, '', '', correctBin2);
     }
     if (!s._g){ s._g = 1; D.qn++; if (right === s.items.length){ D.score++; _scoreAdded++; addXP(15); } }
     if (s.after) await say(s.after, { img: s.img });
@@ -1809,6 +1845,7 @@ function _buildHost(subject){
   el.querySelector('.ir-x').onclick = function(){ window._irClose && window._irClose('user_leave'); };
   var backBtn = el.querySelector('.ir-back');
   backBtn.onclick = function(){
+    _irHaptic('nav');
     if (!D) return;
     var k = stepI - 1;
     while (k > 0 && D.steps[k].deep && !D.steps[k]._open) k--;
@@ -1887,6 +1924,7 @@ function _irMountTsControl(){
     _irTsFadeT = setTimeout(function(){ box.classList.remove('on'); }, 1500);
   }
   function tap(dir){
+    _irHaptic('answer');
     try { if (typeof window.changeTextSize === 'function') window.changeTextSize(dir); }
     catch(_){}
     wake();
