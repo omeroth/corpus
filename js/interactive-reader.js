@@ -334,16 +334,29 @@ var _CSS = [
   "#screen-ireader.subj-psychology{--p:#E8853A;--pd:#C0631E;--bub:#FCEFE3;--ink:#3B1F0E;--body:#6B5140}",
   "#screen-ireader.subj-economics{--p:#2F6FDB;--pd:#1C4FA8;--bub:#E9F0FC;--ink:#0E2A52;--body:#3B4B63}",
   "#screen-ireader *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}",
+  /* IR uses Rubik (Latin + Hebrew glyphs in the same woff2 file already
+     bundled at /assets/fonts/rubik-var.woff2, loaded via @font-face in
+     index.html). Scoped to #screen-ireader — the rest of the app keeps
+     its current families. */
+  "#screen-ireader,#screen-ireader *,#ir-ts,#ir-ts *{font-family:'Rubik','Assistant',system-ui,sans-serif}",
   /* Body base: 18 px × --text-scale is the chat-bubble baseline per
-     spec. Every leaf repeats the pattern so growth is uniform. */
-  "#screen-ireader{font-family:Nunito,'DM Sans',system-ui,sans-serif;font-size:calc(18px * var(--text-scale, 1));color:var(--ink);-webkit-font-smoothing:antialiased}",
+     spec. Every leaf repeats the pattern so growth is uniform.
+     No text-transform / letter-spacing anywhere in IR — overrides on
+     specific elements below are all set to normal. */
+  "#screen-ireader{font-size:calc(18px * var(--text-scale, 1));color:var(--ink);-webkit-font-smoothing:antialiased;text-transform:none;letter-spacing:normal}",
   "#screen-ireader .ir-app{background:var(--bg);display:flex;flex-direction:column;flex:1;overflow:hidden}",
   ".in{animation:ir-in .28s ease both}@keyframes ir-in{from{opacity:0;transform:translateY(6px)}}",
   /* ---- reader ---- */
   ".ir-reader{flex:1;display:flex;flex-direction:column;min-height:0}",
   /* HEADER ROW ------------------------------------------------------- */
   ".ir-top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 0}",
-  ".ir-x{border:0;background:none;color:var(--mut-brown);font-weight:800;padding:4px;cursor:pointer;font-size:calc(20px * var(--text-scale,1));line-height:1}",
+  /* Close X: light muted color per subject, weight 500. Uses --x-muted
+     which defaults to the psychology-style cream; purple / blue subjects
+     override via the theme block. */
+  "#screen-ireader{--x-muted:#C9B3A2}",
+  "#screen-ireader.subj-philosophy{--x-muted:#C7B8DA}",
+  "#screen-ireader.subj-economics{--x-muted:#B7C3D6}",
+  ".ir-x{border:0;background:none;color:var(--x-muted);font-weight:500;padding:4px;cursor:pointer;font-size:calc(22px * var(--text-scale,1));line-height:1}",
   /* Progress bar: 14 px tall, fully rounded, warm cream track. Fill is
      a left→right gradient from #F5A86A to the subject accent. A thin
      white highlight stripe (4 px, 3 px from top, 8 px inset each side)
@@ -358,8 +371,9 @@ var _CSS = [
      (see _irTintBulbBase); the bulb body + bolt stay as the shared app
      asset so any future change to the base SVG picks up here too. */
   "#screen-ireader .cb-reader-bulb{display:inline-block;width:28px;height:36px;line-height:0;flex:none}",
-  /* META ROW --------------------------------------------------------- */
-  ".ir-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 20px 6px;min-height:28px;font-size:calc(12px * var(--text-scale, 1));font-weight:800;letter-spacing:.3px;color:var(--mut-brown);text-transform:uppercase}",
+  /* META ROW — section label (left) · thinker name (right). Normal
+     capitalization, no letter-spacing, no uppercase. */
+  ".ir-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 20px 6px;min-height:28px;color:var(--mut-brown);text-transform:none;letter-spacing:normal;font-weight:700;font-size:calc(13.5px * var(--text-scale, 1))}",
   "html[dir='rtl'] #screen-ireader .ir-meta{flex-direction:row-reverse}",
   ".ir-feedwrap{flex:1;position:relative;display:flex;min-height:0}",
   ".ir-feed{flex:1;overflow-y:auto;padding:2px 16px 22px}",
@@ -367,22 +381,34 @@ var _CSS = [
   ".ir-below{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;border:0;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(40,20,90,.15);cursor:pointer;font-size:calc(16px * var(--text-scale, 1))}",
   ".ir-below[hidden]{display:none !important}",
   /* ---- chat bubbles ---- */
-  ".ir-who{margin:12px 0 4px 50px;color:var(--p);text-transform:uppercase;letter-spacing:.3px;font-weight:900;font-size:calc(12px * var(--text-scale, 1))}",
+  /* Speaker label: 12.5 × --text-scale, weight 800, subject accent, no
+     uppercase, no letter-spacing. Full thinker display name is injected
+     by the engine (see say() / _speakerLabel). */
+  ".ir-who{margin:12px 0 4px 50px;color:var(--p);text-transform:none;letter-spacing:normal;font-weight:800;font-size:calc(12.5px * var(--text-scale, 1))}",
   "html[dir='rtl'] #screen-ireader .ir-who{margin:12px 50px 4px 0}",
   ".ir-who.oth{color:#6B6480}",
-  ".ir-who.crit{color:#1a1a1a}.ir-who.crit span{background:#1a1a1a;color:#fff;padding:2px 8px;border-radius:4px;letter-spacing:.8px;font-size:calc(11px * var(--text-scale, 1))}",
+  ".ir-who.crit{color:#1a1a1a}.ir-who.crit span{background:#1a1a1a;color:#fff;padding:2px 8px;border-radius:4px;font-size:calc(11px * var(--text-scale, 1))}",
   ".ir-ln{display:flex;gap:8px;align-items:flex-end;margin-top:6px}",
   ".ir-av{width:42px;height:50px;flex:none;display:flex;align-items:flex-end;justify-content:center}",
   ".ir-av img{max-width:100%;max-height:100%;object-fit:contain}",
   ".ir-av.sp{visibility:hidden}",
   ".ir-av.big{width:120px;height:120px;margin:10px auto}",
-  /* Chat bubble body: 18 × --text-scale, line-height 1.42, weight 700.
-     The thinker's question bubble (added by say(…,{bold:true})) uses
-     weight 900 via .ir-msg.bold so the question reads as a heading. */
-  ".ir-msg{background:var(--bub);border-radius:18px 18px 18px 6px;padding:10px 14px;line-height:1.42;font-weight:700;max-width:calc(100% - 78px);color:var(--ink);font-size:calc(18px * var(--text-scale, 1))}",
+  /* Chat bubble: 18 × --text-scale, lh 1.4, weight 700, ink color,
+     subject light-tint background. */
+  ".ir-msg{background:var(--bub);border-radius:18px 18px 18px 6px;padding:10px 14px;line-height:1.4;font-weight:700;max-width:calc(100% - 78px);color:var(--ink);font-size:calc(18px * var(--text-scale, 1))}",
   "html[dir='rtl'] #screen-ireader .ir-msg{border-radius:18px 18px 6px 18px}",
-  ".ir-msg b,.ir-msg em{font-weight:900;font-style:normal}",
+  ".ir-msg b,.ir-msg em{font-weight:800;font-style:normal;color:var(--ink)}",
+  /* Thinker's question bubble (say(…,{bold:true})) reads as a heading —
+     weight 900. */
   ".ir-msg.bold{font-weight:900}",
+  /* Opening question next to the big thinker image — white background,
+     2 px line border, radius 20 20 20 6. Applied via .ir-msg.hero on
+     the ask step's bold question bubble. */
+  ".ir-msg.hero{background:#FFF;border:2px solid var(--out);border-radius:20px 20px 20px 6px;font-weight:800;font-size:calc(25px * var(--text-scale, 1));line-height:1.3}",
+  "html[dir='rtl'] #screen-ireader .ir-msg.hero{border-radius:20px 20px 6px 20px}",
+  /* Lead line after a quote ("Now let me show you…") — 19 × --text-scale,
+     weight 800, subject accent. */
+  ".ir-msg.lead{font-weight:800;color:var(--p);font-size:calc(19px * var(--text-scale, 1));background:transparent;padding:0 4px}",
   ".ir-msg.oth{background:#F0EFF4;color:#3A3550}",
   ".ir-msg.crit{background:#fff;border:1.5px solid #1a1a1a;color:#1a1a1a}",
   ".ir-me{justify-content:flex-end;margin-top:10px}",
@@ -390,35 +416,44 @@ var _CSS = [
   ".ir-me .ir-msg{background:var(--p);color:#fff;border-radius:18px 18px 6px 18px;font-weight:700;max-width:78%}",
   "html[dir='rtl'] #screen-ireader .ir-me .ir-msg{border-radius:18px 18px 18px 6px}",
   ".ir-typing{display:inline-flex;gap:3px;padding:3px 0}.ir-typing i{width:6px;height:6px;border-radius:50%;background:var(--mut);animation:ir-dot 1s infinite}.ir-typing i:nth-child(2){animation-delay:.15s}.ir-typing i:nth-child(3){animation-delay:.3s}@keyframes ir-dot{0%,80%,100%{opacity:.3}40%{opacity:1}}",
-  ".ir-sys{text-align:center;color:var(--mut-brown);text-transform:uppercase;margin:14px 0 4px;font-weight:900;letter-spacing:1px;font-size:calc(12px * var(--text-scale, 1))}",
-  ".ir-note{line-height:1.5;color:var(--body);font-weight:600;margin:14px 2px 0;font-size:calc(16px * var(--text-scale, 1))}.ir-note p{margin:0}",
+  /* Context tags (place / date rendered via sys()) — light accent chip,
+     accent text, normal capitalization, no uppercase. */
+  ".ir-sys{display:inline-block;margin:14px auto 4px;padding:4px 12px;border-radius:999px;text-align:center;color:var(--p);background:var(--bub);text-transform:none;letter-spacing:normal;font-weight:800;font-size:calc(12.5px * var(--text-scale, 1))}",
+  "#screen-ireader .ir-chat>.ir-sys{display:block;width:fit-content;margin-left:auto;margin-right:auto}",
+  /* Reading / explanation paragraphs — 18 × --text-scale / weight 400,
+     line-height 1.5, body color. Bold spans go to weight 700 in ink. */
+  ".ir-note{line-height:1.5;color:var(--body);font-weight:400;margin:14px 2px 0;font-size:calc(18px * var(--text-scale, 1))}",
+  ".ir-note p{margin:0}",
+  ".ir-note b,.ir-note strong{font-weight:700;color:var(--ink)}",
   /* ---- cards / quotes / scenarios / sources ---- */
   ".ir-cd{border-left:4px solid var(--lc,var(--p));padding:3px 0 3px 13px;margin:14px 2px 0}",
   "html[dir='rtl'] #screen-ireader .ir-cd{border-left:0;border-right:4px solid var(--lc,var(--p));padding:3px 13px 3px 0}",
-  ".ir-cd .t{color:var(--lc,var(--p));text-transform:uppercase;font-weight:900;letter-spacing:.9px;font-size:calc(12px * var(--text-scale, 1))}",
-  ".ir-cd .d{line-height:1.42;font-weight:600;margin-top:2px;color:var(--ink);font-size:calc(17px * var(--text-scale, 1))}",
-  ".ir-cd .d b{font-weight:900}",
-  ".ir-q{margin:12px 2px 4px 50px;border-left:4px solid var(--p);padding:4px 0 4px 12px;font-style:italic;line-height:1.45;font-weight:600;color:var(--ink);font-size:calc(17px * var(--text-scale, 1))}",
-  "html[dir='rtl'] #screen-ireader .ir-q{margin:12px 50px 4px 2px;border-left:0;border-right:4px solid var(--p);padding:4px 12px 4px 0}",
-  ".ir-q small{display:block;font-style:normal;color:var(--p);margin-bottom:3px;text-transform:uppercase;font-weight:900;letter-spacing:.8px;font-size:calc(12px * var(--text-scale, 1))}",
-  ".ir-scn{margin:12px 2px 0;background:#fff;border:1.5px solid var(--out);border-radius:16px;padding:12px 14px;line-height:1.45;font-weight:600;color:var(--body);font-size:calc(16px * var(--text-scale, 1))}",
-  ".ir-scn small{display:block;color:var(--mut-brown);margin-bottom:4px;text-transform:uppercase;font-weight:900;letter-spacing:.8px;font-size:calc(12px * var(--text-scale, 1))}",
+  ".ir-cd .t{color:var(--lc,var(--p));text-transform:none;letter-spacing:normal;font-weight:800;font-size:calc(12.5px * var(--text-scale, 1))}",
+  ".ir-cd .d{line-height:1.5;font-weight:400;margin-top:2px;color:var(--body);font-size:calc(18px * var(--text-scale, 1))}",
+  ".ir-cd .d b{font-weight:700;color:var(--ink)}",
+  /* Source quote block — 18 / 600 italic, line 1.5, #FFFBF0 background,
+     5 px gold border on the inline-start side, radius 6 16 16 6 (RTL
+     mirrored). */
+  ".ir-q{position:relative;margin:12px 2px 4px 50px;padding:12px 16px 12px 16px;border-left:5px solid #FFC93C;background:#FFFBF0;border-radius:6px 16px 16px 6px;font-style:italic;line-height:1.5;font-weight:600;color:var(--ink);font-size:calc(18px * var(--text-scale, 1))}",
+  "html[dir='rtl'] #screen-ireader .ir-q{margin:12px 50px 4px 2px;border-left:0;border-right:5px solid #FFC93C;border-radius:16px 6px 6px 16px}",
+  /* Source tag — gold pill above the quote. */
+  ".ir-q small{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;background:#FFF6E0;color:#B8860B;font-style:normal;text-transform:none;letter-spacing:normal;font-weight:800;font-size:calc(12.5px * var(--text-scale, 1))}",
+  ".ir-scn{margin:12px 2px 0;background:#fff;border:2px solid var(--out);border-radius:16px;padding:12px 14px;line-height:1.5;font-weight:400;color:var(--body);font-size:calc(17px * var(--text-scale, 1))}",
+  ".ir-scn small{display:block;color:var(--mut-brown);margin-bottom:4px;text-transform:none;letter-spacing:normal;font-weight:800;font-size:calc(12.5px * var(--text-scale, 1))}",
   ".ir-more{margin:12px 2px 0}",
   ".ir-more button{border:0;background:none;color:var(--p);font-weight:800;padding:4px 0;text-align:left;cursor:pointer;font-size:calc(15px * var(--text-scale, 1))}",
-  ".ir-more .mx{line-height:1.5;color:var(--body);font-weight:600;margin-top:4px;border-left:4px solid var(--out);padding-left:12px;font-size:calc(16px * var(--text-scale, 1))}",
+  ".ir-more .mx{line-height:1.5;color:var(--body);font-weight:400;margin-top:4px;border-left:4px solid var(--out);padding-left:12px;font-size:calc(17px * var(--text-scale, 1))}",
   "html[dir='rtl'] #screen-ireader .ir-more .mx{border-left:0;border-right:4px solid var(--out);padding:0 12px 0 0}",
   /* ---- options / replies ---- */
   ".ir-opts,.ir-quiz-box{margin-top:16px}",
-  ".ir-qq{margin:4px 2px 10px;color:var(--ink);line-height:1.35;font-weight:900;font-size:calc(18px * var(--text-scale, 1))}",
-  /* Answer option cards — 2px cream border, 16 px radius, 4 px shadow,
-     17 px / weight 800 label, 10 px vertical gap. Letter tile is 30 px
-     rounded square with a 2 px border. States: option-correct (green),
-     option-wrong (red), option-faded (0.5). */
+  ".ir-qq{margin:4px 2px 10px;color:var(--ink);line-height:1.3;font-weight:800;font-size:calc(18px * var(--text-scale, 1))}",
+  /* Answer option cards — 17.5 / 700 label. Pressed state drops by 3 px
+     (shadow height minus 1) and shrinks the shadow to 1 px. */
   "#screen-ireader .quiz-options{display:flex;flex-direction:column;gap:10px}",
-  "#screen-ireader .quiz-option{display:flex;align-items:center;gap:12px;border:2px solid var(--out);border-radius:16px;box-shadow:0 4px 0 var(--out);background:#FFF;color:var(--ink);padding:13px 15px;cursor:pointer;line-height:1.35;transition:transform .08s;text-align:start;width:100%;font-weight:800;font-size:calc(17px * var(--text-scale, 1))}",
+  "#screen-ireader .quiz-option{display:flex;align-items:center;gap:12px;border:2px solid var(--out);border-radius:16px;box-shadow:0 4px 0 var(--out);background:#FFF;color:var(--ink);padding:13px 15px;cursor:pointer;line-height:1.35;transition:transform .08s,box-shadow .08s;text-align:start;width:100%;font-weight:700;font-size:calc(17.5px * var(--text-scale, 1))}",
   "#screen-ireader .quiz-option:active{transform:translateY(3px);box-shadow:0 1px 0 var(--out)}",
   "#screen-ireader .quiz-option:disabled{cursor:default;pointer-events:none}",
-  "#screen-ireader .quiz-option .opt-letter{width:30px;height:30px;border-radius:9px;border:2px solid var(--out);display:flex;align-items:center;justify-content:center;color:var(--mut-brown);background:transparent;flex:0 0 auto;font-weight:900;font-size:calc(14px * var(--text-scale, 1))}",
+  "#screen-ireader .quiz-option .opt-letter{width:30px;height:30px;border-radius:9px;border:2px solid var(--out);display:flex;align-items:center;justify-content:center;color:var(--mut-brown);background:transparent;flex:0 0 auto;font-weight:800;font-size:calc(14px * var(--text-scale, 1))}",
   "#screen-ireader .quiz-option .opt-letter.em{border-color:transparent;font-size:calc(22px * var(--text-scale, 1));color:inherit}",
   "#screen-ireader .quiz-option.option-correct{border-color:#58CC02;background:#E9FBD9;box-shadow:0 4px 0 #58CC02;color:#2E7D0F}",
   "#screen-ireader .quiz-option.option-correct .opt-letter{border-color:#58CC02;background:#58CC02;color:#FFF}",
@@ -427,35 +462,39 @@ var _CSS = [
   "#screen-ireader .quiz-option.option-faded{opacity:.5;pointer-events:none}",
   "@keyframes rd-shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}",
   "#screen-ireader .quiz-option.opt-own{border-style:dashed;color:var(--mut-brown);font-weight:700}",
-  /* Chat reply pills — no reader equivalent; small inline-flex chips. */
-  ".ir-rchips{display:flex;flex-wrap:wrap;gap:6px}",
-  ".ir-opt.rc{display:inline-flex;align-items:center;gap:8px;width:auto;border:2px solid var(--out);border-radius:99px;background:#fff;color:var(--ink);padding:9px 14px;font-weight:800;cursor:pointer;margin-bottom:0;font-size:calc(16px * var(--text-scale, 1))}",
-  ".ir-opt.rc:active{transform:scale(.97)}",
+  /* Chat reply pills — 16.5 / 800, accent text/border, white background,
+     3 px bottom shadow in the soft-accent tint. */
+  "#screen-ireader{--bub-shadow:#E6D8EF}",
+  "#screen-ireader.subj-psychology{--bub-shadow:#F3DBC4}",
+  "#screen-ireader.subj-economics{--bub-shadow:#D2DBEB}",
+  ".ir-rchips{display:flex;flex-wrap:wrap;gap:8px}",
+  ".ir-opt.rc{display:inline-flex;align-items:center;gap:8px;width:auto;border:2px solid var(--p);border-radius:99px;background:#fff;color:var(--p);padding:10px 16px;cursor:pointer;margin-bottom:0;transition:transform .08s,box-shadow .08s;box-shadow:0 3px 0 var(--bub-shadow);font-weight:800;font-size:calc(16.5px * var(--text-scale, 1))}",
+  ".ir-opt.rc:active{transform:translateY(2px);box-shadow:0 1px 0 var(--bub-shadow)}",
   ".ir-opt.rc.w{border-style:dashed;color:var(--mut-brown)}",
   ".ir-own{margin-bottom:8px}",
   ".ir-own textarea{width:100%;border:2px solid var(--p);border-radius:14px;padding:10px 12px;min-height:74px;resize:none;color:var(--ink);background:#fff;outline:none;font-family:inherit;font-weight:700;font-size:calc(17px * var(--text-scale, 1))}",
-  ".ir-send{border:0;background:var(--p);color:#fff;font-weight:900;border-radius:12px;padding:9px 18px;float:right;margin-top:6px;cursor:pointer;font-size:calc(15px * var(--text-scale, 1))}",
+  ".ir-send{border:0;background:var(--p);color:#fff;font-weight:800;border-radius:12px;padding:9px 18px;float:right;margin-top:6px;cursor:pointer;font-size:calc(15px * var(--text-scale, 1))}",
   ".ir-send:disabled{opacity:.4}",
-  ".ir-hint{color:var(--mut-brown);font-weight:700;margin-top:4px;font-size:calc(13px * var(--text-scale, 1))}",
-  /* FOOTER ----------------------------------------------------------- */
+  /* "Pick a reply" hint — centered, muted, 14 / 600. */
+  ".ir-hint{color:var(--mut-brown);font-weight:600;margin-top:8px;text-align:center;font-size:calc(14px * var(--text-scale, 1))}",
+  /* FOOTER — Continue: sentence case, no uppercase, no letter-spacing,
+     17.5 / 800. Back: cream square. Pressed states drop by 3 px and
+     shrink shadow to 1 px (depth-minus-1). */
   ".ir-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg)}",
   ".ir-frow{display:flex;gap:10px;align-items:stretch}",
-  /* Continue: subject accent, 16 radius, 56 min-height, 5 px shadow.
-     flex:1 so it fills the footer when there's no back button. */
-  ".ir-btn{flex:1;min-height:56px;padding:14px;text-transform:uppercase;letter-spacing:.5px;background:var(--p);color:#fff;border:0;border-radius:16px;box-shadow:0 5px 0 var(--pd),inset 0 1px 0 rgba(255,255,255,.2);cursor:pointer;font-weight:900;font-size:calc(17px * var(--text-scale, 1))}",
-  ".ir-btn:active{transform:translateY(2px);box-shadow:0 3px 0 var(--pd)}",
+  ".ir-btn{flex:1;min-height:56px;padding:14px;text-transform:none;letter-spacing:normal;background:var(--p);color:#fff;border:0;border-radius:16px;box-shadow:0 5px 0 var(--pd),inset 0 1px 0 rgba(255,255,255,.2);cursor:pointer;transition:transform .08s,box-shadow .08s;font-weight:800;font-size:calc(17.5px * var(--text-scale, 1))}",
+  ".ir-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--pd),inset 0 1px 0 rgba(255,255,255,.2)}",
   ".ir-btn:disabled{background:#F7ECE3;color:#D6BBA6;box-shadow:0 5px 0 #EADBCD;cursor:default;transform:none}",
-  /* Back: 58 × 58 square pill in cream tones, 5 px drop shadow. */
-  ".ir-back{flex:0 0 58px;width:58px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);border:2px solid var(--out);border-radius:16px;box-shadow:0 5px 0 var(--out);cursor:pointer;font-weight:900;font-size:calc(18px * var(--text-scale, 1))}",
-  ".ir-back:active{transform:translateY(2px);box-shadow:0 3px 0 var(--out)}",
+  ".ir-back{flex:0 0 58px;width:58px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);border:2px solid var(--out);border-radius:16px;box-shadow:0 5px 0 var(--out);cursor:pointer;transition:transform .08s,box-shadow .08s;font-weight:800;font-size:calc(18px * var(--text-scale, 1))}",
+  ".ir-back:active{transform:translateY(4px);box-shadow:0 1px 0 var(--out)}",
   /* ---- Go Deeper card ---- */
   ".ir-deep{text-align:center;padding:18px 10px}",
-  ".ir-deep small{color:var(--p);text-transform:uppercase;font-weight:900;letter-spacing:1.4px;font-size:calc(12px * var(--text-scale, 1))}",
-  ".ir-deep h3{margin:8px 0 8px;color:var(--ink);font-weight:900;font-size:calc(26px * var(--text-scale, 1))}",
-  ".ir-deep p{color:var(--body);font-weight:600;margin:0 12px 16px;font-size:calc(17px * var(--text-scale, 1))}",
-  ".ir-deep .ir-go{display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--p);color:#fff;border-radius:16px;padding:14px 26px;cursor:pointer;box-shadow:0 5px 0 var(--pd);font-weight:900;font-size:calc(17px * var(--text-scale, 1))}",
-  ".ir-deep .ir-go:active{transform:translateY(2px);box-shadow:0 3px 0 var(--pd)}",
-  ".ir-deep .ir-skip{display:block;width:100%;text-align:center;margin:12px auto 0;background:none;border:0;color:var(--mut-brown);text-decoration:underline;cursor:pointer;font-weight:700;font-size:calc(14px * var(--text-scale, 1))}",
+  ".ir-deep small{color:var(--p);text-transform:none;letter-spacing:normal;font-weight:800;font-size:calc(12.5px * var(--text-scale, 1))}",
+  ".ir-deep h3{margin:8px 0 8px;color:var(--ink);font-weight:800;font-size:calc(26px * var(--text-scale, 1))}",
+  ".ir-deep p{color:var(--body);font-weight:400;margin:0 12px 16px;font-size:calc(17px * var(--text-scale, 1));line-height:1.5}",
+  ".ir-deep .ir-go{display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--p);color:#fff;border-radius:16px;padding:14px 26px;cursor:pointer;box-shadow:0 5px 0 var(--pd);transition:transform .08s,box-shadow .08s;font-weight:800;font-size:calc(17.5px * var(--text-scale, 1))}",
+  ".ir-deep .ir-go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--pd)}",
+  ".ir-deep .ir-skip{display:block;width:100%;text-align:center;margin:12px auto 0;background:none;border:0;color:var(--mut-brown);text-decoration:underline;cursor:pointer;font-weight:600;font-size:calc(14px * var(--text-scale, 1))}",
   /* While the Go Deeper card is pending, hide the normal footer so a
      disabled CTA doesn't read as broken. */
   "#screen-ireader.deep-pending .ir-foot{display:none}",
@@ -485,21 +524,21 @@ var _CSS = [
   "#ir-fb-panel .fb-ic{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;flex:none;font-size:calc(16px * var(--text-scale, 1))}",
   "#ir-fb-panel.ok .fb-ic{background:#58CC02}",
   "#ir-fb-panel.no .fb-ic{background:#E5533D}",
-  "#ir-fb-panel .fb-title{flex:1;font-weight:900;font-size:calc(20px * var(--text-scale, 1))}",
+  "#ir-fb-panel .fb-title{flex:1;font-weight:800;text-transform:none;letter-spacing:normal;font-size:calc(20px * var(--text-scale, 1))}",
   "#ir-fb-panel.ok .fb-title{color:#2E7D0F}",
   "#ir-fb-panel.no .fb-title{color:#C0392B}",
-  "#ir-fb-panel .fb-xp{background:#FFF6E0;color:#B7791F;border-radius:999px;padding:4px 12px;font-weight:900;font-size:calc(14px * var(--text-scale, 1))}",
-  "#ir-fb-panel .fb-body{margin-top:8px;color:var(--ink);font-weight:600;line-height:1.4;font-size:calc(17px * var(--text-scale, 1))}",
-  "#ir-fb-panel .fb-why{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 14px;background:rgba(255,255,255,.65);color:var(--ink);border:2px solid currentColor;border-radius:999px;font-weight:800;cursor:pointer;font-size:calc(14px * var(--text-scale, 1))}",
+  "#ir-fb-panel .fb-xp{background:#FFF6E0;color:#B7791F;border-radius:999px;padding:4px 12px;font-weight:800;font-size:calc(14px * var(--text-scale, 1))}",
+  "#ir-fb-panel .fb-body{margin-top:8px;color:var(--ink);font-weight:500;line-height:1.5;font-size:calc(17px * var(--text-scale, 1))}",
+  "#ir-fb-panel .fb-why{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 14px;background:rgba(255,255,255,.65);color:var(--ink);border:2px solid currentColor;border-radius:999px;text-transform:none;letter-spacing:normal;font-weight:800;cursor:pointer;font-size:calc(15px * var(--text-scale, 1))}",
   "#ir-fb-panel.ok .fb-why{color:#2E7D0F}",
   "#ir-fb-panel.no .fb-why{color:#C0392B}",
   "#ir-fb-panel .fb-why[hidden]{display:none !important}",
-  "#ir-fb-panel .fb-expl{margin-top:10px;background:rgba(255,255,255,.65);border-radius:14px;padding:12px 14px;color:var(--ink);line-height:1.5;font-weight:600;font-size:calc(16px * var(--text-scale, 1))}",
+  "#ir-fb-panel .fb-expl{margin-top:10px;background:rgba(255,255,255,.65);border-radius:14px;padding:12px 14px;color:var(--ink);line-height:1.5;font-weight:500;font-size:calc(16px * var(--text-scale, 1))}",
   "#ir-fb-panel .fb-expl[hidden]{display:none !important}",
-  "#ir-fb-panel .fb-cta{margin-top:14px;width:100%;min-height:56px;border:0;border-radius:16px;color:#fff;text-transform:uppercase;letter-spacing:.5px;font-weight:900;cursor:pointer;font-size:calc(17px * var(--text-scale, 1))}",
+  "#ir-fb-panel .fb-cta{margin-top:14px;width:100%;min-height:56px;border:0;border-radius:16px;color:#fff;text-transform:none;letter-spacing:normal;cursor:pointer;transition:transform .08s,box-shadow .08s;font-weight:800;font-size:calc(17.5px * var(--text-scale, 1))}",
   "#ir-fb-panel.ok .fb-cta{background:#58CC02;box-shadow:0 5px 0 #46A302}",
   "#ir-fb-panel.no .fb-cta{background:#E5533D;box-shadow:0 5px 0 #B8402E}",
-  "#ir-fb-panel .fb-cta:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(0,0,0,.2)}",
+  "#ir-fb-panel .fb-cta:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.2)}",
   /* When the panel is open, hide the normal footer + lock any options. */
   "#screen-ireader.fb-open .ir-foot{visibility:hidden;pointer-events:none}",
   "#screen-ireader.fb-open .quiz-option,#screen-ireader.fb-open .ir-opt{pointer-events:none}"
@@ -615,13 +654,21 @@ async function say(html, o){
   var c = chat(); if (!c) return;
   var first = !c.querySelector('.ir-ln');
   if (lastSp !== w.key){
-    if (w.name) add('<div class="ir-who ' + (w.other?'oth':'') + ' ' + (w.crit?'crit':'') + '">' + (w.crit ? '<span>'+esc(w.name).toUpperCase()+'</span>' : esc(w.name)) + '</div>');
+    // For the day's main speaker, prefer the full display name
+    // (D.who, lang-hydrated) over the short CH label — so the chat
+    // reads "Wilhelm Wundt" instead of "WUNDT".
+    var label = w.name;
+    try {
+      if (!w.other && !w.crit && D && D.who && w.key === (D && D.sp)) label = D.who;
+    } catch(_){}
+    if (label) add('<div class="ir-who ' + (w.other?'oth':'') + ' ' + (w.crit?'crit':'') + '">' + (w.crit ? '<span>'+esc(label)+'</span>' : esc(label)) + '</div>');
   } else if (lastLn){
     var a = lastLn.querySelector('.ir-av');
     if (a) a.classList.add('sp');
   }
   lastSp = w.key;
-  var cls = 'ir-msg ' + (w.other?'oth':'') + ' ' + (w.crit?'crit':'') + ' ' + (o.bold?'bold':'');
+  var extra = (o.hero?' hero':'') + (o.lead?' lead':'');
+  var cls = 'ir-msg ' + (w.other?'oth':'') + ' ' + (w.crit?'crit':'') + ' ' + (o.bold?'bold':'') + extra;
   lastLn = add('<div class="ir-ln in"><span class="ir-av">' + (w.src ? '<img src="'+w.src+'" alt="">' : '') + '</span><div class="'+cls+'">' + (first ? html : '<span class="ir-typing"><i></i><i></i><i></i></span>') + '</div></div>');
   if (!first){
     var ln = lastLn;
@@ -900,7 +947,9 @@ var K = {
   async ask(s){
     if (s.key === 'test') A.courageI = A.courageI == null ? 1 : A.courageI;
     if (s.say) await say(s.say, { img: s.img });
-    if (s.q) await say(s.q, { img: s.img, bold: true });
+    // Opening question renders as the hero bubble (white, 2 px border,
+    // 25 px heading) next to the big thinker image.
+    if (s.q) await say(s.q, { img: s.img, bold: true, hero: true });
     var texts = s.opts.map(function(o){ return o[1]; });
     var p = await choose(texts, { own: true, cards: true, wait: _tui('pick_answer', 'Pick an answer'), keys: s.opts.map(function(o){ return o[0]; }) });
     if (p.i >= 0){ A[s.key] = ['', clean(texts[p.i])]; A[s.key + 'I'] = p.i; }
@@ -920,7 +969,10 @@ var K = {
   async source(s){
     if (s.say) await say(s.say, { img: s.img });
     await quote(s.src, s.quote);
-    if (s.after) await say(s.after, { img: s.img });
+    // Lead-in line after the quote ("Now let me show you…") reads as a
+    // short accented sentence (19 / 800, subject accent, no bubble
+    // background) — see .ir-msg.lead in CSS.
+    if (s.after) await say(s.after, { img: s.img, lead: true });
     if (s.more) more(s.more);
     await cont();
   },
@@ -1373,8 +1425,9 @@ async function runStep(){
   var pct = 100 * (pos + 0.5) / Math.max(1, vis.length);
   if (!D._maxProgress || pct > D._maxProgress) D._maxProgress = pct;
   var pi = document.querySelector('#screen-ireader .ir-prog-fill'); if (pi) pi.style.width = Math.round(D._maxProgress) + '%';
-  var lEl = document.querySelector('#screen-ireader [data-l]'); if (lEl) lEl.textContent = (s.k==='wrap' ? 'SUMMARY' : clean(s.label || '')).toUpperCase();
-  var wEl = document.querySelector('#screen-ireader [data-w]'); if (wEl) wEl.textContent = clean(D.cardName && !D.finale ? D.cardName : D.who).toUpperCase();
+  // Normal capitalization in the meta row — no .toUpperCase().
+  var lEl = document.querySelector('#screen-ireader [data-l]'); if (lEl) lEl.textContent = (s.k==='wrap' ? _tui('summary','Summary') : clean(s.label || ''));
+  var wEl = document.querySelector('#screen-ireader [data-w]'); if (wEl) wEl.textContent = clean(D.cardName && !D.finale ? D.cardName : D.who);
   // Back button: render ONLY when a back target exists. display:none
   // (not visibility:hidden) so Continue's flex:1 fills the footer on
   // step 0.
