@@ -1493,6 +1493,15 @@ function _handoffToLegacy(subject, weekId, dayId){
       try { var rc = document.getElementById('reader-content'); if (rc) rc.scrollTop = 0; } catch(_){}
       try { window.scrollTo(0, 0); } catch(_){}
       try { var ret = document.querySelector('.qs-retry'); if (ret) ret.remove(); } catch(_){}
+      // Swap the summary thinker image to the DAY'S thinker (e.g. econ d1
+      // = Samuelson, not Smith). Legacy _rdSubjectSlug returns the subject
+      // mascot; the per-chapter chibi lives at images/chibis/hooks/<id>.png.
+      try {
+        if (day && day.thinkerId){
+          var cel = document.querySelector('#reader-content .qs-cel');
+          if (cel) cel.src = './images/chibis/hooks/' + day.thinkerId + '.png';
+        }
+      } catch(_){}
     } else {
       try { document.body.classList.add('on-reader-v7'); } catch(_){}
       if (typeof window.finishDay === 'function') window.finishDay();
