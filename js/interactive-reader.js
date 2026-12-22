@@ -363,9 +363,14 @@ var _CSS = [
      sits inside the fill via a CSS pseudo-element for the soft sheen. */
   "#screen-ireader .ir-prog{flex:1;display:flex;align-items:center;gap:0}",
   "#screen-ireader .ir-prog-track{flex:1;height:14px;border-radius:999px;background:var(--track);overflow:hidden;position:relative}",
-  "#screen-ireader .ir-prog-fill{position:relative;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#F5A86A,var(--p));transition:width 420ms cubic-bezier(0.34,1.2,0.64,1)}",
+  /* Progress gradient starts from the subject's own light tint (--p-lite,
+     a 55 % mix of the accent with white) and ramps to the accent. */
+  "#screen-ireader{--p-lite:#D3C1EF}",
+  "#screen-ireader.subj-psychology{--p-lite:#F5A86A}",
+  "#screen-ireader.subj-economics{--p-lite:#A8C0E8}",
+  "#screen-ireader .ir-prog-fill{position:relative;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--p-lite),var(--p));transition:width 420ms cubic-bezier(0.34,1.2,0.64,1)}",
   "#screen-ireader .ir-prog-fill::after{content:'';position:absolute;top:3px;left:8px;right:8px;height:4px;border-radius:999px;background:rgba(255,255,255,.35);pointer-events:none}",
-  "html[dir='rtl'] #screen-ireader .ir-prog-fill{background:linear-gradient(270deg,#F5A86A,var(--p))}",
+  "html[dir='rtl'] #screen-ireader .ir-prog-fill{background:linear-gradient(270deg,var(--p-lite),var(--p))}",
   /* Header bulb slot: 28 × 36 as the regular reader renders. The base
      rects of the mounted SVG get recolored to the subject accent in JS
      (see _irTintBulbBase); the bulb body + bolt stay as the shared app
@@ -406,9 +411,15 @@ var _CSS = [
      18/700 bubble default (hero applies to s.say, not the heading). */
   ".ir-msg.hero{background:#FFF;border:2px solid var(--out);border-radius:20px 20px 20px 6px}",
   "html[dir='rtl'] #screen-ireader .ir-msg.hero{border-radius:20px 20px 6px 20px}",
-  /* Standalone ask-step heading (s.q) — not a chat bubble, full width,
-     no avatar. 25 × --text-scale / 800 / lh 1.22 / ink. */
+  /* Standalone ask / quiz heading (q.q, s.q) — not a chat bubble, full
+     width, no avatar. 25 × --text-scale / 800 / lh 1.22 / ink. */
   ".ir-ask-q{margin:calc(18px * var(--text-scale, 1)) 0 calc(6px * var(--text-scale, 1));color:var(--ink);line-height:1.22;font-weight:800;font-size:calc(25px * var(--text-scale, 1))}",
+  /* Small context line above a quiz heading (lead-in like "A communist
+     society") — 15 / 700 accent. */
+  ".ir-ctx{margin:14px 0 2px;color:var(--p);font-weight:700;font-size:calc(15px * var(--text-scale, 1))}",
+  /* Item card used by classify / sort / tiles question pages — bold
+     item under the heading, no chat bubble. */
+  ".ir-item{margin:10px 0 14px;padding:12px 14px;border:2px solid var(--out);border-radius:14px;background:#FFF;color:var(--ink);font-weight:800;line-height:1.3;font-size:calc(19px * var(--text-scale, 1))}",
   /* Lead line after a quote ("Now let me show you…") — 19 × --text-scale,
      weight 800, subject accent. */
   ".ir-msg.lead{font-weight:800;color:var(--p);font-size:calc(19px * var(--text-scale, 1));background:transparent;padding:0 4px}",
@@ -519,7 +530,10 @@ var _CSS = [
      Full-width, rounded top corners, blurred backdrop, XP chip, inline
      Why? expander, in-panel Continue. Replaces the shared
      #modal-quiz-feedback for IR. */
-  "#ir-fb-panel{position:absolute;left:0;right:0;bottom:0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 20px rgba(80,55,50,.08);z-index:120}",
+  /* Panel anchored to the viewport bottom, running under the home
+     indicator. padding-bottom includes env(safe-area-inset-bottom)
+     so content clears the gesture bar. */
+  "#ir-fb-panel{position:fixed;left:0;right:0;bottom:0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -6px 20px rgba(80,55,50,.08);z-index:150}",
   "#ir-fb-panel[hidden]{display:none !important}",
   "#ir-fb-panel.ok{background:rgba(233,251,217,.82);border-top:2px solid rgba(88,204,2,.45)}",
   "#ir-fb-panel.no{background:rgba(255,241,238,.85);border-top:2px solid rgba(229,83,61,.4)}",
@@ -544,7 +558,18 @@ var _CSS = [
   "#ir-fb-panel .fb-cta:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.2)}",
   /* When the panel is open, hide the normal footer + lock any options. */
   "#screen-ireader.fb-open .ir-foot{visibility:hidden;pointer-events:none}",
-  "#screen-ireader.fb-open .quiz-option,#screen-ireader.fb-open .ir-opt{pointer-events:none}"
+  "#screen-ireader.fb-open .quiz-option,#screen-ireader.fb-open .ir-opt{pointer-events:none}",
+  /* Hide the floating A+/A- rail while the panel is open — the panel's
+     fixed bottom position eclipses the rail area anyway on short
+     content, and the user is focused on the feedback. */
+  "body.on-ireader-fb-open #ir-ts{display:none !important}",
+  /* CELEBRATE — icon pop + panel bounce + XP chip count-up classes.
+     Respects prefers-reduced-motion by zeroing the keyframe durations. */
+  "@keyframes ir-ic-pop{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}",
+  "@keyframes ir-pnl-bounce{0%{transform:translateY(20px)}60%{transform:translateY(-6px)}100%{transform:translateY(0)}}",
+  "#ir-fb-panel.ok.celebrate .fb-ic{animation:ir-ic-pop 300ms cubic-bezier(.34,1.56,.64,1) both}",
+  "#ir-fb-panel.ok.celebrate{animation:ir-pnl-bounce 320ms cubic-bezier(.34,1.56,.64,1) both}",
+  "@media (prefers-reduced-motion:reduce){#ir-fb-panel.ok.celebrate .fb-ic,#ir-fb-panel.ok.celebrate{animation:none !important}}"
 ].join('\n');
 
 function _injectCss(){
@@ -624,7 +649,15 @@ function setBtn(label, on){
   var b=document.getElementById('ir-btn'); if (!b) return b;
   b.textContent = label; b.disabled = !on; b.onclick = null; return b;
 }
+// One-shot flag set by the feedback-panel Continue click so cont() auto-
+// resolves (user doesn't have to tap Continue twice — panel Continue =
+// page Continue in one tap).
+var _panelAutoNextCont = false;
 function cont(label){
+  if (_panelAutoNextCont){
+    _panelAutoNextCont = false;
+    return Promise.resolve();
+  }
   label = label || _tui('continue', 'Continue');
   var r = RUN;
   var nx = D && D.steps && D.steps[stepI+1];
@@ -690,6 +723,18 @@ async function heading(html){
   lastSp = null; lastLn = null;
   await pause(200);
   add('<div class="ir-ask-q in">' + clean(v(html)) + '</div>');
+}
+// Mid-chat page break: force a Continue, then clear the chat area so
+// the next chunk (usually a quiz heading) renders on a fresh page.
+async function _qpageBreak(){
+  var r = RUN;
+  var b = setBtn(_tui('continue','Continue'), true);
+  await new Promise(function(res, rej){
+    b.onclick = function(){ b.onclick=null; r===RUN ? res() : rej(ABORT); };
+  });
+  var c = chat(); if (c) c.innerHTML = '';
+  lastSp = null; lastLn = null;
+  setBtn('…', false);
 }
 async function note(html){ lastSp=null; lastLn=null; await pause(250); add('<div class="ir-note in">' + clean(v(html)) + '</div>'); }
 async function cards(list){
@@ -806,9 +851,7 @@ function fb(ok, title /*unused*/, text /*unused*/, why /*unused*/, xp /*unused*/
   scrollDown();
 }
 // Bottom-sheet feedback panel. IR-local — never touches the app's
-// #modal-quiz-feedback (that one's close helper fires a 120 ms
-// nextSection/finishDay on close which inside IR's state added a
-// spurious +15/+30 XP).
+// #modal-quiz-feedback.
 function _fbPanel(ok, xp, shortText, explanation, correctText, onContinue){
   var isEn = (typeof state !== 'undefined' && state && state.lang === 'en');
   var host = document.getElementById('screen-ireader');
@@ -821,11 +864,10 @@ function _fbPanel(ok, xp, shortText, explanation, correctText, onContinue){
   var icEl = panel.querySelector('.fb-ic'); if (icEl) icEl.textContent = ok ? '✓' : '✕';
   var xpEl = panel.querySelector('.fb-xp');
   if (xpEl){
-    if (xp && xp > 0){ xpEl.textContent = '+' + xp + ' XP'; xpEl.hidden = false; }
+    if (xp && xp > 0){ xpEl.textContent = '+0 XP'; xpEl.hidden = false; }
     else { xpEl.hidden = true; xpEl.textContent = ''; }
   }
   var bodyText = (shortText || '').trim();
-  // On wrong, prepend "Correct answer: <text>." / HE equivalent.
   if (!ok && correctText){
     var prefix = isEn
       ? ('Correct answer: ' + correctText + '. ')
@@ -833,8 +875,10 @@ function _fbPanel(ok, xp, shortText, explanation, correctText, onContinue){
     bodyText = prefix + bodyText;
   }
   var bodyEl = panel.querySelector('.fb-body'); if (bodyEl) bodyEl.textContent = bodyText;
+  // Rule: body = short line, Why? = full explanation. Show Why? whenever
+  // there IS an explanation (regardless of whether it matches the body
+  // line) so users always get the deeper answer when it exists.
   var expl = (explanation || '').trim();
-  if (expl && expl === bodyText) expl = '';
   var whyBtn = panel.querySelector('.fb-why');
   var whyBox = panel.querySelector('.fb-expl');
   if (whyBtn && whyBox){
@@ -855,15 +899,47 @@ function _fbPanel(ok, xp, shortText, explanation, correctText, onContinue){
     cta.textContent = isEn ? 'Continue' : 'המשך';
     cta.onclick = function(){
       host.classList.remove('fb-open');
+      try { document.body.classList.remove('on-ireader-fb-open'); } catch(_){}
       panel.hidden = true;
-      panel.classList.remove('ok','no');
+      panel.classList.remove('ok','no','celebrate');
+      // Panel Continue = page Continue: eat the next cont() so the user
+      // doesn't have to tap Continue a second time to advance pages.
+      _panelAutoNextCont = true;
       try { onContinue(); } catch(_){}
     };
   }
-  panel.classList.remove('ok','no');
+  panel.classList.remove('ok','no','celebrate');
   panel.classList.add(ok ? 'ok' : 'no');
   panel.hidden = false;
   host.classList.add('fb-open');
+  try { document.body.classList.add('on-ireader-fb-open'); } catch(_){}
+  if (ok){
+    // Celebrate: icon pop + panel bounce (CSS), XP count-up, light haptic.
+    panel.classList.add('celebrate');
+    try {
+      if (xp && xp > 0 && xpEl) _irCountUpXp(xpEl, xp);
+    } catch(_){}
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics
+          && typeof window.Capacitor.Plugins.Haptics.impact === 'function'){
+        window.Capacitor.Plugins.Haptics.impact({ style: 'LIGHT' });
+      }
+    } catch(_){}
+  }
+}
+// XP chip count-up (400 ms, requestAnimationFrame).
+function _irCountUpXp(el, target){
+  var start = performance.now();
+  var dur = 400;
+  var prm = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (prm){ el.textContent = '+' + target + ' XP'; return; }
+  function step(ts){
+    var t = Math.min(1, (ts - start) / dur);
+    var v = Math.round(target * t);
+    el.textContent = '+' + v + ' XP';
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
 }
 async function quiz(q, o){
   o = o || {}; var r = RUN;
@@ -884,15 +960,16 @@ async function quiz(q, o){
     c = q._ord.indexOf(c);
   }
   var qtext = pt.q2 || q.q;
-  var asker = (pt.sp && S.CH[pt.sp]) ? pt.sp : o.sp;
-  if (asker && qtext){ await say(qtext, { sp: asker, bold: true }); qtext = ''; }
+  // Render the question prompt as a full-width heading above the options
+  // (NOT as a chat bubble). If a lead-in line is supplied (q.lead or
+  // o.lead), print it as a small accent context line above the heading.
+  var lead = (q.lead || o.lead || '');
+  if (lead) add('<div class="ir-ctx in">' + clean(v(lead)) + '</div>');
+  if (qtext) await heading(qtext);
   lastSp = null; lastLn = null;
   return new Promise(function(res, rej){
     setBtn(_tui('pick_answer', 'Pick an answer'), false);
-    // Render quiz options with the reader's .quiz-option + .opt-letter
-    // classes so the card style + states are pixel-aligned with the
-    // regular reader's quiz section.
-    var el = add('<div class="ir-quiz-box quiz-options in">' + (qtext ? '<div class="ir-qq">'+clean(qtext)+'</div>' : '') + opts.map(function(t, i){
+    var el = add('<div class="ir-quiz-box quiz-options in">' + opts.map(function(t, i){
       return '<button class="quiz-option" data-i="'+i+'">' + '<span class="opt-letter">' + 'ABCD'[i] + '</span>' + '<span>' + clean(t) + '</span></button>';
     }).join('') + '</div>');
     var btns = [].slice.call(el.querySelectorAll('.quiz-option'));
@@ -920,7 +997,10 @@ async function quiz(q, o){
         var xp = ok ? (tries === 1 ? 15 : 5) : 0;
         if (!q._g){ q._g = 1; D.qn++; if (ok && tries === 1){ D.score++; _scoreAdded++; } if (xp) addXP(xp); }
         var text = clean(pt.short || (ok ? ((q.good && q.good[1]) || '') : (q.bad || '')));
-        var why = q.why && clean(q.why) !== text ? clean(q.why) : text;
+        // Keep why as the raw explanation (q.why). _fbPanel decides
+        // whether to surface the Why? pill — it shows the pill whenever
+        // explanation is a non-empty string.
+        var why = q.why ? clean(q.why) : '';
         var correctTxt = (opts[c] ? String(opts[c]).replace(/<[^>]+>/g, '').trim() : '');
         _fbPanel(ok, xp, text, why, correctTxt, function(){ res(ok); });
       };
@@ -947,7 +1027,12 @@ async function runScript(script){
       if (it.key) A[it.key] = clean(it.reply[p.i] || p.text);
       if (it.then && it.then[p.i]) await runScript(it.then[p.i]);
     }
-    else if (it.quiz){ await pause(200); await quiz(it.quiz); }
+    else if (it.quiz){
+      // Force a fresh page before every chat-embedded quiz so the
+      // question stands on its own (heading + options only).
+      await _qpageBreak();
+      await quiz(it.quiz);
+    }
   }
 }
 
@@ -1000,14 +1085,19 @@ var K = {
     await cont();
   },
   async tiles(s){
-    // Match the prototype verbatim: tile intro and per-tile label bubbles
-    // keep their emoji (passing emoji:true through clean). The emoji is
-    // the exercise's visual anchor and the prototype renders it here.
-    await say(s.say, { img: s.img, emoji: true });
+    // Classify page: single heading ("Is this …?") + a bold item card
+    // per iteration + yes/no options. No per-tile chat bubble.
     var labs = [s.yes || 'Yes', s.no || 'No']; var right = 0;
+    var isEn = (typeof state !== 'undefined' && state && state.lang === 'en');
+    var headingTxt = s.q || (isEn
+      ? ('Is it ' + clean(labs[0], true) + ' or ' + clean(labs[1], true) + '?')
+      : ('זה ' + clean(labs[0], true) + ' או ' + clean(labs[1], true) + '?'));
+    if (s.say) add('<div class="ir-ctx in">' + clean(v(s.say), true) + '</div>');
     for (var i=0;i<s.tiles.length;i++){
       var t = s.tiles[i];
-      await say('<b>' + t[0] + '</b>', { img: s.img, emoji: true, bold: true });
+      if (i>0){ var c = chat(); if (c) c.innerHTML = ''; lastSp=null; lastLn=null; if (s.say) add('<div class="ir-ctx in">' + clean(v(s.say), true) + '</div>'); }
+      await heading(headingTxt);
+      add('<div class="ir-item in">' + clean(t[0], true) + '</div>');
       var p = await choose(labs, { cards: true, emoji: true, wait: _tui('pick_answer', 'Pick an answer') });
       var ok = (p.i === 0) === !!t[1]; if (ok) right++;
       result(ok, ok ? '' : clean(labs[t[1] ? 0 : 1], true));
@@ -1018,11 +1108,17 @@ var K = {
     await cont();
   },
   async sort(s){
-    await say(s.say, { img: s.img, emoji: true });
     var bins = s.bins || ['Not in my control','In my control']; var right = 0;
+    var isEn = (typeof state !== 'undefined' && state && state.lang === 'en');
+    var headingTxt = s.q || (isEn
+      ? ('Is this ' + clean(bins[0], true) + ' or ' + clean(bins[1], true) + '?')
+      : ('זה ' + clean(bins[0], true) + ' או ' + clean(bins[1], true) + '?'));
+    if (s.say) add('<div class="ir-ctx in">' + clean(v(s.say), true) + '</div>');
     for (var i=0;i<s.items.length;i++){
       var it = s.items[i];
-      await say('<b>' + it[0] + ' ' + it[1] + '</b>', { img: s.img, emoji: true, bold: true });
+      if (i>0){ var c = chat(); if (c) c.innerHTML = ''; lastSp=null; lastLn=null; if (s.say) add('<div class="ir-ctx in">' + clean(v(s.say), true) + '</div>'); }
+      await heading(headingTxt);
+      add('<div class="ir-item in">' + clean(it[0] + ' ' + it[1], true) + '</div>');
       var p = await choose(bins, { cards: true, emoji: true, wait: _tui('pick_answer', 'Pick an answer') });
       var ok = p.i === it[2]; if (ok) right++;
       result(ok, ok ? '' : clean(s.toasts ? s.toasts[it[2]] : bins[it[2]], true));
@@ -1033,11 +1129,13 @@ var K = {
     await cont();
   },
   async match(s){
-    await say(s.say, { img: s.img, emoji: true });
     var bins = s.bins; var right = 0;
+    if (s.say) add('<div class="ir-ctx in">' + clean(v(s.say), true) + '</div>');
     for (var i=0;i<s.items.length;i++){
       var it = s.items[i];
-      await say('<b>' + it[0] + ' ' + it[1] + '</b>' + (it[2] ? '<br>' + it[2] : ''), { img: s.img, emoji: true, bold: true });
+      if (i>0){ var c = chat(); if (c) c.innerHTML = ''; lastSp=null; lastLn=null; if (s.say) add('<div class="ir-ctx in">' + clean(v(s.say), true) + '</div>'); }
+      await heading(s.q || _tui('match_q','Which one fits?'));
+      add('<div class="ir-item in">' + clean(it[0] + ' ' + it[1], true) + (it[2] ? '<br>' + clean(it[2]) : '') + '</div>');
       var p = await choose(bins, { cards: true, emoji: true, wait: _tui('pick_answer', 'Pick an answer') });
       var ok = p.i === it[3]; if (ok) right++;
       result(ok, ok ? '' : clean(bins[it[3]], true));
@@ -1050,7 +1148,8 @@ var K = {
   async tf(s){
     if (s.stmtTop) await sys(s.stmtTop);
     if (s.scen) await scenario('The claim', s.scen);
-    await say(s.stmt, { sp: D.sp, bold: true });
+    // Statement becomes the item card; quiz() renders the heading.
+    if (s.stmt) add('<div class="ir-item in">' + clean(v(s.stmt), true) + '</div>');
     await pause(200);
     await quiz(Object.assign({}, s, { q: s.scen ? 'Does this reflect his view?' : 'True or false?', _ref: s }), { opts: ['True','False'] });
     await cont();
@@ -1361,14 +1460,20 @@ function _handoffToLegacy(subject, weekId, dayId){
       state.dayQuizFirstTry[dqKey] = Object.assign({}, res);
     }
   } catch(_){}
-  // Record the day's per-quiz score so the legacy Accuracy tile is accurate.
+  // Record the day's per-quiz score so the legacy quiz_summary medallion
+  // row (reads state.dayQuizResults) AND the Accuracy tile
+  // (state.dayQuizFirstTry) both reflect IR's run. One synthetic entry
+  // per quiz.
   try {
     var dqKey2 = subject + '-' + weekId + '-' + dayId;
     state.dayQuizFirstTry = state.dayQuizFirstTry || {};
+    state.dayQuizResults  = state.dayQuizResults  || {};
+    if (Array.isArray(state.dayQuizResults)) state.dayQuizResults = {};
     var slot = state.dayQuizFirstTry[dqKey2] || {};
-    // Use the engine's running counters. One synthetic entry per quiz.
-    for (var i = 0; i < D.qn; i++) slot[i] = i < D.score;
+    var rslot = state.dayQuizResults[dqKey2] || {};
+    for (var i = 0; i < D.qn; i++){ slot[i] = i < D.score; rslot[i] = i < D.score; }
     state.dayQuizFirstTry[dqKey2] = slot;
+    state.dayQuizResults[dqKey2] = rslot;
   } catch(_){}
   try {
     var ch = (typeof getW === 'function') ? getW().find(function(w){ return w && w.id === weekId; }) : null;
