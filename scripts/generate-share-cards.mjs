@@ -2832,6 +2832,20 @@ async function main() {
   }
   const stemFor = (id, subject) => stemByIdSubject.get(`${id}|${subject}`) || '';
 
+  // Legacy stem aliases — a thinker whose on-disk stem used to be the
+  // bare id and is now subject-suffixed (because the thinker moved to
+  // cross-subject). Older installs of the app still build share URLs
+  // with the bare stem (e.g. share/thinkers/portrait/<lang>/frankl.png)
+  // and the /t/frankl-<lang>.html landing page; those users would get
+  // 404 after we deploy. For each entry below we write an extra copy of
+  // the subject-suffixed artefact at the bare-stem path so the old URLs
+  // keep resolving to the thinker's primary-subject card.
+  //
+  //   key:   bare legacy stem the old app builds
+  //   value: subject-suffixed stem whose assets to copy from
+  const LEGACY_STEM_ALIASES = {
+    frankl: 'frankl-psychology',  // Frankl was psychology-only; now cross-listed into philosophy too.
+  };
   const thinkerManifest = { generatedAt: new Date().toISOString(), items: [] };
   for (const lang of ['he', 'en']) {
     const list = (lang === 'en') ? THINKERS_EN : THINKERS;
@@ -2916,6 +2930,26 @@ async function main() {
               (CANVAS_ENABLED ? ` + ${thinkerManifest.items.length * 2} thinker cards (landscape + portrait)` : ''));
   console.log(`[gen:share] thinker cards → ${path.relative(ROOT, OUT_THINKERS)}`);
   console.log(`[gen:share] thinker pages → ${path.relative(ROOT, OUT_THINKER_PAGES)}`);
+  // Write legacy-stem copies so older app releases that built bare-stem
+  // share URLs (e.g. frankl.png) still resolve after this deploy.
+  let _aliasCount = 0;
+  for (const [legacyStem, sourceStem] of Object.entries(LEGACY_STEM_ALIASES)) {
+    for (const lang of ['en', 'he']) {
+      const pairs = [
+        [path.join(OUT_THINKERS, lang, `${sourceStem}.png`),            path.join(OUT_THINKERS, lang, `${legacyStem}.png`)],
+        [path.join(OUT_THINKERS, 'portrait', lang, `${sourceStem}.png`), path.join(OUT_THINKERS, 'portrait', lang, `${legacyStem}.png`)],
+        [path.join(OUT_THINKER_PAGES, `${sourceStem}-${lang}.html`),     path.join(OUT_THINKER_PAGES, `${legacyStem}-${lang}.html`)],
+      ];
+      for (const [src, dst] of pairs) {
+        if (fs.existsSync(src)) {
+          fs.mkdirSync(path.dirname(dst), { recursive: true });
+          fs.copyFileSync(src, dst);
+          _aliasCount++;
+        }
+      }
+    }
+  }
+  if (_aliasCount) console.log(`[gen:share] wrote ${_aliasCount} legacy-stem aliases (${Object.keys(LEGACY_STEM_ALIASES).join(', ')})`);
 
   // ─── Brand OG card for /, /go/ — one deterministic 1200×630 PNG. ───
   // The go/ landing + the SPA both point their og:image at
