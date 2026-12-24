@@ -55959,6 +55959,11 @@ const CAROUSEL_ORDER = {
     // Morgan Luck (D6). D0 opening + D7 summary carry no thinker.
     // D4 is Nietzsche-and-Freud, pointed at Nietzsche's id.
     'nguyen', 'morgan-luck',
+    // bonus4: A Good Year, A Good Life. Aristotle (ch2) and Mill (ch2)
+    // already listed above. Frankl debuts here on the philosophy shelf
+    // (he is primary-psychology and cross-listed via subjects[]). New
+    // philosophy debuts: Epicurus (D2), Seneca (D3).
+    'epicurus', 'seneca', 'frankl',
   ],
   economics: [
     // Ch1-4 order preserved as-shipped (not chapter-grouped like philosophy
@@ -55982,6 +55987,10 @@ const CAROUSEL_ORDER = {
     // and Simon (ch6) already listed above. New debuts: Veblen (D2),
     // Galbraith (D3). D0 opening carries no thinker.
     'veblen', 'galbraith',
+    // bonusEcon4: Can Anyone Beat the Market? Keynes (ch1), Shiller
+    // and Thaler (ch6) already listed above. New debuts: Fama (D1),
+    // Buffett (D5).
+    'fama', 'buffett',
   ],
   psychology: [
     // Ch1: What is the mind?
@@ -56010,6 +56019,10 @@ const CAROUSEL_ORDER = {
     // (D5). Four new debuts for the Power bonus: Kipnis (D1), Zimbardo
     // (D2), Keltner (D3), Milgram (D4).
     'kipnis', 'zimbardo', 'keltner', 'milgram',
+    // bonusPsy4: Why New Year Resolutions Fail. Kahneman (ch4),
+    // Bandura (ch3), Skinner (ch1) already listed above. New debuts:
+    // Mischel (D2), Prochaska (D5).
+    'mischel', 'prochaska',
   ],
 };
 
@@ -69006,12 +69019,15 @@ const _BONUS_LIB_CHIBIS = {
   bonus3:      'nietzsche-gta',   // The Philosophy of GTA
   bonus2:      'spinoza-phone',   // Is Our Attention Free?
   bonus1:      'kant-scale',      // Ethics and AI
+  bonus4:      'seneca-symbol',   // A Good Year, A Good Life
   bonusEcon3:  'thaler-sale',     // The Economics of Black Friday
   bonusEcon2:  'keynes-robot',    // Will AI Take Your Job?
   bonusEcon1:  'ricardo-oil',     // The Oil Crisis
+  bonusEcon4:  'buffett-symbol',  // Can Anyone Beat the Market?
   bonusPsy3:   'zimbardo-power',  // Does Power Change Us?
   bonusPsy2:   'galton-ox',       // Can You Trust the Crowd?
   bonusPsy1:   'skinner-phone',   // Why It Is Hard to Disconnect
+  bonusPsy4:   'mischel-symbol',  // Why New Year Resolutions Fail
 };
 // Chibi fallback: when the pose file doesn't exist on disk (e.g.
 // thaler-sale.webp shipped 2026-11-30 before the illustration landed),

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T14:20:15.296Z",
+  "generatedAt": "2026-12-24T20:00:23.731Z",
   "items": [
     {
       "thinkerId": "socrates",
@@ -337,9 +337,19 @@
       "lang": "he",
       "name": "ויקטור פרנקל",
       "era": "1905–1997",
-      "cardLandscape": "share/thinkers/he/frankl.png",
-      "cardPortrait": "share/thinkers/portrait/he/frankl.png",
-      "page": "t/frankl-he.html"
+      "cardLandscape": "share/thinkers/he/frankl-psychology.png",
+      "cardPortrait": "share/thinkers/portrait/he/frankl-psychology.png",
+      "page": "t/frankl-psychology-he.html"
+    },
+    {
+      "thinkerId": "frankl",
+      "subject": "philosophy",
+      "lang": "he",
+      "name": "ויקטור פרנקל",
+      "era": "1905–1997",
+      "cardLandscape": "share/thinkers/he/frankl-philosophy.png",
+      "cardPortrait": "share/thinkers/portrait/he/frankl-philosophy.png",
+      "page": "t/frankl-philosophy-he.html"
     },
     {
       "thinkerId": "fromm",
@@ -970,6 +980,106 @@
       "cardLandscape": "share/thinkers/he/morgan-luck.png",
       "cardPortrait": "share/thinkers/portrait/he/morgan-luck.png",
       "page": "t/morgan-luck-he.html"
+    },
+    {
+      "thinkerId": "kipnis",
+      "subject": "psychology",
+      "lang": "he",
+      "name": "דיוויד קיפניס",
+      "era": "1924–1999",
+      "cardLandscape": "share/thinkers/he/kipnis.png",
+      "cardPortrait": "share/thinkers/portrait/he/kipnis.png",
+      "page": "t/kipnis-he.html"
+    },
+    {
+      "thinkerId": "zimbardo",
+      "subject": "psychology",
+      "lang": "he",
+      "name": "פיליפ זימבארדו",
+      "era": "1933–2024",
+      "cardLandscape": "share/thinkers/he/zimbardo.png",
+      "cardPortrait": "share/thinkers/portrait/he/zimbardo.png",
+      "page": "t/zimbardo-he.html"
+    },
+    {
+      "thinkerId": "keltner",
+      "subject": "psychology",
+      "lang": "he",
+      "name": "דאכר קלטנר",
+      "era": "1962–",
+      "cardLandscape": "share/thinkers/he/keltner.png",
+      "cardPortrait": "share/thinkers/portrait/he/keltner.png",
+      "page": "t/keltner-he.html"
+    },
+    {
+      "thinkerId": "milgram",
+      "subject": "psychology",
+      "lang": "he",
+      "name": "סטנלי מילגרם",
+      "era": "1933–1984",
+      "cardLandscape": "share/thinkers/he/milgram.png",
+      "cardPortrait": "share/thinkers/portrait/he/milgram.png",
+      "page": "t/milgram-he.html"
+    },
+    {
+      "thinkerId": "epicurus",
+      "subject": "philosophy",
+      "lang": "he",
+      "name": "אפיקורוס",
+      "era": "341–270 לפנה\"ס",
+      "cardLandscape": "share/thinkers/he/epicurus.png",
+      "cardPortrait": "share/thinkers/portrait/he/epicurus.png",
+      "page": "t/epicurus-he.html"
+    },
+    {
+      "thinkerId": "seneca",
+      "subject": "philosophy",
+      "lang": "he",
+      "name": "לוקיוס אננאוס סנקה",
+      "era": "כ-4 לפנה\"ס – 65 לספירה",
+      "cardLandscape": "share/thinkers/he/seneca.png",
+      "cardPortrait": "share/thinkers/portrait/he/seneca.png",
+      "page": "t/seneca-he.html"
+    },
+    {
+      "thinkerId": "mischel",
+      "subject": "psychology",
+      "lang": "he",
+      "name": "וולטר מישל",
+      "era": "1930–2018",
+      "cardLandscape": "share/thinkers/he/mischel.png",
+      "cardPortrait": "share/thinkers/portrait/he/mischel.png",
+      "page": "t/mischel-he.html"
+    },
+    {
+      "thinkerId": "prochaska",
+      "subject": "psychology",
+      "lang": "he",
+      "name": "ג'יימס פרוצ'סקה",
+      "era": "1942–",
+      "cardLandscape": "share/thinkers/he/prochaska.png",
+      "cardPortrait": "share/thinkers/portrait/he/prochaska.png",
+      "page": "t/prochaska-he.html"
+    },
+    {
+      "thinkerId": "fama",
+      "subject": "economics",
+      "lang": "he",
+      "name": "יוג'ין פאמה",
+      "era": "1939–",
+      "cardLandscape": "share/thinkers/he/fama.png",
+      "cardPortrait": "share/thinkers/portrait/he/fama.png",
+      "page": "t/fama-he.html"
+    },
+    {
+      "thinkerId": "buffett",
+      "subject": "economics",
+      "lang": "he",
+      "name": "וורן באפט",
+      "era": "1930–",
+      "cardLandscape": "share/thinkers/he/buffett.png",
+      "cardPortrait": "share/thinkers/portrait/he/buffett.png",
+      "page": "t/buffett-he.html"
     },
     {
       "thinkerId": "socrates",
@@ -1727,9 +1837,19 @@
       "lang": "en",
       "name": "Viktor Frankl",
       "era": "1905–1997",
-      "cardLandscape": "share/thinkers/en/frankl.png",
-      "cardPortrait": "share/thinkers/portrait/en/frankl.png",
-      "page": "t/frankl-en.html"
+      "cardLandscape": "share/thinkers/en/frankl-psychology.png",
+      "cardPortrait": "share/thinkers/portrait/en/frankl-psychology.png",
+      "page": "t/frankl-psychology-en.html"
+    },
+    {
+      "thinkerId": "frankl",
+      "subject": "philosophy",
+      "lang": "en",
+      "name": "Viktor Frankl",
+      "era": "1905–1997",
+      "cardLandscape": "share/thinkers/en/frankl-philosophy.png",
+      "cardPortrait": "share/thinkers/portrait/en/frankl-philosophy.png",
+      "page": "t/frankl-philosophy-en.html"
     },
     {
       "thinkerId": "fromm",
@@ -1940,6 +2060,106 @@
       "cardLandscape": "share/thinkers/en/morgan-luck.png",
       "cardPortrait": "share/thinkers/portrait/en/morgan-luck.png",
       "page": "t/morgan-luck-en.html"
+    },
+    {
+      "thinkerId": "kipnis",
+      "subject": "psychology",
+      "lang": "en",
+      "name": "David Kipnis",
+      "era": "1924–1999",
+      "cardLandscape": "share/thinkers/en/kipnis.png",
+      "cardPortrait": "share/thinkers/portrait/en/kipnis.png",
+      "page": "t/kipnis-en.html"
+    },
+    {
+      "thinkerId": "zimbardo",
+      "subject": "psychology",
+      "lang": "en",
+      "name": "Philip Zimbardo",
+      "era": "1933–2024",
+      "cardLandscape": "share/thinkers/en/zimbardo.png",
+      "cardPortrait": "share/thinkers/portrait/en/zimbardo.png",
+      "page": "t/zimbardo-en.html"
+    },
+    {
+      "thinkerId": "keltner",
+      "subject": "psychology",
+      "lang": "en",
+      "name": "Dacher Keltner",
+      "era": "1962–",
+      "cardLandscape": "share/thinkers/en/keltner.png",
+      "cardPortrait": "share/thinkers/portrait/en/keltner.png",
+      "page": "t/keltner-en.html"
+    },
+    {
+      "thinkerId": "milgram",
+      "subject": "psychology",
+      "lang": "en",
+      "name": "Stanley Milgram",
+      "era": "1933–1984",
+      "cardLandscape": "share/thinkers/en/milgram.png",
+      "cardPortrait": "share/thinkers/portrait/en/milgram.png",
+      "page": "t/milgram-en.html"
+    },
+    {
+      "thinkerId": "epicurus",
+      "subject": "philosophy",
+      "lang": "en",
+      "name": "Epicurus",
+      "era": "341–270 BCE",
+      "cardLandscape": "share/thinkers/en/epicurus.png",
+      "cardPortrait": "share/thinkers/portrait/en/epicurus.png",
+      "page": "t/epicurus-en.html"
+    },
+    {
+      "thinkerId": "seneca",
+      "subject": "philosophy",
+      "lang": "en",
+      "name": "Seneca",
+      "era": "c. 4 BCE – 65 CE",
+      "cardLandscape": "share/thinkers/en/seneca.png",
+      "cardPortrait": "share/thinkers/portrait/en/seneca.png",
+      "page": "t/seneca-en.html"
+    },
+    {
+      "thinkerId": "mischel",
+      "subject": "psychology",
+      "lang": "en",
+      "name": "Walter Mischel",
+      "era": "1930–2018",
+      "cardLandscape": "share/thinkers/en/mischel.png",
+      "cardPortrait": "share/thinkers/portrait/en/mischel.png",
+      "page": "t/mischel-en.html"
+    },
+    {
+      "thinkerId": "prochaska",
+      "subject": "psychology",
+      "lang": "en",
+      "name": "James Prochaska",
+      "era": "1942–",
+      "cardLandscape": "share/thinkers/en/prochaska.png",
+      "cardPortrait": "share/thinkers/portrait/en/prochaska.png",
+      "page": "t/prochaska-en.html"
+    },
+    {
+      "thinkerId": "fama",
+      "subject": "economics",
+      "lang": "en",
+      "name": "Eugene Fama",
+      "era": "1939–",
+      "cardLandscape": "share/thinkers/en/fama.png",
+      "cardPortrait": "share/thinkers/portrait/en/fama.png",
+      "page": "t/fama-en.html"
+    },
+    {
+      "thinkerId": "buffett",
+      "subject": "economics",
+      "lang": "en",
+      "name": "Warren Buffett",
+      "era": "1930–",
+      "cardLandscape": "share/thinkers/en/buffett.png",
+      "cardPortrait": "share/thinkers/portrait/en/buffett.png",
+      "page": "t/buffett-en.html"
     }
   ]
 }

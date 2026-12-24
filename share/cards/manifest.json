@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T14:20:03.950Z",
+  "generatedAt": "2026-12-24T20:00:23.662Z",
   "items": [
     {
       "weekId": 1,
@@ -1251,7 +1251,7 @@
       "subject": "philosophy",
       "lang": "he",
       "thinkerId": "plato",
-      "title": "אפלטון: מה היית עושה אם היית בלתי־נראה?",
+      "title": "אפלטון: מה היית עושה אם היית בלתי נראה?",
       "card": "share/cards/he/phil-bonus3-1.png",
       "page": "d/phil-bonus3-1-he.html"
     },
@@ -1311,7 +1311,7 @@
       "subject": "philosophy",
       "lang": "he",
       "thinkerId": "nietzsche",
-      "title": "ניטשה ופרויד: האם אנחנו צריכים להתבייש ביצרים שלנו?",
+      "title": "ניטשה ופרויד: האם צריך להתבייש ביצרים שלנו?",
       "card": "share/cards/he/phil-bonus3-4.png",
       "page": "d/phil-bonus3-4-he.html"
     },
@@ -1372,7 +1372,7 @@
       "lang": "he",
       "thinkerId": null,
       "kind": "other",
-      "title": "סיכום: הפילוסופיה של GTA",
+      "title": "סיכום: האם זה רק משחק?",
       "isSummary": false,
       "card": "share/cards/he/phil-bonus3-7.png",
       "page": "d/phil-bonus3-7-he.html"
@@ -1384,10 +1384,110 @@
       "lang": "en",
       "thinkerId": null,
       "kind": "other",
-      "title": "Summary: The Philosophy of GTA",
+      "title": "Summary: Is It Just a Game?",
       "isSummary": false,
       "card": "share/cards/en/phil-bonus3-7.png",
       "page": "d/phil-bonus3-7-en.html"
+    },
+    {
+      "weekId": "bonus4",
+      "dayId": 1,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "aristotle",
+      "title": "אריסטו: האם יום אחד יכול להפוך חיים לטובים?",
+      "card": "share/cards/he/phil-bonus4-1.png",
+      "page": "d/phil-bonus4-1-he.html"
+    },
+    {
+      "weekId": "bonus4",
+      "dayId": 1,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "aristotle",
+      "title": "Aristotle: Can One Day Make a Life Good?",
+      "card": "share/cards/en/phil-bonus4-1.png",
+      "page": "d/phil-bonus4-1-en.html"
+    },
+    {
+      "weekId": "bonus4",
+      "dayId": 2,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "epicurus",
+      "title": "אפיקורוס: האם אנחנו צריכים יותר, או פחות?",
+      "card": "share/cards/he/phil-bonus4-2.png",
+      "page": "d/phil-bonus4-2-he.html"
+    },
+    {
+      "weekId": "bonus4",
+      "dayId": 2,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "epicurus",
+      "title": "Epicurus: Do We Need More, or Less?",
+      "card": "share/cards/en/phil-bonus4-2.png",
+      "page": "d/phil-bonus4-2-en.html"
+    },
+    {
+      "weekId": "bonus4",
+      "dayId": 3,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "seneca",
+      "title": "סנקה: האם החיים קצרים, או שאנחנו מבזבזים אותם?",
+      "card": "share/cards/he/phil-bonus4-3.png",
+      "page": "d/phil-bonus4-3-he.html"
+    },
+    {
+      "weekId": "bonus4",
+      "dayId": 3,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "seneca",
+      "title": "Seneca: Is Life Short, or Do We Waste It?",
+      "card": "share/cards/en/phil-bonus4-3.png",
+      "page": "d/phil-bonus4-3-en.html"
+    },
+    {
+      "weekId": "bonus4",
+      "dayId": 4,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "mill",
+      "title": "ג'ון סטיוארט מיל: האם כל ההנאות שוות?",
+      "card": "share/cards/he/phil-bonus4-4.png",
+      "page": "d/phil-bonus4-4-he.html"
+    },
+    {
+      "weekId": "bonus4",
+      "dayId": 4,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "mill",
+      "title": "J. S. Mill: Are All Pleasures Equal?",
+      "card": "share/cards/en/phil-bonus4-4.png",
+      "page": "d/phil-bonus4-4-en.html"
+    },
+    {
+      "weekId": "bonus4",
+      "dayId": 5,
+      "subject": "philosophy",
+      "lang": "he",
+      "thinkerId": "frankl",
+      "title": "ויקטור פרנקל: מה נשאר כשאי אפשר לבחור?",
+      "card": "share/cards/he/phil-bonus4-5.png",
+      "page": "d/phil-bonus4-5-he.html"
+    },
+    {
+      "weekId": "bonus4",
+      "dayId": 5,
+      "subject": "philosophy",
+      "lang": "en",
+      "thinkerId": "frankl",
+      "title": "Viktor Frankl: What Remains When We Cannot Choose?",
+      "card": "share/cards/en/phil-bonus4-5.png",
+      "page": "d/phil-bonus4-5-en.html"
     },
     {
       "weekId": 1,
@@ -2658,6 +2758,106 @@
       "page": "d/econ-7-6-en.html"
     },
     {
+      "weekId": "bonusEcon4",
+      "dayId": 1,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "fama",
+      "title": "יוג׳ין פאמה: למה כל כך קשה לנצח את השוק?",
+      "card": "share/cards/he/econ-bonusEcon4-1.png",
+      "page": "d/econ-bonusEcon4-1-he.html"
+    },
+    {
+      "weekId": "bonusEcon4",
+      "dayId": 1,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "fama",
+      "title": "Eugene Fama: Why Is It So Hard to Beat the Market?",
+      "card": "share/cards/en/econ-bonusEcon4-1.png",
+      "page": "d/econ-bonusEcon4-1-en.html"
+    },
+    {
+      "weekId": "bonusEcon4",
+      "dayId": 2,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "keynes",
+      "title": "ג׳ון מיינרד קיינס: האם השקעה היא משחק ניחושים?",
+      "card": "share/cards/he/econ-bonusEcon4-2.png",
+      "page": "d/econ-bonusEcon4-2-he.html"
+    },
+    {
+      "weekId": "bonusEcon4",
+      "dayId": 2,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "keynes",
+      "title": "J. M. Keynes: Is Investing a Guessing Game?",
+      "card": "share/cards/en/econ-bonusEcon4-2.png",
+      "page": "d/econ-bonusEcon4-2-en.html"
+    },
+    {
+      "weekId": "bonusEcon4",
+      "dayId": 3,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "shiller",
+      "title": "רוברט שילר: האם מחירים יכולים לנוע יותר מדי?",
+      "card": "share/cards/he/econ-bonusEcon4-3.png",
+      "page": "d/econ-bonusEcon4-3-he.html"
+    },
+    {
+      "weekId": "bonusEcon4",
+      "dayId": 3,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "shiller",
+      "title": "Robert Shiller: Can Prices Move Too Much?",
+      "card": "share/cards/en/econ-bonusEcon4-3.png",
+      "page": "d/econ-bonusEcon4-3-en.html"
+    },
+    {
+      "weekId": "bonusEcon4",
+      "dayId": 4,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "thaler",
+      "title": "ריצ'רד ת'יילר: האם משקיעים מגיבים יותר מדי?",
+      "card": "share/cards/he/econ-bonusEcon4-4.png",
+      "page": "d/econ-bonusEcon4-4-he.html"
+    },
+    {
+      "weekId": "bonusEcon4",
+      "dayId": 4,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "thaler",
+      "title": "Richard Thaler: Do Investors Overreact?",
+      "card": "share/cards/en/econ-bonusEcon4-4.png",
+      "page": "d/econ-bonusEcon4-4-en.html"
+    },
+    {
+      "weekId": "bonusEcon4",
+      "dayId": 5,
+      "subject": "economics",
+      "lang": "he",
+      "thinkerId": "buffett",
+      "title": "וורן באפט: מה קרה כשהוא בדק את זה?",
+      "card": "share/cards/he/econ-bonusEcon4-5.png",
+      "page": "d/econ-bonusEcon4-5-he.html"
+    },
+    {
+      "weekId": "bonusEcon4",
+      "dayId": 5,
+      "subject": "economics",
+      "lang": "en",
+      "thinkerId": "buffett",
+      "title": "Warren Buffett: What Happened When He Tested It?",
+      "card": "share/cards/en/econ-bonusEcon4-5.png",
+      "page": "d/econ-bonusEcon4-5-en.html"
+    },
+    {
       "weekId": 1,
       "dayId": 1,
       "subject": "psychology",
@@ -3868,6 +4068,206 @@
       "isSummary": true,
       "card": "share/cards/en/psyc-7-7.png",
       "page": "d/psyc-7-7-en.html"
+    },
+    {
+      "weekId": "bonusPsy3",
+      "dayId": 1,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "kipnis",
+      "title": "קיפניס: האם כוח משחית?",
+      "card": "share/cards/he/psyc-bonusPsy3-1.png",
+      "page": "d/psyc-bonusPsy3-1-he.html"
+    },
+    {
+      "weekId": "bonusPsy3",
+      "dayId": 1,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "kipnis",
+      "title": "Kipnis: Does Power Corrupt?",
+      "card": "share/cards/en/psyc-bonusPsy3-1.png",
+      "page": "d/psyc-bonusPsy3-1-en.html"
+    },
+    {
+      "weekId": "bonusPsy3",
+      "dayId": 2,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "zimbardo",
+      "title": "זימבארדו: האם התפקיד עושה את האדם?",
+      "card": "share/cards/he/psyc-bonusPsy3-2.png",
+      "page": "d/psyc-bonusPsy3-2-he.html"
+    },
+    {
+      "weekId": "bonusPsy3",
+      "dayId": 2,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "zimbardo",
+      "title": "Zimbardo: Does the Role Make the Person?",
+      "card": "share/cards/en/psyc-bonusPsy3-2.png",
+      "page": "d/psyc-bonusPsy3-2-en.html"
+    },
+    {
+      "weekId": "bonusPsy3",
+      "dayId": 3,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "keltner",
+      "title": "קלטנר: למה אנשים מאבדים אמפתיה כשהם מקבלים כוח?",
+      "card": "share/cards/he/psyc-bonusPsy3-3.png",
+      "page": "d/psyc-bonusPsy3-3-he.html"
+    },
+    {
+      "weekId": "bonusPsy3",
+      "dayId": 3,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "keltner",
+      "title": "Keltner: Why Do People Lose Empathy When They Gain Power?",
+      "card": "share/cards/en/psyc-bonusPsy3-3.png",
+      "page": "d/psyc-bonusPsy3-3-en.html"
+    },
+    {
+      "weekId": "bonusPsy3",
+      "dayId": 4,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "milgram",
+      "title": "מילגרם: מי עוד אחראי כשלמישהו יש כוח?",
+      "card": "share/cards/he/psyc-bonusPsy3-4.png",
+      "page": "d/psyc-bonusPsy3-4-he.html"
+    },
+    {
+      "weekId": "bonusPsy3",
+      "dayId": 4,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "milgram",
+      "title": "Milgram: Who Else Is Responsible When Someone Has Power?",
+      "card": "share/cards/en/psyc-bonusPsy3-4.png",
+      "page": "d/psyc-bonusPsy3-4-en.html"
+    },
+    {
+      "weekId": "bonusPsy3",
+      "dayId": 5,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "kahneman",
+      "title": "כהנמן: האם כוח גורם לנו להיות בטוחים מדי?",
+      "card": "share/cards/he/psyc-bonusPsy3-5.png",
+      "page": "d/psyc-bonusPsy3-5-he.html"
+    },
+    {
+      "weekId": "bonusPsy3",
+      "dayId": 5,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "kahneman",
+      "title": "Kahneman: Does Power Make Us Overconfident?",
+      "card": "share/cards/en/psyc-bonusPsy3-5.png",
+      "page": "d/psyc-bonusPsy3-5-en.html"
+    },
+    {
+      "weekId": "bonusPsy4",
+      "dayId": 1,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "kahneman",
+      "title": "דניאל קהנמן: למה אנחנו מתכננים לתרחיש הטוב ביותר?",
+      "card": "share/cards/he/psyc-bonusPsy4-1.png",
+      "page": "d/psyc-bonusPsy4-1-he.html"
+    },
+    {
+      "weekId": "bonusPsy4",
+      "dayId": 1,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "kahneman",
+      "title": "Daniel Kahneman: Why Do We Plan for the Best Case?",
+      "card": "share/cards/en/psyc-bonusPsy4-1.png",
+      "page": "d/psyc-bonusPsy4-1-en.html"
+    },
+    {
+      "weekId": "bonusPsy4",
+      "dayId": 2,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "mischel",
+      "title": "וולטר מישל: האם כוח רצון הוא באמת עניין של חוזק?",
+      "card": "share/cards/he/psyc-bonusPsy4-2.png",
+      "page": "d/psyc-bonusPsy4-2-he.html"
+    },
+    {
+      "weekId": "bonusPsy4",
+      "dayId": 2,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "mischel",
+      "title": "Walter Mischel: Is Willpower Really About Strength?",
+      "card": "share/cards/en/psyc-bonusPsy4-2.png",
+      "page": "d/psyc-bonusPsy4-2-en.html"
+    },
+    {
+      "weekId": "bonusPsy4",
+      "dayId": 3,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "bandura",
+      "title": "אלברט בנדורה: האם חשוב להאמין בעצמנו?",
+      "card": "share/cards/he/psyc-bonusPsy4-3.png",
+      "page": "d/psyc-bonusPsy4-3-he.html"
+    },
+    {
+      "weekId": "bonusPsy4",
+      "dayId": 3,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "bandura",
+      "title": "Albert Bandura: Does Believing in Ourselves Matter?",
+      "card": "share/cards/en/psyc-bonusPsy4-3.png",
+      "page": "d/psyc-bonusPsy4-3-en.html"
+    },
+    {
+      "weekId": "bonusPsy4",
+      "dayId": 4,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "skinner",
+      "title": "ב.פ. סקינר: האם הסביבה חזקה מכוח הרצון?",
+      "card": "share/cards/he/psyc-bonusPsy4-4.png",
+      "page": "d/psyc-bonusPsy4-4-he.html"
+    },
+    {
+      "weekId": "bonusPsy4",
+      "dayId": 4,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "skinner",
+      "title": "B. F. Skinner: Is the Environment Stronger Than Willpower?",
+      "card": "share/cards/en/psyc-bonusPsy4-4.png",
+      "page": "d/psyc-bonusPsy4-4-en.html"
+    },
+    {
+      "weekId": "bonusPsy4",
+      "dayId": 5,
+      "subject": "psychology",
+      "lang": "he",
+      "thinkerId": "prochaska",
+      "title": "ג'יימס פרוצ'סקה: האם מעידה היא סוף השינוי?",
+      "card": "share/cards/he/psyc-bonusPsy4-5.png",
+      "page": "d/psyc-bonusPsy4-5-he.html"
+    },
+    {
+      "weekId": "bonusPsy4",
+      "dayId": 5,
+      "subject": "psychology",
+      "lang": "en",
+      "thinkerId": "prochaska",
+      "title": "James Prochaska: Is a Slip the End of the Change?",
+      "card": "share/cards/en/psyc-bonusPsy4-5.png",
+      "page": "d/psyc-bonusPsy4-5-en.html"
     }
   ]
 }
