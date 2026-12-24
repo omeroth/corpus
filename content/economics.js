@@ -2909,6 +2909,7 @@ const economicsData = {
         subtitle: 'חמישה רעיונות כלכליים מאחורי יום הקניות הגדול',
         subtitleEn: 'Five economic ideas behind the biggest shopping day',
         isBonus: true,
+        isLibraryOnly: true,
         subject: "economics",
         xp: 100,
         days: [
@@ -5734,7 +5735,6 @@ const economicsData = {
       subtitle: "חמישה כלכלנים על מה שבאמת אומר לנצח את השוק.",
       subtitleEn: "Five economists on what beating the market actually means.",
       isBonus: true,
-      isLibraryOnly: true,
       xp: 300,
       days: [
         {

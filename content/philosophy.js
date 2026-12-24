@@ -5663,6 +5663,7 @@ const corpusData = {
   {
       id: "bonus3",
       isBonus: true,
+      isLibraryOnly: true,
       xp: 100,
       title: "הפילוסופיה של GTA",
       titleEn: "The Philosophy of GTA",
@@ -6373,10 +6374,9 @@ const corpusData = {
       id: "bonus4",
       title: "שנה טובה, חיים טובים",
       titleEn: "A Good Year, A Good Life",
-      subtitle: "חמישה פילוסופים, חמש עדשות לשנה שהסתיימה.",
-      subtitleEn: "Five philosophers, five lenses for the year that ended.",
+      subtitle: "חמישה פילוסופים, חמש עדשות לשנה.",
+      subtitleEn: "Five philosophers, five lenses for the year.",
       isBonus: true,
-      isLibraryOnly: true,
       xp: 300,
       days: [
         {

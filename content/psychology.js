@@ -5507,6 +5507,7 @@ const psychologyData = {
       subtitle: 'חמישה רעיונות מהפסיכולוגיה על מה שכוח עושה לנו',
       subtitleEn: 'Five psychology ideas on what power does to us',
       isBonus: true,
+      isLibraryOnly: true,
       xp: 100,
       days: [
         {
@@ -6030,7 +6031,6 @@ const psychologyData = {
       subtitle: "חמישה פסיכולוגים על רצון, המתנה והתחלה מחדש.",
       subtitleEn: "Five psychologists on wanting, waiting, and starting over.",
       isBonus: true,
-      isLibraryOnly: true,
       xp: 300,
       days: [
         {

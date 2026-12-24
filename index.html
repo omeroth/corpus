@@ -50909,7 +50909,7 @@ function canAccessWeek(subject, weekId) {
   // the library row's lock icon and _openBonusLibraryChapter. The
   // open rule:
   //   • The CURRENT bonus in each subject (whatever _currentBonusWeek
-  //     returns — today bonus3 / bonusEcon3 / bonusPsy2) is free for
+  //     returns — today bonus4 / bonusEcon4 / bonusPsy4) is free for
   //     everyone. Bulb energy still gates reader entry.
   //   • Any bonus the user has already started (any completed day on
   //     it) stays accessible to them, regardless of paywall state.
@@ -54210,16 +54210,16 @@ function _mountBonusBtn() {
 // chapter text).
 const _BONUS_BTN_SUBJECT_LINE = {
   philosophy: {
-    en: 'Five thinkers on the moment you reach for your phone: are you choosing, or is it chosen for you?',
-    he: 'חמישה הוגים על הרגע שבו מושיטים יד לטלפון: האם אנחנו בוחרים, או שבוחרים בשבילנו?',
+    en: 'Aristotle, Epicurus, Seneca, Mill, Frankl: five philosophers, five ways to look back at the year.',
+    he: 'אריסטו, אפיקורוס, סנקה, מיל, פרנקל: חמישה פילוסופים, חמש דרכים להסתכל על השנה.',
   },
   economics: {
-    en: 'Five economists, from Ricardo to Acemoglu, on 200 years of fearing that machines will take our jobs.',
-    he: 'חמישה כלכלנים, מריקרדו ועד אסמוגלו, על 200 שנה של חשש שמכונות ייקחו לנו את העבודה.',
+    en: 'Fama, Keynes, Shiller, Thaler, Buffett: five economists on what it takes, and what it means, to beat the market.',
+    he: 'פאמה, קיינס, שילר, ת\'יילר, באפט: חמישה כלכלנים על מה באמת צריך, ומה זה בכלל אומר, לנצח את השוק.',
   },
   psychology: {
-    en: "From Galton's ox to Polymarket: when the crowd gets it right, and when it's wrong together.",
-    he: 'מהשור של גלטון ועד פולימרקט: מתי ההמון צודק, ומתי הוא טועה ביחד.',
+    en: 'Kahneman, Mischel, Bandura, Skinner, Prochaska: five psychologists on why our resolutions fail, and how they actually work.',
+    he: 'קהנמן, מישל, בנדורה, סקינר, פרוצ\'סקה: חמישה פסיכולוגים על למה ההחלטות שלנו נכשלות, ואיך הן באמת עובדות.',
   },
 };
 function _openBonusSheet() {
@@ -65831,7 +65831,7 @@ function _hasBonusProgress(bonusChapterId) {
 // reason='auto' for the fresh-install default. The merge rule in
 // _mergeBonusNewBadgeEntry uses provenance so an auto-dismissal from
 // one device never silences an eligible entry from another.
-const _BONUS_NEW_BADGE_IDS = ['bonus2', 'bonusEcon2', 'bonusPsy2', 'bonus3', 'bonusEcon3'];
+const _BONUS_NEW_BADGE_IDS = ['bonus4', 'bonusEcon4', 'bonusPsy4'];
 const _BONUS_NEW_BADGE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 // Cleared when a NEW cloud pull starts (enterAppState) so the decision
 // re-runs after each sign-in. Kept session-scoped: once decided this
