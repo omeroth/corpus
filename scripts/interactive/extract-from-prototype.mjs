@@ -1,0 +1,346 @@
+// Extract chapter-1 content from the package's interactive prototype.
+//
+// Input:  /tmp/ir-pkg/corpus-ir-package/prototype/interactive-dialogues.html
+// Output: content/interactive/ch1.js     — window._IR_CH1 = { SUBJ:..., DICT:..., ... };
+//         images/interactive/<key>.webp           — resolved images (prototype wins)
+//         images/interactive/psy/<key>.webp       — `psychology:<key>` overrides
+//
+// Why flat:
+//   The prototype's IMG is a single flat object keyed by art name (e.g.
+//   'soc-curious', 'wundt-curious', 'card-plato'). The engine's IM(k)
+//   looks up `IMG[k]` directly for all subjects, with only one exception:
+//   when the active subject is `psychology`, it probes IMG['psychology:'+k]
+//   first as an override (3 keys today: friend-talk, friend-argue, dana).
+//   The flat shape mirrors that model — one file per IMG key, plus a
+//   `_psy/` sub-folder for the 3 overrides. We do NOT reuse images from
+//   the branch's older subject-folder layout — those were sized for a
+//   different engine and may differ pixel-for-pixel; the prototype wins.
+//
+// Fail-loud rules:
+//   HARD refs — must exist in IMG. Missing → extractor errors out.
+//     - day.home
+//     - CH[k].i
+//     - step.img
+//     - step.extraSay.img
+//     - any `.i` inside a step.script[] line (speaker line optional art)
+//   SOFT refs — the engine's appCard() silently falls through home() when
+//   missing. We log these as WARN-rows in the report but do not fail.
+//     - day.card
+//
+// Re-runnable: deleting content/interactive/ch1.js and the generated
+// images and re-running produces byte-identical output as long as the
+// prototype is unchanged.
+
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const PKG_HTML = '/tmp/ir-pkg/corpus-ir-package/prototype/interactive-dialogues.html';
+const OUT_JS   = join(REPO, 'content', 'interactive', 'ch1.js');
+const IMG_ROOT = join(REPO, 'images', 'interactive');
+
+const CH1_SUBJECTS = ['philosophy', 'psychology', 'economics'];
+const TOP_LEVEL_REQUIRED = [
+  'SUBJ', 'DICT', 'UI', 'TAILS', 'MIDS', 'NEXTCHAT', 'SYSFIX',
+  'PATCH', 'ENDR', 'QFIX', 'IMG', 'BULB', 'NEXT', 'OTHER',
+  'HAP', 'QK', 'EMO', 'SCALES', 'TICKS', 'PAL', 'PRAISE',
+  'FNHE', 'NOTR',
+];
+
+// ---------------------------------------------------------------- vm sandbox
+function stubEl() {
+  const proxy = new Proxy({}, {
+    get(_, k) {
+      if (k === 'style' || k === 'dataset') return {};
+      if (k === 'classList') return { add: () => {}, remove: () => {}, contains: () => false, toggle: () => {} };
+      if (k === 'appendChild' || k === 'insertBefore' || k === 'replaceChild') return () => proxy;
+      if (k === 'insertAdjacentHTML' || k === 'setAttribute' || k === 'removeAttribute' ||
+          k === 'addEventListener' || k === 'removeEventListener' || k === 'remove' ||
+          k === 'focus' || k === 'click' || k === 'blur') return () => {};
+      if (k === 'querySelector') return () => null;
+      if (k === 'querySelectorAll') return () => [];
+      if (k === 'scrollTop' || k === 'scrollHeight' || k === 'offsetHeight' || k === 'offsetWidth') return 0;
+      if (k === 'firstChild' || k === 'lastChild' || k === 'lastElementChild' ||
+          k === 'parentElement' || k === 'parentNode') return null;
+      if (k === 'children') return [];
+      if (k === 'textContent' || k === 'innerHTML' || k === 'outerHTML' || k === 'value') return '';
+      if (k === 'isConnected') return false;
+      return undefined;
+    },
+    set() { return true; },
+  });
+  return proxy;
+}
+
+function extract() {
+  const html = readFileSync(PKG_HTML, 'utf8');
+  const m = html.match(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) throw new Error('extractor: prototype has no inline <script>');
+  let body = m[1];
+  const exportSuffix = '\nglobalThis.__EXPORT__={};\n' +
+    TOP_LEVEL_REQUIRED.map(k =>
+      `try{globalThis.__EXPORT__.${k}=${k};}catch(e){globalThis.__EXPORT__.${k}=null;}`
+    ).join('\n') + '\n';
+  const replaced = body.replace(/setLang\(LANG\);[^}]*home\(\);\s*\n?\}\s*$/, exportSuffix + '}');
+  if (replaced === body) throw new Error('extractor: could not find init block to replace');
+
+  const sandbox = {
+    console,
+    setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {},
+    Math, JSON, Object, Array, Set, Map, String, Number, Boolean, Date, Error, RegExp, Promise, Symbol,
+    encodeURI, decodeURI, encodeURIComponent, decodeURIComponent,
+    parseInt, parseFloat, isFinite, isNaN,
+    navigator: { vibrate: () => {}, audioSession: null },
+    document: new Proxy({}, { get(_, k) {
+      if (k === 'documentElement') return stubEl();
+      if (k === 'body') return stubEl();
+      if (k === 'getElementById') return () => stubEl();
+      if (k === 'querySelector') return () => stubEl();
+      if (k === 'querySelectorAll') return () => [];
+      if (k === 'createElement') return () => stubEl();
+      if (k === 'addEventListener' || k === 'removeEventListener') return () => {};
+      return undefined;
+    } }),
+    AudioContext: function () {
+      this.currentTime = 0; this.state = 'running';
+      this.resume = () => {};
+      this.createOscillator = () => ({ connect: () => {}, start: () => {}, stop: () => {}, frequency: { value: 0 }, type: 'sine' });
+      this.createGain = () => ({ connect: () => {}, gain: { setValueAtTime: () => {}, linearRampToValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} } });
+      this.destination = {};
+    },
+    innerWidth: 400, innerHeight: 800,
+  };
+  sandbox.window = {
+    AudioContext: sandbox.AudioContext, webkitAudioContext: sandbox.AudioContext,
+    SPD: 1, matchMedia: () => ({ matches: false, addEventListener: () => {} }),
+    vibrate: () => {},
+  };
+  sandbox.self = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(replaced, sandbox, { timeout: 15000, filename: 'prototype.js' });
+  const exp = sandbox.__EXPORT__ || {};
+  const missing = TOP_LEVEL_REQUIRED.filter(k => exp[k] == null);
+  if (missing.length) {
+    throw new Error('extractor: top-level identifiers missing from export: ' + missing.join(', '));
+  }
+  return exp;
+}
+
+// ---------------------------------------- collect image refs (hard vs soft)
+function collectRefs(SUBJ, keep) {
+  const hard = new Set();
+  const soft = new Set();
+  const pushH = v => { if (typeof v === 'string' && v) hard.add(v); };
+  const pushS = v => { if (typeof v === 'string' && v) soft.add(v); };
+  for (const sk of Object.keys(SUBJ)) {
+    if (keep && !keep.includes(sk)) continue;
+    const S = SUBJ[sk];
+    for (const ch of Object.values(S.CH || {})) if (ch && typeof ch.i === 'string') pushH(ch.i);
+    for (const day of S.days || []) {
+      pushH(day.home);
+      pushS(day.card);
+      for (const step of day.steps || []) walkStep(step, pushH);
+    }
+  }
+  return { hard, soft };
+}
+function walkStep(node, pushH) {
+  if (node == null) return;
+  if (typeof node === 'string') return;
+  if (Array.isArray(node)) { node.forEach(x => walkStep(x, pushH)); return; }
+  if (typeof node !== 'object') return;
+  if (typeof node.img === 'string') pushH(node.img);
+  if (typeof node.i === 'string') pushH(node.i);  // CH-like + script art
+  if (node.extraSay && typeof node.extraSay.img === 'string') pushH(node.extraSay.img);
+  for (const k of Object.keys(node)) {
+    if (['img', 'i', 's', 't', 'label', 'say', 'q', 'quote', 'src', 'after',
+         'key', 'tag', 'ph', 'reply', 'then'].includes(k)) {
+      if (k === 'then' || k === 'reply') walkStep(node[k], pushH);
+      continue;
+    }
+    walkStep(node[k], pushH);
+  }
+}
+
+// --------------------------------------------------------- image resolver
+function targetPath(key) {
+  if (key.startsWith('psychology:')) return join(IMG_ROOT, 'psy', key.slice('psychology:'.length) + '.webp');
+  if (key.startsWith('economics:'))  return join(IMG_ROOT, 'econ', key.slice('economics:'.length) + '.webp');
+  return join(IMG_ROOT, key + '.webp');
+}
+function targetUrl(key) {
+  if (key.startsWith('psychology:')) return 'images/interactive/psy/'  + key.slice('psychology:'.length) + '.webp';
+  if (key.startsWith('economics:'))  return 'images/interactive/econ/' + key.slice('economics:'.length)  + '.webp';
+  return 'images/interactive/' + key + '.webp';
+}
+function sha(buf) { return createHash('sha256').update(buf).digest('hex'); }
+
+function resolve(key, dataUri, report) {
+  const comma = dataUri.indexOf(',');
+  const b64 = comma >= 0 ? dataUri.slice(comma + 1) : dataUri;
+  const buf = Buffer.from(b64, 'base64');
+  const tgt = targetPath(key);
+  const row = { key, target: targetUrl(key), bytes: buf.length };
+  if (existsSync(tgt)) {
+    const existing = readFileSync(tgt);
+    if (sha(existing) === sha(buf)) {
+      row.status = 'match';
+      row.diff_score = 0;
+    } else {
+      row.status = 'overwritten';
+      row.diff_score = Math.abs(buf.length - existing.length);
+      writeFileSync(tgt, buf);
+    }
+  } else {
+    mkdirSync(dirname(tgt), { recursive: true });
+    writeFileSync(tgt, buf);
+    row.status = 'new';
+    row.diff_score = 'NEW';
+  }
+  report.push(row);
+  return targetUrl(key);
+}
+
+// --------------------------------------------- custom JS literal serializer
+function lit(v, seen = new WeakSet()) {
+  if (v === null) return 'null';
+  if (v === undefined) return 'undefined';
+  const t = typeof v;
+  if (t === 'function') return v.toString();
+  if (t === 'number' || t === 'boolean') return String(v);
+  if (t === 'string') return JSON.stringify(v);
+  // Cross-realm safe tag check — the data comes from a vm sandbox, so
+  // `v instanceof RegExp` compares against the wrong realm's class.
+  const tag = Object.prototype.toString.call(v);
+  if (tag === '[object RegExp]') return v.toString();
+  if (tag === '[object Set]') return 'new Set(' + lit([...v]) + ')';
+  if (tag === '[object Map]') return 'new Map(' + lit([...v]) + ')';
+  if (tag === '[object Array]') return '[' + v.map(x => lit(x, seen)).join(',') + ']';
+  if (t === 'object') {
+    if (seen.has(v)) throw new Error('circular reference in serialization');
+    seen.add(v);
+    const entries = Object.entries(v).map(([k, x]) => {
+      const safeKey = /^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k);
+      return safeKey + ':' + lit(x, seen);
+    });
+    return '{' + entries.join(',') + '}';
+  }
+  throw new Error('extractor: unknown value type ' + t);
+}
+
+// ======================================================================== main
+(function main() {
+  console.log('[extractor] reading', PKG_HTML);
+  const data = extract();
+  console.log('[extractor] top-level blocks OK (' + TOP_LEVEL_REQUIRED.length + ')');
+
+  const subjFull = data.SUBJ;
+  const subj = {};
+  for (const k of CH1_SUBJECTS) {
+    if (!subjFull[k]) throw new Error('extractor: SUBJ missing ' + k);
+    subj[k] = subjFull[k];
+  }
+
+  // HARD + SOFT ref collection and fail-loud on HARD misses.
+  const { hard, soft } = collectRefs(subj, CH1_SUBJECTS);
+  const imgKeys = new Set(Object.keys(data.IMG));
+  const missing = [];
+  for (const r of hard) {
+    if (!imgKeys.has(r) && !imgKeys.has('psychology:' + r) && !imgKeys.has('economics:' + r)) {
+      missing.push(r);
+    }
+  }
+  if (missing.length) {
+    throw new Error('extractor: HARD image refs not found in IMG: ' + missing.join(', '));
+  }
+  const softMissing = [];
+  for (const r of soft) {
+    if (!imgKeys.has(r) && !imgKeys.has('psychology:' + r) && !imgKeys.has('economics:' + r)) {
+      softMissing.push(r);
+    }
+  }
+  console.log('[extractor] walked SUBJ: hard=' + hard.size + ' soft=' + soft.size +
+              ' · hard refs all present in IMG' +
+              (softMissing.length ? ' · soft missing: ' + softMissing.join(',') : ''));
+
+  // Resolve every IMG entry actually used by the 3 ch1 subjects.
+  const used = new Set();
+  for (const r of hard) used.add(r);
+  for (const r of soft) used.add(r);
+  // Also include psychology overrides for any hard ref.
+  for (const r of hard) {
+    const p = 'psychology:' + r;
+    if (imgKeys.has(p)) used.add(p);
+  }
+
+  const report = [];
+  const imgMap = {};
+  for (const key of Object.keys(data.IMG).sort()) {
+    const unprefixed = key.startsWith('psychology:') ? key.slice('psychology:'.length)
+                    : key.startsWith('economics:')  ? key.slice('economics:'.length)
+                    : key;
+    if (!used.has(key) && !used.has(unprefixed)) continue;  // skip bonus4-only keys etc.
+    imgMap[key] = resolve(key, data.IMG[key], report);
+  }
+
+  // Warn-row for soft misses
+  for (const r of softMissing) {
+    report.push({ key: r, target: '(none)', status: 'soft-miss', diff_score: '-', bytes: 0 });
+  }
+
+  // Compose the output JS
+  const header = `// AUTO-GENERATED by scripts/interactive/extract-from-prototype.mjs
+// Source: /tmp/ir-pkg/corpus-ir-package/prototype/interactive-dialogues.html
+// Do not edit by hand — re-run the extractor after any prototype change.
+//
+// Exposes window._IR_CH1 for the game-style engine. Images are URL
+// references into images/interactive/. No base64 is shipped.
+`;
+  const payload = {
+    SUBJ:      subj,
+    DICT:      data.DICT,
+    UI:        data.UI,
+    TAILS:     data.TAILS,
+    MIDS:      data.MIDS,
+    NEXTCHAT:  data.NEXTCHAT,
+    SYSFIX:    data.SYSFIX,
+    PATCH:     data.PATCH,
+    ENDR:      data.ENDR,
+    QFIX:      data.QFIX,
+    IMG:       imgMap,
+    BULB:      data.BULB,
+    NEXT:      data.NEXT,
+    OTHER:     data.OTHER,
+    HAP:       data.HAP,
+    QK:        data.QK,
+    EMO:       data.EMO,
+    SCALES:    data.SCALES,
+    TICKS:     data.TICKS,
+    PAL:       data.PAL,
+    PRAISE:    data.PRAISE,
+    FNHE:      data.FNHE,
+    NOTR:      data.NOTR,
+  };
+  const body = 'window._IR_CH1 = ' + lit(payload) + ';\n';
+  mkdirSync(dirname(OUT_JS), { recursive: true });
+  writeFileSync(OUT_JS, header + body, 'utf8');
+  const size = Buffer.byteLength(header + body);
+  console.log('[extractor] wrote', OUT_JS, '(' + size.toLocaleString() + ' bytes)');
+
+  // Report
+  const pad = (s, n) => String(s == null ? '' : s).padEnd(n).slice(0, n);
+  console.log('');
+  console.log('IMAGE REPORT');
+  console.log(pad('key', 30) + pad('target', 46) + pad('status', 14) + pad('diff_score', 12) + pad('bytes', 8));
+  console.log('-'.repeat(30 + 46 + 14 + 12 + 8));
+  for (const r of report) {
+    console.log(pad(r.key, 30) + pad(r.target, 46) + pad(r.status, 14) + pad(r.diff_score, 12) + pad(r.bytes, 8));
+  }
+  const counts = { match: 0, new: 0, overwritten: 0, 'soft-miss': 0 };
+  report.forEach(r => counts[r.status] = (counts[r.status] || 0) + 1);
+  console.log('---');
+  console.log(`match=${counts.match} new=${counts.new} overwritten=${counts.overwritten} soft-miss=${counts['soft-miss']} · total=${report.length}`);
+})();
