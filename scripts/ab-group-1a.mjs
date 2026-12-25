@@ -249,6 +249,48 @@ async function session(initLS, initFlags) {
   record('T11_group_resolved_before_taste', ok, `group=${r.gAtBoot} reason=${r.reasonAtBoot} assigned=${r.assignedAtBoot}`);
 }
 
+// --- T12: server lock adopted on load; never overrides debug override --
+{
+  // T12a: local coin flipped to X, server returns Y → local becomes Y.
+  const s = await session();
+  const r = await s.page.evaluate(() => {
+    const before = _abGroup();
+    // Choose the opposite of what the coin flipped to as the "server" value
+    const serverVal = before === 'control' ? 'interactive' : 'control';
+    // Simulate the loadProgressFromSupabase call site
+    _abGroupApplyServerLock(serverVal);
+    return { before, serverVal, after: _abGroup(), reason: localStorage.getItem('corpus_ab_group_reason') };
+  });
+  await s.ctx.close();
+  const okA = r.after === r.serverVal && r.reason === 'server_override';
+  record('T12a_server_lock_overrides_coin_flip', okA, `before=${r.before} serverVal=${r.serverVal} after=${r.after} reason=${r.reason}`);
+
+  // T12b: debug override active, server also present → _abGroup() stays on the debug value.
+  const s2 = await session({ _ir_debug_mode: 'force_interactive' }, { debug: true });
+  const r2 = await s2.page.evaluate(() => {
+    const before = _abGroup();
+    _abGroupApplyServerLock('control');
+    return { before, after: _abGroup(), lsAb: localStorage.getItem('corpus_ab_group') };
+  });
+  await s2.ctx.close();
+  const okB = r2.before === 'interactive' && r2.after === 'interactive';
+  record('T12b_debug_override_survives_server_lock', okB, `before=${r2.before} after=${r2.after} lsAb=${r2.lsAb}`);
+
+  // T12c: no local group yet, server returns value → local adopts with reason=server_lock.
+  const s3 = await session({ corpus_onboarding_done: '1' });  // existing user, no ab_group yet
+  // Wipe the existing_user forcing by clearing completedDays + onboarding — simulate a fresh LS with no prior commit
+  const r3 = await s3.page.evaluate(() => {
+    // Clear any boot-time commit so we can observe adoption from scratch
+    try { localStorage.removeItem('corpus_ab_group'); localStorage.removeItem('corpus_ab_group_reason'); } catch(_){}
+    state.abGroup = null;
+    _abGroupApplyServerLock('interactive');
+    return { after: _abGroup(), lsAb: localStorage.getItem('corpus_ab_group'), reason: localStorage.getItem('corpus_ab_group_reason') };
+  });
+  await s3.ctx.close();
+  const okC = r3.after === 'interactive' && r3.lsAb === 'interactive' && r3.reason === 'server_lock';
+  record('T12c_server_lock_without_local', okC, `after=${r3.after} lsAb=${r3.lsAb} reason=${r3.reason}`);
+}
+
 const nPass = results.filter(r => r.pass).length;
 const nFail = results.length - nPass;
 console.log('---');

@@ -32828,6 +32828,42 @@ async function syncProgressToSupabase() {
     if (error) _reportSyncFailure('onboarding_done', error);
   } catch(e) { _reportSyncFailure('onboarding_done', e); }
   try {
+    // ab_group — sticky A/B assignment, see migration 20261225120000_profiles_ab_group.sql.
+    // Partial upsert: only user_id + ab_group so other columns are never
+    // overwritten. Column may be missing on servers that haven't applied
+    // the migration yet; on the first missing-column error of this
+    // session we set window._abGroupColumnAvailable=false and stop
+    // retrying for the rest of the session (local storage remains
+    // authoritative; the next session re-probes).
+    if (window._abGroupColumnAvailable !== false) {
+      const g = (typeof _abGroup === 'function') ? _abGroup() : null;
+      // Only write if we have a committed group — not debug overrides
+      // (those return a value from _abGroup but write no local lock).
+      let lsG = null;
+      try { lsG = localStorage.getItem('corpus_ab_group'); } catch (_) {}
+      if (g && (lsG === 'control' || lsG === 'interactive')) {
+        const { error } = await sb.from('user_progress').upsert({
+          user_id: currentUser.id,
+          ab_group: g,
+        }, { onConflict: 'user_id' });
+        if (error) {
+          const code = error.code || error.status;
+          const msg = (error.message || '') + '';
+          if (code === '42703' || code === 'PGRST204' || /ab_group/i.test(msg)) {
+            window._abGroupColumnAvailable = false;
+            // Swallow the first missing-column error; do not call
+            // _reportSyncFailure so it doesn't inflate the error
+            // metric on servers that just haven't run the migration.
+          } else {
+            _reportSyncFailure('ab_group', error);
+          }
+        } else {
+          window._abGroupColumnAvailable = true;
+        }
+      }
+    }
+  } catch(e) { /* intentionally quiet — see note above */ }
+  try {
     // daily_reminder: added as jsonb column in migration 20260708090000. Server
     // row acts as backup for a reinstall — the load side prefers local (see
     // loadProgressFromSupabase) so day-to-day state stays authoritative on-device.
@@ -33175,6 +33211,19 @@ async function loadProgressFromSupabase() {
     if (data.onboarding_done === true) {
       try { localStorage.setItem('corpus_onboarding_done', '1'); } catch(e) {}
     }
+    // A/B group — server lock wins over a local coin flip (so a logged-in
+    // user carries their arm across devices). Debug override is left
+    // alone — _abGroupApplyServerLock short-circuits when the local
+    // reason is anything other than 'new_user_coin_flip' / missing, and
+    // _abGroup() routes through the debug override before the cache, so
+    // a tester's force_interactive / force_control value survives this
+    // merge. Column may be missing on older deploys — null / undefined
+    // is a silent no-op.
+    try {
+      if (data && (data.ab_group === 'control' || data.ab_group === 'interactive')) {
+        _abGroupApplyServerLock(data.ab_group);
+      }
+    } catch (_) {}
     // coach_marks_shown: OR-merge each known key. Server-true flips
     // the matching local flag to true (reinstall / new-device backup);
     // local-true never gets cleared by a missing or false server key.
