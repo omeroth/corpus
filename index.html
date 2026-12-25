@@ -31631,17 +31631,10 @@ html.dark #screen-journal .jnote-row { color: #F2EEFF; }
 <script src="content/thinkers.js"></script>
 <script src="content/thinker-match.js"></script>
 <script src="content/streak-badges.js"></script>
-<!-- Interactive chapter 1 A/B. Loads the IR data (strings + per-subject
-     steps) and the lifted engine. Engine is dormant until _irOpen fires
-     from openReader's _interactiveEnabled gate (see further below). If
-     the flag is off, missing, or the user already has ch1 progress in
-     this subject, _interactiveEnabled returns false and the regular
-     reader runs. OFF by default; variant is PostHog-flag driven. -->
-<script src="content/interactive/strings.js"></script>
-<script src="content/interactive/philosophy-ch1.js"></script>
-<script src="content/interactive/psychology-ch1.js"></script>
-<script src="content/interactive/economics-ch1.js"></script>
-<script src="js/interactive-reader.js"></script>
+<!-- Interactive A/B — content and engine load LAZILY via
+     _irEnsureLoaded() in the main script, only when a user in the
+     interactive arm actually opens a dialogue in the test surface.
+     No static <script> tag for content/interactive/*. -->
 
 <script>
 // Fail fast if any content/*.js file 404'd — otherwise getW / deriveDay / getT
@@ -32118,10 +32111,10 @@ const BULB_REFILL_MS = 24 * 60 * 60 * 1000;
 // capacity varies: 2.5 dialogues on the first fill, 1.5 on every
 // refill, both remote-tunable via the 'bulb-allowance' PostHog flag.
 const BULB_COST_PER_DIALOGUE = 0.43;
-// Expose on window so modules outside this script (js/interactive-reader.js)
-// can read the constant. `const` at script scope doesn't leak to window on
-// its own — the IR engine's `typeof window.BULB_COST_PER_DIALOGUE==='number'`
-// check needs this explicit assignment, otherwise the per-step drain
+// Expose on window so the lazy-loaded interactive engine
+// (content/interactive/engine.js) can read the constant. `const` at
+// script scope doesn't leak to window on its own; the IR engine's
+// per-step drain reads window.BULB_COST_PER_DIALOGUE, otherwise it
 // resolves to 0 and interactive-arm users experience no bulb pressure.
 try { window.BULB_COST_PER_DIALOGUE = BULB_COST_PER_DIALOGUE; } catch (_) {}
 // Default allowances (2026-12-15). first_fill applies to a new user's
