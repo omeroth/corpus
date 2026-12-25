@@ -44954,7 +44954,27 @@ function getW(subject) {
   });
 }
 function getT() { return state.lang === 'en' ? THINKERS_EN : THINKERS; }
-function getLvls() { return state.lang === 'en' ? LEVELS_EN : LEVELS; }
+// A/B group — the interactive arm earns XP at the same rate but
+// progresses levels slower so level-ups don't come easier than in
+// control. 1.5x applied to thresholds at read time; raw LEVELS[] is
+// never mutated. Callers that read LEVELS[i].min or .max directly for
+// level-math purposes MUST go through getLvls() so the scaling applies.
+const _AB_INTERACTIVE_LEVEL_MULT = 1.5;
+function _levelMult() {
+  try { return _abGroup() === 'interactive' ? _AB_INTERACTIVE_LEVEL_MULT : 1; }
+  catch (_) { return 1; }
+}
+function getLvls() {
+  const base = state.lang === 'en' ? LEVELS_EN : LEVELS;
+  const m = _levelMult();
+  if (m === 1) return base;
+  return base.map(function (lv) {
+    return Object.assign({}, lv, {
+      min: Math.round(lv.min * m),
+      max: lv.max === Infinity ? Infinity : Math.round(lv.max * m),
+    });
+  });
+}
 
 // Resolve a thinker's portrait for the given rendering-context subject.
 // A multi-subject thinker (Kahneman) declares images: { economics: …,
@@ -73384,13 +73404,16 @@ function renderProfileV7() {
     ? T('Member since ' + sinceYear, 'חבר מאז ' + sinceYear)
     : '';
 
-  // Level data for the level card.
+  // Level data for the level card. Thresholds (min/max) come from the
+  // scaled getLvls() so the interactive arm's 1.5x applies; name/icon
+  // come from the raw LEVELS[] (no scaling needed there).
   const xp = (state && state.xp) || 0;
   const levelIndex = (typeof getLevel === 'function' ? getLevel(xp) : 1) - 1;
-  const currentLevel = LEVELS[levelIndex];
-  const nextLevel = LEVELS[levelIndex + 1];
-  const currentBadge = LEVEL_BADGES[levelIndex] || (currentLevel && currentLevel.icon) || '';
-  const nextBadge = nextLevel ? (LEVEL_BADGES[levelIndex + 1] || nextLevel.icon) : '';
+  const _lvls = (typeof getLvls === 'function') ? getLvls() : LEVELS;
+  const currentLevel = _lvls[levelIndex];
+  const nextLevel = _lvls[levelIndex + 1];
+  const currentBadge = LEVEL_BADGES[levelIndex] || (LEVELS[levelIndex] && LEVELS[levelIndex].icon) || '';
+  const nextBadge = nextLevel ? (LEVEL_BADGES[levelIndex + 1] || (LEVELS[levelIndex + 1] && LEVELS[levelIndex + 1].icon)) : '';
   const nextName = nextLevel ? _levelNameLocalised(levelIndex + 1) : '';
   const xpToGo = nextLevel ? (nextLevel.min - xp) : 0;
   const progressPct = nextLevel
@@ -73762,8 +73785,10 @@ function _pfV7OpenJourney() {
   const rows = [];
   // Render lowest to highest (Level 1 at top → Level 8 at bottom) per
   // the mockup. Auto-scroll below pulls the current row ~1/3 down.
+  // Thresholds via getLvls() (scaled); icon/name via raw LEVELS[].
+  const _jrLvls = (typeof getLvls === 'function') ? getLvls() : LEVELS;
   for (let i = 0; i < LEVELS.length; i++) {
-    const lv = LEVELS[i];
+    const lv = _jrLvls[i];
     const earned = i < currentIdx;
     const current = i === currentIdx;
     const locked = i > currentIdx;
@@ -73773,7 +73798,7 @@ function _pfV7OpenJourney() {
     const tag = current ? `<span class="pf7-jri-tag">${T('You', 'אתם כאן')}</span>` : '';
     rows.push(`
       <div class="${cls}" data-level-index="${i}">
-        <img src="${LEVEL_BADGES[i] || lv.icon}" alt="">
+        <img src="${LEVEL_BADGES[i] || LEVELS[i].icon}" alt="">
         <div>
           <small>${T('Level ' + (i + 1), 'רמה ' + (i + 1))}</small>
           <b>${name}</b>
@@ -75697,10 +75722,11 @@ function _journalMountWriteBox(host, day, seedText, editTs) {
 
 // === Level Journey screen ===
 function getCurrentLevelIndex() {
-  if (!LEVELS) return 0;
+  const lvls = (typeof getLvls === 'function') ? getLvls() : LEVELS;
+  if (!lvls) return 0;
   const xp = state.xp || 0;
-  for (let i = LEVELS.length - 1; i >= 0; i--) {
-    if (xp >= LEVELS[i].min) return i;
+  for (let i = lvls.length - 1; i >= 0; i--) {
+    if (xp >= lvls[i].min) return i;
   }
   return 0;
 }
@@ -75719,9 +75745,11 @@ function openLevelJourney() {
   scrollContainer.innerHTML = '';
 
   const currentIndex = getCurrentLevelIndex();
-  // Render levels from highest (top) to lowest (bottom)
+  // Render levels from highest (top) to lowest (bottom). Thresholds via
+  // getLvls() (interactive-arm scale applied); icon/name via raw LEVELS[].
+  const _ljLvls = (typeof getLvls === 'function') ? getLvls() : LEVELS;
   for (let i = LEVELS.length - 1; i >= 0; i--) {
-    const level = LEVELS[i];
+    const level = _ljLvls[i];
     const isCurrent = i === currentIndex;
     const isEarned = i < currentIndex;
     const isLocked = i > currentIndex;
