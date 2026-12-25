@@ -42457,6 +42457,28 @@ function _onbV2PrepareTaste2() {
 // step (via language toggle, or a v5-resumer's mid-flow re-open)
 // doesn't leave a stale highlight. Reveal happens in _onbV2TasteQTap.
 function _onbV2PrepareTasteQ() {
+  // 1d: interactive-arm users get the engine-driven semi-dialogue in
+  // place of the one-question taste reveal. The classic taste-q UI is
+  // left mounted so a fall-back (load failure, engine throw,
+  // content_missing) can render it instead. _irOpenTaste is fire-and-
+  // forget — on success it mounts #screen-ireader over the onboarding;
+  // on completion the onFinish handler advances to step 22.
+  try {
+    if (typeof _abGroup === 'function' && _abGroup() === 'interactive'
+        && typeof _irOpenTaste === 'function') {
+      _irOpenTaste(state.subject || 'philosophy', {
+        entry: 'onboarding_taste',
+        onFinish: function () {
+          // Advance past taste-q to the first-card preview (step 22).
+          try { _onbAdvanceStep(20, 21); } catch (_) {}
+        },
+        // onAbandon intentionally does nothing extra: the engine closes
+        // itself, leaves state.irResume populated, and the user lands
+        // back on the onboarding taste-q surface — the next CTA tap
+        // (or step revisit) re-enters this function and resumes.
+      });
+    }
+  } catch (_) {}
   // v7 — subject thinker (curious before any tap). _onbV2TasteQTap
   // swaps to 'happy' when the user picks any option (it's a reveal,
   // not a graded test — correct answer always turns green regardless).
@@ -56518,6 +56540,13 @@ function _abGroupApplyServerLock(serverGroup) {
 // patches it onto the base bundle.
 const _IR_BONUS4_MAP = { bonus4: 'philbonus', bonusPsy4: 'psybonus', bonusEcon4: 'econbonus' };
 const _IR_BONUS4_SUBJECT = { bonus4: 'philosophy', bonusPsy4: 'psychology', bonusEcon4: 'economics' };
+
+// Onboarding tastes (1d). Each app subject maps to a taste-flagged SUBJ
+// entry inside _IR_CH1 after onboarding.js patches it onto the base
+// bundle. weekId sentinel is the literal string 'onboarding' — the
+// routing layer uses this as a dedicated branch so it does not collide
+// with the ch1 weekId:1 or any numeric bonus week.
+const _IR_ONBOARDING_MAP = { philosophy: 't_philosophy', psychology: 't_psychology', economics: 't_economics' };
 function _interactiveEnabled(subject, weekId) {
   try {
     if (_abGroup() !== 'interactive') return false;
@@ -56531,6 +56560,11 @@ function _interactiveEnabled(subject, weekId) {
     if (Object.prototype.hasOwnProperty.call(_IR_BONUS4_MAP, weekId)) {
       if (!window._IR_BONUS4_READY) return false;
       if (!subject || subject !== _IR_BONUS4_SUBJECT[weekId]) return false;
+      return true;
+    }
+    if (weekId === 'onboarding') {
+      if (!window._IR_ONBOARDING_READY) return false;
+      if (!subject || !Object.prototype.hasOwnProperty.call(_IR_ONBOARDING_MAP, subject)) return false;
       return true;
     }
     return false;
@@ -56626,8 +56660,12 @@ async function _irEnsureLoaded(kind) {
     if (kind === 'bonus4' && !window._IR_BONUS4_READY) {
       await _irLoadScriptOnce('content/interactive/bonus4.js');
     }
+    if (kind === 'onboarding' && !window._IR_ONBOARDING_READY) {
+      await _irLoadScriptOnce('content/interactive/onboarding.js');
+    }
     if (!window.__IR_ENGINE_READY) return false;
     if (kind === 'bonus4' && !window._IR_BONUS4_READY) return false;
+    if (kind === 'onboarding' && !window._IR_ONBOARDING_READY) return false;
     return true;
   } catch (e) {
     try {
@@ -56639,6 +56677,100 @@ async function _irEnsureLoaded(kind) {
     return false;
   }
 }
+
+// Onboarding taste wrapper (1d). Opens an interactive-engine semi-
+// dialogue in place of the classic one-question taste step. Returns
+// true if the engine took over the screen, false if the caller should
+// fall back to the classic taste UI (control arm, load failure, or any
+// engine throw/content-missing). Resume state lives in state.irResume
+// and persists across X-tap, back navigation, and app background/kill.
+// It is cleared only when the user taps COMPLETE DIALOGUE on the
+// summary — the single explicit "I'm done" signal.
+async function _irOpenTaste(subject, opts) {
+  try {
+    if (_abGroup() !== 'interactive') return false;
+    if (!subject || !Object.prototype.hasOwnProperty.call(_IR_ONBOARDING_MAP, subject)) return false;
+    const loaded = await _irEnsureLoaded('onboarding');
+    if (!loaded) return false;
+    if (!_interactiveEnabled(subject, 'onboarding')) return false;
+    const engineSubj = _IR_ONBOARDING_MAP[subject];
+    const dayId = 1;
+    const weekId = 'onboarding';
+    const evProps = {
+      subject: subject, week_id: weekId, day_id: dayId,
+      dialogue_slug: 'onboarding-' + subject, lang: state.lang || 'en',
+      entry: (opts && opts.entry) || 'onboarding_taste',
+    };
+    try { _phCapture('interactive_dialogue_started', evProps); } catch (_) {}
+    let resumed = null;
+    try {
+      const r = state && state.irResume;
+      if (r && r.subject === subject && r.weekId === weekId && r.dayId === dayId) resumed = r;
+    } catch (_) {}
+    const _finish = (opts && typeof opts.onFinish === 'function') ? opts.onFinish : null;
+    const _abandon = (opts && typeof opts.onAbandon === 'function') ? opts.onAbandon : null;
+    const irOpts = {
+      resume: resumed,
+      onStep: function (m) {
+        try {
+          state.irResume = {
+            subject: subject, weekId: weekId, dayId: dayId,
+            step: m.step, xp: m.xp, streak: m.streak, since: m.since,
+            qn: m.qn, score: m.score, A: m.A, lang: state.lang || 'en',
+          };
+          try { saveStateLocal(); } catch (_) {}
+        } catch (_) {}
+      },
+      onFinish: function (meta) {
+        try { _phCapture('interactive_dialogue_completed', Object.assign({}, evProps, {
+          steps_total: meta.steps_total, xp_earned: meta.xp_earned,
+          celebrations: meta.celebrations, duration_ms: meta.duration_ms,
+        })); } catch (_) {}
+        try { _phCapture('onboarding_taste_completed', {
+          variant: 'interactive', subject: subject,
+          correct: meta.celebrations > 0, attempts: 1,
+          thinker: subject === 'philosophy' ? 'socrates' : subject === 'psychology' ? 'freud' : 'smith',
+          duration_ms: meta.duration_ms,
+        }); } catch (_) {}
+        try { if (state) state.irResume = null; saveStateLocal(); } catch (_) {}
+        try { window._irClose && window._irClose('completed'); } catch (_) {}
+        if (_finish) { try { _finish(meta); } catch (_) {} }
+      },
+      onAbandon: function (meta) {
+        try { _phCapture('interactive_dialogue_abandoned', Object.assign({}, evProps, {
+          step_index: meta.step_index, step_kind: meta.step_kind,
+          reason: meta.reason || 'user_x', duration_ms: meta.duration_ms,
+          xp_earned: meta.xp_earned, celebrations: meta.celebrations,
+        })); } catch (_) {}
+        // Resume is intentionally NOT cleared here. X / back / background
+        // all leave state.irResume populated so reopening the taste step
+        // picks up where the user left off.
+        try { window._irClose && window._irClose(meta.reason || 'user_x'); } catch (_) {}
+        if (_abandon) { try { _abandon(meta); } catch (_) {} }
+      },
+    };
+    let ok = null, threw = null;
+    try { ok = window._irOpen(engineSubj, weekId, dayId, irOpts); }
+    catch (e) { threw = e; }
+    if (threw) {
+      try { _phCapture('interactive_fallback', {
+        subject: subject, week_id: weekId, day_id: dayId, reason: 'engine_throw',
+        stack_top: String(threw && (threw.message || threw)).slice(0, 200),
+      }); } catch (_) {}
+      try { window._irClose && window._irClose('engine_throw'); } catch (_) {}
+      return false;
+    }
+    if (ok === false) {
+      try { _phCapture('interactive_fallback', {
+        subject: subject, week_id: weekId, day_id: dayId, reason: 'content_missing',
+      }); } catch (_) {}
+      try { window._irClose && window._irClose('content_missing'); } catch (_) {}
+      return false;
+    }
+    return true;
+  } catch (_) { return false; }
+}
+try { window._irOpenTaste = _irOpenTaste; } catch (_) {}
 
 async function openReader(weekId, dayId, opts) {
   // Close the subject picker if it's still painted over the UI so it

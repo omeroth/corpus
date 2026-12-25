@@ -51,7 +51,7 @@
   // Engine calls _onFinish when the user taps COMPLETE DIALOGUE on the
   // summary; _onAbandon when the X is tapped mid-dialogue or _irClose is
   // invoked externally while a dialogue is active. Fired at most once.
-  var _onFinish = null, _onAbandon = null;
+  var _onFinish = null, _onAbandon = null, _onStep = null;
   var _startedAt = 0, _celebrations = 0;
   var _dialogueState = null; // null | 'active' | 'completed' | 'abandoned'
   function _runMeta() {
@@ -355,7 +355,7 @@
       return l;
     });
   }
-  function startDay(i) {
+  function startDay(i, resume) {
     var src = S.days[i];
     var SKIP = [/what is the only thing in your control here/i];
     D = Object.assign({}, src, { idx: i });
@@ -421,6 +421,21 @@
       D.t = TRS(D.t); D.who = TRS(D.who); D.cardName = TRS(D.cardName);
     }
     XP = 0; STREAK = 0; SINCE = 0; label = '';
+    // Resume hydration (1d): if a prior run on this (subject, dayId) was
+    // persisted via opts.onStep, restore XP / STREAK / SINCE / A / D.qn /
+    // D.score here, and run() will skip to opts.resume.step. Mismatches
+    // on subject/day are filtered at the _irOpen layer, so when resume
+    // reaches startDay it is already matched to this run.
+    var _startPage = 0;
+    if (resume && typeof resume === 'object') {
+      if (typeof resume.xp === 'number') XP = resume.xp | 0;
+      if (typeof resume.streak === 'number') STREAK = resume.streak | 0;
+      if (typeof resume.since === 'number') SINCE = resume.since | 0;
+      if (typeof resume.qn === 'number') D.qn = resume.qn | 0;
+      if (typeof resume.score === 'number') D.score = resume.score | 0;
+      if (resume.A && typeof resume.A === 'object') { A = S.A = Object.assign(S.A || {}, resume.A); }
+      if (typeof resume.step === 'number' && resume.step > 0) _startPage = resume.step | 0;
+    }
     host().innerHTML = '<div class="top">'
       + '<button class="x" aria-label="Back">✕</button>'
       + '<div class="prog"><i id="ir-pb"></i></div>'
@@ -440,7 +455,7 @@
       if (CUR.n > 0) run(CUR.steps, CUR.deep, CUR.n - 1);
     };
     installHostClickHap();
-    run(D.main, false);
+    run(D.main, false, _startPage);
   }
   function hasQ(s) {
     return !s.noQ && (
@@ -486,7 +501,14 @@
     try {
       var pages = group(steps);
       for (var n = start; n < pages.length; n++) {
-        CUR = { steps: steps, deep: deep, n: n };
+        CUR = { steps: steps, deep: deep, n: n, pages: pages };
+        // Resume checkpoint (1d): fire _onStep for the host to persist
+        // run state. Guarded so a throwing listener does not kill the
+        // run; only fires for the main-flow (deep:false) run so deep-
+        // dive pages do not clobber the resume anchor.
+        if (_onStep && !deep) {
+          try { _onStep({ step: n, xp: XP, streak: STREAK, since: SINCE, qn: D.qn, score: D.score, A: Object.assign({}, A) }); } catch (_) {}
+        }
         var bk = $('#ir-bk'); if (bk) bk.style.display = n > 0 ? '' : 'none';
         var pg = pages[n];
         var f = pg.find(function (x) { return x.label; }) || pg[0];
@@ -1053,6 +1075,7 @@
     try { LANG = (typeof state !== 'undefined' && state && state.lang === 'he') ? 'he' : 'en'; } catch (_) { LANG = 'en'; }
     _onFinish = (opts && typeof opts.onFinish === 'function') ? opts.onFinish : null;
     _onAbandon = (opts && typeof opts.onAbandon === 'function') ? opts.onAbandon : null;
+    _onStep = (opts && typeof opts.onStep === 'function') ? opts.onStep : null;
     _celebrations = 0; _startedAt = Date.now(); _dialogueState = 'active';
     h.classList.add('active');
     h.dataset.subj = S.key;
@@ -1083,7 +1106,11 @@
       if (!_mount(subject, opts)) return false;
       var idx = (typeof dayId === 'number' ? dayId : parseInt(dayId, 10)) - 1;
       if (isNaN(idx) || idx < 0 || !S.days || !S.days[idx]) return false;
-      startDay(idx);
+      // Resume: trust the caller. The _irOpenTaste wrapper (and any
+      // other wrapper) is responsible for matching resume to the
+      // (subject, weekId, dayId) triple — the engine just hydrates.
+      var resume = (opts && opts.resume && typeof opts.resume === 'object') ? opts.resume : null;
+      startDay(idx, resume);
       return true;
     } catch (e) {
       console.error('[IR] _irOpen', e);
@@ -1105,10 +1132,35 @@
       });
     } catch (_) {}
     try { document.documentElement.classList.remove('ir-active'); } catch (_) {}
-    _onFinish = null; _onAbandon = null;
+    _onFinish = null; _onAbandon = null; _onStep = null;
   };
   // Expose read-only run meta (for Playwright assertions + abandon props).
   window._irRunMeta = function () { return _runMeta(); };
+  // Test hook: peek the correct-answer index for the currently-visible
+  // quiz on the active page, or null if the page has no quiz. Used by
+  // the 1d harness so drive-to-end can always click the correct opt on
+  // first attempt (first-attempt-correct is what triggers the taste-
+  // mode big celebration).
+  window._irPeekQuizCorrect = function () {
+    try {
+      if (!CUR || !CUR.pages) return null;
+      var pg = CUR.pages[CUR.n];
+      if (!Array.isArray(pg)) return null;
+      for (var si = 0; si < pg.length; si++) {
+        var s = pg[si];
+        if (!s) continue;
+        if (s.quiz && typeof s.quiz.c === 'number') return s.quiz.c;
+        if (s.k === 'cave' && s.quiz && typeof s.quiz.c === 'number') return s.quiz.c;
+        if (Array.isArray(s.script)) {
+          for (var li = 0; li < s.script.length; li++) {
+            var ln = s.script[li];
+            if (ln && ln.quiz && typeof ln.quiz.c === 'number') return ln.quiz.c;
+          }
+        }
+      }
+      return null;
+    } catch (_) { return null; }
+  };
 
   window.__IR_ENGINE_READY = true;
 })();
