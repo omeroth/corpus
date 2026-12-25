@@ -45,6 +45,13 @@ The approved game-style prototype is the behavioural spec. It lives in
   coin flip** (`_abGroupApplyServerLock` in index.html). Never
   overrides a debug override — `_abGroup()` routes through
   `_ir_debug_mode` before cache, so a debug value survives.
+- **Migration applied on production** (2026-12-29): `user_progress.ab_group`
+  column and `user_progress_ab_group_valid` CHECK constraint are live.
+  RLS verified: SELECT / UPDATE / INSERT / DELETE all scoped to
+  `auth.uid() = user_id`. `window._abGroupColumnAvailable` on real
+  clients now reports `true` on the first upsert; the missing-column
+  fallback path is still in the code as a safety net for older
+  self-hosted envs.
 - Debug override: `localStorage['_ir_debug_mode']` in
   `{'force_interactive', 'force_control'}`. Debug-build only; writes
   no lock.
@@ -71,17 +78,56 @@ Interactive-arm-only event names:
 `xp_awarded` was dropped per decision — `xp_earned` and `celebrations`
 land on `interactive_dialogue_completed` / `abandoned` only.
 
-### Content loading
+### Content loading — **lazy, interactive-only** (2026-12-29 decision)
 
-Bundled, not fetched. Content files sit under `content/interactive/`,
-picked up by `sync-web`'s existing rsync whitelist. `<script>` tags in
-`index.html`:
+Bundled, not fetched over the network, but the `<script>` and `<link>`
+tags are **injected on first need**, not declared statically in
+`index.html`. Control-arm users never download `content/interactive/*`.
 
-1. `content/interactive/ch1.js`       — `window._IR_CH1`       (chapter 1, all 3 subjects)  **← shipped 1b.0**
-2. `content/interactive/bonus4.js`    — `window._IR_BONUS4`    (shipped 1c)
-3. `content/interactive/onboarding.js` — `window._IR_ONBOARDING` (shipped 1d)
-4. `content/interactive/engine.js`    — defines `window._irOpen` + sets `window.__IR_ENGINE_READY = true` on load (shipped 1b.1)
-5. `content/interactive/style.css` via `<link>` — scoped to `#screen-ireader` (shipped 1b.1)
+Loader contract (lives in `index.html`, called from `openReader`
+before any interactive-arm routing):
+
+```
+async function _irEnsureLoaded() {
+  if (_abGroup() !== 'interactive') return false;
+  if (window.__IR_ENGINE_READY) return true;
+  try {
+    await _irLoadScriptOnce('content/interactive/ch1.js');
+    await _irLoadScriptOnce('content/interactive/engine.js');
+    await _irLoadCssOnce('content/interactive/style.css');
+    return !!window.__IR_ENGINE_READY;
+  } catch (e) {
+    _phCapture('interactive_fallback', { reason: 'load_failed', message: String(e).slice(0,200) });
+    return false;
+  }
+}
+```
+
+- `ch1.js` sets `window._IR_CH1`. **Shipped 1b.0.**
+- `bonus4.js` sets `window._IR_BONUS4`. **Shipped 1c.** Loaded only
+  when `openReader` targets a bonus4 chapter AND user is interactive.
+- `onboarding.js` sets `window._IR_ONBOARDING`. **Shipped 1d.** Loaded
+  only when the onboarding taste step is reached AND user is
+  interactive.
+- `engine.js` sets `window._irOpen` / `window._irClose` and flips
+  `window.__IR_ENGINE_READY = true` at the end of its IIFE.
+  **Shipped 1b.1.**
+- `style.css` scoped to `#screen-ireader`. **Shipped 1b.1.**
+
+Load order: content bundle(s) first, then engine, then CSS. Each
+script tag added with `_irLoadScriptOnce(path)` that (a) returns a
+cached Promise if the path was requested before, (b) resolves on
+`onload` and rejects on `onerror`.
+
+Any load failure (network blip, 404, parse error) triggers the
+classic fallback and fires `interactive_fallback` with
+`reason:'load_failed'` — see the Fallback section below. The
+PostHog event also fires on the first engine throw after a successful
+load.
+
+`sync-web`'s existing rsync whitelist already includes `content/`, so
+the files land in `www/` automatically. No `index.html` `<script>`
+tag edits are needed for these paths.
 
 ### Images
 
@@ -90,12 +136,28 @@ in `images/interactive/psy/<key>.webp`. 58 images already extracted
 from the prototype in 1b.0, all written by the extractor. Prototype
 wins on any pixel mismatch. No base64 in the shipped app.
 
+The old branch layout — `images/interactive/{philosophy,psychology,economics}/`
+with per-subject nested folders — was sized for the previous
+clean-chat engine and uses different pixels. **1b.1 deletes those
+three folders** after `grep -r` confirms nothing outside the
+to-be-deleted `js/interactive-reader.js` references them. The flat
+layout is the single source of truth after 1b.1.
+
 ### Fallback
 
-Single try/catch in `openReader`. If `_irOpen` throws OR returns
-`false` (content key missing), classic renders instead and
-`interactive_fallback` fires once. The engine has one try/catch at the
-top of its entry — no nested fallback inside steps.
+Three paths all route to the classic reader and fire exactly one
+`interactive_fallback` event per attempt:
+
+1. **Load failure** — `_irEnsureLoaded` can't fetch or parse
+   `content/interactive/*`. `reason:'load_failed'`.
+2. **Engine throw** — single try/catch around `_irOpen` in
+   `openReader`. `reason:'engine_throw'` + `stack_top`.
+3. **Missing content key** — `_irOpen` returns `false` because the
+   requested (subject, weekId, dayId) isn't in the loaded bundle.
+   `reason:'content_missing'`.
+
+The engine has one try/catch at the top of its entry — no nested
+fallback inside steps.
 
 ### 1.5x level thresholds
 
@@ -183,13 +245,13 @@ Stage 2 commits on `interactive-ch1-ab`, each one line:
 
 | hash      | what                                                                                                                              |
 |-----------|-----------------------------------------------------------------------------------------------------------------------------------|
-| `ba7ba5e` | Supabase migration file (user_progress.ab_group + check constraint + RLS note). **Not applied** — give to operator for `supabase db push`. |
+| `ba7ba5e` | Supabase migration file (user_progress.ab_group + check constraint + RLS note). **APPLIED on production 2026-12-29.** RLS verified: SELECT / UPDATE / INSERT / DELETE all scoped to `auth.uid() = user_id`. |
 | `b32089d` | A/B group flag module: `_abGroupResolve`/`_abGroupCommit`/`_abGroupCached`/`_abGroupDebugOverride`/`_abGroupApplyServerLock`/`_abGroupHasProgressLocal`/`_interactiveEnabled` (1a gate closed via `__IR_ENGINE_READY`). Replaces the per-subject interactive-ch1 PostHog flag. |
 | `4a25b96` | `_phCapture` injects `ab_group` into props so Playwright's `__corpusPhLog` sink sees the super property that real PostHog gets via `register`.                                |
 | `1c7ccfa` | 1.5× level thresholds for interactive arm. `getLvls()` returns a scaled copy; 5 direct `LEVELS[i].min` readers routed through it; raw `LEVELS[]` untouched.                   |
 | `8899d80` | Retired 14 `scripts/_ir_*.mjs` pilots (tested old engine, broken under 1a gate-closed). Added `scripts/ab-group-1a.mjs` with 12 explicit named PASS/FAIL checks.                |
 | `a01d5a3` | Supabase sync: partial-upsert ab_group tolerant of missing column (sets `window._abGroupColumnAvailable=false` on first miss, no retries session-wide). `loadProgressFromSupabase` calls `_abGroupApplyServerLock(data.ab_group)`. Added T12a/b/c to the pilot (server lock adopts; debug override survives; server lock without local).  |
-| `4d209d9` | **1b.0**: `scripts/interactive/extract-from-prototype.mjs` (vm-sandbox extractor). Wrote `content/interactive/ch1.js` (788KB, `window._IR_CH1` with SUBJ×3 + DICT×2175 + UI + TAILS + MIDS + NEXTCHAT + SYSFIX + PATCH + ENDR + QFIX + IMG×58 + BULB + NEXT + OTHER/NOTR Sets + HAP + QK + EMO + SCALES + TICKS + PAL + PRAISE + FNHE regex pairs). 58 new webps in `images/interactive/` (flat) + 2 overrides in `images/interactive/psy/`. 6 economics `card-*` keys are missing from the prototype IMG and marked soft-miss in the report (the engine's `appCard()` falls through `home()` when missing — safe). Extractor is idempotent on re-run. |
+| `4d209d9` | **1b.0**: `scripts/interactive/extract-from-prototype.mjs` (vm-sandbox extractor). Wrote `content/interactive/ch1.js` (788KB, `window._IR_CH1` with SUBJ×3 + DICT×2175 + UI + TAILS + MIDS + NEXTCHAT + SYSFIX + PATCH + ENDR + QFIX + IMG×58 + BULB + NEXT + OTHER/NOTR Sets + HAP + QK + EMO + SCALES + TICKS + PAL + PRAISE + FNHE regex pairs). 58 new webps in `images/interactive/` (flat) + 2 overrides in `images/interactive/psy/`. 6 economics `card-*` keys are expected soft-misses (`card-samuelson`, `card-smith`, `card-marx`, `card-keynes`, `card-friedman`, `card-sen`): the app's existing card screen is used after an interactive dialogue completes, not the engine's `appCard()`. Extractor is idempotent on re-run. |
 
 ### Status check command
 
@@ -220,7 +282,7 @@ to the next sub-step until the pilot is green.
 
 ## Remaining plan
 
-### 1b.1 (next) — engine + CSS port
+### 1b.1 (next) — engine + CSS port, lazy loader, old-layout cleanup
 
 **Files to create:**
 - `content/interactive/engine.js` — port of
@@ -234,11 +296,24 @@ to the next sub-step until the pilot is green.
 - `#screen-ireader` host div inside `index.html` (near the other
   screen divs). Standard screen class contract so `showScreen`
   routes it cleanly.
+- `_irLoadScriptOnce(path)` / `_irLoadCssOnce(path)` / `_irEnsureLoaded()`
+  in `index.html` — the lazy loader described in **Content loading**
+  above. No `<script>` tag for `content/interactive/*` added to
+  `index.html` statically; everything is injected on first need.
 
 **Files to delete:**
 - `js/interactive-reader.js` (2184 lines; the old clean-chat port)
 - `scripts/interactive/build-strings-js.mjs`
 - `scripts/interactive/insert-source-step.mjs`
+- `images/interactive/philosophy/` (39 webps)
+- `images/interactive/psychology/` (34 webps)
+- `images/interactive/economics/` (14 webps)
+
+Before any deletion of the three old image folders, `grep -rn
+"images/interactive/\(philosophy\|psychology\|economics\)/" --
+':!js/interactive-reader.js' ':!www/'` must return zero results.
+If it doesn't, stop and surface the remaining references rather than
+deleting. Log the grep output in the commit message.
 
 **Wiring (not yet open):**
 - The gate (`__IR_ENGINE_READY=true`) ONLY causes
@@ -249,18 +324,26 @@ to the next sub-step until the pilot is green.
 
 **Acceptance (every item explicit PASS/FAIL with evidence):**
 
-1. Deleted files: `js/interactive-reader.js`,
-   `scripts/interactive/build-strings-js.mjs`,
-   `scripts/interactive/insert-source-step.mjs`.
-2. `content/interactive/engine.js` + `style.css` load without
-   pageerrors; `window._irOpen` and `window._irClose` are functions.
-3. `window.__IR_ENGINE_READY === true` after script load.
-4. Isolated Playwright harness opens `_irOpen('philosophy', 1, 1,
+1. Deleted files present in `git diff --cached --diff-filter=D`:
+   `js/interactive-reader.js`, both old build scripts, and all 87
+   files under the three old `images/interactive/<subject>/` folders.
+2. Pre-delete grep for old-folder references returns empty.
+3. `_irEnsureLoaded()` resolves `true` for an interactive-arm user
+   after one call; `window._irOpen` / `_irClose` are functions;
+   `window.__IR_ENGINE_READY === true`.
+4. `_irEnsureLoaded()` resolves `false` for a control-arm user
+   WITHOUT emitting any network request for
+   `content/interactive/*` (verified via Playwright `page.on('request')`
+   listener seeing zero `/content/interactive/` hits).
+5. Isolated Playwright harness opens `_irOpen('philosophy', 1, 1,
    {entry:'test'})` in a page with `localStorage._ir_debug_mode =
    'force_interactive'` and `#screen-ireader` becomes `active`,
    first page renders (checked by DOM `.ln` presence), 0 pageerrors.
-5. Same for psychology/economics × HE/EN (6 total).
-6. The `ab-group-1a.mjs` suite stays 15/15 PASS.
+6. Same for psychology/economics × HE/EN (6 total).
+7. Simulated load failure (serve `content/interactive/ch1.js` as
+   404): `_irEnsureLoaded()` resolves `false` and
+   `interactive_fallback` fires with `reason:'load_failed'`.
+8. The `ab-group-1a.mjs` suite stays 15/15 PASS.
 
 ### 1b.2 — openReader routing, completion, events
 
