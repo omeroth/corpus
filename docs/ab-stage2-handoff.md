@@ -45,7 +45,7 @@ The approved game-style prototype is the behavioural spec. It lives in
   coin flip** (`_abGroupApplyServerLock` in index.html). Never
   overrides a debug override — `_abGroup()` routes through
   `_ir_debug_mode` before cache, so a debug value survives.
-- **Migration applied on production** (2026-12-29): `user_progress.ab_group`
+- **Migration applied on production** (2026-12-25): `user_progress.ab_group`
   column and `user_progress_ab_group_valid` CHECK constraint are live.
   RLS verified: SELECT / UPDATE / INSERT / DELETE all scoped to
   `auth.uid() = user_id`. `window._abGroupColumnAvailable` on real
@@ -245,7 +245,7 @@ Stage 2 commits on `interactive-ch1-ab`, each one line:
 
 | hash      | what                                                                                                                              |
 |-----------|-----------------------------------------------------------------------------------------------------------------------------------|
-| `ba7ba5e` | Supabase migration file (user_progress.ab_group + check constraint + RLS note). **APPLIED on production 2026-12-29.** RLS verified: SELECT / UPDATE / INSERT / DELETE all scoped to `auth.uid() = user_id`. |
+| `ba7ba5e` | Supabase migration file (user_progress.ab_group + check constraint + RLS note). **APPLIED on production 2026-12-25.** RLS verified: SELECT / UPDATE / INSERT / DELETE all scoped to `auth.uid() = user_id`. |
 | `b32089d` | A/B group flag module: `_abGroupResolve`/`_abGroupCommit`/`_abGroupCached`/`_abGroupDebugOverride`/`_abGroupApplyServerLock`/`_abGroupHasProgressLocal`/`_interactiveEnabled` (1a gate closed via `__IR_ENGINE_READY`). Replaces the per-subject interactive-ch1 PostHog flag. |
 | `4a25b96` | `_phCapture` injects `ab_group` into props so Playwright's `__corpusPhLog` sink sees the super property that real PostHog gets via `register`.                                |
 | `1c7ccfa` | 1.5× level thresholds for interactive arm. `getLvls()` returns a scaled copy; 5 direct `LEVELS[i].min` readers routed through it; raw `LEVELS[]` untouched.                   |
