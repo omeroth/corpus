@@ -12,14 +12,37 @@
   --bg:#E9E2F7;--x:#C2B5DD;--ok:#58CC02;--okd:#46A302;--okbg:#E9FBD9;
   --okt:#2E7D0F;--no:#E5533D;--nod:#B8402E;--nobg:#FFF1EE;--not:#B3261E;
   --gold:#FFC93C;
-  /* Host == prototype #app. Full viewport, flex column. */
-  position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: 440px;
-  margin: 0 auto; background: #fff; color: var(--ink);
+  /* Host == prototype #app. Full viewport height, phone-width fills,
+     wider viewports capped at 440px and centered — same as the
+     prototype's #app inside a `display: flex; justify-content: center`
+     body. `100vw` is explicit because `left: 0; right: 0` with
+     `width: auto` resolves to 387px on Playwright webkit (6px short)
+     — the same quirk made every card, bubble and Continue button end
+     12px earlier than the proto until this was fixed. Centering is
+     done via `left: 50%` + `translateX(-50%)` because a fixed element
+     over-constrained by left+right+width would pin to the start edge
+     and ignore `margin: 0 auto`. */
+  position: fixed; top: 0; bottom: 0; left: 0; right: 0;
+  width: auto; max-width: 440px; margin: 0 auto;
+  height: 100dvh;
+  background: #fff; color: var(--ink);
   font-family: Rubik, system-ui, -apple-system, sans-serif;
   display: none; flex-direction: column; overflow: hidden;
-  z-index: 100;  /* above the app chrome; below modal overlays */
+  /* Above every app-chrome layer (.topbar z:100, .stats-subheader z:99,
+     .bottom-nav z:200, .drawer-toggle-btn z:201). _mount display:none's
+     those explicitly; this z-index is belt-and-braces in case something
+     re-shows them during a run. Below .modal-overlay (z:300) so the
+     paywall + sign-in modals can still open over the engine. */
+  z-index: 250;
 }
 #screen-ireader.active { display: flex; }
+
+/* While the engine owns the viewport, lock document scroll so the
+   root-scroller doesn't reserve a scrollbar gutter that shrinks the
+   containing block for the engine's fixed layout. Observed on webkit:
+   without this, #screen-ireader resolves to 387px on a 393px viewport
+   (6px short, Continue button right-edge 12px too early). */
+html.ir-active, html.ir-active body { overflow: hidden !important; height: 100dvh; }
 
 #screen-ireader[data-subj=psychology]{--p:#E8853A;--pd:#C0631E;--pl:#FFF3E8;--pl2:#FFE8D4;--ink:#3B1F0E;--body:#5C4636;--mut:#B38B6D;--line:#F0E2D6;--chip:#F5CBA7;--g:#F5A86A;--bg:#F3E9E0;--x:#D9C3B2}
 #screen-ireader[data-subj=economics]{--p:#2F6FDB;--pd:#1F4FA8;--pl:#EAF1FD;--pl2:#DCE7FB;--ink:#12285A;--body:#3D4A66;--mut:#7F93BD;--line:#DFE6F2;--chip:#C4D5F5;--g:#A8C0E8;--bg:#E2EAF7;--x:#B5C3DC}

@@ -1056,9 +1056,24 @@
     _celebrations = 0; _startedAt = Date.now(); _dialogueState = 'active';
     h.classList.add('active');
     h.dataset.subj = S.key;
+    // Freeze the document scroll so the viewport scrollbar (webkit
+     // sometimes reserves ~6px even when the page fits) does not shrink
+     // the containing block the engine uses for its fixed layout.
+    try { document.documentElement.classList.add('ir-active'); } catch (_) {}
+    // Hide every fixed app chrome layer so the engine owns the viewport.
+    // The X + progress bar in `.top` is the only header; without this the
+    // app's topbar (z:100) / stats-subheader (z:99) / bottom-nav (z:200)
+    // paint over the engine header. Each hidden element's previous
+    // inline display goes on its dataset for exact restoration in
+    // _irClose. Scope is intentional — a querySelectorAll('.topbar,
+    // .stats-subheader, .stats-subheader-legacy, .bottom-nav') covers
+    // every currently-used selector in index.html.
     try {
-      var nav = document.getElementById('bottom-nav');
-      if (nav) { nav.dataset.irPrevDisplay = nav.style.display || ''; nav.style.display = 'none'; }
+      var chrome = document.querySelectorAll('.topbar, .stats-subheader, .stats-subheader-legacy, .bottom-nav');
+      chrome.forEach(function (el) {
+        el.dataset.irPrevDisplay = el.style.display || '';
+        el.style.display = 'none';
+      });
     } catch (_) {}
     return true;
   }
@@ -1081,9 +1096,15 @@
     var h = host();
     if (h) { h.classList.remove('active'); h.innerHTML = ''; h.removeAttribute('data-subj'); }
     try {
-      var nav = document.getElementById('bottom-nav');
-      if (nav && 'irPrevDisplay' in nav.dataset) { nav.style.display = nav.dataset.irPrevDisplay; delete nav.dataset.irPrevDisplay; }
+      var chrome = document.querySelectorAll('.topbar, .stats-subheader, .stats-subheader-legacy, .bottom-nav');
+      chrome.forEach(function (el) {
+        if ('irPrevDisplay' in el.dataset) {
+          el.style.display = el.dataset.irPrevDisplay;
+          delete el.dataset.irPrevDisplay;
+        }
+      });
     } catch (_) {}
+    try { document.documentElement.classList.remove('ir-active'); } catch (_) {}
     _onFinish = null; _onAbandon = null;
   };
   // Expose read-only run meta (for Playwright assertions + abandon props).
