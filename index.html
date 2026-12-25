@@ -74065,6 +74065,44 @@ function renderProfileV7() {
       });
     });
   } catch(_){}
+  // Debug-build only: 7 taps on the version line cycles the A/B force
+  // mode (auto → force_interactive → force_control → auto) with a toast.
+  // Hidden gesture equivalent of the radio card above, for on-device
+  // use when the keyboard-free version line is easier to hit. Gated on
+  // __CORPUS_DEBUG_BUILD so Release builds never attach the listener.
+  if (window.__CORPUS_DEBUG_BUILD === true) {
+    try {
+      const verEl = host.querySelector('.pf7-ver');
+      if (verEl) {
+        let _tapN = 0, _tapTimer = null;
+        verEl.style.cursor = 'pointer';
+        verEl.addEventListener('click', function(){
+          _tapN++;
+          if (_tapTimer) clearTimeout(_tapTimer);
+          _tapTimer = setTimeout(function(){ _tapN = 0; }, 2000);
+          if (_tapN >= 7) {
+            _tapN = 0;
+            if (_tapTimer) { clearTimeout(_tapTimer); _tapTimer = null; }
+            let cur = 'auto';
+            try { cur = localStorage.getItem('_ir_debug_mode') || 'auto'; } catch(_){}
+            const next = cur === 'auto' ? 'force_interactive'
+                       : cur === 'force_interactive' ? 'force_control'
+                       : 'auto';
+            try { localStorage.setItem('_ir_debug_mode', next); } catch(_){}
+            const isEn = !(state && state.lang === 'he');
+            const label = next === 'force_interactive' ? (isEn ? 'Forced: interactive' : 'כפוי: אינטראקטיבי')
+                        : next === 'force_control'     ? (isEn ? 'Forced: control'     : 'כפוי: ביקורת')
+                        :                                (isEn ? 'A/B: auto'           : 'A/B: אוטומטי');
+            try { _showToast(label); } catch(_){}
+            try {
+              const sel = host.querySelector('.pf7-ir-dbg input[value="' + next + '"]');
+              if (sel) sel.checked = true;
+            } catch(_){}
+          }
+        });
+      }
+    } catch(_){}
+  }
   try {
     fetch('build-stamp.json', { cache: 'no-store' })
       .then(r => r.json())
