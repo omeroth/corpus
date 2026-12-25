@@ -139,10 +139,90 @@
   function clean(x) { return clean0(x); }  // alias of prototype's clean
 
   // ------------------------------------------------- feedback helpers
-  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} }
-  // 1b.1: no iOS haptic plugin integration yet — that lands in 1e.
-  function tickHap() {}  // prototype's hidden-switch trick replaced in 1e
-  function hap(p) {
+  // iOS: Capacitor Haptics plugin (1e). Android + web keep the
+  // navigator.vibrate pattern. Resolved once per session — if the
+  // plugin is unavailable at first query we never ask again. Firing
+  // impact() / notification() is fire-and-forget; the returned
+  // promise is intentionally not awaited (the engine is synchronous).
+  // Kind map (from HAP pool semantic):
+  //   'big'   → notification SUCCESS  (fanfare / perfect-classify / finale)
+  //   'miss'  → notification ERROR    (wrong answer)
+  //   'ok'    → impact MEDIUM         (right answer)
+  //   'reply' → impact LIGHT          (continue / reply / small reward)
+  //   'click' → impact LIGHT          (tap-level global click haptic)
+  //   'tick'  → impact LIGHT          (default short buzz)
+  var _IR_HAPTICS = null;
+  function _getCapHaptics() {
+    if (_IR_HAPTICS !== null) return _IR_HAPTICS;
+    try {
+      var C = (typeof window !== 'undefined') ? window.Capacitor : null;
+      if (C && typeof C.getPlatform === 'function' && C.getPlatform() === 'ios'
+          && C.Plugins && C.Plugins.Haptics) {
+        _IR_HAPTICS = C.Plugins.Haptics;
+      } else {
+        _IR_HAPTICS = false;
+      }
+    } catch (_) { _IR_HAPTICS = false; }
+    return _IR_HAPTICS;
+  }
+  // Play a single pulse on iOS. Duration decides the style so a
+  // multi-element pattern maps to a distinguishable sequence rather
+  // than a single flat buzz — preserves the prototype's pool-pick
+  // randomness as a shape, not a repeat.
+  function _playPulse(H, ms) {
+    try {
+      if (ms <= 6 && typeof H.selectionChanged === 'function') { H.selectionChanged(); return; }
+      if (ms <= 11) { H.impact({ style: 'LIGHT' }); return; }
+      if (ms <= 20) { H.impact({ style: 'MEDIUM' }); return; }
+      H.impact({ style: 'HEAVY' });
+    } catch (_) {}
+  }
+  // iOS-side renderer for a navigator.vibrate pattern. `pattern` is
+  // either a single number or an alternating [on, off, on, off…]
+  // array (the prototype's pickNR picks from pools of these). We
+  // schedule an impact at the leading edge of every ON pulse,
+  // preserving the OFF-silence gaps via setTimeout. A single call is
+  // capped at 600ms total — longer tails get truncated so the
+  // haptic chain can't bleed into the next tap.
+  //
+  // Semantic kinds append a notification tail AFTER the sequence:
+  //   'big'  → notification SUCCESS (fanfare / party celebration)
+  //   'miss' → notification ERROR   (first-miss / wrong classify)
+  // Other kinds ('ok' / 'reply' / 'click' / 'tick' / undefined) rely
+  // on the per-pulse style map above.
+  var _HAP_CAP_MS = 600;
+  function _hapIos(pattern, kind) {
+    var H = _getCapHaptics();
+    if (!H) return false;
+    var arr = Array.isArray(pattern) ? pattern : [Math.max(1, (pattern | 0) || 1)];
+    var t = 0;
+    var lastPulseEnd = 0;
+    for (var i = 0; i < arr.length && t <= _HAP_CAP_MS; i++) {
+      var v = Math.max(0, arr[i] | 0);
+      if (i % 2 === 0) {
+        (function (ms, at) { setTimeout(function () { _playPulse(H, ms); }, at); })(v, t);
+        t += v;
+        lastPulseEnd = t;
+      } else {
+        t += v;
+      }
+    }
+    if (kind === 'big' && typeof H.notification === 'function') {
+      var atBig = Math.min(lastPulseEnd + 20, _HAP_CAP_MS);
+      setTimeout(function () { try { H.notification({ type: 'SUCCESS' }); } catch (_) {} }, atBig);
+    } else if (kind === 'miss' && typeof H.notification === 'function') {
+      var atMiss = Math.min(lastPulseEnd + 20, _HAP_CAP_MS);
+      setTimeout(function () { try { H.notification({ type: 'ERROR' }); } catch (_) {} }, atMiss);
+    }
+    return true;
+  }
+  function buzz(p, kind) {
+    if (_hapIos(p, kind || 'tick')) return;
+    try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {}
+  }
+  function tickHap() {}  // retired 1e — Capacitor Haptics replaces the hidden-switch trick on iOS
+  function hap(p, kind) {
+    if (_hapIos(p, kind || 'tick')) return;
     try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {}
   }
   function pickNR(key, arr) {
@@ -230,14 +310,14 @@
     _celebrations++;
     var x = pickNR('bx', [10, 15, 20]); XP += x;
     setTimeout(function () {
-      fanfare(); hap(pickNR('hb', HAP.big));
+      fanfare(); hap(pickNR('hb', HAP.big), 'big');
       confetti(el, 46 + Math.floor(Math.random() * 24));
       setTimeout(function () { confetti(el, 28); }, 180);
       popTxt(el, (HE() ? 'בונוס! +' + x + ' XP' : 'Bonus! +' + x + ' XP'), 'bon');
     }, 350);
   }
   function tapFx() {
-    hap(pickNR('hr', HAP.reply)); tick();
+    hap(pickNR('hr', HAP.reply), 'reply'); tick();
     setTimeout(function () {
       var cards = $$('#ir-feed .card');
       var c = cards[cards.length - 1];
@@ -245,7 +325,7 @@
     }, 60);
   }
   function rewardReply(el) {
-    XP += 5; hap(pickNR('hr', HAP.reply)); tick();
+    XP += 5; hap(pickNR('hr', HAP.reply), 'reply'); tick();
     setTimeout(function () {
       popTxt(el, '+5 XP');
       var tgt = el;
@@ -268,7 +348,7 @@
     }
     if (S && S.taste && first) { SINCE = 0; party(el); } else { maybeParty(el); }
   }
-  function missFirst() { STREAK = 0; hap(pickNR('hm', HAP.miss)); }
+  function missFirst() { STREAK = 0; hap(pickNR('hm', HAP.miss), 'miss'); }
 
   // Global click haptics within the host — prototype listens on document;
   // we scope to the engine's host so classic UI clicks don't buzz.
@@ -278,7 +358,7 @@
     document.addEventListener('click', function (e) {
       var h = host(); if (!h || !h.classList.contains('active')) return;
       var t = e.target && e.target.closest && e.target.closest('#ir-go,.btn,.as-btn,#ir-asgo,#ir-acgo,.back,.x');
-      if (t && !t.disabled) { window._contHap = 1; hap(pickNR('hc', [[8], [6], [10], [7, 30, 5]])); }
+      if (t && !t.disabled) { window._contHap = 1; hap(pickNR('hc', [[8], [6], [10], [7, 30, 5]]), 'click'); }
     }, true);
   }
 
@@ -639,7 +719,7 @@
   function panel(ok, xp, title, body, why) {
     return new Promise(function (res) {
       if (xp) XP += xp;
-      buzz(ok ? [15, 40, 15] : 30);
+      buzz(ok ? [15, 40, 15] : 30, ok ? 'ok' : 'miss');
       var el = document.createElement('div'); el.className = 'sheet ' + (ok ? 'ok' : 'no');
       el.innerHTML = '<h4><span class="ic">' + (ok ? '✓' : '💪') + '</span>' + title +
         (xp ? '<span class="xpc" dir="ltr">+' + xp + ' XP</span>' : '') + '</h4>' +
@@ -745,8 +825,8 @@
       item(it.text);
       var i = await choose(labs.opts.map(function (o) { return [o.e, o.t]; }), true, r);
       var ok = i === it.c;
-      if (ok) { right++; XP += 5; hap(pickNR('ho', HAP.ok)); ding(); popTxt(window._lastPick, '+5 XP'); maybeParty(window._lastPick); }
-      else { hap(pickNR('hm', HAP.miss)); }
+      if (ok) { right++; XP += 5; hap(pickNR('ho', HAP.ok), 'ok'); ding(); popTxt(window._lastPick, '+5 XP'); maybeParty(window._lastPick); }
+      else { hap(pickNR('hm', HAP.miss), 'miss'); }
       var lastOne = n === items.length - 1;
       if (lastOne) setTimeout(function () { items._g = 1; });
       await panel(ok, lastOne && right === items.length && !items._g ? 10 : 0,
@@ -1045,7 +1125,7 @@
       appCard();
     };
     if (S && S.taste) setTimeout(function () {
-      fanfare(); hap(pickNR('hb', HAP.big));
+      fanfare(); hap(pickNR('hb', HAP.big), 'big');
       var h = document.querySelector('.as-xp') || document.body;
       confetti(h, 60);
     }, 300);
@@ -1140,8 +1220,23 @@
   // quiz on the active page, or null if the page has no quiz. Used by
   // the 1d harness so drive-to-end can always click the correct opt on
   // first attempt (first-attempt-correct is what triggers the taste-
-  // mode big celebration).
-  window._irPeekQuizCorrect = function () {
+  // mode big celebration). Test-only — gated behind __CORPUS_DEBUG_BUILD
+  // so production bundles don't expose quiz answers to the window.
+  // Test hook (debug-only): fire a single haptic of the given kind,
+  // picking a pattern from the matching HAP pool via pickNR so
+  // consecutive calls do not repeat the immediately-prior pattern.
+  // Lets ir-1e.mjs assert on randomness without driving a full
+  // dialogue to the equivalent hap() call sites.
+  if (typeof window !== 'undefined' && window.__CORPUS_DEBUG_BUILD) window._irHapTestFire = function (kind) {
+    try {
+      var pool = HAP && HAP[kind];
+      if (!Array.isArray(pool) || !pool.length) return false;
+      var key = 'h' + (kind[0] || 'x');
+      hap(pickNR(key, pool), kind);
+      return true;
+    } catch (_) { return false; }
+  };
+  if (typeof window !== 'undefined' && window.__CORPUS_DEBUG_BUILD) window._irPeekQuizCorrect = function () {
     try {
       if (!CUR || !CUR.pages) return null;
       var pg = CUR.pages[CUR.n];

@@ -679,30 +679,174 @@ No new image files were required — the onboarding prototype's 28 referenced ar
 
 ---
 
-## Remaining plan
+## 1d gap-fix acceptance results (shipped — pending commit, 2026-12-25)
 
-### 1e — iOS haptics + final matrix (~2 hr)
+Three gaps caught after 1d landed were closed before 1e work began:
 
-Extract from
-`/tmp/ir-pkg/corpus-ir-package/prototype/onboarding-semi-dialogues.html`
-→ `content/interactive/onboarding.js` (`window._IR_ONBOARDING`,
-flagged `taste:true` so the engine disables random `maybeParty`).
-Branch onboarding v11 taste-q at step 21 into `_irOpen(subject,
-'onboarding', 0, {taste:true, onFinish: ...})` when the user is in
-the interactive arm. **Resume**: X-then-reopen resumes same
-step/XP/streak (persisted in `state.irResume`). Matrix: each
-onboarding dialogue interactive × 2 langs; resume test for one
-dialogue.
+1. **Resume via openReader covers ch1 + bonus4** — the 1d wrapper
+   `_irOpenTaste` persisted `state.irResume` for the onboarding
+   taste only; the `openReader` interactive branch (1b.2 / 1c) never
+   read or wrote the resume row. `index.html` openReader interactive
+   branch now mirrors the wrapper: looks up `state.irResume` by
+   `(subject, weekId, dayId)` before mounting, passes `resume: …`
+   to `_irOpen`, and the engine hydrates XP / STREAK / SINCE / A /
+   D.qn / D.score on `startDay` (already wired in 1d). Clears
+   `state.irResume` on `onFinish`, intentionally leaves it on
+   `onAbandon` so X / back / app background / app kill all retain
+   the row for the next open.
+2. **`onboarding_taste_completed` in the control arm** — `_onbV2CtaTasteQ`
+   now fires the event with `{variant:'control', subject, correct,
+   attempts, thinker, duration_ms}` when `_abGroup() !== 'interactive'`.
+   `_onbV2PrepareTasteQ` resets the tracking state (`_onbV2TasteQMountedAt`,
+   `_onbV2TasteQLastCorrect`, `_onbV2TasteQCompletedFired`) so re-entry
+   of the taste step does not double-count.
+3. **`_irPeekQuizCorrect` gated on `__CORPUS_DEBUG_BUILD`** —
+   `content/interactive/engine.js` only assigns `window._irPeekQuizCorrect`
+   when `window.__CORPUS_DEBUG_BUILD` is truthy at engine-load time, so
+   production bundles do not expose the quiz-answer peek on the
+   window.
 
-### 1e (next) — iOS haptics + final matrix (~2 hr)
+Harness: `scripts/ir-1e-gaps.mjs` (tracked). Latest run:
+`SUMMARY: 11/11 PASS`.
 
-Replace the prototype's `tickHap`/`navigator.vibrate` pattern with
-`@capacitor/haptics` on iOS (`Capacitor.Plugins.Haptics.impact({style})`
-+ `notification({type})` matched to the HAP pool shape). Android +
-web keep `navigator.vibrate`. Full matrix run: 6 interactive + 6
-control + onboarding × 2 arms + fallback + resume + bulb-parity +
-`ab-group-1a.mjs` all green. Save all screenshots to
-`~/Downloads/ir_ab/`. Final PASS/FAIL table.
+Acceptance rows (every exit path has its own PASS):
+- `G1_ch1_d1_x`, `G1_ch1_d1_back`, `G1_ch1_d1_visibility`,
+  `G1_ch1_d1_reload` — PASS. Open ch1 d1 via `openReader`, advance
+  until `_runMeta().step_index >= 1`, exit via one of {X tap,
+  `_irClose('back')` + `goHome()`, `visibilitychange hidden` +
+  `_irClose('background')`, `page.reload()`}. Assertion: after
+  re-opening via `openReader`, `_runMeta().step_index === saved.step`
+  and `_runMeta().xp_earned === saved.xp`. State.irResume is the
+  authoritative checkpoint (snapshot at page TOP via `_onStep`; XP
+  gained mid-page is intentionally rolled back on resume — same-step
+  semantics).
+- `G1_bonus4_d1_x` / `back` / `visibility` / `reload` — PASS. Same
+  pattern, weekId=`'bonus4'`, engine subj `'philbonus'` (resolved by
+  `_IR_BONUS4_MAP`). All four PASS.
+- `G2_control_onboarding_taste_completed` — PASS. Fresh
+  `force_control` session, calls `_onbV2PrepareTasteQ` → correct
+  option tap via `_onbV2TasteQTap(correctIndex)` → `_onbV2CtaTasteQ`
+  → exactly one `onboarding_taste_completed` event with
+  `{variant:'control', subject:'philosophy', correct:true,
+  attempts:1, thinker:'socrates', duration_ms>=0}`.
+- `G3_peek_quiz_debug_build_on` — PASS. `__CORPUS_DEBUG_BUILD=true`
+  → `typeof window._irPeekQuizCorrect === 'function'`.
+- `G3_peek_quiz_debug_build_off` — PASS. No `__CORPUS_DEBUG_BUILD`
+  → `typeof window._irPeekQuizCorrect === 'undefined'`. Engine still
+  loads and `__IR_ENGINE_READY=true`; only the test hook is absent.
+
+---
+
+## 1e acceptance results (shipped — pending commit, 2026-12-25)
+
+iOS haptics via `@capacitor/haptics`. `content/interactive/engine.js`
+`buzz(p, kind)` + `hap(p, kind)` render the picked pattern itself on
+iOS instead of collapsing to a single style — preserving the
+prototype's pool-pick randomness as a sequence of distinguishable
+pulses. On any other platform (`'web'`, `'android'`, missing plugin)
+the engine falls back to `navigator.vibrate(p)` with the unchanged
+pattern. The plugin reference is cached on the first call
+(`_IR_HAPTICS`) so the capability check is one-shot.
+
+### Rendering model
+
+A pattern is either a scalar `n` (treated as `[n]`) or an alternating
+`[on, off, on, off, …]` array — the same shape `navigator.vibrate`
+accepts and the same shape the prototype's HAP pools ship. iOS plays
+one `Capacitor.Plugins.Haptics` call per ON pulse, at the leading
+edge, scheduled via `setTimeout(ms)` so the OFF gaps are preserved.
+The whole sequence is capped at **600ms** so a long tail cannot
+bleed into the next tap.
+
+Per-pulse style is picked by duration (gives the same kind a varied
+feel — a 6ms tap is physically different from a 20ms tap):
+
+| pulse duration (ms) | iOS call                        |
+|---------------------|---------------------------------|
+| ≤ 6                 | `selectionChanged()`            |
+| 7 – 11              | `impact({style:'LIGHT'})`       |
+| 12 – 20             | `impact({style:'MEDIUM'})`      |
+| ≥ 21                | `impact({style:'HEAVY'})`       |
+
+Two kinds append a notification **tail** 20ms after the final pulse
+(the handoff is a scheduled call, not a replacement — the pattern
+still renders in full):
+
+| kind  | tail                                  | emission site in engine |
+|-------|---------------------------------------|-------------------------|
+| big   | `notification({type:'SUCCESS'})`      | fanfare / party / finale |
+| miss  | `notification({type:'ERROR'})`        | missFirst / classify-wrong |
+
+All other kinds (`ok`, `reply`, `click`, `tick`, undefined) rely on
+the per-pulse style map. Every hap()/buzz() call site in the engine
+carries a kind tag so the audit above holds end-to-end:
+`hap(pickNR('hb', HAP.big), 'big')`, `…('hr', HAP.reply), 'reply'`,
+`…('hm', HAP.miss), 'miss'`, `…('ho', HAP.ok), 'ok'`, `…('hc',
+clickPool), 'click'`, `buzz([15,40,15],'ok')` / `buzz(30,'miss')`,
+default-tick for everything else.
+
+The prototype's `tickHap` hidden-switch trick is retired — the
+function is kept as a no-op shim so any residual callsites don't
+throw. `@capacitor/haptics@^8.0.2` is already in `package.json`.
+
+A debug-only hook `window._irHapTestFire(kind)` (gated on
+`__CORPUS_DEBUG_BUILD`) picks one pattern from `HAP[kind]` via
+`pickNR` and plays it — used by T9 to assert pool-pick randomness
+without driving a full dialogue to the equivalent call sites.
+
+### Harness results — `scripts/ir-1e.mjs` 9/9 PASS
+
+Latest run (every row is evidence from that run, not the earlier
+single-style variant):
+
+1. `T1_ios_philosophy_ch1` — PASS. iOS stub, drive philosophy ch1 d1
+   EN to completion. `impact=49 [LIGHT,HEAVY,MEDIUM] notify=6 [ERROR,SUCCESS] vibrate=0`.
+2. `T2_ios_psychology_ch1` — PASS. `impact=64 [LIGHT,MEDIUM,HEAVY] notify=6 [SUCCESS,ERROR] vibrate=0`.
+3. `T3_ios_economics_ch1`  — PASS. `impact=80 [LIGHT,MEDIUM,HEAVY] notify=13 [ERROR,SUCCESS] vibrate=0`.
+4. `T4_ios_bonus4`         — PASS. philosophy bonus4 d1 EN. `impact=44 [LIGHT,MEDIUM,HEAVY] notify=6 [SUCCESS,ERROR] vibrate=0`.
+5. `T5_ios_onboarding_taste` — PASS. philosophy onboarding taste EN
+   via `_irOpenTaste`. `impact=22 [LIGHT,MEDIUM,HEAVY] notify=1 [SUCCESS] vibrate=0`.
+6. `T6_web_falls_back_to_vibrate` — PASS. `Capacitor.getPlatform()==='web'`
+   → `impact=0 notify=0 vibrate=35`.
+7. `T7_android_falls_back_to_vibrate` — PASS. `getPlatform()==='android'`
+   → `impact=0 notify=0 vibrate=35`.
+8. `T8_ios_kinds_cover_med_error_success` — PASS. iOS drive with
+   deliberate wrong-first picks on every quiz observes
+   `impact MEDIUM` + `notification ERROR` + `notification SUCCESS`
+   in the stream.
+9. `T9_ios_reply_sequences_vary` — PASS. 20 consecutive `reply`
+   fires via `_irHapTestFire('reply')` produce 4 distinct impact
+   sequences — one per HAP.reply pattern, routed through the per-
+   pulse style map: `LIGHT` (from `[10]`) · `MEDIUM` (from `[14]`) ·
+   `SELECT|SELECT|SELECT` (from `[6,40,6,40,6]`) · `LIGHT|LIGHT`
+   (from `[8,60,8]`). `pickNR` avoids immediate repeats inside the
+   HAP.reply pool so consecutive taps never collapse to the same
+   sequence.
+
+### Regression (all green after 1d-gaps + 1e edits)
+
+| harness                 | result        |
+|-------------------------|---------------|
+| `scripts/ab-group-1a.mjs` | 15/15 PASS   |
+| `scripts/ir-1b1.mjs`      | 9/9 PASS     |
+| `scripts/ir-1b2.mjs`      | 19/19 PASS   |
+| `scripts/ir-1b3.mjs`      | 25/25 PASS   |
+| `scripts/ir-1c.mjs`       | 9/9 PASS     |
+| `scripts/ir-1d.mjs`       | 18/18 PASS   |
+| `scripts/ir-1e-gaps.mjs`  | 11/11 PASS   |
+| `scripts/ir-1e.mjs`       | 9/9 PASS     |
+
+### Shipped file list (stage these before commit)
+
+Source only — never stage `www/*`.
+
+```
+content/interactive/engine.js                   # _irPeekQuizCorrect debug-gate, _getCapHaptics + _hapIos, buzz/hap(kind) tagging
+index.html                                      # openReader interactive branch resume (ch1 + bonus4), onboarding_taste_completed in control arm, _onbV2PrepareTasteQ tracker reset
+scripts/ir-1e-gaps.mjs                          # new — 1d gap-fix harness
+scripts/ir-1e.mjs                               # new — iOS haptics harness
+docs/ab-stage2-handoff.md                       # this file
+```
 
 ---
 

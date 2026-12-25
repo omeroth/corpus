@@ -40831,12 +40831,16 @@ function _onbV2CtaTaste2() { _onbAdvanceStep(19, 20); }
 // _onbV2PrepareTasteQ.
 let _onbV2TasteQPicked = null;
 let _onbV2TasteQAttempts = 0;
+let _onbV2TasteQMountedAt = 0;
+let _onbV2TasteQLastCorrect = false;
+let _onbV2TasteQCompletedFired = false;
 function _onbV2TasteQTap(idx) {
   const subj = state.subject || 'philosophy';
   const cfg  = _ONB_COPY.taste[subj] || _ONB_COPY.taste.philosophy;
   const isCorrect = idx === cfg.correctIndex;
   _onbV2TasteQAttempts += 1;
   _onbV2TasteQPicked = idx;
+  _onbV2TasteQLastCorrect = isCorrect;
 
   // v7 — thinker mood swap on ANY tap. It's a reveal, not a test;
   // never show the worried mood. Curious → happy stays even if the
@@ -40890,6 +40894,27 @@ function _onbV2TasteQTap(idx) {
 }
 function _onbV2CtaTasteQ() {
   if (_onbV2TasteQPicked === null) return;
+  // onboarding_taste_completed in the control arm (classic taste UI).
+  // The interactive arm fires its own completed event inside
+  // _irOpenTaste.onFinish and never reaches this CTA (the engine
+  // advances step 21 directly). If the interactive arm fell back to
+  // classic (load_failed / content_missing / engine_throw) the user
+  // did complete via the classic UI — variant:'control' is correct.
+  try {
+    if (!_onbV2TasteQCompletedFired && _abGroup() !== 'interactive') {
+      _onbV2TasteQCompletedFired = true;
+      const subj = state.subject || 'philosophy';
+      const thinker = subj === 'philosophy' ? 'socrates' : subj === 'psychology' ? 'freud' : 'smith';
+      _phCapture('onboarding_taste_completed', {
+        variant:     'control',
+        subject:     subj,
+        correct:     !!_onbV2TasteQLastCorrect,
+        attempts:    _onbV2TasteQAttempts,
+        thinker:     thinker,
+        duration_ms: _onbV2TasteQMountedAt ? (Date.now() - _onbV2TasteQMountedAt) : 0,
+      });
+    }
+  } catch (_) {}
   _onbAdvanceStep(20, 21);
 }
 
@@ -42457,6 +42482,11 @@ function _onbV2PrepareTaste2() {
 // step (via language toggle, or a v5-resumer's mid-flow re-open)
 // doesn't leave a stale highlight. Reveal happens in _onbV2TasteQTap.
 function _onbV2PrepareTasteQ() {
+  _onbV2TasteQPicked = null;
+  _onbV2TasteQAttempts = 0;
+  _onbV2TasteQLastCorrect = false;
+  _onbV2TasteQCompletedFired = false;
+  _onbV2TasteQMountedAt = Date.now();
   // 1d: interactive-arm users get the engine-driven semi-dialogue in
   // place of the one-question taste reveal. The classic taste-q UI is
   // left mounted so a fall-back (load failure, engine throw,
@@ -57069,9 +57099,33 @@ async function openReader(weekId, dayId, opts) {
       let _irFinished = false;
       let _irThrew = null;
       let _irOkResult = null;
+      // Resume (gap-fix, 2026-12-25): openReader interactive branch
+      // persists state.irResume for ch1 + bonus4 dialogues, matching the
+      // onboarding taste wrapper. Keyed by (subject, weekId, dayId) so
+      // reopening the same dialogue via openReader picks up where the
+      // user left off; mismatched keys are ignored. Cleared on
+      // onFinish; NOT cleared on onAbandon so X / back / app
+      // background / app kill all leave the row intact.
+      let _irResumed = null;
+      try {
+        const _r = state && state.irResume;
+        if (_r && _r.subject === state.subject && _r.weekId === weekId && _r.dayId === dayId) _irResumed = _r;
+      } catch (_) {}
       const _irOpts = {
+        resume: _irResumed,
+        onStep: function (m) {
+          try {
+            state.irResume = {
+              subject: state.subject, weekId: weekId, dayId: dayId,
+              step: m.step, xp: m.xp, streak: m.streak, since: m.since,
+              qn: m.qn, score: m.score, A: m.A, lang: state.lang || 'en',
+            };
+            try { saveStateLocal(); } catch (_) {}
+          } catch (_) {}
+        },
         onFinish: function (meta) {
           _irFinished = true;
+          try { if (state) state.irResume = null; saveStateLocal(); } catch (_) {}
           try { _phCapture('interactive_dialogue_completed', Object.assign({}, _irEvProps, {
             steps_total: meta.steps_total, xp_earned: meta.xp_earned,
             celebrations: meta.celebrations, duration_ms: meta.duration_ms,
