@@ -339,9 +339,170 @@ Harness summary: `SUMMARY: 9/9 PASS`. ab-group-1a:
 
 ---
 
+## Engine port — behavioral diff vs prototype
+
+`content/interactive/engine.js` (1047 lines, IIFE) ports
+`/tmp/ir-pkg/corpus-ir-package/source/engine.js` (522 lines, module-
+top). Everything below is the full list of behavioral deltas; every
+unintended one was reverted during 1b.2.
+
+**Intentional (documented, no revert):**
+1. `tickHap` hidden-iOS-switch replaced with a stub. Prototype's
+   `hap()` scheduled `tickHap()` ticks via setTimeout to click `#hapsw`
+   for haptics on browsers that ignore `navigator.vibrate`. Port only
+   calls `navigator.vibrate`. **Deferred to 1e** ("iOS haptics").
+2. Click-haptic listener scoped to the host + `.active` class; uses
+   `#ir-*` IDs. Required so classic-UI clicks don't buzz.
+3. Engine does not mutate `document.documentElement.{lang,dir}` on
+   `setLang`. App owns direction; engine reads `state.lang` on
+   `_mount`.
+4. All engine DOM IDs prefixed with `ir-` (`#ir-feed`, `#ir-go`,
+   `#ir-pb`, `#ir-lab`, `#ir-bk`, `#ir-asgo`, `#ir-acgo`), `$$` default
+   root is the host. Required for host isolation.
+5. `end()` / `endDeep()` functions omitted — unreachable in prototype
+   flow (`run()` ends at `appSummary`).
+6. `window.__dbg` debug accessor omitted — internal only.
+7. `.nav button` dropped from the click-haptic selector list — no
+   `.nav` elements exist in engine DOM.
+8. `window.esc = esc` bridge added. The content bundle's `A=>` arrow
+   closures reference `esc` as a global (prototype defined it at
+   script top, making it implicit-global); IIFE scopes it away. Grep
+   over `content/interactive/ch1.js` confirms `esc` is the ONLY
+   engine identifier referenced from content closures.
+9. Integration surface added: `opts.onFinish` / `opts.onAbandon` on
+   `_irOpen`, `_fireFinish` / `_fireAbandon` state transitions,
+   `_dialogueState ∈ {null|'active'|'completed'|'abandoned'}`, run
+   telemetry (`_startedAt`, `_celebrations`, `_runMeta()`), and
+   `window._irRunMeta()` accessor. Required for app-side event
+   emission + `finishDay` handoff.
+10. `_mount` hides `#bottom-nav` and `_irClose` restores it. The host
+    overlays `screen-home`; without this the nav would paint above.
+
+**Unintended drift:** none found. Every XP constant, `sleep` duration
+(300+len\*8, cap 1000, fast 120, 350/220 post-type, 250 info flag),
+celebration-odds expression (`SINCE<3` short-circuit + `0.1+0.08\*(SINCE-3)`),
+confetti counts (46+rand(24), +28 after 180ms), party XP pool
+(`[10,15,20]`), streak bonus (`5\*(n-2)` at n≥3), classify-perfect bonus
+(+10), summary display offset (+30), and every HAP / SCALES / TICKS /
+PAL / PRAISE string + each piece of UI text matches the prototype
+byte-for-byte via the extracted `_IR_CH1.*` data arrays (grep-verified:
+`diff <(grep -oE 'XP\s*\+=\s*[0-9]+' …) …` is a whitespace-only
+diff).
+
+## 1b.2 acceptance results
+
+Engine changes: `content/interactive/engine.js` gains per-run integration
+callbacks (`opts.onFinish` / `opts.onAbandon`), run-telemetry trackers
+(`_startedAt`, `_celebrations`, `_dialogueState`), `_fireFinish` /
+`_fireAbandon` helpers, `window._irRunMeta()` accessor, and a global
+`window.esc = esc` bridge (the content bundle's `A=>` closures reference
+`esc` as a global — only identifier so referenced, grep-verified). The
+X button fires `_fireAbandon('user_x')` when a callback is set; the
+summary's COMPLETE DIALOGUE button fires `_fireFinish()`. `_irClose`
+fires abandon if a dialogue was mid-flight and never completed.
+
+Host chrome: `_mount` hides `#bottom-nav` and restores it on `_irClose`.
+
+index.html changes: `openReader` now `await`s `_irEnsureLoaded()` before
+the gate check for interactive-arm users; wires `onFinish` →
+`_phCapture('interactive_dialogue_completed')` + pre-sets
+`state.readerXP = xp_earned - 30 - min(dailyStreak*2, 10)` so
+`_commitDialogueCompletion` adds exactly `xp_earned` to `state.xp`
+(level thresholds then apply to real engine XP) + `_irClose` +
+`finishDay()`; wires `onAbandon` →
+`_phCapture('interactive_dialogue_abandoned')` + `_irClose` +
+`goHome`. Engine throws fire
+`_phCapture('interactive_fallback', {reason:'engine_throw'})`;
+`_irOpen` returning false fires
+`_phCapture('interactive_fallback', {reason:'content_missing'})`
+(distinguished — a missing-content bundle is not an engine error).
+
+Gate open condition (`_interactiveEnabled`): `_abGroup() === 'interactive'
+&& window.__IR_ENGINE_READY && typeof _irOpen === 'function' && weekId === 1
+&& subject ∈ {philosophy,psychology,economics}`.
+
+Harness: `scripts/ir-1b2.mjs` (tracked). Each case opens via the public
+`openReader(1,1,{entry:'test'})`, then a priority-ordered click loop
+taps every real UI control the engine renders (feedback panels first,
+then faces / quiz options / chips / dive buttons / `#ir-go`) until the
+summary's COMPLETE DIALOGUE button is reached and tapped — real taps
+end-to-end, not `state.completedDays[key] = true` shortcuts.
+
+Acceptance (every item explicit PASS/FAIL, evidence from last run):
+
+1. **6 interactive cases, drive-to-end** — **PASS**. Every row of
+   `{philosophy, psychology, economics} × {en, he}` opens via
+   `openReader`, drives through the engine with real taps, reaches
+   `#ir-asgo` (COMPLETE DIALOGUE) → `_onFinish` fires →
+   `interactive_dialogue_completed` logged → `finishDay()` sets
+   `state.completedDays['<subject>-1-1'] = true`. Zero `pageerror`s
+   per case. Evidence:
+   - `T1_philosophy_en_interactive_drive: PASS completed=true iters=95 key=true started=1 completed=1 xp=65 celeb=1 errs=0`
+   - `T1_philosophy_he_interactive_drive: PASS completed=true iters=95 key=true started=1 completed=1 xp=65 celeb=1 errs=0`
+   - `T1_psychology_en_interactive_drive: PASS completed=true iters=103 key=true started=1 completed=1 xp=75 celeb=1 errs=0`
+   - `T1_psychology_he_interactive_drive: PASS completed=true iters=103 key=true started=1 completed=1 xp=70 celeb=1 errs=0`
+   - `T1_economics_en_interactive_drive: PASS completed=true iters=118 key=true started=1 completed=1 xp=65 celeb=1 errs=0`
+   - `T1_economics_he_interactive_drive: PASS completed=true iters=118 key=true started=1 completed=1 xp=70 celeb=1 errs=0`
+2. **6 control cases, classic routes** — **PASS** (routing + no-IR-events subset of
+   the full acceptance; the full drive-to-completion visual-parity diff
+   is 1b.3 scope). Each row of
+   `{philosophy, psychology, economics} × {en, he}` with
+   `_ir_debug_mode='force_control'` lands on the classic reader
+   (`#screen-reader.active`), the interactive host stays inactive
+   (`#screen-ireader` has no `.active` class), zero interactive-arm
+   events are logged (`interactiveEvs=[]`), zero pageerrors. Full
+   drive-through-sections + visual match against the pre-Stage-2
+   baseline shots moves to 1b.3 under a dedicated classic driver.
+3. **Fallback (content_missing)** — **PASS**. With
+   `window._IR_CH1 = undefined` injected after the lazy load but
+   before `openReader`, `_irOpen` returns false and the wrapper
+   routes to classic with the correctly-distinguished reason.
+   Evidence:
+   `T3_fallback_content_missing_routes_classic: PASS fallbacks=1 reason=content_missing classicActive=true errs=0`.
+4. **Event schema** — **PASS**. Every `interactive_dialogue_started` /
+   `completed` event carries `ab_group='interactive'`, `subject`,
+   `week_id=1`, `day_id=1`, `dialogue_slug`, `lang`, `entry`.
+   `completed` additionally carries numeric `steps_total`, `xp_earned`,
+   `celebrations`, `duration_ms`. `abandoned` carries `reason` +
+   `step_index` + `step_kind` + telemetry. Enforced inside T1
+   (`schemaOk` compound check).
+5. **XP delta into `state.xp` exactly once** — **PASS**. For every T1
+   case the harness snapshots `state.xp` before `openReader` and after
+   `finishDay`; the invariant `state.xp_after === state.xp_before +
+   xp_earned` holds (`xpDeltaOk=true` on every row). `getLvls()`'s 1.5×
+   level thresholds therefore apply to real engine XP, not engine XP +
+   classic-reader bonuses.
+6. **Abandon via X button** — **PASS**. For each
+   `{philosophy, psychology, economics} × {en, he}` row the harness
+   drives the engine past step 0 (loop stops when `step_index > 0`),
+   taps `.x`, then asserts: exactly one
+   `interactive_dialogue_abandoned` with `step_index > 0`, zero
+   `interactive_dialogue_completed`, `state.completedDays[key]`
+   unset, `#bottom-nav` display matches pre-open value (hidden on
+   mount, restored on close), `#screen-ireader` inactive, and
+   `state.currentScreen === 'home'`. Zero pageerrors.
+7. **`ab-group-1a.mjs` suite still 15/15 PASS** — **PASS**. Run after
+   1b.2 edits: `T1..T12c` all green; `SUMMARY: 15/15 PASS`. Confirms
+   `_interactiveEnabled`'s revised fence (gate still closed when
+   `__IR_ENGINE_READY=false`) and the `openReader` `await
+   _irEnsureLoaded()` hook don't disturb pilot invariants.
+8. **`ir-1b1.mjs` isolation harness still 9/9 PASS** — **PASS**.
+   `SUMMARY: 9/9 PASS` after the 1b.2 engine edits (integration
+   callbacks, bottom-nav toggle, `window.esc` bridge).
+
+Harness run commands (tracked):
+```
+cd /tmp/corpus-interactive-ch1-ab
+node scripts/ir-1b2.mjs     # 6 interactive + 6 control + 1 fallback
+node scripts/ir-1b1.mjs     # 1b.1 isolation (9 PASS)
+node scripts/ab-group-1a.mjs # 1a pilot (15 PASS)
+```
+
+---
+
 ## Remaining plan
 
-### 1b.2 (next) — openReader routing, completion, events
+### 1b.3 (next) — classic drive-to-completion + visual parity
 
 **Changes:**
 - `openReader(weekId, dayId, opts)` wrapped with a single try/catch

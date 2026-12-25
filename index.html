@@ -56514,13 +56514,11 @@ function _abGroupApplyServerLock(serverGroup) {
 // Delete the `// 1a:` line in 1b.
 function _interactiveEnabled(subject, weekId) {
   try {
-    // 1a: engine not shipped yet; keep everyone on classic.
-    if (!window.__IR_ENGINE_READY) return false;
     if (_abGroup() !== 'interactive') return false;
+    if (!window.__IR_ENGINE_READY) return false;
     if (typeof window._irOpen !== 'function') return false;
-    const inTest =
-      weekId === 1 ||
-      weekId === 'bonus4' || weekId === 'bonusPsy4' || weekId === 'bonusEcon4';
+    // 1b.2: ch1 only. bonus4 lands in 1c.
+    const inTest = (weekId === 1);
     if (!inTest) return false;
     if (!subject || (subject !== 'philosophy' && subject !== 'psychology' && subject !== 'economics')) return false;
     return true;
@@ -56898,12 +56896,85 @@ async function openReader(weekId, dayId, opts) {
       assignment_source: _irAssignSrc,
     });
   }
-  // Interactive-reader gate. _interactiveEnabled is subject/chapter-gated
-  // AND arm-gated — falls to false if any piece is missing, so the regular
-  // reader always runs when the flag is off / undeployed / unresolved.
-  if (typeof _interactiveEnabled === 'function' && _interactiveEnabled(state.subject, weekId)) {
-    try { _irOpen(state.subject, weekId, dayId); return; }
-    catch (e) { console.warn('[IR] open failed, falling back to regular reader', e); }
+  // Interactive-reader gate (1b.2). For interactive-arm users on in-test
+  // chapters, lazy-load the engine+content first, then route to _irOpen
+  // wrapped in try/catch. A load failure, _irOpen returning false, or an
+  // engine throw all fall back to the classic reader and emit exactly
+  // one interactive_fallback event.
+  if (_abGroup() === 'interactive' && weekId === 1 && state.subject) {
+    let _irLoaded = false;
+    try { _irLoaded = await _irEnsureLoaded(); } catch (_) { _irLoaded = false; }
+    if (_irLoaded && typeof _interactiveEnabled === 'function' && _interactiveEnabled(state.subject, weekId)) {
+      const _irStartedAt = Date.now();
+      const _irKey = state.subject + '-' + weekId + '-' + dayId;
+      const _irEvProps = {
+        subject: state.subject, week_id: weekId, day_id: dayId,
+        dialogue_slug: _irKey, lang: state.lang || 'en',
+        entry: _entryPoint,
+      };
+      try { _phCapture('interactive_dialogue_started', _irEvProps); } catch (_) {}
+      let _irFinished = false;
+      let _irThrew = null;
+      let _irOkResult = null;
+      const _irOpts = {
+        onFinish: function (meta) {
+          _irFinished = true;
+          try { _phCapture('interactive_dialogue_completed', Object.assign({}, _irEvProps, {
+            steps_total: meta.steps_total, xp_earned: meta.xp_earned,
+            celebrations: meta.celebrations, duration_ms: meta.duration_ms,
+          })); } catch (_) {}
+          // Pre-set readerXP so _commitDialogueCompletion's +30 base +
+          // daily-streak bonus (capped at 10) lands on state.xp as an
+          // exact delta of meta.xp_earned — the 1.5× level thresholds
+          // then apply to real engine XP, not engine XP + classic bonus.
+          try {
+            const _streakBonus = Math.min((state.dailyStreak || 0) * 2, 10);
+            state.currentWeek = weekId; state.currentDay = dayId;
+            state.currentSection = 0;
+            state.readerXP = (meta.xp_earned | 0) - 30 - _streakBonus;
+            state.correctInRow = 0;
+          } catch (_) {}
+          try { window._irClose('completed'); } catch (_) {}
+          try { finishDay(); } catch (e) { console.error('[IR] finishDay', e); }
+        },
+        onAbandon: function (meta) {
+          if (_irFinished) return;
+          try { _phCapture('interactive_dialogue_abandoned', Object.assign({}, _irEvProps, {
+            step_index: meta.step_index, step_kind: meta.step_kind,
+            reason: meta.reason || 'user_x', duration_ms: meta.duration_ms,
+            xp_earned: meta.xp_earned, celebrations: meta.celebrations,
+          })); } catch (_) {}
+          try { window._irClose(meta.reason || 'user_x'); } catch (_) {}
+          try { goHome(); } catch (_) {}
+        },
+      };
+      try { _irOkResult = _irOpen(state.subject, weekId, dayId, _irOpts); }
+      catch (e) { _irThrew = e; }
+      if (_irThrew) {
+        try { _phCapture('interactive_fallback', {
+          subject: state.subject, week_id: weekId, day_id: dayId,
+          reason: 'engine_throw',
+          stack_top: String(_irThrew && (_irThrew.message || _irThrew)).slice(0, 200),
+        }); } catch (_) {}
+        try { window._irClose && window._irClose('engine_throw'); } catch (_) {}
+        console.warn('[IR] engine throw, falling back to classic', _irThrew);
+        // Fall through to classic reader below.
+      } else if (_irOkResult === false) {
+        // _irOpen returning false means the requested (subject, weekId,
+        // dayId) wasn't in the loaded bundle — content_missing, not
+        // engine_throw. Fall through to classic.
+        try { _phCapture('interactive_fallback', {
+          subject: state.subject, week_id: weekId, day_id: dayId,
+          reason: 'content_missing',
+        }); } catch (_) {}
+        try { window._irClose && window._irClose('content_missing'); } catch (_) {}
+      } else {
+        return;
+      }
+    } else if (_abGroup() === 'interactive') {
+      // Lazy loader failed and already fired interactive_fallback with
+      // reason:'load_failed' internally. Fall through to classic.
+    }
   }
   state.currentWeek = weekId;
   state.currentDay = dayId;

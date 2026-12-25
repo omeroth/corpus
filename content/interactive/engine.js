@@ -47,6 +47,34 @@
   var CUR = { steps: null, deep: false, n: 0 };
   var PATCH_HE = null;
   var ABORT = { abort: 1 };
+  // Integration callbacks + run telemetry (1b.2). Set per _irOpen call.
+  // Engine calls _onFinish when the user taps COMPLETE DIALOGUE on the
+  // summary; _onAbandon when the X is tapped mid-dialogue or _irClose is
+  // invoked externally while a dialogue is active. Fired at most once.
+  var _onFinish = null, _onAbandon = null;
+  var _startedAt = 0, _celebrations = 0;
+  var _dialogueState = null; // null | 'active' | 'completed' | 'abandoned'
+  function _runMeta() {
+    var step = (CUR && CUR.steps && CUR.steps[CUR.n]) || null;
+    return {
+      steps_total: (CUR && CUR.steps) ? CUR.steps.length : 0,
+      step_index: (CUR && typeof CUR.n === 'number') ? CUR.n : 0,
+      step_kind: step ? (step.k || null) : null,
+      xp_earned: XP,
+      celebrations: _celebrations,
+      duration_ms: _startedAt ? (Date.now() - _startedAt) : 0,
+    };
+  }
+  function _fireAbandon(reason) {
+    if (_dialogueState !== 'active') return;
+    _dialogueState = 'abandoned';
+    try { if (_onAbandon) _onAbandon(Object.assign({ reason: reason || 'user_nav' }, _runMeta())); } catch (e) { console.error('[IR] onAbandon', e); }
+  }
+  function _fireFinish() {
+    if (_dialogueState !== 'active') return;
+    _dialogueState = 'completed';
+    try { if (_onFinish) _onFinish(_runMeta()); } catch (e) { console.error('[IR] onFinish', e); }
+  }
 
   // Host selectors (scoped) -----------------------------------------
   function host() { return document.getElementById('screen-ireader'); }
@@ -59,6 +87,12 @@
   // ---------------------------------------------------------- helpers
   var HE = function () { return LANG === 'he'; };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+  // Content bundle (_IR_CH1) contains arrow functions whose template
+  // literals call bare `esc(...)` — the prototype defined `esc` at the
+  // global script top, so those closures resolved it as a global. Our
+  // IIFE scopes it away; re-expose on window so content closures find
+  // it. Only `esc` is referenced from content (grep verified in 1b.2).
+  if (typeof window.esc !== 'function') window.esc = esc;
   function TRS(x) { if (!HE() || typeof x !== 'string') return x; if (UI[x] != null) return UI[x]; if (DICT[x] != null) return DICT[x]; return x; }
   var L = TRS;
   function TRF(f) { return function (a) {
@@ -193,6 +227,7 @@
   }
   function party(el) {
     window._pc = (window._pc || 0) + 1;
+    _celebrations++;
     var x = pickNR('bx', [10, 15, 20]); XP += x;
     setTimeout(function () {
       fanfare(); hap(pickNR('hb', HAP.big));
@@ -397,8 +432,7 @@
       + '<button class="btn" id="ir-go" disabled>' + L('Continue') + '</button>'
       + '</div>';
     $('.x').onclick = function () {
-      // 1b.1: X returns to the engine home. In 1b.2 this will also fire
-      // interactive_dialogue_abandoned + call window._irClose('user_nav').
+      if (_onAbandon) { _fireAbandon('user_x'); return; }
       home();
     };
     $('#ir-bk').onclick = function () {
@@ -983,7 +1017,11 @@
       + '<div class="as-xp" dir="ltr">✦ +' + (XP + 30) + ' XP</div>'
       + tmrHook() + '</div>'
       + '<div class="as-foot"><button class="as-btn" id="ir-asgo">' + L('COMPLETE DIALOGUE ✓') + '</button></div>';
-    $('#ir-asgo').onclick = function () { buzz(10); appCard(); };
+    $('#ir-asgo').onclick = function () {
+      buzz(10);
+      if (_onFinish) { _fireFinish(); return; }
+      appCard();
+    };
     if (S && S.taste) setTimeout(function () {
       fanfare(); hap(pickNR('hb', HAP.big));
       var h = document.querySelector('.as-xp') || document.body;
@@ -1000,7 +1038,7 @@
   }
 
   // =========================================================== entry
-  function _mount(subject) {
+  function _mount(subject, opts) {
     var h = host();
     if (!h) return false;
     DATA = window._IR_CH1 || null;
@@ -1013,14 +1051,21 @@
     if (!SUBJ[subject]) return false;
     S = SUBJ[subject]; A = S.A = S.A || {};
     try { LANG = (typeof state !== 'undefined' && state && state.lang === 'he') ? 'he' : 'en'; } catch (_) { LANG = 'en'; }
+    _onFinish = (opts && typeof opts.onFinish === 'function') ? opts.onFinish : null;
+    _onAbandon = (opts && typeof opts.onAbandon === 'function') ? opts.onAbandon : null;
+    _celebrations = 0; _startedAt = Date.now(); _dialogueState = 'active';
     h.classList.add('active');
-    h.dataset.subj = S.key;  // theme swap — independent of home() path
+    h.dataset.subj = S.key;
+    try {
+      var nav = document.getElementById('bottom-nav');
+      if (nav) { nav.dataset.irPrevDisplay = nav.style.display || ''; nav.style.display = 'none'; }
+    } catch (_) {}
     return true;
   }
 
   window._irOpen = function (subject, weekId, dayId, opts) {
     try {
-      if (!_mount(subject)) return false;
+      if (!_mount(subject, opts)) return false;
       var idx = (typeof dayId === 'number' ? dayId : parseInt(dayId, 10)) - 1;
       if (isNaN(idx) || idx < 0 || !S.days || !S.days[idx]) return false;
       startDay(idx);
@@ -1031,11 +1076,18 @@
     }
   };
   window._irClose = function (reason) {
-    RUN++;  // invalidate any pending run
+    if (_dialogueState === 'active') _fireAbandon(reason || 'external_close');
+    RUN++;
     var h = host();
     if (h) { h.classList.remove('active'); h.innerHTML = ''; h.removeAttribute('data-subj'); }
-    // 1b.1: no abandoned event emission yet; lands in 1b.2.
+    try {
+      var nav = document.getElementById('bottom-nav');
+      if (nav && 'irPrevDisplay' in nav.dataset) { nav.style.display = nav.dataset.irPrevDisplay; delete nav.dataset.irPrevDisplay; }
+    } catch (_) {}
+    _onFinish = null; _onAbandon = null;
   };
+  // Expose read-only run meta (for Playwright assertions + abandon props).
+  window._irRunMeta = function () { return _runMeta(); };
 
   window.__IR_ENGINE_READY = true;
 })();
