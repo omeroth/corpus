@@ -1,0 +1,4 @@
+placeholder — js/ is retained in package.json's sync-web rsync whitelist
+so rsync --delete can clean up any stale files in www/js/ even though
+the source directory holds no app code since 1b.1 removed the old
+interactive-reader engine.

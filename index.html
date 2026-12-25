@@ -30199,6 +30199,12 @@
   <!-- ═══════════════════════════════
        READER SCREEN
   ═══════════════════════════════ -->
+  <!-- Interactive reader host — mount target for the game-style engine.
+       The engine's DOM lives entirely inside this div (every selector
+       in content/interactive/engine.js is scoped to #screen-ireader).
+       Hidden by default; `.active` is added in engine._mount(). Loaded
+       lazily by _irEnsureLoaded in the main script. -->
+  <div id="screen-ireader" class="screen"></div>
   <div id="screen-reader" class="screen reader-screen-shell">
     <div class="reader-header-unit">
     <div class="reader-topbar">
@@ -56555,6 +56561,67 @@ function _irResolveVariant(_subject) {
 }
 function _irAwaitVariant(_subject, _maxMs) {
   return Promise.resolve(_irResolveVariant(_subject));
+}
+
+// --- Lazy loader for the interactive engine + content bundles -------
+//
+// Decision (2026-12-25, see docs/ab-stage2-handoff.md): control-arm
+// users never download content/interactive/*. The scripts and CSS
+// are injected on first need, after _abGroup() has been checked.
+//
+// _irLoadScriptOnce(path)  — appends <script src=path>; caches the
+//     Promise so a concurrent second call shares the first load.
+// _irLoadCssOnce(path)     — same for <link rel=stylesheet>.
+// _irEnsureLoaded()        — top-level: load ch1 content + engine +
+//     css in order for the interactive arm; resolves true on success,
+//     false on failure or control-arm. Failure mode fires an
+//     interactive_fallback event with reason='load_failed'.
+//
+// The engine sets window.__IR_ENGINE_READY=true at the end of its
+// IIFE; this flag is the ultimate signal to the openReader gate.
+window._irLoadCache = window._irLoadCache || {};
+function _irLoadScriptOnce(path) {
+  if (window._irLoadCache[path]) return window._irLoadCache[path];
+  window._irLoadCache[path] = new Promise(function (res, rej) {
+    const s = document.createElement('script');
+    s.src = path;
+    s.async = false;
+    s.onload = function () { res(); };
+    s.onerror = function () { rej(new Error('script load failed: ' + path)); };
+    document.head.appendChild(s);
+  });
+  return window._irLoadCache[path];
+}
+function _irLoadCssOnce(path) {
+  const key = 'css:' + path;
+  if (window._irLoadCache[key]) return window._irLoadCache[key];
+  window._irLoadCache[key] = new Promise(function (res, rej) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = path;
+    l.onload = function () { res(); };
+    l.onerror = function () { rej(new Error('css load failed: ' + path)); };
+    document.head.appendChild(l);
+  });
+  return window._irLoadCache[key];
+}
+async function _irEnsureLoaded() {
+  if (_abGroup() !== 'interactive') return false;
+  if (window.__IR_ENGINE_READY) return true;
+  try {
+    await _irLoadScriptOnce('content/interactive/ch1.js');
+    await _irLoadScriptOnce('content/interactive/engine.js');
+    await _irLoadCssOnce('content/interactive/style.css');
+    return !!window.__IR_ENGINE_READY;
+  } catch (e) {
+    try {
+      _phCapture('interactive_fallback', {
+        reason: 'load_failed',
+        message: String(e && e.message || e).slice(0, 200),
+      });
+    } catch (_) {}
+    return false;
+  }
 }
 
 async function openReader(weekId, dayId, opts) {
