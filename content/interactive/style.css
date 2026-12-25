@@ -44,6 +44,14 @@
    (6px short, Continue button right-edge 12px too early). */
 html.ir-active, html.ir-active body { overflow: hidden !important; height: 100dvh; }
 
+/* Hide scrollbars on any scrollable surface inside the engine host. The
+   prototype hides them via `body::-webkit-scrollbar{display:none}`; the
+   ported layout uses per-pane scrollers (#ir-feed, .home, .appsum) so we
+   scope to the host. In RTL the webkit gutter sits on the start/left edge
+   and was painting a visible 6px strip over the feed. */
+#screen-ireader, #screen-ireader * { scrollbar-width: none; -ms-overflow-style: none; }
+#screen-ireader::-webkit-scrollbar, #screen-ireader *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
 #screen-ireader[data-subj=psychology]{--p:#E8853A;--pd:#C0631E;--pl:#FFF3E8;--pl2:#FFE8D4;--ink:#3B1F0E;--body:#5C4636;--mut:#B38B6D;--line:#F0E2D6;--chip:#F5CBA7;--g:#F5A86A;--bg:#F3E9E0;--x:#D9C3B2}
 #screen-ireader[data-subj=economics]{--p:#2F6FDB;--pd:#1F4FA8;--pl:#EAF1FD;--pl2:#DCE7FB;--ink:#12285A;--body:#3D4A66;--mut:#7F93BD;--line:#DFE6F2;--chip:#C4D5F5;--g:#A8C0E8;--bg:#E2EAF7;--x:#B5C3DC}
 

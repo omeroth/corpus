@@ -258,7 +258,8 @@ Stage 2 commits on `interactive-ch1-ab`, each one line:
 | `dce2d34` | **1b.1a**: delete old-engine `js/interactive-reader.js` (2184 lines) + 3 old subject image folders (87 webps) + 2 build scripts (`scripts/interactive/{build-strings-js,insert-source-step}.mjs`) + 4 stale `content/interactive/*.js` (strings.js + per-subject ch1). Remove the 5 static `<script>` tags that loaded them. Pre-delete grep for old-folder references outside `js/interactive-reader.js` + `www/` + docs returned empty (see acceptance #2 evidence). |
 | `8ee3375` | **1b.1**: engine port + CSS + lazy loader. `content/interactive/engine.js` (ported 522-line prototype as IIFE, 15 step kinds, closure-scoped globals, `window._irOpen` / `_irClose` / `__IR_ENGINE_READY`). `content/interactive/style.css` scoped to `#screen-ireader` with keyframes renamed to `ir-*` to avoid collision with the app's 22 `pop` keyframes + 1 `pw`. `#screen-ireader` host div added. `_irLoadScriptOnce` / `_irLoadCssOnce` / `_irEnsureLoaded` in index.html — lazy injection, `interactive_fallback` with `reason:'load_failed'` on any load error. `js/.gitkeep` so rsync `--delete` cleans up stale `www/js/`. Gate stays closed from `openReader` side; routing lands in 1b.2. |
 | `88978f5` | **1b.2**: openReader routing + completion handoff + events + XP delta + abandon. See 1b.2 acceptance block above — all 19/19 PASS. |
-| *(pending)* | **1b.3**: visual parity, chrome isolation, right-edge fix. (a) engine `_mount` hides `.topbar, .stats-subheader, .stats-subheader-legacy, .bottom-nav` and adds `html.ir-active` (restored on `_irClose`). (b) `html.ir-active, html.ir-active body { overflow: hidden }` so the root scrollbar doesn't reserve a gutter that shrank the fixed host to 387/393 (6px short, Continue right edge 12px too early). (c) `#screen-ireader` sized `position: fixed; inset: 0; width: auto; max-width: 440px; margin: 0 auto` so the host fills a 393px phone exactly (x=0, width=393, Continue right = 375 matching proto) AND caps at 440 centered on iPad 1024 (x=292, width=440). (d) `#screen-ireader` z-index raised to 250 (above topbar 100 / stats 99 / bottom-nav 200, below modal-overlay 300). (e) `scripts/ir-1b3.mjs` harness drives all 6 control cases to completion (A_), snaps 36 side-by-side screenshots (B_), asserts chrome hidden + engine X/progress visible (C_), asserts Continue right-edge vs proto within 2px (D_), asserts desktop 1024 width=440 centered (E_). |
+| `80b4adf` | **1b.3**: chrome isolation, width fix, visual parity harness. (a) engine `_mount` hides `.topbar, .stats-subheader, .stats-subheader-legacy, .bottom-nav` and adds `html.ir-active` (restored on `_irClose`). (b) `html.ir-active, html.ir-active body { overflow: hidden }` so the root scrollbar doesn't reserve a gutter that shrank the fixed host to 387/393 (6px short, Continue right edge 12px too early). (c) `#screen-ireader` sized `position: fixed; inset: 0; width: auto; max-width: 440px; margin: 0 auto` so the host fills a 393px phone exactly (x=0, width=393, Continue right = 375 matching proto) AND caps at 440 centered on iPad 1024 (x=292, width=440). (d) `#screen-ireader` z-index raised to 250 (above topbar 100 / stats 99 / bottom-nav 200, below modal-overlay 300). (e) `scripts/ir-1b3.mjs` harness drives all 6 control cases to completion (A_), snaps 36 side-by-side screenshots (B_), asserts chrome hidden + engine X/progress visible (C_), asserts Continue right-edge vs proto within 2px (D_), asserts desktop 1024 width=440 centered (E_). |
+| *(pending)* | **1c**: bonus4 content + routing + bulb parity + feed scrollbar hide. (a) `content/interactive/style.css` adds `scrollbar-width:none` / `::-webkit-scrollbar{display:none}` scoped to `#screen-ireader` so the webkit scrollbar gutter (visible on `#ir-feed` in RTL as a left-edge strip) is hidden — matches prototype's `body::-webkit-scrollbar{display:none}`. (b) `scripts/interactive/extract-from-prototype.mjs` gains `--mode=bonus4` which extracts SUBJ[philbonus,psybonus,econbonus] + bonus-prefixed TAILS/MIDS/QFIX + the 15 new IMG keys (13 `b_<thinker>` chibis + `freud-point` / `freud-worried`) into `content/interactive/bonus4.js` as an IIFE patch that extends `_IR_CH1` and flips `window._IR_BONUS4_READY=true`. (c) `_IR_BONUS4_MAP` + `_IR_BONUS4_SUBJECT` translate `weekId ∈ {bonus4,bonusPsy4,bonusEcon4}` → engine SUBJ key (`philbonus`/`psybonus`/`econbonus`) and matching required `state.subject`. (d) `_interactiveEnabled` allows bonus weeks only when `_IR_BONUS4_READY=true` and `state.subject` matches the bonus's base subject. (e) `_irEnsureLoaded(kind)` accepts `'bonus4'` and chains `_irLoadScriptOnce('content/interactive/bonus4.js')` after the ch1 bundle; load failure fires `interactive_fallback` with `reason:'load_failed'`. (f) `openReader` gate branches on `_irIsCh1 || _irIsBonus4`, routes `_irOpen(engineSubj, weekId, dayId, …)` where engineSubj is the bonus key for bonus weeks, and the onFinish handler drains the bulb via `_bulbCurrentPlan(day).perPageDrain × trimmed_pages` (= `1/capacity`, matching classic's accumulated drain) with `state._bulbDrain.pages` pre-seeded across every section index so the trailing `_bulbDrainOncePerPage` inside `_commitDialogueCompletion` dedupes. (g) `scripts/ir-1c.mjs` drives 6 bonus4 cases to completion (T1), exercises the forced-404 load_failed fallback for bonus4.js (T2), and compares interactive-arm vs control-arm bulb consumption for free users on ch1 d1 (T3) and bonus4 d1 (T4). All 9/9 PASS. |
 
 ### Status check command
 
@@ -539,19 +540,62 @@ Zero HIGH-SEVERITY items. One approved intentional palette diff is enumerated be
 
 ---
 
+## 1c acceptance results (shipped — pending commit)
+
+Harness run commands (tracked):
+```
+cd /tmp/corpus-interactive-ch1-ab
+node scripts/ir-1c.mjs         # 6 bonus4 drives + bonus4 fallback + ch1/bonus4 bulb parity
+node scripts/ir-1b2.mjs        # 1b.2 pilot regression
+node scripts/ir-1b1.mjs        # 1b.1 isolation regression
+node scripts/ab-group-1a.mjs   # 1a group pilot regression
+```
+
+Latest 1c run: `SUMMARY: 9/9 PASS`. 1b.2 pilot after 1c edits: `SUMMARY: 19/19 PASS` (confirms interactive ch1 is untouched by the bonus4-gate branching + bulb-plan drain).
+
+1. **6 bonus4 drive-to-end (interactive)** — **PASS**. For every `{philosophy/bonus4, psychology/bonusPsy4, economics/bonusEcon4} × {en, he}` row the harness opens via `openReader(weekId, 1, {entry:'test'})`, drives through the engine with real taps, reaches `#ir-asgo` → `_onFinish` fires → `interactive_dialogue_completed` logged → `finishDay()` sets `state.completedDays['<weekId>-1']` (bonus dayKey format drops the subject prefix since bonus ids are globally unique). Every event schema carries `ab_group='interactive'`, `subject`, `week_id` (the bonus-week string), `day_id=1`, numeric `xp_earned` / `steps_total` / `celebrations` / `duration_ms`. XP delta into `state.xp` exactly matches `xp_earned`. `window._IR_BONUS4_READY=true` on every row (lazy loader resolved bonus4.js). Example row: `T1_philosophy_bonus4_en_bonus4_drive: PASS completed=true iters=99 key=true started=1 completed=1 xp=50 bonus4=true xpDeltaOk=true errs=0`. Zero pageerrors on every row.
+2. **bonus4 load_failed fallback** — **PASS**. The test server returns 404 for `/content/interactive/bonus4.js`. `_irEnsureLoaded('bonus4')` catches the reject → emits `interactive_fallback` with `reason='load_failed'` → openReader falls through to classic (`#screen-reader.active`, `#screen-ireader` inactive, zero `interactive_dialogue_started`). The lone webkit console error from the 404 response is filtered out (regex `bonus4\.js|404|Failed to load resource|script load failed`); any unrelated error still fails. Evidence: `T2_bonus4_load_failed_routes_classic: PASS interactiveStarted=0 classicActive=true irActive=false fallbacks=1 reason=load_failed errs=1 unexpected=0`.
+3. **Bulb parity, ch1 d1 (free user)** — **PASS**. Fresh user with full bulb (`before=1.0`), drive one full dialogue in each arm. Interactive arm drains `_bulbCurrentPlan(day).perPageDrain × trimmed_pages` exactly (= `1/capacity` at first-fill capacity 2.5 ≈ 0.40). Classic arm accumulates the same perPageDrain over `nextSection` calls. Final levels agree to within 0.01: `T3_bulb_parity_ch1_d1_free_user: PASS interBefore=1 interAfter=0.6000 ctrlBefore=1 ctrlAfter=0.6000 delta=0.0000`. `state.completedDays` set in both arms.
+4. **Bulb parity, bonus4 d1 (free user)** — **PASS**. Same methodology for the bonus4 chapter. `T4_bulb_parity_bonus4_d1_free_user: PASS interBefore=1 interAfter=0.6000 ctrlBefore=1 ctrlAfter=0.6000 delta=0.0000`. Confirms the bonus chapter drains the identical fraction classic does under the same plan (bonus chapters hit the same `_bulbPlanDialogue` path as regular chapters).
+5. **`ir-1b2.mjs` pilot still green** — **PASS**. 19/19 PASS after 1c edits. The new `_bulbCurrentPlan(day)`-based drain is a no-op for the pilot's XP/completion assertions; the pre-seeded `state._bulbDrain.pages` array covers every classic section index so the trailing `_bulbDrainOncePerPage` dedupes correctly.
+
+### Visible differences (interactive vs classic on bonus4, 2026-12-25)
+
+None observed. The engine port renders bonus4 content identically to the prototype's bonus4 flow — same thinker chibis (via the new `b_<thinker>` IMG keys + 2 freud overlays), same TAILS/MIDS/QFIX extensions keyed by the bonus subject's `id` (`philbonus:X:Y` etc.), same NEXTCHAT fallthrough (shared `S.key` lookup). Classic bonus4 remains the authority on dayKey format (`bonus4-1`, no subject prefix), on bulb drain (first-fill capacity 2.5 across 7 sections), and on paywall copy; the interactive flow only replaces the dialogue body.
+
+### Shipped file list (stage these before commit)
+
+Source files only — `www/*` is a sync target, do not stage.
+
+```
+content/interactive/style.css                # scrollbar hide
+content/interactive/bonus4.js                # new, auto-generated
+index.html                                   # openReader + gate + loader + bulb-plan drain
+scripts/interactive/extract-from-prototype.mjs  # --mode=bonus4 support
+scripts/ir-1c.mjs                            # new harness
+docs/ab-stage2-handoff.md                    # this file
+images/interactive/b_aristotle.webp          # new bonus chibis
+images/interactive/b_bandura.webp
+images/interactive/b_buffett.webp
+images/interactive/b_epicurus.webp
+images/interactive/b_fama.webp
+images/interactive/b_frankl.webp
+images/interactive/b_kahneman.webp
+images/interactive/b_mill.webp
+images/interactive/b_mischel.webp
+images/interactive/b_prochaska.webp
+images/interactive/b_seneca.webp
+images/interactive/b_shiller.webp
+images/interactive/b_thaler.webp
+images/interactive/freud-point.webp          # new bonus-psy overlays
+images/interactive/freud-worried.webp
+```
+
+---
+
 ## Remaining plan
 
-### 1c (next) — bonus4 content + routing (~3 hr)
-
-Re-run extractor with the bonus4 subjects
-(`philbonus`/`psybonus`/`econbonus`) → `content/interactive/bonus4.js`
-(`window._IR_BONUS4`). Open the gate for `weekId ∈
-{'bonus4','bonusPsy4','bonusEcon4'}`. **Bulb / paywall parity**: an
-explicit PASS/FAIL comparing both arms' bulb consumption for ch1 d1
-and bonus4 d1 for a free user. Matrix: bonus4 d1 interactive × 3
-subjects × 2 langs reaches summary + card.
-
-### 1d — onboarding semi-dialogues + resume (~3 hr)
+### 1d (next) — onboarding semi-dialogues + resume (~3 hr)
 
 Extract from
 `/tmp/ir-pkg/corpus-ir-package/prototype/onboarding-semi-dialogues.html`

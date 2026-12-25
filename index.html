@@ -56512,16 +56512,28 @@ function _abGroupApplyServerLock(serverGroup) {
 // Users still get a sticky A/B group assignment (so the funnel is
 // primed), but the gate stays closed until the new engine is in place.
 // Delete the `// 1a:` line in 1b.
+// Bonus4 week → engine SUBJ key. These three bonus chapters ship as part
+// of the interactive test surface (1c). Each maps to the engine's
+// companion bonus subject object inside _IR_CH1.SUBJ after bonus4.js
+// patches it onto the base bundle.
+const _IR_BONUS4_MAP = { bonus4: 'philbonus', bonusPsy4: 'psybonus', bonusEcon4: 'econbonus' };
+const _IR_BONUS4_SUBJECT = { bonus4: 'philosophy', bonusPsy4: 'psychology', bonusEcon4: 'economics' };
 function _interactiveEnabled(subject, weekId) {
   try {
     if (_abGroup() !== 'interactive') return false;
     if (!window.__IR_ENGINE_READY) return false;
     if (typeof window._irOpen !== 'function') return false;
-    // 1b.2: ch1 only. bonus4 lands in 1c.
-    const inTest = (weekId === 1);
-    if (!inTest) return false;
-    if (!subject || (subject !== 'philosophy' && subject !== 'psychology' && subject !== 'economics')) return false;
-    return true;
+    // 1c: ch1 d1..d7 AND the three bonus4 chapters.
+    if (weekId === 1) {
+      if (!subject || (subject !== 'philosophy' && subject !== 'psychology' && subject !== 'economics')) return false;
+      return true;
+    }
+    if (Object.prototype.hasOwnProperty.call(_IR_BONUS4_MAP, weekId)) {
+      if (!window._IR_BONUS4_READY) return false;
+      if (!subject || subject !== _IR_BONUS4_SUBJECT[weekId]) return false;
+      return true;
+    }
+    return false;
   } catch (_) { return false; }
 }
 
@@ -56603,14 +56615,20 @@ function _irLoadCssOnce(path) {
   });
   return window._irLoadCache[key];
 }
-async function _irEnsureLoaded() {
+async function _irEnsureLoaded(kind) {
   if (_abGroup() !== 'interactive') return false;
-  if (window.__IR_ENGINE_READY) return true;
   try {
-    await _irLoadScriptOnce('content/interactive/ch1.js');
-    await _irLoadScriptOnce('content/interactive/engine.js');
-    await _irLoadCssOnce('content/interactive/style.css');
-    return !!window.__IR_ENGINE_READY;
+    if (!window.__IR_ENGINE_READY) {
+      await _irLoadScriptOnce('content/interactive/ch1.js');
+      await _irLoadScriptOnce('content/interactive/engine.js');
+      await _irLoadCssOnce('content/interactive/style.css');
+    }
+    if (kind === 'bonus4' && !window._IR_BONUS4_READY) {
+      await _irLoadScriptOnce('content/interactive/bonus4.js');
+    }
+    if (!window.__IR_ENGINE_READY) return false;
+    if (kind === 'bonus4' && !window._IR_BONUS4_READY) return false;
+    return true;
   } catch (e) {
     try {
       _phCapture('interactive_fallback', {
@@ -56901,12 +56919,15 @@ async function openReader(weekId, dayId, opts) {
   // wrapped in try/catch. A load failure, _irOpen returning false, or an
   // engine throw all fall back to the classic reader and emit exactly
   // one interactive_fallback event.
-  if (_abGroup() === 'interactive' && weekId === 1 && state.subject) {
+  const _irIsCh1 = (weekId === 1);
+  const _irIsBonus4 = Object.prototype.hasOwnProperty.call(_IR_BONUS4_MAP, weekId);
+  if (_abGroup() === 'interactive' && (_irIsCh1 || _irIsBonus4) && state.subject) {
     let _irLoaded = false;
-    try { _irLoaded = await _irEnsureLoaded(); } catch (_) { _irLoaded = false; }
+    try { _irLoaded = await _irEnsureLoaded(_irIsBonus4 ? 'bonus4' : 'ch1'); } catch (_) { _irLoaded = false; }
     if (_irLoaded && typeof _interactiveEnabled === 'function' && _interactiveEnabled(state.subject, weekId)) {
       const _irStartedAt = Date.now();
       const _irKey = state.subject + '-' + weekId + '-' + dayId;
+      const _irEngineSubj = _irIsBonus4 ? _IR_BONUS4_MAP[weekId] : state.subject;
       const _irEvProps = {
         subject: state.subject, week_id: weekId, day_id: dayId,
         dialogue_slug: _irKey, lang: state.lang || 'en',
@@ -56934,6 +56955,44 @@ async function openReader(weekId, dayId, opts) {
             state.readerXP = (meta.xp_earned | 0) - 30 - _streakBonus;
             state.correctInRow = 0;
           } catch (_) {}
+          // Bulb parity (1c): engine runs atomically with no per-page
+          // nextSection drains, so the trailing _bulbDrainOncePerPage
+          // inside _commitDialogueCompletion would only subtract 1/N of
+          // the dialogue cost. Drain the full cost up-front and seed
+          // state._bulbDrain with every section index so the trailing
+          // call is a no-op dedupe. Day 0 and paid users skip, matching
+          // the classic guard in _commitDialogueCompletion.
+          try {
+            if (dayId !== 0 && typeof _isUserPaidOrTrialNow === 'function' && !_isUserPaidOrTrialNow()) {
+              const _w = (typeof getW === 'function') ? getW(state.subject).find(w => w && w.id === weekId) : null;
+              const _d = _w && Array.isArray(_w.days) ? _w.days.find(d => d && d.id === dayId) : null;
+              const _secLen = (_d && Array.isArray(_d.sections)) ? _d.sections.length : 1;
+              // Parity: classic's per-page drain is derived from the
+              // _bulbCurrentPlan (perPageDrain × totalPages == 1/capacity,
+              // typically 0.40 on first-fill), not from the raw
+              // BULB_COST_PER_DIALOGUE constant. Resolve the plan with
+              // the day the engine just ran so our up-front drain matches
+              // the amount classic would accumulate across nextSection calls.
+              let _drainAmount = (typeof BULB_COST_PER_DIALOGUE === 'number') ? BULB_COST_PER_DIALOGUE : 0.43;
+              try {
+                if (typeof _bulbCurrentPlan === 'function' && _d) {
+                  const _plan = _bulbCurrentPlan(_d);
+                  if (_plan && typeof _plan.perPageDrain === 'number') {
+                    const _trimmed = _d.sections.filter(s => s && s.type !== 'reflection').length;
+                    _drainAmount = _plan.perPageDrain * Math.max(_trimmed, 1);
+                  }
+                }
+              } catch (_) {}
+              if (typeof _bulbDrain === 'function') _bulbDrain(_drainAmount);
+              // Seed every section index so the trailing
+              // _bulbDrainOncePerPage call in _commitDialogueCompletion
+              // dedupes regardless of whether it targets a non-reflection
+              // or reflection index.
+              const _pages = [];
+              for (let _i = 0; _i < Math.max(_secLen, 1); _i++) _pages.push(_i);
+              state._bulbDrain = { key: _irKey, pages: _pages };
+            }
+          } catch (_) {}
           try { window._irClose('completed'); } catch (_) {}
           try { finishDay(); } catch (e) { console.error('[IR] finishDay', e); }
         },
@@ -56948,7 +57007,7 @@ async function openReader(weekId, dayId, opts) {
           try { goHome(); } catch (_) {}
         },
       };
-      try { _irOkResult = _irOpen(state.subject, weekId, dayId, _irOpts); }
+      try { _irOkResult = _irOpen(_irEngineSubj, weekId, dayId, _irOpts); }
       catch (e) { _irThrew = e; }
       if (_irThrew) {
         try { _phCapture('interactive_fallback', {
