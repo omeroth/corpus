@@ -606,7 +606,17 @@ node scripts/ir-1b1.mjs         # 1b.1 isolation regression
 node scripts/ab-group-1a.mjs    # 1a group pilot regression
 ```
 
-Latest results after 1d edits: `ir-1d.mjs` **17/17 PASS**, `ir-1c.mjs` 9/9 PASS, `ir-1b3.mjs` 25/25 PASS, `ir-1b2.mjs` 19/19 PASS, `ir-1b1.mjs` 9/9 PASS, `ab-group-1a.mjs` 15/15 PASS.
+Latest results after 1d edits: `ir-1d.mjs` **18/18 PASS**, `ir-1c.mjs` 9/9 PASS, `ir-1b3.mjs` 25/25 PASS, `ir-1b2.mjs` 19/19 PASS, `ir-1b1.mjs` 9/9 PASS, `ab-group-1a.mjs` 15/15 PASS.
+
+### 1d harness fixes (shipped — pending commit)
+
+Three defects in the first 1d run were caught and fixed before the 1d acceptance below:
+
+1. **"he" cases were running in English.** The old session bootstrap only set `localStorage.corpus_lang='he'`, which the app's initial state read on first paint, but subsequent `renderHome()` / `renderProfile()` runs flipped back to the state.lang value (which was still the default 'en' because the init didn't set state). The fix: after the page loads, the harness calls `setAppLang(lang)` explicitly — the same function the real profile language picker calls — which writes `state.lang`, flips `document.documentElement.dir`, persists via `saveStateLocal()`, and re-renders. Every T1 case now also asserts `document.dir === expected`, `state.lang === expected`, and (for HE) that the first thinker-message `.msg` element contains Hebrew characters (`/[֐-׿]/`). An EN case correspondingly asserts no Hebrew in the first message.
+2. **The "summary" screenshot captured the home screen, not the summary.** `appAdvanceToSummary` / `protoAdvanceToSummary` drove through the engine and tapped `#ir-asgo` / `#asgo`, unmounting the summary and routing back to the home / card screen before the snapshot. The fix: `driveInteractiveToEnd({stopAtSummary:true})` returns the moment `#ir-asgo` becomes enabled WITHOUT clicking it. A new `appSumOk` / `protoSumOk` assertion confirms `.appsum` is present in both surfaces BEFORE the shot — otherwise the screenshot would lie about what "summary" means. The confetti + fanfare fire 300ms after the summary paints in taste mode; the harness waits 500ms before snapping so the celebration is visible.
+3. **The real onboarding Hebrew path was not covered.** A new T6 case opens a fresh interactive-arm session with no `corpus_onboarding_done`, calls the app's own `_onbSetLang('he')` (the function the real "I picked Hebrew" CTA calls), then triggers `_onbV2PrepareTasteQ()` — the function that the real step 20→21 advance invokes. The interactive-arm branch inside that function calls `_irOpenTaste(state.subject, ...)` with the live state.lang; T6 then asserts the engine mounted at `state.lang='he'`, `dir='rtl'`, `#screen-ireader.active`, Hebrew text in the first thinker message, and the started event's `lang:'he'`. This proves the real end-to-end path, not just the public `_irOpenTaste` API.
+
+Latest harness run after the three fixes: `ir-1d.mjs` **18/18 PASS**. Visual spot-check on `philosophy-he-step1-app.png`: the Socrates thinker name renders as "סוקרטס" in the top-right (RTL), the opening prompt is `כמה מספרי טלפון אתם יודעים בעל פה?` ("How many phone numbers do you know by heart?"), options render Hebrew-first with the emoji on the start-inline edge, and the Continue CTA reads "המשך". `philosophy-he-summary-app.png` shows the engine's own `.appsum` surface (Socrates celebration portrait, `דיאלוג מושלם!`, `+75 XP` bonus pill, the next-chapter preview, and the `סיום הדיאלוג ✓` finish button) — not the home screen behind it.
 
 ### Regression re-run after 1c (index.html changed in 1c, run before 1d work began)
 

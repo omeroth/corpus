@@ -65,23 +65,30 @@ async function startProtoServer() {
   });
 }
 
-async function session(app, { lang = 'en', group = 'interactive', subject = 'philosophy' } = {}) {
+async function session(app, { lang = 'en', group = 'interactive', subject = 'philosophy', skipOnboarding = true } = {}) {
   const browser = await webkit.launch({ headless: true });
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(({ g, l, sb }) => {
+  await ctx.addInitScript(({ g, sb, ob }) => {
     window.Capacitor = { isNativePlatform: () => false, getPlatform: () => 'web', Plugins: {} };
     window.__CORPUS_DEBUG_BUILD = true;
     localStorage.setItem('_ir_debug_mode', g === 'interactive' ? 'force_interactive' : 'force_control');
-    localStorage.setItem('corpus_lang', l);
     localStorage.setItem('corpus_subject', sb);
-    localStorage.setItem('corpus_onboarding_done', '1');
-  }, { g: group, l: lang, sb: subject });
+    if (ob) localStorage.setItem('corpus_onboarding_done', '1');
+  }, { g: group, sb: subject, ob: skipOnboarding });
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errs.push('[console] ' + m.text().slice(0, 240)); });
   await page.goto(`http://127.0.0.1:${app.port}/`, { waitUntil: 'load' });
   await page.waitForTimeout(600);
+  // Apply language the same way a real user does (profile language picker
+  // button → setAppLang). This writes state.lang, flips documentElement.dir
+  // via the various render* calls, and persists via saveStateLocal — i.e.
+  // the real EN→HE user path, not a localStorage bootstrap.
+  await page.evaluate((l) => {
+    try { if (typeof setAppLang === 'function') setAppLang(l); } catch (_) {}
+  }, lang);
+  await page.waitForTimeout(300);
   return { browser, ctx, page, errs };
 }
 
@@ -93,12 +100,15 @@ async function protoSession(proto, { lang = 'en', subject = 'philosophy' }) {
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   await page.goto(`http://127.0.0.1:${proto.port}/`, { waitUntil: 'load' });
   await page.waitForTimeout(400);
-  // Switch subject + lang + open the taste day via __dbg.
+  // Switch subject + lang + open the taste day via __dbg. Set language
+  // BEFORE opening the day so the day renders in the target language.
   await page.evaluate(({ s, l }) => {
     try {
       const dbg = window.__dbg();
-      if (dbg.setLang && l === 'en') dbg.setLang('en');
-      if (dbg.setLang && l === 'he') dbg.setLang('he');
+      // The prototype's setLang does not re-render by itself; it just
+      // flips documentElement.dir + LANG. Setting it before startDay
+      // ensures startDay's translations hit the right table.
+      if (dbg.setLang) dbg.setLang(l);
       const key = 't_' + s;
       dbg.setS(key);
       dbg.startDay(0);
@@ -115,20 +125,23 @@ function rec(name, pass, ev) {
 }
 async function safeClose(s) { try { await s.browser.close(); } catch (_) {} }
 
-async function driveInteractiveToEnd(page, { maxIterations = 300, stepWait = 180, stopAtIter = Infinity } = {}) {
+// Drive the interactive engine with real taps. When stopAtSummary=true,
+// return as soon as #ir-asgo is visible WITHOUT clicking it, so the
+// caller can screenshot the summary screen.
+async function driveInteractiveToEnd(page, { maxIterations = 300, stepWait = 180, stopAtIter = Infinity, stopAtSummary = false } = {}) {
   let iterations = 0;
   while (iterations++ < maxIterations) {
     if (iterations > stopAtIter) return { completed: false, iterations, note: 'stopped' };
-    const kind = await page.evaluate(() => {
+    const kind = await page.evaluate((stop) => {
       const h = document.getElementById('screen-ireader');
       if (!h || !h.classList.contains('active')) return 'host_gone';
       const asgo = h.querySelector('#ir-asgo');
-      if (asgo && !asgo.disabled) { asgo.click(); return 'asgo'; }
+      if (asgo && !asgo.disabled) {
+        if (stop) return 'summary_ready';
+        asgo.click(); return 'asgo';
+      }
       const sheetBtn = h.querySelector('.sheet .btn');
       if (sheetBtn && !sheetBtn.disabled) { sheetBtn.click(); return 'panel'; }
-      // Prefer the correct-answer option if the page has an active
-      // quiz — picking right on first try is the trigger for the
-      // taste-mode big celebration.
       var correctIdx = (typeof window._irPeekQuizCorrect === 'function') ? window._irPeekQuizCorrect() : null;
       if (typeof correctIdx === 'number') {
         var correctOpt = h.querySelector('.opt[data-i="' + correctIdx + '"]:not([disabled]):not(.dim):not(.no):not(.ok):not(.own)');
@@ -141,9 +154,10 @@ async function driveInteractiveToEnd(page, { maxIterations = 300, stepWait = 180
       const go = h.querySelector('#ir-go:not([disabled])');
       if (go) { go.click(); return 'go'; }
       return null;
-    });
+    }, stopAtSummary);
     if (kind === 'host_gone') return { completed: true, iterations, note: 'host_unmounted' };
     if (kind === 'asgo') return { completed: true, iterations };
+    if (kind === 'summary_ready') return { completed: false, atSummary: true, iterations };
     if (kind) { await page.waitForTimeout(stepWait); continue; }
     await page.waitForTimeout(220);
   }
@@ -175,6 +189,11 @@ async function settle(page, hostSel = '#screen-ireader') {
 
 const SUBJECTS = ['philosophy', 'psychology', 'economics'];
 
+// Hebrew char range + check helper. Engine content lines render as
+// <span>{text}</span> inside .msg elements; the first thinker-message
+// text proves the dialogue is in Hebrew.
+function hasHebrew(s) { return typeof s === 'string' && /[֐-׿]/.test(s); }
+
 // ============================================================ T1
 for (const subject of SUBJECTS) {
   for (const lang of ['en', 'he']) {
@@ -183,7 +202,18 @@ for (const subject of SUBJECTS) {
     await s.page.evaluate((sb) => { try { state.subject = sb; } catch(_){} }, subject);
     const prevXp = await s.page.evaluate(() => (state.xp || 0));
     const opened = await s.page.evaluate((sb) => window._irOpenTaste(sb, { entry: 'test' }), subject);
-    await s.page.waitForTimeout(700);
+    await s.page.waitForTimeout(900);
+    // Language sanity BEFORE driving — if this is a HE case and the
+    // engine mounted in English, the run is invalid regardless of the
+    // drive outcome.
+    const langSnap = await s.page.evaluate(() => {
+      const first = document.querySelector('#screen-ireader #ir-feed .ln .msg');
+      return {
+        docDir: document.documentElement.dir,
+        stateLang: (typeof state !== 'undefined' && state && state.lang) || null,
+        firstMsgText: first ? (first.textContent || '').trim() : '',
+      };
+    });
     const drive = await driveInteractiveToEnd(s.page);
     const post = await s.page.evaluate(() => {
       const log = window.__corpusPhLog || [];
@@ -209,15 +239,24 @@ for (const subject of SUBJECTS) {
       && post.completedProps.subject === subject
       && post.completedProps.week_id === 'onboarding'
       && post.completedProps.day_id === 1
+      && post.completedProps.lang === lang
       && typeof post.completedProps.xp_earned === 'number'
       && typeof post.completedProps.celebrations === 'number'
       && typeof post.completedProps.steps_total === 'number';
-    const pass = opened === true && drive.completed
+    // Language-correctness: HE case requires dir=rtl, state.lang='he',
+    // first thinker message contains Hebrew chars. EN case requires
+    // dir=ltr, state.lang='en', first thinker message has NO Hebrew.
+    const expectDir  = lang === 'he' ? 'rtl' : 'ltr';
+    const msgHasHe   = hasHebrew(langSnap.firstMsgText);
+    const langOk     = langSnap.docDir === expectDir
+      && langSnap.stateLang === lang
+      && (lang === 'he' ? msgHasHe : !msgHasHe);
+    const pass = opened === true && drive.completed && langOk
       && post.startedCount === 1 && post.completedCount === 1 && post.abandonedCount === 0
       && post.tasteCompletedCount === 1 && post.onboardingLoaded && post.resumeCleared
       && schemaOk && s.errs.length === 0;
     rec(`T1_${subject}_${lang}_taste_drive`, pass,
-      `opened=${opened} completed=${drive.completed} iters=${drive.iterations} started=${post.startedCount} completed=${post.completedCount} abandoned=${post.abandonedCount} tasteDone=${post.tasteCompletedCount} xp=${post.completedProps&&post.completedProps.xp_earned} celeb=${post.completedProps&&post.completedProps.celebrations} ready=${post.onboardingLoaded} resumeCleared=${post.resumeCleared} errs=${s.errs.length}`);
+      `opened=${opened} completed=${drive.completed} iters=${drive.iterations} started=${post.startedCount} completed=${post.completedCount} abandoned=${post.abandonedCount} tasteDone=${post.tasteCompletedCount} xp=${post.completedProps&&post.completedProps.xp_earned} celeb=${post.completedProps&&post.completedProps.celebrations} ready=${post.onboardingLoaded} resumeCleared=${post.resumeCleared} dir=${langSnap.docDir} stateLang=${langSnap.stateLang} msgHasHe=${msgHasHe} langOk=${langOk} errs=${s.errs.length}`);
     if (!pass && s.errs.length) console.log('  errs:', s.errs.slice(0, 3));
   }
 }
@@ -335,18 +374,56 @@ async function protoAdvanceToAfterOpening(page) {
   });
   await page.waitForTimeout(600);
 }
-async function appAdvanceToSummary(page) {
-  // Drive to end.
-  await driveInteractiveToEnd(page);
+async function appDriveToSummary(page) {
+  return await driveInteractiveToEnd(page, { stopAtSummary: true });
 }
-async function protoAdvanceToSummary(page) {
-  // Drive proto to end — tap option / chip / sheet.btn / #go.
+// Drive proto to the summary WITHOUT clicking #asgo. Correct-answer-
+// first via the proto's _IR_* data equivalent: the proto holds the
+// current step on CUR but doesn't expose a peek; mirror the engine's
+// behaviour by inspecting the active day via __dbg().D.
+async function protoDriveToSummary(page) {
   for (let i = 0; i < 300; i++) {
     const kind = await page.evaluate(() => {
       const asgo = document.querySelector('#asgo');
-      if (asgo && !asgo.disabled) { asgo.click(); return 'asgo'; }
+      if (asgo && !asgo.disabled) return 'summary_ready';
       const sh = document.querySelector('.sheet .btn');
       if (sh && !sh.disabled) { sh.click(); return 'panel'; }
+      // Pick the correct quiz option when a quiz is rendered. The
+      // prototype keeps the current page's steps in a closure, but
+      // __dbg().D exposes D so we can read the page's steps.
+      try {
+        const D = window.__dbg().D;
+        // The page's current step ordering is whatever's being rendered;
+        // we fallback to the first opt if we can't resolve a quiz.
+        if (D && Array.isArray(D.main)) {
+          // Walk every step's script looking for the next un-answered
+          // quiz. Pick the opt with data-i === quiz.c.
+          const opts = Array.from(document.querySelectorAll('#app .opt[data-i]:not([disabled]):not(.ok):not(.no):not(.dim):not(.own)'));
+          if (opts.length) {
+            // Resolve correct c by scanning D.main for a quiz whose
+            // first opt text matches the first visible .opt text.
+            const firstText = (opts[0].textContent || '').trim();
+            const findC = () => {
+              for (const st of D.main) {
+                if (st.script) for (const ln of st.script) {
+                  if (ln && ln.quiz && Array.isArray(ln.quiz.opts) && typeof ln.quiz.c === 'number') {
+                    const o0 = String(ln.quiz.opts[0] || '').replace(/<[^>]+>/g, '').trim();
+                    if (o0 && firstText.indexOf(o0) >= 0) return ln.quiz.c;
+                  }
+                }
+                if (st.quiz && typeof st.quiz.c === 'number' && Array.isArray(st.quiz.opts)) {
+                  const o0 = String(st.quiz.opts[0] || '').replace(/<[^>]+>/g, '').trim();
+                  if (o0 && firstText.indexOf(o0) >= 0) return st.quiz.c;
+                }
+              }
+              return null;
+            };
+            const c = findC();
+            if (typeof c === 'number' && opts[c]) { opts[c].click(); return 'opt_correct'; }
+            opts[0].click(); return 'opt';
+          }
+        }
+      } catch (_) {}
       const opt = document.querySelector('#app .opt:not([disabled]):not(.ok):not(.no):not(.dim)');
       if (opt) { opt.click(); return 'opt'; }
       const chip = document.querySelector('#app .chip:not(.on):not(.dive)');
@@ -355,11 +432,11 @@ async function protoAdvanceToSummary(page) {
       if (go) { go.click(); return 'go'; }
       return null;
     });
-    if (kind === 'asgo') return true;
+    if (kind === 'summary_ready') return { atSummary: true };
     if (!kind) await page.waitForTimeout(220);
     else await page.waitForTimeout(170);
   }
-  return false;
+  return { atSummary: false };
 }
 
 for (const subject of SUBJECTS) {
@@ -380,21 +457,82 @@ for (const subject of SUBJECTS) {
       await protoAdvanceToAfterOpening(p.page);
       await shotApp(a.page, `${subject}-${lang}-step2-app.png`);
       await shotProto(p.page, `${subject}-${lang}-step2-proto.png`);
-      // Summary.
-      await appAdvanceToSummary(a.page);
-      await protoAdvanceToSummary(p.page);
-      await a.page.waitForTimeout(600);
-      await p.page.waitForTimeout(600);
+      // Summary — stop at the engine's summary screen (confetti +
+      // fanfare already fired) and screenshot BEFORE tapping finish.
+      const appAt   = await appDriveToSummary(a.page);
+      const protoAt = await protoDriveToSummary(p.page);
+      // Give the confetti/fanfare time to paint (confetti fires 300ms
+      // after the summary paints in taste mode, with a ~900ms animation
+      // tail).
+      await a.page.waitForTimeout(500);
+      await p.page.waitForTimeout(500);
+      // Verify the engine summary surface is actually present before
+      // snapping — otherwise the screenshot would capture an unrelated
+      // mid-run state and lie about what "summary" means.
+      const appSumOk = await a.page.evaluate(() => {
+        const h = document.getElementById('screen-ireader');
+        return !!(h && h.classList.contains('active') && h.querySelector('.appsum'));
+      });
+      const protoSumOk = await p.page.evaluate(() => !!document.querySelector('#app .appsum'));
       await shotApp(a.page,  `${subject}-${lang}-summary-app.png`);
       await shotProto(p.page, `${subject}-${lang}-summary-proto.png`);
-      const ok = a.errs.length === 0 && p.errs.length === 0;
+      const ok = appAt.atSummary && protoAt.atSummary && appSumOk && protoSumOk
+        && a.errs.length === 0 && p.errs.length === 0;
       rec(`T4_${subject}_${lang}_screenshots`, ok,
-        `appErrs=${a.errs.length} protoErrs=${p.errs.length}`);
+        `appSumOk=${appSumOk} protoSumOk=${protoSumOk} appAtSummary=${appAt.atSummary} protoAtSummary=${protoAt.atSummary} appErrs=${a.errs.length} protoErrs=${p.errs.length}`);
     } finally {
       await safeClose(a); await safeClose(p);
       try { app.s.close(); } catch(_){} try { proto.s.close(); } catch(_){}
     }
   }
+}
+
+// ============================================================ T6 real onboarding Hebrew path
+// Fresh interactive-arm user, no corpus_onboarding_done. Pick Hebrew
+// via the real _onbSetLang('he') path (this is what the real "I'm
+// ready!" → language-pick CTA calls). Then trigger the taste-q step
+// via its real entry point (_onbV2PrepareTasteQ). The interactive-arm
+// branch there calls _irOpenTaste(state.subject, ...). Verify the
+// engine mounts in Hebrew: dir=rtl, state.lang='he', the first
+// rendered thinker message contains Hebrew characters, and the
+// started event carries lang='he'.
+{
+  const app = await startAppServer();
+  const s = await session(app, { subject: 'philosophy', lang: 'en', skipOnboarding: false });
+  // Simulate the real user "I picked Hebrew" tap.
+  await s.page.evaluate(() => {
+    try { _onbSetLang('he'); } catch (_) {}
+    try { state.subject = 'philosophy'; } catch (_) {}
+  });
+  await s.page.waitForTimeout(400);
+  // Trigger the taste-q step the same way the onboarding step advance
+  // does (via _onbV2PrepareTasteQ, the entry function that wires into
+  // _irOpenTaste under the interactive gate).
+  await s.page.evaluate(() => {
+    try { _onbV2PrepareTasteQ(); } catch (e) { console.error(e); }
+  });
+  await s.page.waitForTimeout(1200);
+  const snap = await s.page.evaluate(() => {
+    const h = document.getElementById('screen-ireader');
+    const first = h && h.querySelector('#ir-feed .ln .msg');
+    const log = window.__corpusPhLog || [];
+    const started = log.filter(e => e.event === 'interactive_dialogue_started');
+    return {
+      stateLang: state.lang,
+      docDir: document.documentElement.dir,
+      irActive: !!(h && h.classList.contains('active')),
+      firstMsgText: first ? (first.textContent || '').trim() : '',
+      startedLang: started[0] && started[0].props && started[0].props.lang,
+      onboardingReady: !!window._IR_ONBOARDING_READY,
+    };
+  });
+  await safeClose(s); try { app.s.close(); } catch(_){}
+  const langOk = snap.stateLang === 'he' && snap.docDir === 'rtl'
+    && snap.irActive && hasHebrew(snap.firstMsgText) && snap.startedLang === 'he';
+  const pass = langOk && snap.onboardingReady && s.errs.length === 0;
+  rec('T6_real_onboarding_picks_hebrew_shows_hebrew_dialogue', pass,
+    `stateLang=${snap.stateLang} dir=${snap.docDir} irActive=${snap.irActive} msgHasHe=${hasHebrew(snap.firstMsgText)} startedLang=${snap.startedLang} ready=${snap.onboardingReady} errs=${s.errs.length}`);
+  if (!pass && s.errs.length) console.log('  errs:', s.errs.slice(0, 3));
 }
 
 // ============================================================ T5 fallback
