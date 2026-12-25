@@ -289,9 +289,16 @@ to the next sub-step until the pilot is green.
 
 Every item from the 1b.1 acceptance list with the evidence actually
 observed on the worktree at head `8ee3375`. The isolated harness is
-`scripts/_ir_1b1_harness.mjs` (local-only; ignored by git per the
-`scripts/_*.mjs` rule). The ab-group suite is
-`scripts/ab-group-1a.mjs` (tracked).
+`scripts/ir-1b1.mjs` (tracked — any harness we keep must be tracked,
+no leading underscore). The ab-group suite is `scripts/ab-group-1a.mjs`
+(tracked).
+
+Harness run commands (tracked):
+```
+cd /tmp/corpus-interactive-ch1-ab
+node scripts/ir-1b1.mjs
+node scripts/ab-group-1a.mjs
+```
 
 1. **Deleted files present in `git diff --cached --diff-filter=D`** —
    **PASS**. `dce2d34` staged 94 deletions: `js/interactive-reader.js`
