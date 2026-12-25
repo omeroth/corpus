@@ -252,6 +252,11 @@ Stage 2 commits on `interactive-ch1-ab`, each one line:
 | `8899d80` | Retired 14 `scripts/_ir_*.mjs` pilots (tested old engine, broken under 1a gate-closed). Added `scripts/ab-group-1a.mjs` with 12 explicit named PASS/FAIL checks.                |
 | `a01d5a3` | Supabase sync: partial-upsert ab_group tolerant of missing column (sets `window._abGroupColumnAvailable=false` on first miss, no retries session-wide). `loadProgressFromSupabase` calls `_abGroupApplyServerLock(data.ab_group)`. Added T12a/b/c to the pilot (server lock adopts; debug override survives; server lock without local).  |
 | `4d209d9` | **1b.0**: `scripts/interactive/extract-from-prototype.mjs` (vm-sandbox extractor). Wrote `content/interactive/ch1.js` (788KB, `window._IR_CH1` with SUBJ×3 + DICT×2175 + UI + TAILS + MIDS + NEXTCHAT + SYSFIX + PATCH + ENDR + QFIX + IMG×58 + BULB + NEXT + OTHER/NOTR Sets + HAP + QK + EMO + SCALES + TICKS + PAL + PRAISE + FNHE regex pairs). 58 new webps in `images/interactive/` (flat) + 2 overrides in `images/interactive/psy/`. 6 economics `card-*` keys are expected soft-misses (`card-samuelson`, `card-smith`, `card-marx`, `card-keynes`, `card-friedman`, `card-sen`): the app's existing card screen is used after an interactive dialogue completes, not the engine's `appCard()`. Extractor is idempotent on re-run. |
+| `dc2937f` | **docs**: ab-stage2-handoff first version (goal, decisions, repo rules, commits table, remaining plan). |
+| `5245faf` | **docs**: handoff updates — migration applied note, lazy-load decision, old-folder cleanup in 1b.1, three-path fallback. |
+| `2a3c637` | docs: correct migration applied date 2026-12-29 → 2026-12-25. |
+| `dce2d34` | **1b.1a**: delete old-engine `js/interactive-reader.js` (2184 lines) + 3 old subject image folders (87 webps) + 2 build scripts (`scripts/interactive/{build-strings-js,insert-source-step}.mjs`) + 4 stale `content/interactive/*.js` (strings.js + per-subject ch1). Remove the 5 static `<script>` tags that loaded them. Pre-delete grep for old-folder references outside `js/interactive-reader.js` + `www/` + docs returned empty (see acceptance #2 evidence). |
+| `8ee3375` | **1b.1**: engine port + CSS + lazy loader. `content/interactive/engine.js` (ported 522-line prototype as IIFE, 15 step kinds, closure-scoped globals, `window._irOpen` / `_irClose` / `__IR_ENGINE_READY`). `content/interactive/style.css` scoped to `#screen-ireader` with keyframes renamed to `ir-*` to avoid collision with the app's 22 `pop` keyframes + 1 `pw`. `#screen-ireader` host div added. `_irLoadScriptOnce` / `_irLoadCssOnce` / `_irEnsureLoaded` in index.html — lazy injection, `interactive_fallback` with `reason:'load_failed'` on any load error. `js/.gitkeep` so rsync `--delete` cleans up stale `www/js/`. Gate stays closed from `openReader` side; routing lands in 1b.2. |
 
 ### Status check command
 
@@ -280,72 +285,56 @@ to the next sub-step until the pilot is green.
 
 ---
 
+## 1b.1 acceptance results (shipped `dce2d34` + `8ee3375`)
+
+Every item from the 1b.1 acceptance list with the evidence actually
+observed on the worktree at head `8ee3375`. The isolated harness is
+`scripts/_ir_1b1_harness.mjs` (local-only; ignored by git per the
+`scripts/_*.mjs` rule). The ab-group suite is
+`scripts/ab-group-1a.mjs` (tracked).
+
+1. **Deleted files present in `git diff --cached --diff-filter=D`** —
+   **PASS**. `dce2d34` staged 94 deletions: `js/interactive-reader.js`
+   + both old build scripts + 4 stale `content/interactive/*.js` + all
+   87 old subject-folder webps. `git show --stat dce2d34 | grep "^ d"`
+   confirms.
+2. **Pre-delete grep for old-folder references** — **PASS**. `grep -rn
+   "images/interactive/\(philosophy\|psychology\|economics\)/"` outside
+   `www/`, `node_modules/`, `.git/`, and the handoff doc returned zero
+   matches before deletion.
+3. **`_irEnsureLoaded()` resolves true for interactive-arm** — **PASS**.
+   Harness T1: `{loaded:true, engineReady:true, openIsFn:true,
+   closeIsFn:true}`, 0 pageerrors.
+4. **`_irEnsureLoaded()` resolves false for control-arm, zero
+   `/content/interactive/` requests** — **PASS**. Harness T2:
+   `loaded=false, interactive_reqs=0` (Playwright `page.on('request')`
+   listener).
+5. **`_irOpen('philosophy', 1, 1)` renders first page via DOM `.ln`** —
+   **PASS**. `T3_philosophy_en_renders: active=true lines=1
+   subj=philosophy errs=0`.
+6. **Same for psychology / economics × HE/EN (6 total)** — **PASS**.
+   All six `T3_*` rows PASS, each with `active=true lines≥1
+   subj=<expected>` and 0 pageerrors:
+   - `T3_philosophy_en_renders` / `T3_philosophy_he_renders`
+   - `T3_psychology_en_renders` / `T3_psychology_he_renders`
+   - `T3_economics_en_renders`  / `T3_economics_he_renders`
+7. **Simulated load failure fires `interactive_fallback`** — **PASS**.
+   Harness T6 (server returns 404 for `/content/interactive/ch1.js`):
+   `loaded=false, engineReady=false, fallbacks=1, reason=load_failed`.
+8. **`ab-group-1a.mjs` suite still 15/15 PASS** — **PASS**. Latest
+   run: all T1..T12c green, including T8 `gate_closed_in_1a` which
+   stays correct because the pilot never invokes `_irEnsureLoaded()`
+   so `__IR_ENGINE_READY` is undefined (gate stays closed until a
+   consumer explicitly triggers lazy load — the 1b.2 wiring will).
+
+Harness summary: `SUMMARY: 9/9 PASS`. ab-group-1a:
+`SUMMARY: 15/15 PASS`.
+
+---
+
 ## Remaining plan
 
-### 1b.1 (next) — engine + CSS port, lazy loader, old-layout cleanup
-
-**Files to create:**
-- `content/interactive/engine.js` — port of
-  `/tmp/ir-pkg/corpus-ir-package/source/engine.js` wrapped as an IIFE
-  that sets `window._irOpen(subject, weekId, dayId, opts)` +
-  `window._irClose(reason)` + `window.__IR_ENGINE_READY = true` on
-  load. The prototype's module-top globals (`S, D, A, XP, RUN, last,
-  label, SINCE, STREAK, LASTP, AC`) become closure-scoped.
-- `content/interactive/style.css` — port of `source/style.css`,
-  every rule scoped to `#screen-ireader` so it doesn't leak.
-- `#screen-ireader` host div inside `index.html` (near the other
-  screen divs). Standard screen class contract so `showScreen`
-  routes it cleanly.
-- `_irLoadScriptOnce(path)` / `_irLoadCssOnce(path)` / `_irEnsureLoaded()`
-  in `index.html` — the lazy loader described in **Content loading**
-  above. No `<script>` tag for `content/interactive/*` added to
-  `index.html` statically; everything is injected on first need.
-
-**Files to delete:**
-- `js/interactive-reader.js` (2184 lines; the old clean-chat port)
-- `scripts/interactive/build-strings-js.mjs`
-- `scripts/interactive/insert-source-step.mjs`
-- `images/interactive/philosophy/` (39 webps)
-- `images/interactive/psychology/` (34 webps)
-- `images/interactive/economics/` (14 webps)
-
-Before any deletion of the three old image folders, `grep -rn
-"images/interactive/\(philosophy\|psychology\|economics\)/" --
-':!js/interactive-reader.js' ':!www/'` must return zero results.
-If it doesn't, stop and surface the remaining references rather than
-deleting. Log the grep output in the commit message.
-
-**Wiring (not yet open):**
-- The gate (`__IR_ENGINE_READY=true`) ONLY causes
-  `_interactiveEnabled` to return true when the user is also in the
-  interactive arm. `openReader` wiring + fallback + events land in
-  1b.2 — until then, 1b.1's engine renders in an isolated test
-  harness, not via the gate.
-
-**Acceptance (every item explicit PASS/FAIL with evidence):**
-
-1. Deleted files present in `git diff --cached --diff-filter=D`:
-   `js/interactive-reader.js`, both old build scripts, and all 87
-   files under the three old `images/interactive/<subject>/` folders.
-2. Pre-delete grep for old-folder references returns empty.
-3. `_irEnsureLoaded()` resolves `true` for an interactive-arm user
-   after one call; `window._irOpen` / `_irClose` are functions;
-   `window.__IR_ENGINE_READY === true`.
-4. `_irEnsureLoaded()` resolves `false` for a control-arm user
-   WITHOUT emitting any network request for
-   `content/interactive/*` (verified via Playwright `page.on('request')`
-   listener seeing zero `/content/interactive/` hits).
-5. Isolated Playwright harness opens `_irOpen('philosophy', 1, 1,
-   {entry:'test'})` in a page with `localStorage._ir_debug_mode =
-   'force_interactive'` and `#screen-ireader` becomes `active`,
-   first page renders (checked by DOM `.ln` presence), 0 pageerrors.
-6. Same for psychology/economics × HE/EN (6 total).
-7. Simulated load failure (serve `content/interactive/ch1.js` as
-   404): `_irEnsureLoaded()` resolves `false` and
-   `interactive_fallback` fires with `reason:'load_failed'`.
-8. The `ab-group-1a.mjs` suite stays 15/15 PASS.
-
-### 1b.2 — openReader routing, completion, events
+### 1b.2 (next) — openReader routing, completion, events
 
 **Changes:**
 - `openReader(weekId, dayId, opts)` wrapped with a single try/catch
