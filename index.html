@@ -37618,6 +37618,20 @@ function _syncIntroIframeAppearance() {
 // fired here from the message listener.
 
 function _phCapture(event, props) {
+  // A/B group super-property injection. posthog.register in
+  // _abGroupCommit sets ab_group as a real super property for the
+  // production transport, but the debug sink below doesn't see super
+  // properties merge — Playwright assertions read __corpusPhLog, so
+  // we merge ab_group into props here too. Explicit props win over
+  // the group (callers can override, which matters for
+  // ab_group_assigned's own reason prop coexistence).
+  try {
+    const _g = (typeof _abGroup === 'function') ? _abGroup() : null;
+    if (_g) {
+      props = props || {};
+      if (!('ab_group' in props)) props.ab_group = _g;
+    }
+  } catch (_) {}
   // Debug-build-only sink. Appends every _phCapture call to an in-page
   // array so Playwright assertions can verify event firing without
   // relying on the real PostHog transport. Fires BEFORE the debug
