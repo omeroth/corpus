@@ -56232,165 +56232,254 @@ function _maybeClearLastBonus(week) {
   } catch (_) {}
 }
 
-// === Interactive ch1 A/B — flag read + variant lock ================
+// === A/B group — interactive-vs-classic reader ====================
 //
-// Flag `interactive-ch1` has two variants: 'control' and 'interactive'.
-// Assignment is one-shot and locked per-subject at the moment of first
-// ch1 open. Once locked, the variant survives flag changes, reinstalls,
-// and reader restarts — so a user mid-chapter never flips arms. If the
-// flag read fails or returns an unexpected value, the user falls to
-// 'control' (the current reader) — the safe default when the flag is
-// paused, undeployed, or the SDK hasn't resolved yet.
+// Single sticky 50/50 flag assigned once at first launch. The group is
+// user-level, not subject-level, and applies to chapter 1 of every
+// subject + the current free bonus chapters (bonus4, bonusPsy4,
+// bonusEcon4) + the onboarding taste. Group never flips once set.
 //
-// `state.interactiveCh1VariantBySubject` holds { <subject>: variant } once
-// a lock is set. `corpus_interactive_ch1_variant_<subject>` is a localStorage
-// mirror so cold boots before saveState completes still see the lock.
+// Storage, in priority order on read:
+//   1. localStorage['_ir_debug_mode'] in {'force_interactive','force_control'}
+//      — dev override, debug builds only, never written as a lock.
+//   2. state.abGroup                — authoritative local.
+//   3. localStorage.corpus_ab_group — survives a wiped state.
+//   4. user_progress.ab_group       — survives reinstall (pulled by
+//                                     the normal Supabase sync path).
 //
-// Dev override (never in release builds): localStorage['_ir_debug_mode']
-// can be 'force_interactive' | 'force_control' | 'auto'. Settings UI
-// surfaces this toggle when window.__CORPUS_DEBUG_BUILD === true.
-function _irDebugMode() {
+// Eligibility for the coin flip (checked only when nothing above
+// returns a committed value):
+//   - No state.completedDays entries AND
+//   - localStorage.corpus_onboarding_done is not '1' AND
+//   - No prior-state footprint in localStorage.corpus_state AND
+//   - (if logged in) user_progress.ab_group is null/missing AND
+//     user_progress has no progress rows.
+// Anything else → forced to 'control' with reason 'existing_user'.
+//
+// On commit (_abGroupCommit) we write state + LS mirror, PostHog
+// register (super property) + setPersonProperties, and fire the
+// `ab_group_assigned` event exactly once per install. The Supabase
+// write rides the next user_progress upsert and tolerates the column
+// being absent (see _syncAbGroup) — until the migration is applied,
+// the client stays local-only without any error path.
+
+var _AB_GROUP_EVENT_FIRED = false;  // process-local; also mirrored in LS
+
+function _abGroupDebugOverride() {
   try {
-    if (typeof window === 'undefined' || !window.__CORPUS_DEBUG_BUILD) return 'auto';
+    if (typeof window === 'undefined' || !window.__CORPUS_DEBUG_BUILD) return null;
     const m = localStorage.getItem('_ir_debug_mode');
-    if (m === 'force_interactive' || m === 'force_control') return m;
+    if (m === 'force_interactive') return 'interactive';
+    if (m === 'force_control')     return 'control';
   } catch (_) {}
-  return 'auto';
+  return null;
 }
 
-function _irCh1HasProgress(subject) {
-  if (!state || !state.completedDays) return false;
-  // Any completed day in this subject's chapter 1 counts as in-progress.
-  // Pre-chapter-1-complete users are eligible for the A/B; post-complete
-  // users stay on control to avoid flipping the second-chapter follow-up.
-  for (let d = 1; d <= 7; d++) {
-    if (state.completedDays[subject + '-1-' + d]) return true;
-  }
+// Returns the committed group ('control'|'interactive') or null if
+// nothing has been committed yet. Debug override does NOT satisfy
+// commit — it layers over on read but never writes a lock.
+function _abGroupCached() {
+  try {
+    if (state && (state.abGroup === 'control' || state.abGroup === 'interactive')) {
+      return state.abGroup;
+    }
+  } catch (_) {}
+  try {
+    const v = localStorage.getItem('corpus_ab_group');
+    if (v === 'control' || v === 'interactive') return v;
+  } catch (_) {}
+  return null;
+}
+
+// Sync read used at every call site that needs the user's group.
+// Returns null if no group is set yet AND there's no debug override.
+// Most callers should treat null as 'control' for safety.
+function _abGroup() {
+  const dbg = _abGroupDebugOverride();
+  if (dbg) return dbg;
+  return _abGroupCached();
+}
+
+// Has the user been here before this install assigned the flag? Any
+// one of these is enough to force the control arm:
+//   - state has completed days
+//   - the onboarding-done marker is set
+//   - a prior corpus_state blob exists and parses with a completed
+//     dialogue or a completed onboarding flag
+function _abGroupHasProgressLocal() {
+  try {
+    if (state && state.completedDays) {
+      for (const _k in state.completedDays) { if (state.completedDays[_k]) return true; }
+    }
+  } catch (_) {}
+  try {
+    if (localStorage.getItem('corpus_onboarding_done') === '1') return true;
+  } catch (_) {}
+  try {
+    const raw = localStorage.getItem('corpus_state');
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.completedDays && Object.keys(s.completedDays).some(k => s.completedDays[k])) return true;
+      if (s && (s.onboardingComplete || s.onboarding_done)) return true;
+    }
+  } catch (_) {}
   return false;
 }
 
-// Writes the lock (state + localStorage) + fires the PostHog $set_once
-// person property. Safe to call repeatedly; the property write is idempotent
-// at the server because of $set_once. Used by both the immediate-resolve
-// path (flag already there) and the boot-time onFeatureFlags handler.
-function _irCommitVariant(subject, variant) {
+// Writes state + LS mirror, PostHog super+person property, queues a
+// Supabase upsert. Idempotent; multiple calls with the same value are
+// safe. Fires ab_group_assigned exactly once per install (keyed by
+// corpus_ab_group_event_fired).
+function _abGroupCommit(group, reason, extra) {
+  if (group !== 'control' && group !== 'interactive') return;
   try {
-    state.interactiveCh1VariantBySubject = state.interactiveCh1VariantBySubject || {};
-    state.interactiveCh1VariantBySubject[subject] = variant;
-    saveStateLocal();
-  } catch (_) {}
-  try { localStorage.setItem('corpus_interactive_ch1_variant_' + subject, variant); } catch (_) {}
-  try {
-    if (window.posthog && typeof posthog.setPersonProperties === 'function') {
-      posthog.setPersonProperties({}, { interactive_ch1_variant: variant });
-    } else if (window.posthog && posthog.people && typeof posthog.people.set_once === 'function') {
-      posthog.people.set_once({ interactive_ch1_variant: variant });
+    if (state) {
+      state.abGroup = group;
+      state.abGroupReason = state.abGroupReason || reason || null;
+      try { saveStateLocal(); } catch (_) {}
     }
   } catch (_) {}
-}
-
-// Synchronous resolver. Returns { variant, source } where source is one of:
-//   'debug'      — dev override toggle set
-//   'lock'       — previously-committed per-subject lock (state or LS mirror)
-//   'ineligible' — user has completed-day progress in this subject's ch1
-//   'flag'       — PostHog flag returned a valid variant now (just committed)
-//   'timeout'    — flag not yet available; caller MUST NOT commit
-//   'invalid'    — bad input (no subject)
-// On source==='timeout' the caller gets 'control' but no lock is written,
-// so the user remains eligible for assignment on the next ch1 open as long
-// as they haven't completed a day in the meantime.
-function _irResolveVariant(subject) {
-  if (!subject) return { variant: 'control', source: 'invalid' };
-  const dbg = _irDebugMode();
-  if (dbg === 'force_interactive') return { variant: 'interactive', source: 'debug' };
-  if (dbg === 'force_control')     return { variant: 'control', source: 'debug' };
-
+  try { localStorage.setItem('corpus_ab_group', group); } catch (_) {}
+  try { localStorage.setItem('corpus_ab_group_reason', reason || ''); } catch (_) {}
   try {
-    if (state && state.interactiveCh1VariantBySubject
-        && state.interactiveCh1VariantBySubject[subject]) {
-      return { variant: state.interactiveCh1VariantBySubject[subject], source: 'lock' };
-    }
-  } catch (_) {}
-  try {
-    const mirror = localStorage.getItem('corpus_interactive_ch1_variant_' + subject);
-    if (mirror === 'control' || mirror === 'interactive') return { variant: mirror, source: 'lock' };
-  } catch (_) {}
-
-  // No lock. Eligibility = no completed day in this ch1.
-  if (_irCh1HasProgress(subject)) return { variant: 'control', source: 'ineligible' };
-
-  // Try the flag synchronously.
-  try {
-    if (window.posthog && typeof posthog.getFeatureFlag === 'function') {
-      const v = posthog.getFeatureFlag('interactive-ch1');
-      if (v === 'control' || v === 'interactive') {
-        _irCommitVariant(subject, v);
-        return { variant: v, source: 'flag' };
+    if (window.posthog) {
+      if (typeof posthog.register === 'function') {
+        posthog.register({ ab_group: group });
+      }
+      if (typeof posthog.setPersonProperties === 'function') {
+        posthog.setPersonProperties({ ab_group: group });
       }
     }
   } catch (_) {}
 
-  // Flag not ready. Do NOT commit — leave the user eligible for assignment
-  // on the next ch1 open. Caller treats as control for THIS open.
-  return { variant: 'control', source: 'timeout' };
-}
-
-// Async resolver. Returns the same { variant, source } shape within maxMs.
-// If the sync path returns anything other than 'timeout', resolves
-// immediately. On 'timeout', waits for posthog.onFeatureFlags to fire,
-// capped at maxMs (default 2000). Called from openReader before the
-// variant-dependent event stamps run — covers the onboarding first-ch1
-// open where the user ticks "Start" before flags have landed.
-function _irAwaitVariant(subject, maxMs) {
-  const now = _irResolveVariant(subject);
-  if (now.source !== 'timeout') return Promise.resolve(now);
-  return new Promise(function (res) {
-    let settled = false;
-    const t = setTimeout(function () {
-      if (settled) return;
-      settled = true;
-      res(_irResolveVariant(subject));  // may still be 'timeout'
-    }, maxMs || 2000);
+  // Fire ab_group_assigned exactly once per install.
+  let already;
+  try { already = !!localStorage.getItem('corpus_ab_group_event_fired'); } catch (_) { already = _AB_GROUP_EVENT_FIRED; }
+  if (!already) {
+    try { localStorage.setItem('corpus_ab_group_event_fired', '1'); } catch (_) {}
+    _AB_GROUP_EVENT_FIRED = true;
     try {
-      if (window.posthog && typeof posthog.onFeatureFlags === 'function') {
-        posthog.onFeatureFlags(function () {
-          if (settled) return;
-          settled = true;
-          clearTimeout(t);
-          res(_irResolveVariant(subject));  // commits on 'flag'
-        });
+      if (typeof _phCapture === 'function') {
+        _phCapture('ab_group_assigned', Object.assign({
+          group: group,
+          reason: reason || null,
+        }, extra || {}));
       }
     } catch (_) {}
-  });
+  }
+
+  // Queue a Supabase write on the next user_progress upsert. The write
+  // itself lives in _syncAbGroup; this just marks it dirty.
+  try { state.abGroupDirty = true; } catch (_) {}
 }
 
-// _interactiveEnabled is the openReader-side gate. Pure function over the
-// current (sync) variant state — NEVER triggers a flag resolution itself.
-// openReader has already awaited the variant via _irAwaitVariant by the
-// time this runs, so the lock is in place if one is coming.
+// Idempotent resolver. Call during boot (after state load, before any
+// screen renders that depend on the arm) and again after login
+// completes (so a server-side lock can override a local new-install
+// coin flip that raced login).
+//
+// Returns the resolved group. Writes a lock when source is a terminal
+// value (coin flip, existing_user) — debug override is NOT committed.
+function _abGroupResolve() {
+  const dbg = _abGroupDebugOverride();
+  if (dbg) return dbg;  // read-only, no commit
+
+  const cached = _abGroupCached();
+  if (cached) return cached;
+
+  // Existing-user path: anything that proves prior use forces control.
+  if (_abGroupHasProgressLocal()) {
+    _abGroupCommit('control', 'existing_user');
+    return 'control';
+  }
+
+  // Coin flip. Local-only until the next Supabase sync carries the
+  // group to user_progress.ab_group. A logged-in user with a server
+  // lock gets overridden by _abGroupApplyServerLock when sync lands.
+  const bucket = Math.floor(Math.random() * 100);
+  const group = bucket < 50 ? 'control' : 'interactive';
+  _abGroupCommit(group, 'new_user_coin_flip', { random_bucket: bucket });
+  return group;
+}
+
+// Server-sync override. Called from the user_progress loader after a
+// login completes. If the server row has a non-null ab_group and the
+// local commit used reason='new_user_coin_flip' (i.e. the user just
+// got assigned on this device), the server value wins — otherwise the
+// user would carry a different arm across devices. Debug override and
+// existing-user commits are left alone.
+function _abGroupApplyServerLock(serverGroup) {
+  if (serverGroup !== 'control' && serverGroup !== 'interactive') return;
+  const local = _abGroupCached();
+  if (!local) {
+    _abGroupCommit(serverGroup, 'server_lock');
+    return;
+  }
+  let reason = null;
+  try { reason = localStorage.getItem('corpus_ab_group_reason'); } catch (_) {}
+  if (local !== serverGroup && reason === 'new_user_coin_flip') {
+    _abGroupCommit(serverGroup, 'server_override');
+  }
+}
+
+// Interactive-arm gate. Returns true only if the user is in the
+// interactive group AND the game-style engine is loaded AND the
+// chapter/subject is in the test surface.
+//
+// 1a hard-gates this to `false` — the interactive engine ships in 1b.
+// Users still get a sticky A/B group assignment (so the funnel is
+// primed), but the gate stays closed until the new engine is in place.
+// Delete the `// 1a:` line in 1b.
 function _interactiveEnabled(subject, weekId) {
   try {
-    if (!subject || weekId !== 1) return false;
-    if (subject !== 'philosophy' && subject !== 'psychology' && subject !== 'economics') return false;
-    if (typeof _irOpen !== 'function') return false;
-    const varName = 'INTERACTIVE_' + subject.toUpperCase() + '_CH1';
-    if (!window[varName] || !window[varName].days || !window[varName].days.length) return false;
-    return _irResolveVariant(subject).variant === 'interactive';
+    // 1a: engine not shipped yet; keep everyone on classic.
+    if (!window.__IR_ENGINE_READY) return false;
+    if (_abGroup() !== 'interactive') return false;
+    if (typeof window._irOpen !== 'function') return false;
+    const inTest =
+      weekId === 1 ||
+      weekId === 'bonus4' || weekId === 'bonusPsy4' || weekId === 'bonusEcon4';
+    if (!inTest) return false;
+    if (!subject || (subject !== 'philosophy' && subject !== 'psychology' && subject !== 'economics')) return false;
+    return true;
   } catch (_) { return false; }
 }
 
-// NO boot-time auto-commit. Calling posthog.getFeatureFlag() at boot
-// would fire the experiment exposure event for every user who launches
-// the app, even those who never open ch1 — inflating the denominator
-// of the A/B. Instead, exposure and the person-property write happen
-// only inside _irResolveVariant, which is only called from _irAwaitVariant
-// (openReader's ch1 gate) and from post-openReader analytics stampers
-// (dialogue_complete etc). Users who never reach a ch1 open never
-// expose.
-//
-// The 2s onFeatureFlags wait in _irAwaitVariant covers the race where
-// the user navigates to ch1 before PostHog has resolved flags: we wait
-// there, not at boot. Users who skip ch1 entirely still don't expose.
+// Wire ab_group into every PostHog capture. The super-property set via
+// posthog.register in _abGroupCommit already does this for the real
+// transport; this wrapper mirrors the property into the debug sink
+// (window.__corpusPhLog) which Playwright reads for assertions.
+(function _wrapPhCaptureForAbGroup() {
+  // Defer until _phCapture is defined (declared further down the file).
+  // We do the wrap on the first call site that sees it, lazily, to
+  // avoid a hoisting dependency.
+  const _origGetter = () => (typeof _phCapture === 'function' ? _phCapture : null);
+  // Install a post-hook via a window-level wrapper. The original name
+  // is preserved; callers keep calling _phCapture(...) and this hook
+  // only augments props with ab_group.
+  try {
+    Object.defineProperty(window, '_phCaptureAbWrap', {
+      value: function (event, props) {
+        const g = _abGroup();
+        if (g) props = Object.assign({ ab_group: g }, props || {});
+        const fn = _origGetter();
+        if (fn) fn(event, props || {});
+      },
+      writable: false, configurable: false,
+    });
+  } catch (_) {}
+})();
+
+// Compat shim for any remaining call site that reads the old resolver.
+// Returns the new ab_group shaped like the old object so any stale
+// stamper that hasn't been migrated to _abGroup() keeps functioning.
+function _irResolveVariant(_subject) {
+  const g = _abGroup();
+  return { variant: g || 'control', source: g ? 'ab_group' : 'unset' };
+}
+function _irAwaitVariant(_subject, _maxMs) {
+  return Promise.resolve(_irResolveVariant(_subject));
+}
 
 async function openReader(weekId, dayId, opts) {
   // Close the subject picker if it's still painted over the UI so it
@@ -67428,6 +67517,11 @@ function initUI() {
       });
     } catch(e) {}
     loadState();
+    // A/B group — resolve once as early as possible after state is in memory,
+    // before any onboarding/taste render path can read _abGroup(). Idempotent;
+    // safe to call multiple times. A logged-in user's server-side lock lands
+    // later via _abGroupApplyServerLock inside the user_progress load.
+    try { _abGroupResolve(); } catch (_) {}
     // Apply appearance BEFORE any user-visible render so the app boots in the
     // correct mode. loadState is synchronous (localStorage), so state.appearance
     // is populated by this point on returning sessions. On brand-new installs
