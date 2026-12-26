@@ -278,6 +278,7 @@ try {
       const expectedNarrator = { philosophy:'soc', philbonus:'soc', psychology:'freud', psybonus:'freud', economics:'smith', econbonus:'smith' };
       let narratorEntries = 0, narratorOk = 0;
       const narratorFails = [];
+      const ALIAS_NAME_OK = { witt: /Wittgenstein/, jung: /Jung/ };
       for (const e of INTROS) {
         const S = SUBJ[e.subject];
         if (!S) { bad.push(e.subject + ' d' + e.day + ' (no SUBJ)'); continue; }
@@ -288,11 +289,40 @@ try {
         const spCH = line && S.CH[line.s];
         const lblOk = s0 && s0.k === 'chat' && s0.label === 'Who am I?';
         const txtOk = line && line.t === e.line;
+        // 1s strict speaker/image rules for speaker=self:
+        //   - speaker key is NOT friend/critic (would render as Dan)
+        //   - speaker key is NOT the narrator for this subject
+        //     (unless entry is speaker=narrator, handled separately)
+        //   - CH[line.s].n === entry.name (exact), with two explicit
+        //     ch1 aliases (witt → Wittgenstein / jung → Carl Gustav Jung)
+        //   - image is the thinker's chibi (b_* for bonus, or a ch1
+        //     chibi key like skinner/keynes/freud/socrates)
+        const narratorForSubject = { philosophy:'soc', philbonus:'soc', psychology:'freud', psybonus:'freud', economics:'smith', econbonus:'smith' }[e.subject];
+        let speakerStrictOk = true;
+        if (e.speaker === 'self') {
+          // friend/critic are always generic. The narrator key is
+          // allowed only when the narrator IS the day's thinker
+          // (philosophy d1 Socrates, psychology d3 Freud, economics
+          // d2 Smith) — detected via CH[sKey].n === entry.name.
+          const narratorIsSelf = (line && line.s === narratorForSubject && spCH && spCH.n === e.name);
+          if (line && (line.s === 'friend' || line.s === 'critic' || (line.s === narratorForSubject && !narratorIsSelf))) speakerStrictOk = false;
+          const alias = ALIAS_NAME_OK[line && line.s];
+          const chName = spCH && spCH.n;
+          const nameExactOk = chName === e.name;
+          const nameAliasOk = alias && alias.test(e.name) && alias.test(chName);
+          if (!nameExactOk && !nameAliasOk) speakerStrictOk = false;
+          // Image sanity: CH.i must be a non-empty string.
+          if (!spCH || !spCH.i || typeof spCH.i !== 'string') speakerStrictOk = false;
+        } else {
+          // narrator: speaker key MUST be the subject's narrator
+          speakerStrictOk = line && line.s === narratorForSubject;
+          if (spCH && spCH.n === e.name) speakerStrictOk = false; // living thinker must not speak
+        }
         const hasImg = spCH && spCH.i && typeof spCH.i === 'string' && spCH.i.length > 0;
         const heLineOk = UI[e.line] === e.line_he;
         const heNameOk = UI[e.name] === e.name_he;
-        if (lblOk && txtOk && hasImg && heLineOk && heNameOk) okCount++;
-        else bad.push(e.subject + ' d' + e.day + ' lblOk=' + lblOk + ' txtOk=' + txtOk + ' hasImg=' + hasImg + ' heLineOk=' + heLineOk + ' heNameOk=' + heNameOk);
+        if (lblOk && txtOk && hasImg && heLineOk && heNameOk && speakerStrictOk) okCount++;
+        else bad.push(e.subject + ' d' + e.day + ' lblOk=' + lblOk + ' txtOk=' + txtOk + ' hasImg=' + hasImg + ' heLineOk=' + heLineOk + ' heNameOk=' + heNameOk + ' speakerStrictOk=' + speakerStrictOk + ' sKey=' + (line && line.s) + ' spN=' + (spCH && spCH.n));
         if (e.speaker === 'narrator') {
           narratorEntries++;
           const expected = expectedNarrator[e.subject];

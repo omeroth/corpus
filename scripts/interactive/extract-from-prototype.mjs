@@ -345,34 +345,47 @@ function lit(v, seen = new WeakSet()) {
           }
         }
       } else {
-        // speaker === 'self' (default): first-person intro by the
-        // dialogue's main thinker. Exact-name match in CH, then
-        // last-token fallback (Wittgenstein/Jung), then bonus-CH
-        // injection if no match exists yet.
+        // speaker === 'self': first-person intro by the dialogue's
+        // main thinker. Resolution rules (strict, no fuzzy matching —
+        // 1s round fixed psybonus d1 "Daniel Kahneman" landing on
+        // CH.friend because "Daniel".includes("Dan")):
+        //   1. Exact CH.n === entry.name match.
+        //   2. Two name aliases where the ch1 CH shortens the name:
+        //      Wittgenstein ("Ludwig Wittgenstein" → CH.witt),
+        //      Carl Jung    ("Carl Jung"           → CH.jung).
+        //   3. Two bonus days that reuse a ch1 CH entry:
+        //      psybonus d4 Skinner  → CH.skinner,
+        //      econbonus d2 Keynes  → CH.keynes.
+        //   4. Any other bonus-subject day: day.home is the thinker's
+        //      own chibi key (b_kahneman, b_mischel, …). Create a CH
+        //      entry for that key with the intro name + chibi avatar.
+        //   5. No match → THROW. No silent fuzzy fallback.
+        const CH1_NAME_ALIASES = {
+          philosophy: { 'Ludwig Wittgenstein': 'witt' },
+          psychology: { 'Carl Jung': 'jung' },
+        };
+        const BONUS_CH1_SHARED = {
+          psybonus:  { 4: 'skinner' },
+          econbonus: { 2: 'keynes'  },
+        };
+        let resolvedViaAlias = false;
         for (const k of Object.keys(S.CH || {})) {
           if (S.CH[k] && S.CH[k].n === entry.name) { sKey = k; chEntry = S.CH[k]; break; }
         }
-        if (!sKey) {
-          const introTokens = String(entry.name).split(/\s+/);
-          const introLast = introTokens[introTokens.length - 1];
-          const candidates = [];
-          for (const k of Object.keys(S.CH || {})) {
-            const chName = S.CH[k] && S.CH[k].n;
-            if (!chName) continue;
-            const chTokens = chName.split(/\s+/);
-            const chLast = chTokens[chTokens.length - 1];
-            if (chLast === introLast || chName.includes(entry.name) || entry.name.includes(chName)) {
-              candidates.push(k);
-            }
-          }
-          if (candidates.length === 1) { sKey = candidates[0]; chEntry = S.CH[sKey]; }
+        if (!sKey && CH1_NAME_ALIASES[entry.subject] && CH1_NAME_ALIASES[entry.subject][entry.name]) {
+          const alias = CH1_NAME_ALIASES[entry.subject][entry.name];
+          if (S.CH[alias]) { sKey = alias; chEntry = S.CH[alias]; resolvedViaAlias = true; }
+        }
+        if (!sKey && BONUS_CH1_SHARED[entry.subject] && BONUS_CH1_SHARED[entry.subject][entry.day]) {
+          const shared = BONUS_CH1_SHARED[entry.subject][entry.day];
+          if (S.CH[shared]) { sKey = shared; chEntry = S.CH[shared]; }
         }
         if (!sKey && /bonus/.test(entry.subject)) {
-          sKey = String(day.home || '').trim();
-          if (!sKey) {
-            introReport.skipped.push({ subject: entry.subject, day: entry.day, reason: 'no day.home' });
-            continue;
+          const bKey = String(day.home || '').trim();
+          if (!bKey) {
+            throw new Error('extractor intros: no day.home for ' + entry.subject + ' d' + entry.day);
           }
+          sKey = bKey;
           if (!S.CH[sKey]) {
             S.CH[sKey] = { n: entry.name, i: day.home };
             chEntry = S.CH[sKey];
@@ -382,8 +395,25 @@ function lit(v, seen = new WeakSet()) {
           }
         }
         if (!sKey) {
-          introReport.skipped.push({ subject: entry.subject, day: entry.day, reason: 'no CH match for ' + entry.name });
-          continue;
+          throw new Error('extractor intros: no CH match for ' + entry.subject + ' d' + entry.day + ' "' + entry.name + '" (speaker=self)');
+        }
+        // Safety net — never allow speaker=self to land on friend /
+        // critic (always generic). For named keys, the resolved CH.n
+        // must equal the intro name (prevents "Daniel Kahneman" →
+        // CH.friend "Dan" or any other name mismatch). A philosophy
+        // d1 intro ("Socrates") legitimately resolves to CH.soc with
+        // n="Socrates" — this guard passes because name matches.
+        if (sKey === 'friend' || sKey === 'critic') {
+          throw new Error('extractor intros: speaker=self for ' + entry.subject + ' d' + entry.day + ' "' + entry.name + '" resolved to generic key ' + sKey + ' — refusing (would render as Dan/critic)');
+        }
+        // Name check: must equal the intended intro name UNLESS the
+        // resolution came through an explicit alias (Wittgenstein,
+        // Jung — those CH entries deliberately ship with a shorter
+        // name than the intros file's full form). Shared-ch1 keys
+        // (skinner/keynes) and bonus-day b_* keys both land with the
+        // full name so this check applies to them.
+        if (!resolvedViaAlias && chEntry && chEntry.n !== entry.name) {
+          throw new Error('extractor intros: speaker=self for ' + entry.subject + ' d' + entry.day + ' "' + entry.name + '" resolved to CH.' + sKey + ' with name "' + chEntry.n + '" — name mismatch');
         }
       }
       // Skip if the first step is already a "Who am I?" chat — makes the
