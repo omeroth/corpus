@@ -114,8 +114,28 @@ async function driveInteractiveToEnd(page, { maxIterations = 400, stepWait = 180
       if (go) { go.click(); return 'go'; }
       return null;
     });
-    if (kind === 'host_gone') return { completed: true, iterations, lastClick, note: 'host_unmounted' };
-    if (kind === 'asgo') return { completed: true, iterations, lastClick: 'asgo' };
+    if (kind === 'host_gone' || kind === 'asgo') {
+      // 1i interposed the classic quiz_summary between engine-complete and
+      // finishDay: the engine's onFinish runs, _irClose unmounts the host,
+      // then openReader paints .qs-sum inside #screen-reader with a blue
+      // "Complete Dialogue ✓" footer. The end-to-end drive therefore has
+      // to tap that footer to reach finishDay → state.completedDays. Tap
+      // it here when visible; if absent (taste wrapper path, or #ir-asgo
+      // path for self-contained runs), return success unchanged.
+      for (let s = 0; s < 20; s++) {
+        const tapped = await page.evaluate(() => {
+          const qs = document.querySelector('.qs-sum');
+          if (!qs) return 'none';
+          const n = document.getElementById('reader-next-btn');
+          if (n && !n.disabled && n.dataset.finish === '1') { n.click(); return 'tapped'; }
+          return 'waiting';
+        }).catch(() => 'none');
+        if (tapped === 'tapped') { await page.waitForTimeout(600); break; }
+        if (tapped === 'none' && s > 2) break;
+        await page.waitForTimeout(150);
+      }
+      return { completed: true, iterations, lastClick: lastClick || kind };
+    }
     if (kind) { lastClick = kind; await page.waitForTimeout(stepWait); continue; }
     // Nothing clickable — either engine is typing/sleeping or we're stuck.
     await page.waitForTimeout(220);

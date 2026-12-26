@@ -175,9 +175,24 @@ async function session(initLS, initFlags) {
   record('T7_ab_group_on_every_event', ok, `total=${r.total} missing=[${r.missing.join(',')}] group=${r.g}`);
 }
 
-// --- T8: 1a gate closed everywhere (engine not shipped) ----------------
+// --- T8: post-1b gate shape — open for test surface, closed off-surface -
+// Pre-1b this asserted the gate was closed everywhere (engine not yet
+// shipped). After 1b/1c/1d shipped, the engine + bonus4 + onboarding
+// bundles load lazily and the gate opens for their chapters. The test
+// surface is: ch1 (all 3 subjects), the 3 bonus4 weeks, and the
+// 'onboarding' sentinel; everything else must stay closed.
 {
   const { page, ctx } = await session({ _ir_debug_mode: 'force_interactive' }, { debug: true });
+  await page.evaluate(async () => {
+    // Prime all three lazy bundles so _interactiveEnabled's readiness
+    // checks (__IR_ENGINE_READY, _IR_BONUS4_READY, _IR_ONBOARDING_READY)
+    // all have a chance to resolve. Failures bubble into the gate
+    // returning false for the matching surface — same signal production
+    // sees when a load fails.
+    try { await _irEnsureLoaded('ch1'); } catch (_) {}
+    try { await _irEnsureLoaded('bonus4'); } catch (_) {}
+    try { await _irEnsureLoaded('onboarding'); } catch (_) {}
+  });
   const r = await page.evaluate(() => ({
     ch1_phil: _interactiveEnabled('philosophy', 1),
     ch1_psy:  _interactiveEnabled('psychology', 1),
@@ -185,12 +200,19 @@ async function session(initLS, initFlags) {
     b4_phil:  _interactiveEnabled('philosophy', 'bonus4'),
     b4_psy:   _interactiveEnabled('psychology', 'bonusPsy4'),
     b4_econ:  _interactiveEnabled('economics',  'bonusEcon4'),
+    onb_phil: _interactiveEnabled('philosophy', 'onboarding'),
+    onb_psy:  _interactiveEnabled('psychology', 'onboarding'),
+    onb_econ: _interactiveEnabled('economics',  'onboarding'),
     ch2_phil: _interactiveEnabled('philosophy', 2),
+    ch3_psy:  _interactiveEnabled('psychology', 3),
     engineReady: !!window.__IR_ENGINE_READY,
   }));
   await ctx.close();
-  const anyOpen = Object.values(r).some(v => v === true);
-  record('T8_gate_closed_in_1a', !anyOpen && r.engineReady === false, `engineReady=${r.engineReady} any_open=${anyOpen}`);
+  const inSurface = [r.ch1_phil, r.ch1_psy, r.ch1_econ, r.b4_phil, r.b4_psy, r.b4_econ, r.onb_phil, r.onb_psy, r.onb_econ];
+  const offSurface = [r.ch2_phil, r.ch3_psy];
+  const ok = r.engineReady === true && inSurface.every(v => v === true) && offSurface.every(v => v === false);
+  record('T8_gate_open_on_test_surface_closed_off', ok,
+    `engineReady=${r.engineReady} inSurface=[${inSurface.join(',')}] offSurface=[${offSurface.join(',')}]`);
 }
 
 // --- T9: 1.5x level thresholds for interactive; unchanged for control --
