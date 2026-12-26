@@ -39651,12 +39651,96 @@ function _onbMeasureLabelLeft(container) {
 // progress bar via _onbRenderProgress, and toggles the .onb-active
 // class on the step's DOM node. If the step's DOM id is null, treats
 // it as a partial-ladder ship — see the mitigation below.
+// Interactive onboarding taste (steps 18-21). The classic sequence runs
+// taste-1 → taste-2 → taste-q → first-card, four separate screens the
+// user tapped through. The interactive arm replaces all four with the
+// engine-driven semi-dialogue. _onbEnterInteractiveTaste below drives
+// the handoff; _onbIrTasteFallback flips true on load/engine failure so
+// the intercept inside _onbShowStep stops firing and the classic flow
+// takes over from the first taste screen onwards. Scoped to this
+// onboarding session (not persisted) so a reload re-attempts the engine.
+let _onbIrTasteFallback = false;
+let _onbIrTasteFiring = false;
+function _onbEnterInteractiveTaste() {
+  if (_onbIrTasteFiring) return;
+  _onbIrTasteFiring = true;
+  try { document.documentElement.classList.add('ir-onb-taste-pending'); } catch (_) {}
+  // Persist the taste checkpoint at step 20. A reload mid-taste
+  // reopens onboarding at 20 and re-enters this intercept; the engine's
+  // state.irResume carries the mid-dialogue position.
+  try { localStorage.setItem('corpus_onboarding_step', '20'); } catch (_) {}
+  // Funnel: fire one onboarding_step_shown for step 20 so the taste
+  // event lands even though we skipped the classic render.
+  try {
+    _phCapture('onboarding_step_shown', {
+      step: 20, phase: _ONB_STEP_TO_PHASE[20] || 1, flow_version: 5,
+      step_id: (_ONB_STEP_ID_ANNOTATIONS && _ONB_STEP_ID_ANNOTATIONS[20]) || 'onb-v2-taste-q',
+    });
+  } catch (_) {}
+  const subject = state.subject || 'philosophy';
+  let p;
+  try {
+    p = _irOpenTaste(subject, {
+      entry: 'onboarding_taste',
+      onFinish: function () {
+        try { document.documentElement.classList.remove('ir-onb-taste-pending'); } catch (_) {}
+        _onbIrTasteFiring = false;
+        // Semi-dialogue replaces steps 18..21. Advance to step 22 (streak)
+        // — the first classic screen after the taste sequence.
+        try { _onbAdvanceStep(21, 22); } catch (_) {}
+      },
+    });
+  } catch (_) { p = Promise.resolve(false); }
+  Promise.resolve(p).then(function (ok) {
+    if (!ok) {
+      _onbIrTasteFallback = true;
+      _onbIrTasteFiring = false;
+      try { document.documentElement.classList.remove('ir-onb-taste-pending'); } catch (_) {}
+      // Fallback: render the full classic taste sequence starting at
+      // the first classic screen. _onbIrTasteFallback suppresses the
+      // intercept on this and subsequent renders of steps 18-21.
+      try { _onbShowStep(18); } catch (_) {}
+    }
+  }).catch(function () {
+    _onbIrTasteFallback = true;
+    _onbIrTasteFiring = false;
+    try { document.documentElement.classList.remove('ir-onb-taste-pending'); } catch (_) {}
+    try { _onbShowStep(18); } catch (_) {}
+  });
+}
+
 function _onbShowStep(n) {
   // Bound check is map-aware so satellite slots past _ONB_TOTAL_STEPS
   // (e.g. source at 37) remain reachable. A slot that's neither
   // in-range nor present in the registry (e.g. slot 36, the paywall-
   // close completion sentinel) trips _onbComplete.
   if (n < 1 || (n > _ONB_TOTAL_STEPS && _ONB_STEP_TO_ID[n] === undefined)) { _onbComplete(); return; }
+  // Preload the onboarding engine bundle at the very start of
+  // onboarding for interactive-arm users so by the time the user
+  // taps through to the taste step the engine is already mounted
+  // and the engine-driven semi-dialogue replaces the classic
+  // sequence without a loading flash. Fire-and-forget; failures
+  // surface at taste time via _onbEnterInteractiveTaste's fallback.
+  try {
+    if (n === 1 && typeof _abGroup === 'function' && _abGroup() === 'interactive'
+        && typeof _irEnsureLoaded === 'function' && !window._IR_ONBOARDING_READY) {
+      _irEnsureLoaded('onboarding');
+    }
+  } catch (_) {}
+  // Interactive-arm taste intercept. Steps 18-21 are the four classic
+  // taste screens (taste-1 quote card, taste-2 reveal prose, taste-q
+  // question, first-card thinker preview). The semi-dialogue replaces
+  // the entire sequence in the interactive arm; the engine handles
+  // visibility (html.ir-onb-taste-pending hides the classic layer
+  // until html.ir-active takes over on mount). Fallback flag flips
+  // the intercept off on load/engine failure so the classic sequence
+  // renders from the first taste screen.
+  if (n >= 18 && n <= 21
+      && !_onbIrTasteFallback
+      && typeof _abGroup === 'function' && _abGroup() === 'interactive') {
+    _onbEnterInteractiveTaste();
+    return;
+  }
   // Null slots (step 6 gender) silently advance to the next real step
   // — the slot number stays stable so the funnel's onboarding_step_shown
   // events keep lining up across flow-version bumps. R41h: step 31
@@ -57263,9 +57347,18 @@ async function openReader(weekId, dayId, opts) {
           try { window._irClose('completed'); } catch (_) {}
           // Scope required for the classic quiz_summary section + the
           // v7 dc-stats + thinker-card surfaces finishDay later walks.
+          // #screen-reader.reader-v7 is what hides the legacy
+          // .reader-topbar (back arrow, "?", "Corpus" title, gear,
+          // 4 segment bars, "Questions" sidebar label, floating ∞,
+          // A+/A- rail). Without this, the classic openReader path at
+          // 57451 sets .reader-v7 on open, but the engine's _irClose
+          // doesn't add it before renderReader runs for the summary,
+          // so the legacy chrome paints over the v7 header.
           try {
             document.body.classList.add('on-reader-v7');
             document.body.classList.add('reader-editorial');
+            const _srIr = document.getElementById('screen-reader');
+            if (_srIr) _srIr.classList.add('reader-v7');
           } catch (_) {}
           // Point the classic reader at the dialogue's quiz_summary section
           // so renderReader paints the exact same page (header X + QUESTIONS

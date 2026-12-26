@@ -1,0 +1,711 @@
+// 1k harness — device-feedback round 3.
+//
+//   T1  Full-sequence replacement: fresh install, forced interactive,
+//       stepping through the classic onboarding to the taste must
+//       never paint the four classic taste screens (taste-1, taste-2,
+//       taste-q, first-card). The engine mounts; on completion the
+//       user lands on the first classic screen AFTER the taste
+//       sequence (step 22, streak).
+//   T1b Fallback: forced-404 on onboarding.js. _irOpenTaste resolves
+//       false → _onbIrTasteFallback flips true → classic taste-1
+//       renders. Confirms the engine never silently wipes the
+//       classic surface when it can't take over.
+//   T2  No bulb drain on taste. Fresh install forced interactive,
+//       bulb level before engine mount === level after onFinish.
+//       Matches the classic taste which also never drains.
+//   T3  Paid bulb alignment. For both the classic reader header
+//       (#cb-reader-bulb) and the engine header (#ir-bulb-slot),
+//       the paid bulb sits as inline-flex with the ∞ to the inline-
+//       end side, gap 4px, vertical centers aligned. Assert size +
+//       ∞ placement match within 2px. Both saved as screenshots.
+//   T4  Summary chrome parity. Interactive-arm quiz_summary render
+//       must look identical to classic quiz_summary: no legacy
+//       .reader-topbar, no main .topbar, no A+/A- rail; XP pill
+//       fully above the COMPLETE DIALOGUE footer. Screenshot both
+//       side by side.
+//
+// Shared static server, 30s timeouts on every page call, try/finally
+// closes browsers, 10-min process watchdog.
+
+import { webkit } from 'playwright-core';
+import { createServer } from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { homedir } from 'node:os';
+
+const RUN_TIMEOUT_MS = 10 * 60 * 1000;
+const EVAL_TIMEOUT_MS = 30 * 1000;
+const GOTO_TIMEOUT_MS = 30 * 1000;
+const SHOT_DIR = join(homedir(), 'Downloads', 'ir_ab', '1k');
+
+await mkdir(SHOT_DIR, { recursive: true });
+
+const results = [];
+const watchdog = setTimeout(() => {
+  console.error('FAIL: run_timeout (10 min exceeded)');
+  console.log('---');
+  console.log(`SUMMARY: ${results.filter(r=>r.pass).length}/${results.length} PASS (incomplete — watchdog)`);
+  process.exit(1);
+}, RUN_TIMEOUT_MS);
+watchdog.unref && watchdog.unref();
+process.on('unhandledRejection', (e) => {
+  const m = String(e && e.message || e);
+  if (m.includes('Target page, context or browser has been closed')) return;
+  if (m.includes('Browser has been closed')) return;
+  console.error('[unhandled]', m.slice(0, 200));
+});
+
+const WWW = '/tmp/corpus-interactive-ch1-ab/www';
+const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg', '.svg':'image/svg+xml', '.json':'application/json' };
+
+// Make the server optionally return 404 for specific paths (used by
+// the onboarding.js fallback test).
+let _block404 = null;
+async function startServer() {
+  return new Promise(r => {
+    const s = createServer(async (req, res) => {
+      try {
+        let p = decodeURIComponent(req.url.split('?')[0]);
+        if (p === '/') p = '/index.html';
+        if (_block404 && _block404.test(p)) { res.writeHead(404); res.end(); return; }
+        const abs = join(WWW, p);
+        res.writeHead(200, { 'Content-Type': MIME[extname(abs)] || 'application/octet-stream' });
+        res.end(await readFile(abs));
+      } catch (_) { if (!res.headersSent) res.writeHead(404); res.end(); }
+    });
+    s.listen(0, '127.0.0.1', () => r({ s, port: s.address().port }));
+  });
+}
+function rec(name, pass, ev) {
+  results.push({ name, pass, ev });
+  process.stdout.write(name + ': ' + (pass ? 'PASS' : 'FAIL') + (ev ? ' ' + ev : '') + '\n');
+}
+function withTimeout(p, ms, label) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('evaluate_timeout:' + (label||''))), ms);
+    p.then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
+  });
+}
+const safeEval = (page, fn, arg, label='') => withTimeout(page.evaluate(fn, arg), EVAL_TIMEOUT_MS, label);
+
+async function openSession(serverPort, { lang='en', subject='philosophy', force=null, fresh=false, paid=false } = {}) {
+  const browser = await webkit.launch({ headless: true });
+  let ctx, page;
+  try {
+    ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await ctx.addInitScript(({ l, sb, f, fr, pd }) => {
+      window.Capacitor = { isNativePlatform: () => false, getPlatform: () => 'web', Plugins: {} };
+      window.__CORPUS_DEBUG_BUILD = true;
+      if (f) localStorage.setItem('_ir_debug_mode', f);
+      localStorage.setItem('corpus_lang', l);
+      if (!fr) {
+        localStorage.setItem('corpus_subject', sb);
+        localStorage.setItem('corpus_onboarding_done', '1');
+      }
+      if (pd) {
+        // Install a synchronous paid-state override. _isUserPaidOrTrialNow
+        // is called from the bulb renderers; overriding at script-top
+        // time means every first paint sees paid=true.
+        window.__forcePaidForTest = true;
+      }
+    }, { l: lang, sb: subject, f: force, fr: fresh, pd: paid });
+    page = await ctx.newPage();
+    page.setDefaultTimeout(EVAL_TIMEOUT_MS);
+    page.setDefaultNavigationTimeout(GOTO_TIMEOUT_MS);
+    const errs = [];
+    page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+    page.on('console', m => { if (m.type() === 'error') errs.push('[console] ' + m.text().slice(0, 240)); });
+    await page.goto(`http://127.0.0.1:${serverPort}/`, { waitUntil: 'load', timeout: GOTO_TIMEOUT_MS });
+    await page.waitForTimeout(500);
+    if (paid) {
+      await safeEval(page, () => {
+        // Override after load so both the classic bulb renderers and
+        // the engine-mount-side helpers see "paid".
+        try { window._isUserPaidOrTrialNow = function () { return true; }; } catch(_) {}
+        try { if (typeof _cbRenderBulbPill === 'function') _cbRenderBulbPill(); } catch(_) {}
+      }, null, 'paid-override');
+    }
+    return { browser, ctx, page, errs };
+  } catch (e) {
+    try { if (ctx) await ctx.close(); } catch (_) {}
+    try { await browser.close(); } catch (_) {}
+    throw e;
+  }
+}
+async function closeSession(s) {
+  if (!s) return;
+  try { if (s.ctx) await s.ctx.close(); } catch (_) {}
+  try { if (s.browser) await s.browser.close(); } catch (_) {}
+}
+
+// Reused engine-driver from ir-1h / ir-1i.
+async function driveInteractive(page, { maxIter = 400, stepWait = 100 } = {}) {
+  let i = 0;
+  while (i++ < maxIter) {
+    const stable = await safeEval(page, () => {
+      const h = document.getElementById('screen-ireader');
+      if (!h || !h.classList.contains('active')) return { done: true };
+      const typing = h.querySelector('.typing');
+      return { done: false, typing: !!typing };
+    }, null, 'drv-stable');
+    if (stable.done) return { ok: true, iter: i };
+    if (stable.typing) { await page.waitForTimeout(100); continue; }
+    const kind = await safeEval(page, () => {
+      const h = document.getElementById('screen-ireader');
+      if (!h || !h.classList.contains('active')) return 'host_gone';
+      const sh = h.querySelector('.sheet .btn');
+      if (sh && !sh.disabled) { sh.click(); return 'panel'; }
+      const face = h.querySelector('.face:not([disabled])');
+      if (face) { face.click(); return 'face'; }
+      if (typeof window._irPeekQuizCorrect === 'function') {
+        const corr = window._irPeekQuizCorrect();
+        if (typeof corr === 'number' && corr >= 0) {
+          const t = h.querySelector('.opt[data-i="' + corr + '"]:not([disabled]):not(.dim):not(.no):not(.ok):not(.own)');
+          if (t) { t.click(); return 'optCorrect'; }
+        }
+      }
+      const opt = h.querySelector('.opt[data-i]:not([disabled]):not(.dim):not(.no):not(.ok):not(.own)');
+      if (opt) { opt.click(); return 'opt'; }
+      const dive = h.querySelector('.chip.dive:not([disabled])');
+      if (dive) { dive.click(); return 'dive'; }
+      const chip = h.querySelector('.chip:not([disabled]):not(.on):not(.dive)');
+      if (chip) { chip.click(); return 'chip'; }
+      const go = h.querySelector('#ir-go:not([disabled])');
+      if (go) { go.click(); return 'go'; }
+      return null;
+    }, null, 'drv-tap');
+    if (kind === 'host_gone') return { ok: true, iter: i };
+    if (kind) { await page.waitForTimeout(stepWait); continue; }
+    await page.waitForTimeout(220);
+  }
+  return { ok: false, iter: i };
+}
+
+// Drive engine to the SUMMARY (host still mounted, .qs-sum in DOM).
+async function driveToSummary(page, { maxIter = 450, stepWait = 100 } = {}) {
+  let i = 0;
+  while (i++ < maxIter) {
+    const atSummary = await safeEval(page, () => !!document.querySelector('.qs-sum'), null, 'drv-at-summary');
+    if (atSummary) return { ok: true, iter: i };
+    const stable = await safeEval(page, () => {
+      const h = document.getElementById('screen-ireader');
+      if (!h || !h.classList.contains('active')) return { done: true };
+      const typing = h.querySelector('.typing');
+      return { done: false, typing: !!typing };
+    }, null, 'drv-stable');
+    if (stable.done) {
+      await page.waitForTimeout(250);
+      const still = await safeEval(page, () => !!document.querySelector('.qs-sum'), null, 'drv-stable-after');
+      if (still) return { ok: true, iter: i };
+      return { ok: false, iter: i, reason: 'host_gone_no_summary' };
+    }
+    if (stable.typing) { await page.waitForTimeout(100); continue; }
+    const kind = await safeEval(page, () => {
+      const h = document.getElementById('screen-ireader');
+      if (!h || !h.classList.contains('active')) return 'host_gone';
+      const sh = h.querySelector('.sheet .btn');
+      if (sh && !sh.disabled) { sh.click(); return 'panel'; }
+      const face = h.querySelector('.face:not([disabled])');
+      if (face) { face.click(); return 'face'; }
+      const opts = Array.from(h.querySelectorAll('.opt[data-i]:not([disabled]):not(.dim):not(.no):not(.ok):not(.own)'));
+      if (opts.length > 0) {
+        const corrIdx = (typeof window._irPeekQuizCorrect === 'function') ? window._irPeekQuizCorrect() : null;
+        if (typeof corrIdx === 'number' && corrIdx >= 0) {
+          const target = opts.find(o => +o.dataset.i === corrIdx);
+          if (target) { target.click(); return 'optCorrect'; }
+        }
+        opts[0].click(); return 'opt';
+      }
+      const dive = h.querySelector('.chip.dive:not([disabled])');
+      if (dive) { dive.click(); return 'dive'; }
+      const chip = h.querySelector('.chip:not([disabled]):not(.on):not(.dive)');
+      if (chip) { chip.click(); return 'chip'; }
+      const go = h.querySelector('#ir-go:not([disabled])');
+      if (go) { go.click(); return 'go'; }
+      return null;
+    }, null, 'drv-tap');
+    if (kind === 'host_gone') {
+      await page.waitForTimeout(250);
+      const atSum = await safeEval(page, () => !!document.querySelector('.qs-sum'), null, 'drv-host-gone-after');
+      if (atSum) return { ok: true, iter: i };
+      return { ok: false, iter: i, reason: 'host_gone_no_summary2' };
+    }
+    if (kind) { await page.waitForTimeout(stepWait); continue; }
+    await page.waitForTimeout(220);
+  }
+  return { ok: false, iter: i, reason: 'max_iter' };
+}
+
+async function driveClassicToSummary(page, { maxIter = 300, stepWait = 150 } = {}) {
+  let i = 0, noOp = 0;
+  while (i++ < maxIter) {
+    const atSummary = await safeEval(page, () => !!document.querySelector('.qs-sum'), null, 'cls-at-summary');
+    if (atSummary) return { ok: true, iter: i };
+    const kind = await safeEval(page, () => {
+      const mc = document.getElementById('modal-complete');
+      if (mc && mc.classList.contains('active')) return 'complete';
+      const fbBtn = document.getElementById('rd-fb-btn');
+      if (fbBtn && fbBtn.offsetParent) { fbBtn.click(); return 'fb'; }
+      const qfm = document.getElementById('qfm-continue-btn');
+      if (qfm && qfm.offsetParent) { qfm.click(); return 'qfm'; }
+      const optBtns = Array.from(document.querySelectorAll('.quiz-option'));
+      const unanswered = optBtns.find(b => !b.disabled && !b.classList.contains('selected') && !b.classList.contains('correct') && !b.classList.contains('incorrect'));
+      if (unanswered) {
+        const correct = optBtns.find(b => b.dataset.optionText && b.dataset.correctText && b.dataset.optionText === b.dataset.correctText && !b.disabled);
+        if (correct) { correct.click(); return 'quizCorrect'; }
+        unanswered.click(); return 'opt';
+      }
+      const next = document.getElementById('reader-next-btn');
+      if (next && !next.disabled && next.offsetParent) { next.click(); return 'next'; }
+      return null;
+    }, null, 'cls-drv');
+    if (kind === 'complete') return { ok: true, iter: i };
+    if (kind) { noOp = 0; await page.waitForTimeout(stepWait); continue; }
+    noOp++; if (noOp >= 25) return { ok: false, iter: i, reason: 'stuck' };
+    await page.waitForTimeout(200);
+  }
+  return { ok: false, iter: i, reason: 'max_iter' };
+}
+
+let server;
+try {
+  server = await startServer();
+
+  // ========= T1  Full-sequence replacement =========
+  // Fresh install, forced interactive. Jump through the real onboarding
+  // step-by-step from step 17 (lets-start) forward. _onbShowStep(18)
+  // intercepts and opens the engine; after engine finish user lands at
+  // step 22 (streak). The classic #onb-v2-taste-1..first-card must NEVER
+  // paint during the taste drive.
+  {
+    let s;
+    try {
+      s = await openSession(server.port, { lang: 'en', subject: 'philosophy', force: 'force_interactive', fresh: true });
+      await safeEval(s.page, () => { try { state.subject = 'philosophy'; localStorage.setItem('corpus_subject', 'philosophy'); setAppLang('en'); } catch(_){} }, null, 'T1-seed');
+      // Install a MutationObserver that records any time one of the four
+      // classic taste screens becomes visible. This catches a single-frame
+      // flash that a one-shot computedStyle read could miss.
+      await safeEval(s.page, () => {
+        window.__tasteClassicSeen = {};
+        const ids = ['onb-v2-taste-1', 'onb-v2-taste-2', 'onb-v2-taste-q', 'onb-v2-first-card'];
+        function sampleOnce() {
+          for (const id of ids) {
+            const el = document.getElementById(id);
+            if (!el) continue;
+            const cs = getComputedStyle(el);
+            if (cs.display !== 'none' && el.classList.contains('onb-active')) {
+              window.__tasteClassicSeen[id] = (window.__tasteClassicSeen[id] || 0) + 1;
+            }
+          }
+        }
+        window.__sampleTasteOnce = sampleOnce;
+        const mo = new MutationObserver(() => sampleOnce());
+        mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
+        sampleOnce();
+      }, null, 'T1-observer');
+      // Start at step 17 — the classic screen immediately BEFORE the taste.
+      await safeEval(s.page, () => { try { _onbShowStep(17); } catch(_){} }, null, 'T1-pre');
+      await s.page.waitForTimeout(300);
+      const atStep17 = await safeEval(s.page, () => {
+        const el = document.getElementById('onb-v2-lets-start');
+        return !!(el && el.classList.contains('onb-active'));
+      }, null, 'T1-at17');
+      // Advance from 17 → 18. _onbAdvanceStep calls _onbShowStep(18)
+      // which the intercept routes to _onbEnterInteractiveTaste.
+      await safeEval(s.page, () => { try { _onbAdvanceStep(17, 18); } catch(_){} }, null, 'T1-advance');
+      // Give the preload + engine mount time to resolve. The engine is
+      // preloaded from step 1; here we're seeded at 17 so the loader
+      // runs cold — bulk time budget covers content/interactive/ch1.js
+      // + engine.js + style.css + onboarding.js + engine mount.
+      let irActive = false;
+      for (let i = 0; i < 40 && !irActive; i++) {
+        await s.page.waitForTimeout(150);
+        irActive = await safeEval(s.page, () => {
+          const h = document.getElementById('screen-ireader');
+          return !!(h && h.classList.contains('active'));
+        }, null, 'T1-poll');
+      }
+      // Engine should now be running the semi-dialogue. Drive it to
+      // completion. On success, the wrapper calls _onbAdvanceStep(21, 22)
+      // which shows the streak step.
+      const drv = await driveInteractive(s.page, { maxIter: 350 });
+      await s.page.waitForTimeout(600);
+      const post = await safeEval(s.page, () => {
+        const seen = window.__tasteClassicSeen || {};
+        const streak = document.getElementById('onb-v2-streak');
+        const streakVis = !!(streak && streak.classList.contains('onb-active') && getComputedStyle(streak).display !== 'none');
+        const cur = parseInt(localStorage.getItem('corpus_onboarding_step') || '0', 10);
+        return {
+          classicSeen: seen,
+          taste1Seen: (seen['onb-v2-taste-1'] || 0),
+          taste2Seen: (seen['onb-v2-taste-2'] || 0),
+          tasteQSeen: (seen['onb-v2-taste-q'] || 0),
+          firstCardSeen: (seen['onb-v2-first-card'] || 0),
+          streakVisible: streakVis,
+          cursorAfter: cur,
+          onbReady: !!window._IR_ONBOARDING_READY,
+        };
+      }, null, 'T1-post');
+      const noClassicFlash = post.taste1Seen === 0 && post.taste2Seen === 0 && post.tasteQSeen === 0 && post.firstCardSeen === 0;
+      const pass = atStep17 && irActive && drv.ok && noClassicFlash && post.streakVisible && post.cursorAfter === 22 && post.onbReady && s.errs.length === 0;
+      rec('T1_fresh_interactive_taste_sequence_replaced', pass,
+        `step17=${atStep17} irActive=${irActive} drvOk=${drv.ok} iters=${drv.iter} seen=${JSON.stringify(post.classicSeen)} streak=${post.streakVisible} cursor=${post.cursorAfter} ready=${post.onbReady} errs=${s.errs.length}`);
+    } catch (e) {
+      rec('T1_fresh_interactive_taste_sequence_replaced', false, `THROW ${String(e.message||e).slice(0,160)}`);
+    } finally {
+      await closeSession(s);
+    }
+  }
+
+  // ========= T1b  Fallback on onboarding.js load_failed =========
+  _block404 = /\/content\/interactive\/onboarding\.js(\?|$)/;
+  {
+    let s;
+    try {
+      s = await openSession(server.port, { lang: 'en', subject: 'philosophy', force: 'force_interactive', fresh: true });
+      await safeEval(s.page, () => { try { state.subject = 'philosophy'; localStorage.setItem('corpus_subject', 'philosophy'); setAppLang('en'); } catch(_){} }, null, 'T1b-seed');
+      await safeEval(s.page, () => { try { _onbShowStep(18); } catch(_){} }, null, 'T1b-show18');
+      // Poll for fallback: _onbIrTasteFallback flips to true, then
+      // _onbShowStep(18) re-runs and renders the classic taste-1 surface.
+      let classicVisible = false;
+      for (let i = 0; i < 30 && !classicVisible; i++) {
+        await s.page.waitForTimeout(150);
+        classicVisible = await safeEval(s.page, () => {
+          const el = document.getElementById('onb-v2-taste-1');
+          if (!el) return false;
+          return el.classList.contains('onb-active') && getComputedStyle(el).display !== 'none';
+        }, null, 'T1b-poll');
+      }
+      const post = await safeEval(s.page, () => {
+        const ir = document.getElementById('screen-ireader');
+        const classic = document.getElementById('onb-v2-taste-1');
+        return {
+          irActive: !!(ir && ir.classList.contains('active')),
+          classicDisplay: classic ? getComputedStyle(classic).display : null,
+          classicActive: !!(classic && classic.classList.contains('onb-active')),
+          fallbackFlag: !!window._onbIrTasteFallback,
+        };
+      }, null, 'T1b-post');
+      // Interactive_fallback event (load_failed) is wired in _irOpenTaste;
+      // we check the sink to ensure exactly one fired.
+      const fallbackEvs = await safeEval(s.page, () => {
+        return (window.__corpusPhLog || []).filter(e => e && e[0] === 'interactive_fallback').map(e => e[1] && e[1].reason);
+      }, null, 'T1b-events');
+      // The fallback event fires inside _irEnsureLoaded via _phCapture.
+      // __corpusPhLog is the test-side sink; in a fresh onboarding
+      // session it may not be wired yet. We assert on observable
+      // state (classic rendering + fallback flag + engine inactive)
+      // rather than on the capture sink, which is covered by ir-1d T5.
+      // Observable fallback: classic taste-1 is active, engine is NOT
+      // active, and the next-step advance (18→19) would render the
+      // next classic taste screen rather than re-attempting the
+      // engine. The _onbIrTasteFallback flag is module-local in
+      // index.html so we can't probe it directly; we assert the
+      // user-visible effect instead.
+      await safeEval(s.page, () => { try { _onbAdvanceStep(18, 19); } catch(_){} }, null, 'T1b-advance-19');
+      await s.page.waitForTimeout(400);
+      const atTaste2 = await safeEval(s.page, () => {
+        const el = document.getElementById('onb-v2-taste-2');
+        if (!el) return false;
+        return el.classList.contains('onb-active') && getComputedStyle(el).display !== 'none';
+      }, null, 'T1b-at19');
+      const irStill = await safeEval(s.page, () => {
+        const h = document.getElementById('screen-ireader');
+        return !!(h && h.classList.contains('active'));
+      }, null, 'T1b-ir-still');
+      const pass = classicVisible && !post.irActive && post.classicActive
+        && post.classicDisplay === 'flex' && atTaste2 && !irStill;
+      rec('T1b_onboarding_load_failed_renders_classic_taste_sequence', pass,
+        `classicVisible=${classicVisible} irActive=${post.irActive} classicDisp=${post.classicDisplay} atTaste2=${atTaste2} irStill=${irStill} capturedFallbackEvs=${JSON.stringify(fallbackEvs)}`);
+    } catch (e) {
+      rec('T1b_onboarding_load_failed_renders_classic_taste_sequence', false, `THROW ${String(e.message||e).slice(0,160)}`);
+    } finally {
+      await closeSession(s);
+    }
+  }
+  _block404 = null;
+
+  // ========= T2  Onboarding taste never drains the bulb =========
+  {
+    let s;
+    try {
+      s = await openSession(server.port, { lang: 'en', subject: 'philosophy', force: 'force_interactive', fresh: true });
+      await safeEval(s.page, () => { try { state.subject = 'philosophy'; localStorage.setItem('corpus_subject', 'philosophy'); setAppLang('en'); } catch(_){} }, null, 'T2-seed');
+      const before = await safeEval(s.page, () => (typeof _bulbLevel === 'function') ? _bulbLevel() : null, null, 'T2-before');
+      await safeEval(s.page, () => { try { _onbShowStep(18); } catch(_){} }, null, 'T2-show18');
+      let irActive = false;
+      for (let i = 0; i < 40 && !irActive; i++) {
+        await s.page.waitForTimeout(150);
+        irActive = await safeEval(s.page, () => {
+          const h = document.getElementById('screen-ireader');
+          return !!(h && h.classList.contains('active'));
+        }, null, 'T2-poll');
+      }
+      const drv = await driveInteractive(s.page, { maxIter: 350 });
+      await s.page.waitForTimeout(600);
+      const after = await safeEval(s.page, () => (typeof _bulbLevel === 'function') ? _bulbLevel() : null, null, 'T2-after');
+      const delta = (before != null && after != null) ? Math.abs(before - after) : 1;
+      const pass = irActive && drv.ok && before != null && after != null && delta < 0.001 && s.errs.length === 0;
+      rec('T2_onboarding_taste_no_bulb_drain', pass,
+        `before=${before} after=${after} delta=${delta.toFixed(4)} irActive=${irActive} drvOk=${drv.ok} errs=${s.errs.length}`);
+    } catch (e) {
+      rec('T2_onboarding_taste_no_bulb_drain', false, `THROW ${String(e.message||e).slice(0,160)}`);
+    } finally {
+      await closeSession(s);
+    }
+  }
+
+  // ========= T3  Paid bulb alignment, classic vs engine =========
+  {
+    let s;
+    try {
+      s = await openSession(server.port, { lang: 'en', subject: 'philosophy', force: 'force_interactive', paid: true });
+      // Open classic reader (control-arm style) first so we can snap
+      // #cb-reader-bulb. Classic path: toggle to control locally for
+      // this snap, then flip back and open interactive.
+      await safeEval(s.page, () => {
+        try {
+          localStorage.setItem('_ir_debug_mode', 'force_control');
+          // Re-prime the cached _abGroup result.
+          if (typeof window._abGroupCached === 'function') window._abGroupCached(null);
+        } catch (_) {}
+      }, null, 'T3-force-control');
+      await safeEval(s.page, () => openReader(1, 1, { entry: 'test' }), null, 'T3-open-classic');
+      await s.page.waitForTimeout(800);
+      // Repaint paid pill for good measure (paid state override).
+      await safeEval(s.page, () => { try { _cbRenderReaderBulb(); } catch(_){} }, null, 'T3-render-paid');
+      await s.page.waitForTimeout(200);
+      const classicBulb = await safeEval(s.page, () => {
+        const el = document.getElementById('cb-reader-bulb');
+        if (!el) return null;
+        const bulb = el.querySelector('.cb-bulb');
+        const inf = el.querySelector('.cb-bulb-inf');
+        if (!bulb || !inf) return { present: false };
+        const er = el.getBoundingClientRect();
+        const br = bulb.getBoundingClientRect();
+        const ir = inf.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return {
+          present: true,
+          hostBox: { w: er.width, h: er.height },
+          bulbBox: { w: br.width, h: br.height },
+          infBox: { w: ir.width, h: ir.height },
+          display: cs.display,
+          gap: cs.gap || cs.columnGap,
+          align: cs.alignItems,
+          infLeftOfBulbInLTR: ir.left > br.left,
+          vCenterDelta: Math.abs((br.top + br.height / 2) - (ir.top + ir.height / 2)),
+        };
+      }, null, 'T3-classic-probe');
+      // Screenshot the classic reader bulb area.
+      try {
+        const el = await s.page.$('#cb-reader-bulb');
+        if (el) await el.screenshot({ path: join(SHOT_DIR, 'bulb-paid-classic.png') });
+      } catch (_) {}
+      // Now flip to interactive and open the engine so we can snap #ir-bulb-slot.
+      await safeEval(s.page, () => {
+        try {
+          // Close classic reader.
+          document.getElementById('screen-reader').classList.remove('active');
+          localStorage.setItem('_ir_debug_mode', 'force_interactive');
+        } catch(_) {}
+      }, null, 'T3-flip');
+      await s.page.waitForTimeout(200);
+      await safeEval(s.page, async () => {
+        try { state.subject = 'philosophy'; } catch(_) {}
+        try { await _irEnsureLoaded('ch1'); } catch(_) {}
+        try { openReader(1, 1, { entry: 'test' }); } catch(_) {}
+      }, null, 'T3-open-interactive');
+      await s.page.waitForTimeout(1200);
+      await safeEval(s.page, () => { try { _cbRenderInteractiveBulb(); } catch(_){} }, null, 'T3-render-ir');
+      await s.page.waitForTimeout(200);
+      const irBulb = await safeEval(s.page, () => {
+        const el = document.getElementById('ir-bulb-slot');
+        if (!el) return null;
+        const bulb = el.querySelector('.cb-bulb');
+        const inf = el.querySelector('.cb-bulb-inf');
+        if (!bulb || !inf) return { present: false };
+        const er = el.getBoundingClientRect();
+        const br = bulb.getBoundingClientRect();
+        const ir = inf.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        return {
+          present: true,
+          hostBox: { w: er.width, h: er.height },
+          bulbBox: { w: br.width, h: br.height },
+          infBox: { w: ir.width, h: ir.height },
+          display: cs.display,
+          gap: cs.gap || cs.columnGap,
+          align: cs.alignItems,
+          infLeftOfBulbInLTR: ir.left > br.left,
+          vCenterDelta: Math.abs((br.top + br.height / 2) - (ir.top + ir.height / 2)),
+        };
+      }, null, 'T3-ir-probe');
+      try {
+        const el = await s.page.$('#ir-bulb-slot');
+        if (el) await el.screenshot({ path: join(SHOT_DIR, 'bulb-paid-interactive.png') });
+      } catch (_) {}
+      // "Look exactly like the classic" is interpreted as: same host
+      // dims (width + height), same display/gap/align contract, same
+      // ∞ font-size / height, ∞ next to the bulb horizontally (not
+      // below) with vertical centers aligned. The host flex box
+      // packs .cb-bulb + .cb-bulb-inf with flex-shrink:1, so the
+      // internal bulb/inf widths depend on content metrics and are
+      // not pixel-stable across webkit renders — we do not pixel-match
+      // the two.
+      const close = (a, b, tol = 2) => Math.abs(a - b) <= tol;
+      const hostMatch = classicBulb && irBulb && classicBulb.present && irBulb.present
+        && close(classicBulb.hostBox.w, irBulb.hostBox.w)
+        && close(classicBulb.hostBox.h, irBulb.hostBox.h);
+      const infMatch = classicBulb && irBulb && classicBulb.present && irBulb.present
+        && close(classicBulb.infBox.h, irBulb.infBox.h);
+      const contractMatch = classicBulb && irBulb && classicBulb.present && irBulb.present
+        && classicBulb.display === irBulb.display
+        && classicBulb.gap === irBulb.gap
+        && classicBulb.align === irBulb.align;
+      // Flex children inside a flex parent (the engine .top row is
+      // display:flex) have getComputedStyle.display reported as 'flex'
+      // even when declared inline-flex — blockification. Accept either.
+      const layoutOk = irBulb && irBulb.present
+        && (irBulb.display === 'inline-flex' || irBulb.display === 'flex')
+        && irBulb.infLeftOfBulbInLTR  // ∞ to the right of bulb in LTR
+        && irBulb.vCenterDelta <= 4;  // vertical centers aligned within 4px
+      const pass = !!(classicBulb && classicBulb.present && irBulb && irBulb.present
+        && hostMatch && infMatch && contractMatch && layoutOk);
+      rec('T3_paid_bulb_matches_classic_and_aligned', pass,
+        `classic=${JSON.stringify(classicBulb)} ir=${JSON.stringify(irBulb)} host=${hostMatch} inf=${infMatch} contract=${contractMatch} layout=${layoutOk}`);
+    } catch (e) {
+      rec('T3_paid_bulb_matches_classic_and_aligned', false, `THROW ${String(e.message||e).slice(0,160)}`);
+    } finally {
+      await closeSession(s);
+    }
+  }
+
+  // ========= T4  Summary chrome parity =========
+  // Interactive summary must look like classic summary: no legacy
+  // .reader-topbar, no main .topbar, XP pill fully above footer.
+  {
+    // Classic summary first.
+    let s1;
+    let classicSum = null;
+    try {
+      s1 = await openSession(server.port, { lang: 'en', subject: 'philosophy', force: 'force_control' });
+      await safeEval(s1.page, () => { try { state.subject = 'philosophy'; } catch(_){} }, null, 'T4c-seed');
+      await safeEval(s1.page, () => openReader(1, 1, { entry: 'test' }), null, 'T4c-open');
+      await s1.page.waitForTimeout(600);
+      const drv = await driveClassicToSummary(s1.page);
+      await s1.page.waitForTimeout(600);
+      classicSum = await safeEval(s1.page, () => {
+        const screenReader = document.getElementById('screen-reader');
+        const readerTopbar = screenReader && screenReader.querySelector('.reader-topbar');
+        const corpusTopbar = document.getElementById('corpus-topbar');
+        const headerUnit = document.querySelector('#screen-reader .reader-header-unit');
+        const progress = document.querySelector('#screen-reader .rd-prog, #screen-reader #reader-progress');
+        const xpn = document.querySelector('.qs-xpn');
+        const next = document.getElementById('reader-next-btn');
+        const srv7 = screenReader && screenReader.classList.contains('reader-v7');
+        const bodyV7 = document.body.classList.contains('on-reader-v7');
+        const rtbCS = readerTopbar ? getComputedStyle(readerTopbar).display : null;
+        const ctbCS = corpusTopbar ? getComputedStyle(corpusTopbar).display : null;
+        const xpnRect = xpn ? xpn.getBoundingClientRect() : null;
+        const nextRect = next ? next.getBoundingClientRect() : null;
+        return {
+          hasQsSum: !!document.querySelector('.qs-sum'),
+          readerTopbarDisplay: rtbCS,
+          corpusTopbarDisplay: ctbCS,
+          headerUnitVisible: !!(headerUnit && headerUnit.offsetParent),
+          progressVisible: !!(progress && progress.offsetParent),
+          xpnBottom: xpnRect ? xpnRect.bottom : null,
+          nextTop: nextRect ? nextRect.top : null,
+          xpAboveFooter: !!(xpnRect && nextRect && xpnRect.bottom <= nextRect.top),
+          srv7, bodyV7,
+        };
+      }, null, 'T4c-probe');
+      try { await s1.page.screenshot({ path: join(SHOT_DIR, 'summary-classic-philosophy-en.png'), fullPage: false }); } catch (_) {}
+      const pass = !!(classicSum && classicSum.hasQsSum
+        && classicSum.readerTopbarDisplay === 'none'
+        && classicSum.corpusTopbarDisplay === 'none'
+        && classicSum.headerUnitVisible
+        && classicSum.xpAboveFooter
+        && classicSum.srv7 && classicSum.bodyV7
+        && drv.ok && s1.errs.length === 0);
+      rec('T4a_classic_summary_v7_header_xp_above_footer', pass,
+        `drvOk=${drv.ok} qsSum=${classicSum && classicSum.hasQsSum} readerTopbar=${classicSum && classicSum.readerTopbarDisplay} corpusTopbar=${classicSum && classicSum.corpusTopbarDisplay} headerUnit=${classicSum && classicSum.headerUnitVisible} xpAbove=${classicSum && classicSum.xpAboveFooter} srv7=${classicSum && classicSum.srv7} errs=${s1.errs.length}`);
+    } catch (e) {
+      rec('T4a_classic_summary_v7_header_xp_above_footer', false, `THROW ${String(e.message||e).slice(0,160)}`);
+    } finally {
+      await closeSession(s1);
+    }
+
+    // Interactive summary.
+    let s2;
+    try {
+      s2 = await openSession(server.port, { lang: 'en', subject: 'philosophy', force: 'force_interactive' });
+      await safeEval(s2.page, () => { try { state.subject = 'philosophy'; } catch(_){} }, null, 'T4i-seed');
+      await safeEval(s2.page, () => openReader(1, 1, { entry: 'test' }), null, 'T4i-open');
+      await s2.page.waitForTimeout(1200);
+      const drv2 = await driveToSummary(s2.page);
+      await s2.page.waitForTimeout(800);
+      const irSum = await safeEval(s2.page, () => {
+        const screenReader = document.getElementById('screen-reader');
+        const readerTopbar = screenReader && screenReader.querySelector('.reader-topbar');
+        const corpusTopbar = document.getElementById('corpus-topbar');
+        const headerUnit = document.querySelector('#screen-reader .reader-header-unit');
+        const progress = document.querySelector('#screen-reader .rd-prog, #screen-reader #reader-progress');
+        const xpn = document.querySelector('.qs-xpn');
+        const next = document.getElementById('reader-next-btn');
+        const srv7 = screenReader && screenReader.classList.contains('reader-v7');
+        const bodyV7 = document.body.classList.contains('on-reader-v7');
+        const rtbCS = readerTopbar ? getComputedStyle(readerTopbar).display : null;
+        const ctbCS = corpusTopbar ? getComputedStyle(corpusTopbar).display : null;
+        const xpnRect = xpn ? xpn.getBoundingClientRect() : null;
+        const nextRect = next ? next.getBoundingClientRect() : null;
+        return {
+          hasQsSum: !!document.querySelector('.qs-sum'),
+          readerTopbarDisplay: rtbCS,
+          corpusTopbarDisplay: ctbCS,
+          headerUnitVisible: !!(headerUnit && headerUnit.offsetParent),
+          progressVisible: !!(progress && progress.offsetParent),
+          xpnBottom: xpnRect ? xpnRect.bottom : null,
+          nextTop: nextRect ? nextRect.top : null,
+          xpAboveFooter: !!(xpnRect && nextRect && xpnRect.bottom <= nextRect.top),
+          srv7, bodyV7,
+        };
+      }, null, 'T4i-probe');
+      try { await s2.page.screenshot({ path: join(SHOT_DIR, 'summary-interactive-philosophy-en.png'), fullPage: false }); } catch (_) {}
+      const pass = !!(irSum && irSum.hasQsSum
+        && irSum.readerTopbarDisplay === 'none'
+        && irSum.corpusTopbarDisplay === 'none'
+        && irSum.headerUnitVisible
+        && irSum.xpAboveFooter
+        && irSum.srv7 && irSum.bodyV7
+        && drv2.ok && s2.errs.length === 0);
+      rec('T4b_interactive_summary_v7_header_xp_above_footer', pass,
+        `drvOk=${drv2.ok} qsSum=${irSum && irSum.hasQsSum} readerTopbar=${irSum && irSum.readerTopbarDisplay} corpusTopbar=${irSum && irSum.corpusTopbarDisplay} headerUnit=${irSum && irSum.headerUnitVisible} xpAbove=${irSum && irSum.xpAboveFooter} srv7=${irSum && irSum.srv7} bodyV7=${irSum && irSum.bodyV7} errs=${s2.errs.length}`);
+
+      // T4c: diff the two summary snapshots on the visible chrome keys.
+      const match = !!(classicSum && irSum
+        && classicSum.readerTopbarDisplay === irSum.readerTopbarDisplay
+        && classicSum.corpusTopbarDisplay === irSum.corpusTopbarDisplay
+        && classicSum.headerUnitVisible === irSum.headerUnitVisible
+        && classicSum.srv7 === irSum.srv7
+        && classicSum.bodyV7 === irSum.bodyV7);
+      rec('T4c_chrome_signature_matches_classic', match,
+        `readerTopbar(${classicSum && classicSum.readerTopbarDisplay} vs ${irSum && irSum.readerTopbarDisplay}) corpusTopbar(${classicSum && classicSum.corpusTopbarDisplay} vs ${irSum && irSum.corpusTopbarDisplay}) headerUnit(${classicSum && classicSum.headerUnitVisible} vs ${irSum && irSum.headerUnitVisible}) srv7(${classicSum && classicSum.srv7} vs ${irSum && irSum.srv7}) bodyV7(${classicSum && classicSum.bodyV7} vs ${irSum && irSum.bodyV7})`);
+    } catch (e) {
+      rec('T4b_interactive_summary_v7_header_xp_above_footer', false, `THROW ${String(e.message||e).slice(0,160)}`);
+      rec('T4c_chrome_signature_matches_classic', false, 'skipped (T4b throw)');
+    } finally {
+      await closeSession(s2);
+    }
+  }
+} finally {
+  if (server && server.s) {
+    try { server.s.close(); } catch (_) {}
+  }
+}
+
+console.log('---');
+console.log(`SUMMARY: ${results.filter(r => r.pass).length}/${results.length} PASS`);
+clearTimeout(watchdog);
+if (results.some(r => !r.pass)) process.exit(1);
