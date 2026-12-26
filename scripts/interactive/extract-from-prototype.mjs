@@ -268,6 +268,154 @@ function lit(v, seen = new WeakSet()) {
     subj[k] = subjFull[k];
   }
 
+  // -------------------------------------------------------- thinker intros
+  // content/interactive/thinker-intros.json is the source-of-truth list of
+  // self-introductions ("Who am I?" chat step prepended to each dialogue).
+  // Applied here, BEFORE ref collection + serialization, so a re-extraction
+  // always carries them. Scope: ch1 + bonus4 modes; onboarding tastes are
+  // intentionally excluded (they already open with the thinker's intro in
+  // the Onboarding v5 prototype).
+  const INTROS_JSON = join(REPO, 'content', 'interactive', 'thinker-intros.json');
+  const introUi = {};
+  const introReport = { inserted: 0, skipped: [], chAdded: 0 };
+  if (MODE !== 'onboarding' && existsSync(INTROS_JSON)) {
+    const intros = JSON.parse(readFileSync(INTROS_JSON, 'utf8'));
+    // Dedicated label; every dialogue's intro step uses the same chat
+    // label so the engine's step label logic + HE translation path
+    // stays uniform.
+    introUi['Who am I?'] = 'מי אני?';
+    // Narrator key per subject — for living thinkers (speaker='narrator')
+    // the intro line is spoken by the subject's narrator/host, not the
+    // thinker themselves. These keys match the dominant speaker across
+    // each subject's own dialogues: soc for philosophy/philbonus,
+    // freud for psychology/psybonus, smith for economics/econbonus.
+    // (Verified by counting "s":"<key>" occurrences across each
+    // subject's scripts — e.g. econbonus has smith=49 vs b_fama=1.)
+    const NARRATOR_SP = {
+      philosophy: 'soc',  philbonus: 'soc',
+      psychology: 'freud', psybonus: 'freud',
+      economics:  'smith', econbonus: 'smith',
+    };
+    // Idempotency: before inserting, strip any existing first step
+    // labeled "Who am I?" so re-extraction replaces the intro cleanly.
+    for (const sk of SUBJECTS) {
+      const S = subj[sk];
+      if (!S || !S.days) continue;
+      for (const d of S.days) {
+        const first = d.steps && d.steps[0];
+        if (first && first.k === 'chat' && first.label === 'Who am I?') {
+          d.steps = d.steps.slice(1);
+        }
+      }
+    }
+    for (const entry of intros) {
+      if (!SUBJECTS.includes(entry.subject)) continue;
+      const S = subj[entry.subject];
+      const day = (S.days || [])[entry.day - 1];
+      if (!day) {
+        introReport.skipped.push({ subject: entry.subject, day: entry.day, reason: 'no day' });
+        continue;
+      }
+      // Speaker resolution:
+      //   ch1 subjects — the day's main thinker already has a CH entry
+      //     keyed by short-name (e.g. CH.soc for Socrates). Match by CH.n.
+      //   bonus subjects — bonus days use the base-chapter CH (soc/smith/
+      //     wundt) as narrator; their own thinker's avatar lives only in
+      //     IMG as `b_<name>`. Add a new per-day CH entry so the intro
+      //     step renders the bonus thinker's name + bonus avatar.
+      let sKey = null;
+      let chEntry = null;
+      if (entry.speaker === 'narrator') {
+        // Living thinkers are narrated by the subject's host (soc /
+        // freud / smith). The bonus CH entries for living thinkers
+        // (b_fama, b_buffett, etc.) stay in CH because their avatars
+        // appear inside the dialogue body; the INTRO line, however,
+        // is not spoken BY them — it introduces them.
+        sKey = NARRATOR_SP[entry.subject];
+        if (!sKey || !S.CH[sKey]) {
+          introReport.skipped.push({ subject: entry.subject, day: entry.day, reason: 'no narrator CH for ' + entry.subject });
+          continue;
+        }
+        chEntry = S.CH[sKey];
+        // Still make sure the bonus thinker's CH entry exists so later
+        // body references (e.g. b_buffett avatar) resolve. Idempotent.
+        if (/bonus/.test(entry.subject)) {
+          const bKey = String(day.home || '').trim();
+          if (bKey && !S.CH[bKey]) {
+            S.CH[bKey] = { n: entry.name, i: day.home };
+            introReport.chAdded++;
+          }
+        }
+      } else {
+        // speaker === 'self' (default): first-person intro by the
+        // dialogue's main thinker. Exact-name match in CH, then
+        // last-token fallback (Wittgenstein/Jung), then bonus-CH
+        // injection if no match exists yet.
+        for (const k of Object.keys(S.CH || {})) {
+          if (S.CH[k] && S.CH[k].n === entry.name) { sKey = k; chEntry = S.CH[k]; break; }
+        }
+        if (!sKey) {
+          const introTokens = String(entry.name).split(/\s+/);
+          const introLast = introTokens[introTokens.length - 1];
+          const candidates = [];
+          for (const k of Object.keys(S.CH || {})) {
+            const chName = S.CH[k] && S.CH[k].n;
+            if (!chName) continue;
+            const chTokens = chName.split(/\s+/);
+            const chLast = chTokens[chTokens.length - 1];
+            if (chLast === introLast || chName.includes(entry.name) || entry.name.includes(chName)) {
+              candidates.push(k);
+            }
+          }
+          if (candidates.length === 1) { sKey = candidates[0]; chEntry = S.CH[sKey]; }
+        }
+        if (!sKey && /bonus/.test(entry.subject)) {
+          sKey = String(day.home || '').trim();
+          if (!sKey) {
+            introReport.skipped.push({ subject: entry.subject, day: entry.day, reason: 'no day.home' });
+            continue;
+          }
+          if (!S.CH[sKey]) {
+            S.CH[sKey] = { n: entry.name, i: day.home };
+            chEntry = S.CH[sKey];
+            introReport.chAdded++;
+          } else {
+            chEntry = S.CH[sKey];
+          }
+        }
+        if (!sKey) {
+          introReport.skipped.push({ subject: entry.subject, day: entry.day, reason: 'no CH match for ' + entry.name });
+          continue;
+        }
+      }
+      // Skip if the first step is already a "Who am I?" chat — makes the
+      // extractor idempotent even if someone re-runs against a bundle
+      // that already carries the intros.
+      const first = (day.steps || [])[0];
+      if (first && first.k === 'chat' && first.label === 'Who am I?') continue;
+      const introStep = {
+        k: 'chat',
+        label: 'Who am I?',
+        script: [{ s: sKey, t: entry.line }],
+      };
+      day.steps = [introStep].concat(day.steps || []);
+      // HE registrations. DICT lookups cover both the line itself and the
+      // speaker's display name (engine's whoOf renders L(CH[sp].n)).
+      // HE translations land in UI (engine's TRS() checks UI before
+      // DICT, and the bonus4 patch already merges its own UI into the
+      // shared table). Covers both the intro line and the thinker's
+      // display name rendered by whoOf → L(CH[sp].n).
+      if (entry.line_he)  introUi[entry.line]  = entry.line_he;
+      if (entry.name_he)  introUi[entry.name]  = entry.name_he;
+      introReport.inserted++;
+    }
+    console.log('[extractor] thinker-intros: inserted=' + introReport.inserted +
+      ' chAdded=' + introReport.chAdded +
+      (introReport.skipped.length ? ' skipped=' + JSON.stringify(introReport.skipped) : ''));
+  } else if (MODE !== 'onboarding') {
+    console.log('[extractor] thinker-intros: ' + INTROS_JSON + ' not found — no intros injected');
+  }
+
   // HARD + SOFT ref collection and fail-loud on HARD misses.
   const { hard, soft } = collectRefs(subj, SUBJECTS);
   const imgKeys = new Set(Object.keys(data.IMG));
@@ -327,7 +475,10 @@ function lit(v, seen = new WeakSet()) {
     const payload = {
       SUBJ:      subj,
       DICT:      data.DICT,
-      UI:        data.UI,
+      // Merge thinker-intro HE translations ("Who am I?" + per-intro
+      // line + per-thinker name) after prototype data so re-extraction
+      // keeps them stable without touching the prototype HTML.
+      UI:        Object.assign({}, data.UI, introUi),
       TAILS:     data.TAILS,
       MIDS:      data.MIDS,
       NEXTCHAT:  data.NEXTCHAT,
@@ -374,7 +525,15 @@ function lit(v, seen = new WeakSet()) {
 `;
     const patch = {
       SUBJ:     subj,
-      UI:       data.UI || {},         // merge translation keys (onboarding adds taste-specific strings)
+      UI:       data.UI || {},
+      // Thinker-intro UI entries ride as an explicit override block so
+      // they ALWAYS win over any pre-existing ch1 UI (the prototype's
+      // own NEXTCHAT copy sometimes carries an older HE spelling of a
+      // name — e.g. "ריצ'רד תאלר" vs the intro file's "ריצ'רד ת'יילר").
+      // The bonus4 loader at the bottom of this function applies this
+      // block via a straight Object.assign so the authoritative
+      // intros.json value wins.
+      INTRO_UI: introUi,
       TAILS:    filterByPrefix(data.TAILS),
       MIDS:     filterByPrefix(data.MIDS),
       QFIX:     filterByPrefix(data.QFIX),
@@ -397,6 +556,7 @@ function lit(v, seen = new WeakSet()) {
            '  // UI, SYSFIX, PATCH, NEXTCHAT are prototype-wide; only assign unknown keys so\n' +
            '  // ch1-defined entries win when the two prototypes disagree on a translation.\n' +
            '  for (var k in P.UI)       { if (!(k in D.UI))       D.UI[k]       = P.UI[k]; }\n' +
+           '  if (P.INTRO_UI) { for (var k in P.INTRO_UI) { D.UI[k] = P.INTRO_UI[k]; } }\n' +
            '  for (var k in P.SYSFIX)   { if (!(k in D.SYSFIX))   D.SYSFIX[k]   = P.SYSFIX[k]; }\n' +
            '  for (var k in P.PATCH)    { if (!(k in D.PATCH))    D.PATCH[k]    = P.PATCH[k]; }\n' +
            '  for (var k in P.NEXTCHAT) { if (!(k in D.NEXTCHAT)) D.NEXTCHAT[k] = P.NEXTCHAT[k]; }\n' +

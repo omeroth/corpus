@@ -68249,6 +68249,18 @@ function initUI() {
       });
     } catch(e) {}
     loadState();
+    // Interactive bundle schema migration. The 1o round prepended an
+    // intro "Who am I?" step to 32 dialogues, shifting every engine
+    // page index by one. A persisted state.irResume from before 1o
+    // would re-enter the wrong page (and would carry zero XP for the
+    // skipped intro). Single-shot clear keyed on content version.
+    try {
+      const _irCV = '1o';
+      if (localStorage.getItem('corpus_ir_content_v') !== _irCV) {
+        if (state && state.irResume) { state.irResume = null; try { saveStateLocal(); } catch (_) {} }
+        localStorage.setItem('corpus_ir_content_v', _irCV);
+      }
+    } catch (_) {}
     // A/B group — resolve once as early as possible after state is in memory,
     // before any onboarding/taste render path can read _abGroup(). Idempotent;
     // safe to call multiple times. A logged-in user's server-side lock lands
