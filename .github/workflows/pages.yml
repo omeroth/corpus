@@ -70,12 +70,17 @@ jobs:
           cp -r assets             _deploy/
           cp -r images             _deploy/
           cp -r content            _deploy/
+          # Interactive ch1 engine. Loaded by the SPA via
+          # <script src="js/interactive-reader.js">. content/interactive/*
+          # ships inside content/ above.
+          cp -r js                 _deploy/
           # SPA references its assets at ./ relative paths. Mirror
           # them under /app/ too so src="./images/x.webp" from the
           # SPA resolves against /app/images/x.webp at runtime.
           cp -r assets             _deploy/app/
           cp -r images             _deploy/app/
           cp -r content            _deploy/app/
+          cp -r js                 _deploy/app/
           # ── Marketing site at / ──
           # Four HTML pages + site-assets dir (fonts, chibi, shots,
           # cards, img, store-badges).

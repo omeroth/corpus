@@ -82,8 +82,10 @@ await page.evaluate(() => {
 
 async function completeOneDay(dayId, askKey, idx) {
   // Open the reader for the day (production code path from Home -> openReader).
-  await page.evaluate(({ dayId, askKey, idx }) => {
-    openReader(1, dayId, { entry: 'test' });
+  // openReader is now async (awaits the interactive-ch1 variant up to 2s),
+  // so this evaluate must await it before touching state.currentWeek/Day.
+  await page.evaluate(async ({ dayId, askKey, idx }) => {
+    await openReader(1, dayId, { entry: 'test' });
     // Seed the hook answer via the same API the chat UI calls on click.
     const opts = (window.HOOK_OPTIONS || {})[askKey] || [];
     const text = (opts[idx] && (state.lang === 'en' ? opts[idx].en : opts[idx].he)) || '';

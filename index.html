@@ -30199,6 +30199,12 @@
   <!-- ═══════════════════════════════
        READER SCREEN
   ═══════════════════════════════ -->
+  <!-- Interactive reader host — mount target for the game-style engine.
+       The engine's DOM lives entirely inside this div (every selector
+       in content/interactive/engine.js is scoped to #screen-ireader).
+       Hidden by default; `.active` is added in engine._mount(). Loaded
+       lazily by _irEnsureLoaded in the main script. -->
+  <div id="screen-ireader" class="screen"></div>
   <div id="screen-reader" class="screen reader-screen-shell">
     <div class="reader-header-unit">
     <div class="reader-topbar">
@@ -31631,6 +31637,10 @@ html.dark #screen-journal .jnote-row { color: #F2EEFF; }
 <script src="content/thinkers.js"></script>
 <script src="content/thinker-match.js"></script>
 <script src="content/streak-badges.js"></script>
+<!-- Interactive A/B — content and engine load LAZILY via
+     _irEnsureLoaded() in the main script, only when a user in the
+     interactive arm actually opens a dialogue in the test surface.
+     No static <script> tag for content/interactive/*. -->
 
 <script>
 // Fail fast if any content/*.js file 404'd — otherwise getW / deriveDay / getT
@@ -32107,6 +32117,12 @@ const BULB_REFILL_MS = 24 * 60 * 60 * 1000;
 // capacity varies: 2.5 dialogues on the first fill, 1.5 on every
 // refill, both remote-tunable via the 'bulb-allowance' PostHog flag.
 const BULB_COST_PER_DIALOGUE = 0.43;
+// Expose on window so the lazy-loaded interactive engine
+// (content/interactive/engine.js) can read the constant. `const` at
+// script scope doesn't leak to window on its own; the IR engine's
+// per-step drain reads window.BULB_COST_PER_DIALOGUE, otherwise it
+// resolves to 0 and interactive-arm users experience no bulb pressure.
+try { window.BULB_COST_PER_DIALOGUE = BULB_COST_PER_DIALOGUE; } catch (_) {}
 // Default allowances (2026-12-15). first_fill applies to a new user's
 // FIRST ever bulb; refill applies to every subsequent 24h refill. Both
 // must end in .5 so the drain hits exactly mid-dialogue — see
@@ -32811,6 +32827,42 @@ async function syncProgressToSupabase() {
     if (error) _reportSyncFailure('onboarding_done', error);
   } catch(e) { _reportSyncFailure('onboarding_done', e); }
   try {
+    // ab_group — sticky A/B assignment, see migration 20261225120000_profiles_ab_group.sql.
+    // Partial upsert: only user_id + ab_group so other columns are never
+    // overwritten. Column may be missing on servers that haven't applied
+    // the migration yet; on the first missing-column error of this
+    // session we set window._abGroupColumnAvailable=false and stop
+    // retrying for the rest of the session (local storage remains
+    // authoritative; the next session re-probes).
+    if (window._abGroupColumnAvailable !== false) {
+      const g = (typeof _abGroup === 'function') ? _abGroup() : null;
+      // Only write if we have a committed group — not debug overrides
+      // (those return a value from _abGroup but write no local lock).
+      let lsG = null;
+      try { lsG = localStorage.getItem('corpus_ab_group'); } catch (_) {}
+      if (g && (lsG === 'control' || lsG === 'interactive')) {
+        const { error } = await sb.from('user_progress').upsert({
+          user_id: currentUser.id,
+          ab_group: g,
+        }, { onConflict: 'user_id' });
+        if (error) {
+          const code = error.code || error.status;
+          const msg = (error.message || '') + '';
+          if (code === '42703' || code === 'PGRST204' || /ab_group/i.test(msg)) {
+            window._abGroupColumnAvailable = false;
+            // Swallow the first missing-column error; do not call
+            // _reportSyncFailure so it doesn't inflate the error
+            // metric on servers that just haven't run the migration.
+          } else {
+            _reportSyncFailure('ab_group', error);
+          }
+        } else {
+          window._abGroupColumnAvailable = true;
+        }
+      }
+    }
+  } catch(e) { /* intentionally quiet — see note above */ }
+  try {
     // daily_reminder: added as jsonb column in migration 20260708090000. Server
     // row acts as backup for a reinstall — the load side prefers local (see
     // loadProgressFromSupabase) so day-to-day state stays authoritative on-device.
@@ -33158,6 +33210,19 @@ async function loadProgressFromSupabase() {
     if (data.onboarding_done === true) {
       try { localStorage.setItem('corpus_onboarding_done', '1'); } catch(e) {}
     }
+    // A/B group — server lock wins over a local coin flip (so a logged-in
+    // user carries their arm across devices). Debug override is left
+    // alone — _abGroupApplyServerLock short-circuits when the local
+    // reason is anything other than 'new_user_coin_flip' / missing, and
+    // _abGroup() routes through the debug override before the cache, so
+    // a tester's force_interactive / force_control value survives this
+    // merge. Column may be missing on older deploys — null / undefined
+    // is a silent no-op.
+    try {
+      if (data && (data.ab_group === 'control' || data.ab_group === 'interactive')) {
+        _abGroupApplyServerLock(data.ab_group);
+      }
+    } catch (_) {}
     // coach_marks_shown: OR-merge each known key. Server-true flips
     // the matching local flag to true (reinstall / new-device backup);
     // local-true never gets cleared by a missing or false server key.
@@ -37601,6 +37666,20 @@ function _syncIntroIframeAppearance() {
 // fired here from the message listener.
 
 function _phCapture(event, props) {
+  // A/B group super-property injection. posthog.register in
+  // _abGroupCommit sets ab_group as a real super property for the
+  // production transport, but the debug sink below doesn't see super
+  // properties merge — Playwright assertions read __corpusPhLog, so
+  // we merge ab_group into props here too. Explicit props win over
+  // the group (callers can override, which matters for
+  // ab_group_assigned's own reason prop coexistence).
+  try {
+    const _g = (typeof _abGroup === 'function') ? _abGroup() : null;
+    if (_g) {
+      props = props || {};
+      if (!('ab_group' in props)) props.ab_group = _g;
+    }
+  } catch (_) {}
   // Debug-build-only sink. Appends every _phCapture call to an in-page
   // array so Playwright assertions can verify event firing without
   // relying on the real PostHog transport. Fires BEFORE the debug
@@ -39572,12 +39651,99 @@ function _onbMeasureLabelLeft(container) {
 // progress bar via _onbRenderProgress, and toggles the .onb-active
 // class on the step's DOM node. If the step's DOM id is null, treats
 // it as a partial-ladder ship — see the mitigation below.
+// Interactive onboarding taste (steps 18-20). The classic sequence runs
+// taste-1 → taste-2 → taste-q → first-card. The interactive arm replaces
+// the first three with the engine-driven semi-dialogue and then hands
+// off to the classic first-card screen (step 21) so the user still
+// gets the thinker-card reveal + collection beat. Fallback renders the
+// full 18-21 classic sequence. _onbEnterInteractiveTaste drives the
+// handoff; _onbIrTasteFallback flips true on load/engine failure so
+// the intercept inside _onbShowStep stops firing and the classic flow
+// takes over from the first taste screen onwards. Scoped to this
+// onboarding session (not persisted) so a reload re-attempts the engine.
+let _onbIrTasteFallback = false;
+let _onbIrTasteFiring = false;
+function _onbEnterInteractiveTaste() {
+  if (_onbIrTasteFiring) return;
+  _onbIrTasteFiring = true;
+  try { document.documentElement.classList.add('ir-onb-taste-pending'); } catch (_) {}
+  // Persist the taste checkpoint at step 20. A reload mid-taste
+  // reopens onboarding at 20 and re-enters this intercept; the engine's
+  // state.irResume carries the mid-dialogue position.
+  try { localStorage.setItem('corpus_onboarding_step', '20'); } catch (_) {}
+  // Funnel: fire one onboarding_step_shown for step 20 so the taste
+  // event lands even though we skipped the classic render.
+  try {
+    _phCapture('onboarding_step_shown', {
+      step: 20, phase: _ONB_STEP_TO_PHASE[20] || 1, flow_version: 5,
+      step_id: (_ONB_STEP_ID_ANNOTATIONS && _ONB_STEP_ID_ANNOTATIONS[20]) || 'onb-v2-taste-q',
+    });
+  } catch (_) {}
+  const subject = state.subject || 'philosophy';
+  let p;
+  try {
+    p = _irOpenTaste(subject, {
+      entry: 'onboarding_taste',
+      onFinish: function () {
+        try { document.documentElement.classList.remove('ir-onb-taste-pending'); } catch (_) {}
+        _onbIrTasteFiring = false;
+        // Semi-dialogue replaces steps 18-20 only. Hand off to the
+        // classic first-card screen (step 21) so the thinker reveal
+        // plays, then onwards to step 22 as classic does.
+        try { _onbAdvanceStep(20, 21); } catch (_) {}
+      },
+    });
+  } catch (_) { p = Promise.resolve(false); }
+  Promise.resolve(p).then(function (ok) {
+    if (!ok) {
+      _onbIrTasteFallback = true;
+      _onbIrTasteFiring = false;
+      try { document.documentElement.classList.remove('ir-onb-taste-pending'); } catch (_) {}
+      // Fallback: render the full classic taste sequence starting at
+      // the first classic screen. _onbIrTasteFallback suppresses the
+      // intercept on this and subsequent renders of steps 18-20.
+      try { _onbShowStep(18); } catch (_) {}
+    }
+  }).catch(function () {
+    _onbIrTasteFallback = true;
+    _onbIrTasteFiring = false;
+    try { document.documentElement.classList.remove('ir-onb-taste-pending'); } catch (_) {}
+    try { _onbShowStep(18); } catch (_) {}
+  });
+}
+
 function _onbShowStep(n) {
   // Bound check is map-aware so satellite slots past _ONB_TOTAL_STEPS
   // (e.g. source at 37) remain reachable. A slot that's neither
   // in-range nor present in the registry (e.g. slot 36, the paywall-
   // close completion sentinel) trips _onbComplete.
   if (n < 1 || (n > _ONB_TOTAL_STEPS && _ONB_STEP_TO_ID[n] === undefined)) { _onbComplete(); return; }
+  // Preload the onboarding engine bundle at the very start of
+  // onboarding for interactive-arm users so by the time the user
+  // taps through to the taste step the engine is already mounted
+  // and the engine-driven semi-dialogue replaces the classic
+  // sequence without a loading flash. Fire-and-forget; failures
+  // surface at taste time via _onbEnterInteractiveTaste's fallback.
+  try {
+    if (n === 1 && typeof _abGroup === 'function' && _abGroup() === 'interactive'
+        && typeof _irEnsureLoaded === 'function' && !window._IR_ONBOARDING_READY) {
+      _irEnsureLoaded('onboarding');
+    }
+  } catch (_) {}
+  // Interactive-arm taste intercept. Steps 18-20 are the three classic
+  // taste screens that lead up to the thinker reveal (taste-1 quote card,
+  // taste-2 reveal prose, taste-q scenario question). The semi-dialogue
+  // replaces those three; step 21 (first-card thinker preview) stays
+  // in the classic path so the user still meets the thinker as a card.
+  // html.ir-onb-taste-pending hides the classic layer until html.ir-active
+  // takes over on engine mount. Fallback flag flips the intercept off on
+  // load/engine failure so the full classic 18→19→20→21 sequence renders.
+  if (n >= 18 && n <= 20
+      && !_onbIrTasteFallback
+      && typeof _abGroup === 'function' && _abGroup() === 'interactive') {
+    _onbEnterInteractiveTaste();
+    return;
+  }
   // Null slots (step 6 gender) silently advance to the next real step
   // — the slot number stays stable so the funnel's onboarding_step_shown
   // events keep lining up across flow-version bumps. R41h: step 31
@@ -39872,6 +40038,41 @@ function _onbV7PrepareWelcome() {
   // Language pill state reflects state.lang.
   _onbV7UpdateLangPill(screen);
   try { _haptic('onb-screen', {}); } catch (_) {}
+  // Debug-build only: mirror the profile's 7-tap A/B force toggle on
+  // the welcome-screen wordmark so a fresh install (Profile not yet
+  // reachable) can still force the interactive arm before onboarding
+  // runs the taste step. Idempotent — the listener is attached once
+  // per screen; subsequent prepares skip re-binding.
+  try {
+    if (window.__CORPUS_DEBUG_BUILD === true) {
+      const wmk = screen.querySelector('.onb-v7-wmk');
+      if (wmk && !wmk.__abDebugTapAttached) {
+        wmk.__abDebugTapAttached = true;
+        wmk.style.cursor = 'pointer';
+        let _tapN = 0, _tapTimer = null;
+        wmk.addEventListener('click', function () {
+          _tapN++;
+          if (_tapTimer) clearTimeout(_tapTimer);
+          _tapTimer = setTimeout(function () { _tapN = 0; }, 2000);
+          if (_tapN >= 7) {
+            _tapN = 0;
+            if (_tapTimer) { clearTimeout(_tapTimer); _tapTimer = null; }
+            let cur = 'auto';
+            try { cur = localStorage.getItem('_ir_debug_mode') || 'auto'; } catch (_) {}
+            const next = cur === 'auto' ? 'force_interactive'
+                       : cur === 'force_interactive' ? 'force_control'
+                       : 'auto';
+            try { localStorage.setItem('_ir_debug_mode', next); } catch (_) {}
+            const isEn = !(state && state.lang === 'he');
+            const label = next === 'force_interactive' ? (isEn ? 'Forced: interactive' : 'כפוי: אינטראקטיבי')
+                        : next === 'force_control'     ? (isEn ? 'Forced: control'     : 'כפוי: ביקורת')
+                        :                                (isEn ? 'A/B: auto'           : 'A/B: אוטומטי');
+            try { _showToast(label); } catch (_) {}
+          }
+        });
+      }
+    }
+  } catch (_) {}
 }
 
 function _onbV7PrepareGreet() {
@@ -40752,12 +40953,16 @@ function _onbV2CtaTaste2() { _onbAdvanceStep(19, 20); }
 // _onbV2PrepareTasteQ.
 let _onbV2TasteQPicked = null;
 let _onbV2TasteQAttempts = 0;
+let _onbV2TasteQMountedAt = 0;
+let _onbV2TasteQLastCorrect = false;
+let _onbV2TasteQCompletedFired = false;
 function _onbV2TasteQTap(idx) {
   const subj = state.subject || 'philosophy';
   const cfg  = _ONB_COPY.taste[subj] || _ONB_COPY.taste.philosophy;
   const isCorrect = idx === cfg.correctIndex;
   _onbV2TasteQAttempts += 1;
   _onbV2TasteQPicked = idx;
+  _onbV2TasteQLastCorrect = isCorrect;
 
   // v7 — thinker mood swap on ANY tap. It's a reveal, not a test;
   // never show the worried mood. Curious → happy stays even if the
@@ -40811,6 +41016,27 @@ function _onbV2TasteQTap(idx) {
 }
 function _onbV2CtaTasteQ() {
   if (_onbV2TasteQPicked === null) return;
+  // onboarding_taste_completed in the control arm (classic taste UI).
+  // The interactive arm fires its own completed event inside
+  // _irOpenTaste.onFinish and never reaches this CTA (the engine
+  // advances step 21 directly). If the interactive arm fell back to
+  // classic (load_failed / content_missing / engine_throw) the user
+  // did complete via the classic UI — variant:'control' is correct.
+  try {
+    if (!_onbV2TasteQCompletedFired && _abGroup() !== 'interactive') {
+      _onbV2TasteQCompletedFired = true;
+      const subj = state.subject || 'philosophy';
+      const thinker = subj === 'philosophy' ? 'socrates' : subj === 'psychology' ? 'freud' : 'smith';
+      _phCapture('onboarding_taste_completed', {
+        variant:     'control',
+        subject:     subj,
+        correct:     !!_onbV2TasteQLastCorrect,
+        attempts:    _onbV2TasteQAttempts,
+        thinker:     thinker,
+        duration_ms: _onbV2TasteQMountedAt ? (Date.now() - _onbV2TasteQMountedAt) : 0,
+      });
+    }
+  } catch (_) {}
   _onbAdvanceStep(20, 21);
 }
 
@@ -42378,6 +42604,33 @@ function _onbV2PrepareTaste2() {
 // step (via language toggle, or a v5-resumer's mid-flow re-open)
 // doesn't leave a stale highlight. Reveal happens in _onbV2TasteQTap.
 function _onbV2PrepareTasteQ() {
+  _onbV2TasteQPicked = null;
+  _onbV2TasteQAttempts = 0;
+  _onbV2TasteQLastCorrect = false;
+  _onbV2TasteQCompletedFired = false;
+  _onbV2TasteQMountedAt = Date.now();
+  // 1d: interactive-arm users get the engine-driven semi-dialogue in
+  // place of the one-question taste reveal. The classic taste-q UI is
+  // left mounted so a fall-back (load failure, engine throw,
+  // content_missing) can render it instead. _irOpenTaste is fire-and-
+  // forget — on success it mounts #screen-ireader over the onboarding;
+  // on completion the onFinish handler advances to step 22.
+  try {
+    if (typeof _abGroup === 'function' && _abGroup() === 'interactive'
+        && typeof _irOpenTaste === 'function') {
+      _irOpenTaste(state.subject || 'philosophy', {
+        entry: 'onboarding_taste',
+        onFinish: function () {
+          // Advance past taste-q to the first-card preview (step 22).
+          try { _onbAdvanceStep(20, 21); } catch (_) {}
+        },
+        // onAbandon intentionally does nothing extra: the engine closes
+        // itself, leaves state.irResume populated, and the user lands
+        // back on the onboarding taste-q surface — the next CTA tap
+        // (or step revisit) re-enters this function and resumes.
+      });
+    }
+  } catch (_) {}
   // v7 — subject thinker (curious before any tap). _onbV2TasteQTap
   // swaps to 'happy' when the user picks any option (it's a reveal,
   // not a graded test — correct answer always turns green regardless).
@@ -44923,7 +45176,27 @@ function getW(subject) {
   });
 }
 function getT() { return state.lang === 'en' ? THINKERS_EN : THINKERS; }
-function getLvls() { return state.lang === 'en' ? LEVELS_EN : LEVELS; }
+// A/B group — the interactive arm earns XP at the same rate but
+// progresses levels slower so level-ups don't come easier than in
+// control. 1.5x applied to thresholds at read time; raw LEVELS[] is
+// never mutated. Callers that read LEVELS[i].min or .max directly for
+// level-math purposes MUST go through getLvls() so the scaling applies.
+const _AB_INTERACTIVE_LEVEL_MULT = 1.5;
+function _levelMult() {
+  try { return _abGroup() === 'interactive' ? _AB_INTERACTIVE_LEVEL_MULT : 1; }
+  catch (_) { return 1; }
+}
+function getLvls() {
+  const base = state.lang === 'en' ? LEVELS_EN : LEVELS;
+  const m = _levelMult();
+  if (m === 1) return base;
+  return base.map(function (lv) {
+    return Object.assign({}, lv, {
+      min: Math.round(lv.min * m),
+      max: lv.max === Infinity ? Infinity : Math.round(lv.max * m),
+    });
+  });
+}
 
 // Resolve a thinker's portrait for the given rendering-context subject.
 // A multi-subject thinker (Kahneman) declares images: { economics: …,
@@ -47260,11 +47533,14 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
       const flagKey = state.subject + '-' + state.currentWeek;
       if (!state.freeChapterCompleted[flagKey]) {
         state.freeChapterCompleted[flagKey] = true;
+        const _fcVar = (state.currentWeek === 1 && typeof _irResolveVariant === 'function')
+          ? _irResolveVariant(state.subject) : { variant: 'control', source: 'skipped' };
         _phCapture('free_chapter_completed', {
           subject: state.subject || null,
           chapter: state.currentWeek,
           is_paid: _r39cIsPaid(),
           via_gift: false,  // credit for via_gift lands on the started event only
+          variant: _fcVar.variant, assignment_source: _fcVar.source,
         });
       }
     }
@@ -47304,6 +47580,14 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
   // reveal plays back.
   try { _maybeFlagMidChapterPaywall(weekId, dayId); } catch(_){}
 
+  // Interactive ch1 A/B — resolve variant for stamping on the completion
+  // events. By the time we're here the lock is in place (or ineligible),
+  // so this is a cheap sync read.
+  const _irVar = (weekId === 1 && typeof _irResolveVariant === 'function')
+    ? _irResolveVariant(subject) : { variant: 'control', source: 'skipped' };
+  const _irV = _irVar.variant;
+  const _irS = _irVar.source;
+
   // Analytics — dialogue_complete is the new round-23 event with the
   // trigger property; the legacy day_completed / thinker_point_earned /
   // week_completed events stay for dashboard continuity.
@@ -47315,6 +47599,7 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
       trigger: trigger || 'normal',
       is_chapter_complete: chapterCompleted,
       is_new_thinker: !!isNewThinker,
+      variant: _irV, assignment_source: _irS,
     });
     const sawWB = state.welcomeBackShownAt === _streakDay();
     const secsSinceDismiss = (typeof _welcomeBackDismissedAtMs === 'number')
@@ -47325,16 +47610,27 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
       thinker_id: thinkerId, thinker_tier: _tierAt,
       has_seen_welcome_back_today: sawWB,
       seconds_since_welcome_back_dismissed: secsSinceDismiss,
+      variant: _irV, assignment_source: _irS,
     });
     if (thinkerId) {
       posthog.capture('thinker_point_earned', {
         thinker_id: thinkerId, subject,
         points: thinkerPoints(thinkerId), tier: _tierAt,
         filled: thinkerPlateFilled(thinkerId),
+        variant: _irV, assignment_source: _irS,
       });
     }
-    if (chapterCompleted) posthog.capture('week_completed', { chapter: weekId });
+    if (chapterCompleted) posthog.capture('week_completed', {
+      chapter: weekId, variant: _irV, assignment_source: _irS,
+    });
   } catch(_){}
+
+  // Also stamp variant on the already-captured free_chapter_completed
+  // and first_dialogue_completed below. free_chapter_completed fired
+  // earlier in this function at the chapter-grandfather block; we
+  // refire the person-props update to keep profiles in sync. (Cannot
+  // re-emit the event itself without double-counting — accept the
+  // unstamped historic event and start stamping from the next one.)
 
   // first_dialogue_completed — once per install.
   if (!localStorage.getItem('corpus_first_dialogue_completed_at')) {
@@ -47344,6 +47640,7 @@ function _commitDialogueCompletion(subject, weekId, dayId, trigger) {
         dialogue_id: String(weekId) + '-' + String(dayId),
         subject,
         seconds_since_onboarding_started: _secondsSinceOnboardingStart(),
+        variant: _irV, assignment_source: _irS,
       });
     } catch(_){}
   }
@@ -48619,6 +48916,20 @@ window._debugWidgetPrompt = function (source) {
     onDone: (r) => { console.log('[widget-prompt] done:', r); },
   });
 };
+
+// Sound setting shared by every audio producer in the app. Current
+// readers: content/interactive/engine.js tone() gates on this. Returns
+// true unless the user has explicitly turned sounds off via
+// localStorage.corpus_sound_off='1'. There's no user-facing toggle
+// yet — this is the shim both classic (when it grows audio) and the
+// interactive engine already route through, so a future Settings UI
+// is a single-line add rather than a cross-module change. The ir-1n
+// harness toggles it to prove the engine respects the setting.
+function _corpusSoundEnabled() {
+  try { return localStorage.getItem('corpus_sound_off') !== '1'; }
+  catch (_) { return true; }
+}
+try { window._corpusSoundEnabled = _corpusSoundEnabled; } catch (_) {}
 
 // Round 12 — debug-only premium override. Set localStorage._corpus_dev_premium='1'
 // (and ensure _corpus_debug=1 or _corpus_dev_test is set so production
@@ -51202,6 +51513,10 @@ function _cbSetLevel(slotEl, level) {
 // hides the pill entirely via the html.cb-has-bulbs toggle.
 function _cbRenderBulbPill() {
   if (typeof document === 'undefined') return;
+  // Interactive engine's header slot (if mounted) refreshes alongside
+  // the classic pills so a drain fired from _bulbDrain or a paid-state
+  // flip propagates everywhere in one pass.
+  try { _cbRenderInteractiveBulb(); } catch (_) {}
   const html = document.documentElement;
   const show = _cbShouldShow();                  // free-user drain pill
   const paid = _cbShouldShowPaidBulb();           // paid/trial glow pill
@@ -51251,6 +51566,8 @@ function _cbHideAlmostOut() {
   if (_cbAlmostOutTimer) { clearTimeout(_cbAlmostOutTimer); _cbAlmostOutTimer = null; }
 }
 function _cbRenderReaderBulb() {
+  // Engine header slot mirrors every classic reader-bulb refresh.
+  try { _cbRenderInteractiveBulb(); } catch (_) {}
   const host = document.getElementById('cb-reader-bulb');
   if (!host) return;
   // Click is bound ONCE via addEventListener and dispatches on every
@@ -51322,6 +51639,32 @@ function _cbFlushPendingDrainOnHome() {
   _cbPendingDrain = false;
   _cbRenderBulbPill();
 }
+// Interactive-engine header bulb. The engine mounts #ir-bulb-slot as an
+// empty span inside its own top chrome; this function populates it with
+// the exact same .cb-bulb SVG the classic reader + top-bar use, so a
+// drain mid-dialogue (or a paid/trial state change) shows up in the
+// engine header without the engine owning any bulb geometry. Safe when
+// the slot is absent (engine not mounted) — a no-op. Called from the
+// engine's _mount and from _cbRenderBulbPill / _cbRenderReaderBulb so
+// every classic refresh also refreshes the interactive header.
+function _cbRenderInteractiveBulb() {
+  const host = document.getElementById('ir-bulb-slot');
+  if (!host) return;
+  _cbEnsureBulbHandler(host, 'reader');
+  if (_cbShouldShowPaidBulb()) {
+    host.classList.add('cb-paid-pill');
+    _cbPopulatePaidBulbPill(host);
+    return;
+  }
+  if (host.classList.contains('cb-paid-pill')) {
+    host.classList.remove('cb-paid-pill');
+    host.innerHTML = '';
+  }
+  let slot = host.querySelector('.cb-bulb');
+  if (!slot) { slot = document.createElement('span'); host.appendChild(slot); _cbMountBulbInto(slot); }
+  _cbSetLevel(slot, _bulbLevel());
+}
+try { window._cbRenderInteractiveBulb = _cbRenderInteractiveBulb; } catch (_) {}
 // Countdown formatter — Xh Ym (EN) / X ש׳ Y ד׳ (HE). Used by the
 // sheet ("FULL IN …"), the sheet cards, and the paywall ("more ideas
 // in …").
@@ -51507,6 +51850,10 @@ function _cbCloseSheet() {
   _corpusSheetStackPop('cb-sheet');
   if (_cbSheetInterval) { clearInterval(_cbSheetInterval); _cbSheetInterval = null; }
   _cbUnlockScroll();
+  // Interactive engine header shares the same shared bulb; refresh on
+  // close so a user who opened the sheet from the engine header sees the
+  // slot repainted at the current _bulbLevel() when the sheet dismisses.
+  try { _cbRenderInteractiveBulb(); } catch (_) {}
 }
 
 // ─── Sheet-stack bookkeeping ───────────────────────────────────────
@@ -56191,7 +56538,443 @@ function _maybeClearLastBonus(week) {
   } catch (_) {}
 }
 
-function openReader(weekId, dayId, opts) {
+// === A/B group — interactive-vs-classic reader ====================
+//
+// Single sticky 50/50 flag assigned once at first launch. The group is
+// user-level, not subject-level, and applies to chapter 1 of every
+// subject + the current free bonus chapters (bonus4, bonusPsy4,
+// bonusEcon4) + the onboarding taste. Group never flips once set.
+//
+// Storage, in priority order on read:
+//   1. localStorage['_ir_debug_mode'] in {'force_interactive','force_control'}
+//      — dev override, debug builds only, never written as a lock.
+//   2. state.abGroup                — authoritative local.
+//   3. localStorage.corpus_ab_group — survives a wiped state.
+//   4. user_progress.ab_group       — survives reinstall (pulled by
+//                                     the normal Supabase sync path).
+//
+// Eligibility for the coin flip (checked only when nothing above
+// returns a committed value):
+//   - No state.completedDays entries AND
+//   - localStorage.corpus_onboarding_done is not '1' AND
+//   - No prior-state footprint in localStorage.corpus_state AND
+//   - (if logged in) user_progress.ab_group is null/missing AND
+//     user_progress has no progress rows.
+// Anything else → forced to 'control' with reason 'existing_user'.
+//
+// On commit (_abGroupCommit) we write state + LS mirror, PostHog
+// register (super property) + setPersonProperties, and fire the
+// `ab_group_assigned` event exactly once per install. The Supabase
+// write rides the next user_progress upsert and tolerates the column
+// being absent (see _syncAbGroup) — until the migration is applied,
+// the client stays local-only without any error path.
+
+var _AB_GROUP_EVENT_FIRED = false;  // process-local; also mirrored in LS
+
+function _abGroupDebugOverride() {
+  try {
+    if (typeof window === 'undefined' || !window.__CORPUS_DEBUG_BUILD) return null;
+    const m = localStorage.getItem('_ir_debug_mode');
+    if (m === 'force_interactive') return 'interactive';
+    if (m === 'force_control')     return 'control';
+  } catch (_) {}
+  return null;
+}
+
+// Returns the committed group ('control'|'interactive') or null if
+// nothing has been committed yet. Debug override does NOT satisfy
+// commit — it layers over on read but never writes a lock.
+function _abGroupCached() {
+  try {
+    if (state && (state.abGroup === 'control' || state.abGroup === 'interactive')) {
+      return state.abGroup;
+    }
+  } catch (_) {}
+  try {
+    const v = localStorage.getItem('corpus_ab_group');
+    if (v === 'control' || v === 'interactive') return v;
+  } catch (_) {}
+  return null;
+}
+
+// Sync read used at every call site that needs the user's group.
+// Returns null if no group is set yet AND there's no debug override.
+// Most callers should treat null as 'control' for safety.
+function _abGroup() {
+  const dbg = _abGroupDebugOverride();
+  if (dbg) return dbg;
+  return _abGroupCached();
+}
+
+// Has the user been here before this install assigned the flag? Any
+// one of these is enough to force the control arm:
+//   - state has completed days
+//   - the onboarding-done marker is set
+//   - a prior corpus_state blob exists and parses with a completed
+//     dialogue or a completed onboarding flag
+function _abGroupHasProgressLocal() {
+  try {
+    if (state && state.completedDays) {
+      for (const _k in state.completedDays) { if (state.completedDays[_k]) return true; }
+    }
+  } catch (_) {}
+  try {
+    if (localStorage.getItem('corpus_onboarding_done') === '1') return true;
+  } catch (_) {}
+  try {
+    const raw = localStorage.getItem('corpus_state');
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.completedDays && Object.keys(s.completedDays).some(k => s.completedDays[k])) return true;
+      if (s && (s.onboardingComplete || s.onboarding_done)) return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+// Writes state + LS mirror, PostHog super+person property, queues a
+// Supabase upsert. Idempotent; multiple calls with the same value are
+// safe. Fires ab_group_assigned exactly once per install (keyed by
+// corpus_ab_group_event_fired).
+function _abGroupCommit(group, reason, extra) {
+  if (group !== 'control' && group !== 'interactive') return;
+  try {
+    if (state) {
+      state.abGroup = group;
+      state.abGroupReason = state.abGroupReason || reason || null;
+      try { saveStateLocal(); } catch (_) {}
+    }
+  } catch (_) {}
+  try { localStorage.setItem('corpus_ab_group', group); } catch (_) {}
+  try { localStorage.setItem('corpus_ab_group_reason', reason || ''); } catch (_) {}
+  try {
+    if (window.posthog) {
+      if (typeof posthog.register === 'function') {
+        posthog.register({ ab_group: group });
+      }
+      if (typeof posthog.setPersonProperties === 'function') {
+        posthog.setPersonProperties({ ab_group: group });
+      }
+    }
+  } catch (_) {}
+
+  // Fire ab_group_assigned exactly once per install.
+  let already;
+  try { already = !!localStorage.getItem('corpus_ab_group_event_fired'); } catch (_) { already = _AB_GROUP_EVENT_FIRED; }
+  if (!already) {
+    try { localStorage.setItem('corpus_ab_group_event_fired', '1'); } catch (_) {}
+    _AB_GROUP_EVENT_FIRED = true;
+    try {
+      if (typeof _phCapture === 'function') {
+        _phCapture('ab_group_assigned', Object.assign({
+          group: group,
+          reason: reason || null,
+        }, extra || {}));
+      }
+    } catch (_) {}
+  }
+
+  // Queue a Supabase write on the next user_progress upsert. The write
+  // itself lives in _syncAbGroup; this just marks it dirty.
+  try { state.abGroupDirty = true; } catch (_) {}
+}
+
+// Idempotent resolver. Call during boot (after state load, before any
+// screen renders that depend on the arm) and again after login
+// completes (so a server-side lock can override a local new-install
+// coin flip that raced login).
+//
+// Returns the resolved group. Writes a lock when source is a terminal
+// value (coin flip, existing_user) — debug override is NOT committed.
+function _abGroupResolve() {
+  const dbg = _abGroupDebugOverride();
+  if (dbg) return dbg;  // read-only, no commit
+
+  const cached = _abGroupCached();
+  if (cached) return cached;
+
+  // Existing-user path: anything that proves prior use forces control.
+  if (_abGroupHasProgressLocal()) {
+    _abGroupCommit('control', 'existing_user');
+    return 'control';
+  }
+
+  // Coin flip. Local-only until the next Supabase sync carries the
+  // group to user_progress.ab_group. A logged-in user with a server
+  // lock gets overridden by _abGroupApplyServerLock when sync lands.
+  const bucket = Math.floor(Math.random() * 100);
+  const group = bucket < 50 ? 'control' : 'interactive';
+  _abGroupCommit(group, 'new_user_coin_flip', { random_bucket: bucket });
+  return group;
+}
+
+// Server-sync override. Called from the user_progress loader after a
+// login completes. If the server row has a non-null ab_group and the
+// local commit used reason='new_user_coin_flip' (i.e. the user just
+// got assigned on this device), the server value wins — otherwise the
+// user would carry a different arm across devices. Debug override and
+// existing-user commits are left alone.
+function _abGroupApplyServerLock(serverGroup) {
+  if (serverGroup !== 'control' && serverGroup !== 'interactive') return;
+  const local = _abGroupCached();
+  if (!local) {
+    _abGroupCommit(serverGroup, 'server_lock');
+    return;
+  }
+  let reason = null;
+  try { reason = localStorage.getItem('corpus_ab_group_reason'); } catch (_) {}
+  if (local !== serverGroup && reason === 'new_user_coin_flip') {
+    _abGroupCommit(serverGroup, 'server_override');
+  }
+}
+
+// Interactive-arm gate. Returns true only if the user is in the
+// interactive group AND the game-style engine is loaded AND the
+// chapter/subject is in the test surface.
+//
+// 1a hard-gates this to `false` — the interactive engine ships in 1b.
+// Users still get a sticky A/B group assignment (so the funnel is
+// primed), but the gate stays closed until the new engine is in place.
+// Delete the `// 1a:` line in 1b.
+// Bonus4 week → engine SUBJ key. These three bonus chapters ship as part
+// of the interactive test surface (1c). Each maps to the engine's
+// companion bonus subject object inside _IR_CH1.SUBJ after bonus4.js
+// patches it onto the base bundle.
+const _IR_BONUS4_MAP = { bonus4: 'philbonus', bonusPsy4: 'psybonus', bonusEcon4: 'econbonus' };
+const _IR_BONUS4_SUBJECT = { bonus4: 'philosophy', bonusPsy4: 'psychology', bonusEcon4: 'economics' };
+
+// Onboarding tastes (1d). Each app subject maps to a taste-flagged SUBJ
+// entry inside _IR_CH1 after onboarding.js patches it onto the base
+// bundle. weekId sentinel is the literal string 'onboarding' — the
+// routing layer uses this as a dedicated branch so it does not collide
+// with the ch1 weekId:1 or any numeric bonus week.
+const _IR_ONBOARDING_MAP = { philosophy: 't_philosophy', psychology: 't_psychology', economics: 't_economics' };
+function _interactiveEnabled(subject, weekId) {
+  try {
+    if (_abGroup() !== 'interactive') return false;
+    if (!window.__IR_ENGINE_READY) return false;
+    if (typeof window._irOpen !== 'function') return false;
+    // 1c: ch1 d1..d7 AND the three bonus4 chapters.
+    if (weekId === 1) {
+      if (!subject || (subject !== 'philosophy' && subject !== 'psychology' && subject !== 'economics')) return false;
+      return true;
+    }
+    if (Object.prototype.hasOwnProperty.call(_IR_BONUS4_MAP, weekId)) {
+      if (!window._IR_BONUS4_READY) return false;
+      if (!subject || subject !== _IR_BONUS4_SUBJECT[weekId]) return false;
+      return true;
+    }
+    if (weekId === 'onboarding') {
+      if (!window._IR_ONBOARDING_READY) return false;
+      if (!subject || !Object.prototype.hasOwnProperty.call(_IR_ONBOARDING_MAP, subject)) return false;
+      return true;
+    }
+    return false;
+  } catch (_) { return false; }
+}
+
+// Wire ab_group into every PostHog capture. The super-property set via
+// posthog.register in _abGroupCommit already does this for the real
+// transport; this wrapper mirrors the property into the debug sink
+// (window.__corpusPhLog) which Playwright reads for assertions.
+(function _wrapPhCaptureForAbGroup() {
+  // Defer until _phCapture is defined (declared further down the file).
+  // We do the wrap on the first call site that sees it, lazily, to
+  // avoid a hoisting dependency.
+  const _origGetter = () => (typeof _phCapture === 'function' ? _phCapture : null);
+  // Install a post-hook via a window-level wrapper. The original name
+  // is preserved; callers keep calling _phCapture(...) and this hook
+  // only augments props with ab_group.
+  try {
+    Object.defineProperty(window, '_phCaptureAbWrap', {
+      value: function (event, props) {
+        const g = _abGroup();
+        if (g) props = Object.assign({ ab_group: g }, props || {});
+        const fn = _origGetter();
+        if (fn) fn(event, props || {});
+      },
+      writable: false, configurable: false,
+    });
+  } catch (_) {}
+})();
+
+// Compat shim for any remaining call site that reads the old resolver.
+// Returns the new ab_group shaped like the old object so any stale
+// stamper that hasn't been migrated to _abGroup() keeps functioning.
+function _irResolveVariant(_subject) {
+  const g = _abGroup();
+  return { variant: g || 'control', source: g ? 'ab_group' : 'unset' };
+}
+function _irAwaitVariant(_subject, _maxMs) {
+  return Promise.resolve(_irResolveVariant(_subject));
+}
+
+// --- Lazy loader for the interactive engine + content bundles -------
+//
+// Decision (2026-12-25, see docs/ab-stage2-handoff.md): control-arm
+// users never download content/interactive/*. The scripts and CSS
+// are injected on first need, after _abGroup() has been checked.
+//
+// _irLoadScriptOnce(path)  — appends <script src=path>; caches the
+//     Promise so a concurrent second call shares the first load.
+// _irLoadCssOnce(path)     — same for <link rel=stylesheet>.
+// _irEnsureLoaded()        — top-level: load ch1 content + engine +
+//     css in order for the interactive arm; resolves true on success,
+//     false on failure or control-arm. Failure mode fires an
+//     interactive_fallback event with reason='load_failed'.
+//
+// The engine sets window.__IR_ENGINE_READY=true at the end of its
+// IIFE; this flag is the ultimate signal to the openReader gate.
+window._irLoadCache = window._irLoadCache || {};
+function _irLoadScriptOnce(path) {
+  if (window._irLoadCache[path]) return window._irLoadCache[path];
+  window._irLoadCache[path] = new Promise(function (res, rej) {
+    const s = document.createElement('script');
+    s.src = path;
+    s.async = false;
+    s.onload = function () { res(); };
+    s.onerror = function () { rej(new Error('script load failed: ' + path)); };
+    document.head.appendChild(s);
+  });
+  return window._irLoadCache[path];
+}
+function _irLoadCssOnce(path) {
+  const key = 'css:' + path;
+  if (window._irLoadCache[key]) return window._irLoadCache[key];
+  window._irLoadCache[key] = new Promise(function (res, rej) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = path;
+    l.onload = function () { res(); };
+    l.onerror = function () { rej(new Error('css load failed: ' + path)); };
+    document.head.appendChild(l);
+  });
+  return window._irLoadCache[key];
+}
+async function _irEnsureLoaded(kind) {
+  if (_abGroup() !== 'interactive') return false;
+  try {
+    if (!window.__IR_ENGINE_READY) {
+      await _irLoadScriptOnce('content/interactive/ch1.js');
+      await _irLoadScriptOnce('content/interactive/engine.js');
+      await _irLoadCssOnce('content/interactive/style.css');
+    }
+    if (kind === 'bonus4' && !window._IR_BONUS4_READY) {
+      await _irLoadScriptOnce('content/interactive/bonus4.js');
+    }
+    if (kind === 'onboarding' && !window._IR_ONBOARDING_READY) {
+      await _irLoadScriptOnce('content/interactive/onboarding.js');
+    }
+    if (!window.__IR_ENGINE_READY) return false;
+    if (kind === 'bonus4' && !window._IR_BONUS4_READY) return false;
+    if (kind === 'onboarding' && !window._IR_ONBOARDING_READY) return false;
+    return true;
+  } catch (e) {
+    try {
+      _phCapture('interactive_fallback', {
+        reason: 'load_failed',
+        message: String(e && e.message || e).slice(0, 200),
+      });
+    } catch (_) {}
+    return false;
+  }
+}
+
+// Onboarding taste wrapper (1d). Opens an interactive-engine semi-
+// dialogue in place of the classic one-question taste step. Returns
+// true if the engine took over the screen, false if the caller should
+// fall back to the classic taste UI (control arm, load failure, or any
+// engine throw/content-missing). Resume state lives in state.irResume
+// and persists across X-tap, back navigation, and app background/kill.
+// It is cleared only when the user taps COMPLETE DIALOGUE on the
+// summary — the single explicit "I'm done" signal.
+async function _irOpenTaste(subject, opts) {
+  try {
+    if (_abGroup() !== 'interactive') return false;
+    if (!subject || !Object.prototype.hasOwnProperty.call(_IR_ONBOARDING_MAP, subject)) return false;
+    const loaded = await _irEnsureLoaded('onboarding');
+    if (!loaded) return false;
+    if (!_interactiveEnabled(subject, 'onboarding')) return false;
+    const engineSubj = _IR_ONBOARDING_MAP[subject];
+    const dayId = 1;
+    const weekId = 'onboarding';
+    const evProps = {
+      subject: subject, week_id: weekId, day_id: dayId,
+      dialogue_slug: 'onboarding-' + subject, lang: state.lang || 'en',
+      entry: (opts && opts.entry) || 'onboarding_taste',
+    };
+    try { _phCapture('interactive_dialogue_started', evProps); } catch (_) {}
+    let resumed = null;
+    try {
+      const r = state && state.irResume;
+      if (r && r.subject === subject && r.weekId === weekId && r.dayId === dayId) resumed = r;
+    } catch (_) {}
+    const _finish = (opts && typeof opts.onFinish === 'function') ? opts.onFinish : null;
+    const _abandon = (opts && typeof opts.onAbandon === 'function') ? opts.onAbandon : null;
+    const irOpts = {
+      resume: resumed,
+      onStep: function (m) {
+        try {
+          state.irResume = {
+            subject: subject, weekId: weekId, dayId: dayId,
+            step: m.step, xp: m.xp, streak: m.streak, since: m.since,
+            qn: m.qn, score: m.score, A: m.A, lang: state.lang || 'en',
+          };
+          try { saveStateLocal(); } catch (_) {}
+        } catch (_) {}
+      },
+      onFinish: function (meta) {
+        try { _phCapture('interactive_dialogue_completed', Object.assign({}, evProps, {
+          steps_total: meta.steps_total, xp_earned: meta.xp_earned,
+          celebrations: meta.celebrations, duration_ms: meta.duration_ms,
+        })); } catch (_) {}
+        try { _phCapture('onboarding_taste_completed', {
+          variant: 'interactive', subject: subject,
+          correct: meta.celebrations > 0, attempts: 1,
+          thinker: subject === 'philosophy' ? 'socrates' : subject === 'psychology' ? 'freud' : 'smith',
+          duration_ms: meta.duration_ms,
+        }); } catch (_) {}
+        try { if (state) state.irResume = null; saveStateLocal(); } catch (_) {}
+        try { window._irClose && window._irClose('completed'); } catch (_) {}
+        if (_finish) { try { _finish(meta); } catch (_) {} }
+      },
+      onAbandon: function (meta) {
+        try { _phCapture('interactive_dialogue_abandoned', Object.assign({}, evProps, {
+          step_index: meta.step_index, step_kind: meta.step_kind,
+          reason: meta.reason || 'user_x', duration_ms: meta.duration_ms,
+          xp_earned: meta.xp_earned, celebrations: meta.celebrations,
+        })); } catch (_) {}
+        // Resume is intentionally NOT cleared here. X / back / background
+        // all leave state.irResume populated so reopening the taste step
+        // picks up where the user left off.
+        try { window._irClose && window._irClose(meta.reason || 'user_x'); } catch (_) {}
+        if (_abandon) { try { _abandon(meta); } catch (_) {} }
+      },
+    };
+    let ok = null, threw = null;
+    try { ok = window._irOpen(engineSubj, weekId, dayId, irOpts); }
+    catch (e) { threw = e; }
+    if (threw) {
+      try { _phCapture('interactive_fallback', {
+        subject: subject, week_id: weekId, day_id: dayId, reason: 'engine_throw',
+        stack_top: String(threw && (threw.message || threw)).slice(0, 200),
+      }); } catch (_) {}
+      try { window._irClose && window._irClose('engine_throw'); } catch (_) {}
+      return false;
+    }
+    if (ok === false) {
+      try { _phCapture('interactive_fallback', {
+        subject: subject, week_id: weekId, day_id: dayId, reason: 'content_missing',
+      }); } catch (_) {}
+      try { window._irClose && window._irClose('content_missing'); } catch (_) {}
+      return false;
+    }
+    return true;
+  } catch (_) { return false; }
+}
+try { window._irOpenTaste = _irOpenTaste; } catch (_) {}
+
+async function openReader(weekId, dayId, opts) {
   // Close the subject picker if it's still painted over the UI so it
   // doesn't float over the reader. showScreen's own close catches
   // most cases, but this covers any openReader path that bypasses
@@ -56437,7 +57220,22 @@ function openReader(weekId, dayId, opts) {
     alert(state.lang === 'en' ? 'Coming soon' : 'בקרוב');
     return;
   }
-  try { posthog.capture('lesson_started', { chapter: weekId, day: dayId, is_onboarding: false }); } catch(e) {}
+  // Interactive ch1 A/B — resolve the user's variant for this subject.
+  // Awaits up to 2s if the flag hasn't landed yet (onboarding first-ch1
+  // open path — the user may reach openReader before PostHog finishes its
+  // flag fetch). On timeout the resolver returns control WITHOUT committing
+  // the lock, so a second ch1 open still has a chance to assign the user.
+  // Only await for ch1 opens — other weeks don't need the variant.
+  let _irVariantInfo = { variant: 'control', source: 'skipped' };
+  if (weekId === 1 && typeof _irAwaitVariant === 'function') {
+    try { _irVariantInfo = await _irAwaitVariant(state.subject, 2000); } catch (_) {}
+  }
+  const _irVariant = _irVariantInfo.variant;
+  const _irAssignSrc = _irVariantInfo.source;
+  try { posthog.capture('lesson_started', {
+    chapter: weekId, day: dayId, is_onboarding: false,
+    variant: _irVariant, assignment_source: _irAssignSrc,
+  }); } catch(e) {}
   // Funnel: first_dialogue_opened. Once per install (gated by
   // corpus_first_dialogue_opened_at). Monotonic timestamp, never cleared.
   if (!localStorage.getItem('corpus_first_dialogue_opened_at')) {
@@ -56446,7 +57244,255 @@ function openReader(weekId, dayId, opts) {
       dialogue_id: String(weekId) + '-' + String(dayId),
       subject: state.subject || null,
       is_onboarding: false,
+      variant: _irVariant,
+      assignment_source: _irAssignSrc,
     });
+  }
+  // Interactive-reader gate (1b.2). For interactive-arm users on in-test
+  // chapters, lazy-load the engine+content first, then route to _irOpen
+  // wrapped in try/catch. A load failure, _irOpen returning false, or an
+  // engine throw all fall back to the classic reader and emit exactly
+  // one interactive_fallback event.
+  const _irIsCh1 = (weekId === 1);
+  const _irIsBonus4 = Object.prototype.hasOwnProperty.call(_IR_BONUS4_MAP, weekId);
+  if (_abGroup() === 'interactive' && (_irIsCh1 || _irIsBonus4) && state.subject) {
+    let _irLoaded = false;
+    try { _irLoaded = await _irEnsureLoaded(_irIsBonus4 ? 'bonus4' : 'ch1'); } catch (_) { _irLoaded = false; }
+    if (_irLoaded && typeof _interactiveEnabled === 'function' && _interactiveEnabled(state.subject, weekId)) {
+      const _irStartedAt = Date.now();
+      const _irKey = state.subject + '-' + weekId + '-' + dayId;
+      const _irEngineSubj = _irIsBonus4 ? _IR_BONUS4_MAP[weekId] : state.subject;
+      const _irEvProps = {
+        subject: state.subject, week_id: weekId, day_id: dayId,
+        dialogue_slug: _irKey, lang: state.lang || 'en',
+        entry: _entryPoint,
+      };
+      try { _phCapture('interactive_dialogue_started', _irEvProps); } catch (_) {}
+      let _irFinished = false;
+      let _irThrew = null;
+      let _irOkResult = null;
+      // Resume (gap-fix, 2026-12-25): openReader interactive branch
+      // persists state.irResume for ch1 + bonus4 dialogues, matching the
+      // onboarding taste wrapper. Keyed by (subject, weekId, dayId) so
+      // reopening the same dialogue via openReader picks up where the
+      // user left off; mismatched keys are ignored. Cleared on
+      // onFinish; NOT cleared on onAbandon so X / back / app
+      // background / app kill all leave the row intact.
+      let _irResumed = null;
+      try {
+        const _r = state && state.irResume;
+        if (_r && _r.subject === state.subject && _r.weekId === weekId && _r.dayId === dayId) _irResumed = _r;
+      } catch (_) {}
+      const _irOpts = {
+        resume: _irResumed,
+        onStep: function (m) {
+          try {
+            state.irResume = {
+              subject: state.subject, weekId: weekId, dayId: dayId,
+              step: m.step, xp: m.xp, streak: m.streak, since: m.since,
+              qn: m.qn, score: m.score, A: m.A, lang: state.lang || 'en',
+            };
+            try { saveStateLocal(); } catch (_) {}
+          } catch (_) {}
+        },
+        onFinish: function (meta) {
+          _irFinished = true;
+          try { if (state) state.irResume = null; saveStateLocal(); } catch (_) {}
+          try { _phCapture('interactive_dialogue_completed', Object.assign({}, _irEvProps, {
+            steps_total: meta.steps_total, xp_earned: meta.xp_earned,
+            celebrations: meta.celebrations, duration_ms: meta.duration_ms,
+          })); } catch (_) {}
+
+          const _dqKey = state.subject + '-' + weekId + '-' + dayId;
+          const _streakBonus = Math.min((state.dailyStreak || 0) * 2, 10);
+          const _qt = (meta && typeof meta.questions_total === 'number') ? meta.questions_total : 0;
+          const _qc = (meta && typeof meta.questions_correct === 'number') ? meta.questions_correct : 0;
+          state._irSummary = state._irSummary || {};
+          const _isRetry = !!state._irSummary[_dqKey];
+          const _results = {};
+          for (let _i = 0; _i < _qt; _i++) _results['q' + _i] = (_i < _qc);
+
+          if (!_isRetry) {
+            // First completion — snapshot first-try stats, run the one-time
+            // bulb drain. Retry runs skip both.
+            if (!state.dayQuizFirstTry) state.dayQuizFirstTry = {};
+            state.dayQuizFirstTry[_dqKey] = _results;
+            // Bulb parity (1c). Engine ran atomically with no per-page
+            // nextSection drains, so without this the trailing
+            // _bulbDrainOncePerPage in _commitDialogueCompletion subtracts
+            // only 1/N of the cost. Up-front full drain + seed every
+            // section index so the trailing call dedupes. Day 0 and paid
+            // users skip, matching _commitDialogueCompletion's guard.
+            try {
+              if (dayId !== 0 && typeof _isUserPaidOrTrialNow === 'function' && !_isUserPaidOrTrialNow()) {
+                const _w = (typeof getW === 'function') ? getW(state.subject).find(w => w && w.id === weekId) : null;
+                const _d = _w && Array.isArray(_w.days) ? _w.days.find(d => d && d.id === dayId) : null;
+                const _secLen = (_d && Array.isArray(_d.sections)) ? _d.sections.length : 1;
+                let _drainAmount = (typeof BULB_COST_PER_DIALOGUE === 'number') ? BULB_COST_PER_DIALOGUE : 0.43;
+                try {
+                  if (typeof _bulbCurrentPlan === 'function' && _d) {
+                    const _plan = _bulbCurrentPlan(_d);
+                    if (_plan && typeof _plan.perPageDrain === 'number') {
+                      const _trimmed = _d.sections.filter(s => s && s.type !== 'reflection').length;
+                      _drainAmount = _plan.perPageDrain * Math.max(_trimmed, 1);
+                    }
+                  }
+                } catch (_) {}
+                if (typeof _bulbDrain === 'function') _bulbDrain(_drainAmount);
+                const _pages = [];
+                for (let _i = 0; _i < Math.max(_secLen, 1); _i++) _pages.push(_i);
+                state._bulbDrain = { key: _irKey, pages: _pages };
+              }
+            } catch (_) {}
+            state._irSummary[_dqKey] = { xp: (meta.xp_earned | 0), streakBonus: _streakBonus };
+          }
+          // Latest-attempt star pattern (classic parity: the summary renderer
+          // reads state.dayQuizResults, so retry improvements show up).
+          if (!state.dayQuizResults) state.dayQuizResults = {};
+          state.dayQuizResults[_dqKey] = _results;
+
+          // Restore readerXP to (first-run xp_earned - 30) so the classic
+          // quiz_summary pill animates to the first-attempt XP on every
+          // render — including retry re-renders, which must keep showing
+          // the locked-in first-attempt value (XP is never re-awarded).
+          const _firstRunXp = (state._irSummary[_dqKey] && state._irSummary[_dqKey].xp) | 0;
+          try {
+            state.readerXP = _firstRunXp - 30;
+            state.correctInRow = 0;
+          } catch (_) {}
+
+          try { window._irClose('completed'); } catch (_) {}
+          // Scope required for the classic quiz_summary section + the
+          // v7 dc-stats + thinker-card surfaces finishDay later walks.
+          // #screen-reader.reader-v7 is what hides the legacy
+          // .reader-topbar (back arrow, "?", "Corpus" title, gear,
+          // 4 segment bars, "Questions" sidebar label, floating ∞,
+          // A+/A- rail). Without this, the classic openReader path at
+          // 57451 sets .reader-v7 on open, but the engine's _irClose
+          // doesn't add it before renderReader runs for the summary,
+          // so the legacy chrome paints over the v7 header.
+          try {
+            document.body.classList.add('on-reader-v7');
+            document.body.classList.add('reader-editorial');
+            const _srIr = document.getElementById('screen-reader');
+            if (_srIr) _srIr.classList.add('reader-v7');
+          } catch (_) {}
+          // Point the classic reader at the dialogue's quiz_summary section
+          // so renderReader paints the exact same page (header X + QUESTIONS
+          // progress bar + SUMMARY pill + chibi + star row + headline + XP
+          // pill + Try Again + Complete Dialogue footer) a classic run ends
+          // on. Mirrors renderReader's own normalize+filter so the index
+          // lands on the same section renderReader will pick.
+          try {
+            state.currentWeek = weekId;
+            state.currentDay = dayId;
+            const _week = getW().find(w => w && w.id === weekId);
+            const _day = _week && _week.days.find(d => d && d.id === dayId);
+            let _secs = ((_day && _day.sections) || []).slice();
+            const _rI = _secs.findIndex(s => s && s.type === 'reflection');
+            const _qI = _secs.findIndex(s => s && s.type === 'quiz');
+            if (_rI !== -1 && _qI !== -1 && _rI < _qI) {
+              const _t = _secs[_rI]; _secs[_rI] = _secs[_qI]; _secs[_qI] = _t;
+            }
+            _secs = _secs.filter(s => !s || s.type !== 'reflection');
+            const _qsI = _secs.findIndex(s => s && s.type === 'quiz_summary');
+            state.currentSection = _qsI >= 0 ? _qsI : Math.max(0, _secs.length - 1);
+          } catch (_) {}
+          try { showScreen('reader'); } catch (_) {}
+          try { renderReader(); } catch (_) {}
+          // After renderReader captures `earnedXp = readerXP + 30` in its
+          // animation closure, subtract the daily-streak bonus from
+          // readerXP so _commitDialogueCompletion's +30 base + streak
+          // bonus nets state.xp to an exact delta of meta.xp_earned.
+          // The animation already holds the full (xp_earned) target.
+          try {
+            state.readerXP = (state.readerXP | 0) - _streakBonus;
+          } catch (_) {}
+
+          // Rebind Try Again: classic's _quizSummaryRetry jumps into the
+          // classic reader's first quiz section, which is the wrong arm.
+          // Interactive retry re-enters the engine from step 0. The
+          // _irSummary flag stays set so the next onFinish takes the
+          // retry branch (no XP re-award, no double bulb drain, no new
+          // first-try snapshot).
+          try {
+            const _retry = document.querySelector('.qs-retry');
+            if (_retry) {
+              _retry.onclick = function (ev) {
+                if (ev && ev.preventDefault) ev.preventDefault();
+                try { state.irResume = null; saveStateLocal(); } catch (_) {}
+                // Tear down the summary DOM so a mid-retry inspection
+                // doesn't see .qs-sum co-existing with the engine host —
+                // openReader's interactive branch returns before any
+                // showScreen/renderReader call, so without this the
+                // reader-content stays rendered behind the engine.
+                try {
+                  const _rc = document.getElementById('reader-content');
+                  if (_rc) _rc.innerHTML = '';
+                  const _rb = document.getElementById('reader-btn-bar');
+                  if (_rb) _rb.innerHTML = '';
+                } catch (_) {}
+                try { document.body.classList.remove('reader-editorial'); } catch (_) {}
+                try { document.body.classList.remove('on-reader-v7'); } catch (_) {}
+                try { openReader(weekId, dayId); } catch (_) {}
+              };
+            }
+          } catch (_) {}
+
+          // Housekeeping on Complete Dialogue: clear the _irSummary marker
+          // so a future replay of a now-completed day doesn't look like a
+          // mid-retry. Listener runs on both click (desktop) and touchend
+          // (iOS/Android — the reader-btn-bar uses a direct touchend
+          // handler that bypasses onclick).
+          try {
+            const _next = document.getElementById('reader-next-btn');
+            if (_next) {
+              const _cleanup = function () {
+                try { if (state._irSummary) delete state._irSummary[_dqKey]; } catch (_) {}
+              };
+              _next.addEventListener('click', _cleanup, { once: true });
+              _next.addEventListener('touchend', _cleanup, { once: true });
+            }
+          } catch (_) {}
+        },
+        onAbandon: function (meta) {
+          if (_irFinished) return;
+          try { _phCapture('interactive_dialogue_abandoned', Object.assign({}, _irEvProps, {
+            step_index: meta.step_index, step_kind: meta.step_kind,
+            reason: meta.reason || 'user_x', duration_ms: meta.duration_ms,
+            xp_earned: meta.xp_earned, celebrations: meta.celebrations,
+          })); } catch (_) {}
+          try { window._irClose(meta.reason || 'user_x'); } catch (_) {}
+          try { goHome(); } catch (_) {}
+        },
+      };
+      try { _irOkResult = _irOpen(_irEngineSubj, weekId, dayId, _irOpts); }
+      catch (e) { _irThrew = e; }
+      if (_irThrew) {
+        try { _phCapture('interactive_fallback', {
+          subject: state.subject, week_id: weekId, day_id: dayId,
+          reason: 'engine_throw',
+          stack_top: String(_irThrew && (_irThrew.message || _irThrew)).slice(0, 200),
+        }); } catch (_) {}
+        try { window._irClose && window._irClose('engine_throw'); } catch (_) {}
+        console.warn('[IR] engine throw, falling back to classic', _irThrew);
+        // Fall through to classic reader below.
+      } else if (_irOkResult === false) {
+        // _irOpen returning false means the requested (subject, weekId,
+        // dayId) wasn't in the loaded bundle — content_missing, not
+        // engine_throw. Fall through to classic.
+        try { _phCapture('interactive_fallback', {
+          subject: state.subject, week_id: weekId, day_id: dayId,
+          reason: 'content_missing',
+        }); } catch (_) {}
+        try { window._irClose && window._irClose('content_missing'); } catch (_) {}
+      } else {
+        return;
+      }
+    } else if (_abGroup() === 'interactive') {
+      // Lazy loader failed and already fired interactive_fallback with
+      // reason:'load_failed' internally. Fall through to classic.
+    }
   }
   state.currentWeek = weekId;
   state.currentDay = dayId;
@@ -63322,6 +64368,8 @@ function _readerFireAbandonIfNeeded(reason) {
   _readerAbandonPending = false;
   if (completed) return; // finished, not abandoned
   const seconds = Math.max(0, Math.round((Date.now() - (_readerStartMs || Date.now())) / 1000));
+  const _abVar = (wk === 1 && typeof _irResolveVariant === 'function')
+    ? _irResolveVariant(state.subject) : { variant: 'control', source: 'skipped' };
   _phCapture('dialogue_abandoned', Object.assign(_readerBaseProps(), {
     last_page_index:     _readerLastPageIndex,
     seconds_in_dialogue: seconds,
@@ -63330,6 +64378,7 @@ function _readerFireAbandonIfNeeded(reason) {
     // 'background' (visibilitychange→hidden), 'pagehide' (tab close).
     // null = older callsite that hasn't been threaded yet.
     reason: reason || null,
+    variant: _abVar.variant, assignment_source: _abVar.source,
   }));
 }
 
@@ -67200,6 +68249,23 @@ function initUI() {
       });
     } catch(e) {}
     loadState();
+    // Interactive bundle schema migration. 1o prepended an intro step
+    // to 32 dialogues; 1q moves the intro from page 1 to page 2 (hook
+    // stays first) and shifts the engine's TAILS/MIDS step indices.
+    // A persisted state.irResume from either prior shape re-enters
+    // the wrong page, so bump the version to clear every pre-1q row.
+    try {
+      const _irCV = '1q';
+      if (localStorage.getItem('corpus_ir_content_v') !== _irCV) {
+        if (state && state.irResume) { state.irResume = null; try { saveStateLocal(); } catch (_) {} }
+        localStorage.setItem('corpus_ir_content_v', _irCV);
+      }
+    } catch (_) {}
+    // A/B group — resolve once as early as possible after state is in memory,
+    // before any onboarding/taste render path can read _abGroup(). Idempotent;
+    // safe to call multiple times. A logged-in user's server-side lock lands
+    // later via _abGroupApplyServerLock inside the user_progress load.
+    try { _abGroupResolve(); } catch (_) {}
     // Apply appearance BEFORE any user-visible render so the app boots in the
     // correct mode. loadState is synchronous (localStorage), so state.appearance
     // is populated by this point on returning sessions. On brand-new installs
@@ -73048,13 +74114,16 @@ function renderProfileV7() {
     ? T('Member since ' + sinceYear, 'חבר מאז ' + sinceYear)
     : '';
 
-  // Level data for the level card.
+  // Level data for the level card. Thresholds (min/max) come from the
+  // scaled getLvls() so the interactive arm's 1.5x applies; name/icon
+  // come from the raw LEVELS[] (no scaling needed there).
   const xp = (state && state.xp) || 0;
   const levelIndex = (typeof getLevel === 'function' ? getLevel(xp) : 1) - 1;
-  const currentLevel = LEVELS[levelIndex];
-  const nextLevel = LEVELS[levelIndex + 1];
-  const currentBadge = LEVEL_BADGES[levelIndex] || (currentLevel && currentLevel.icon) || '';
-  const nextBadge = nextLevel ? (LEVEL_BADGES[levelIndex + 1] || nextLevel.icon) : '';
+  const _lvls = (typeof getLvls === 'function') ? getLvls() : LEVELS;
+  const currentLevel = _lvls[levelIndex];
+  const nextLevel = _lvls[levelIndex + 1];
+  const currentBadge = LEVEL_BADGES[levelIndex] || (LEVELS[levelIndex] && LEVELS[levelIndex].icon) || '';
+  const nextBadge = nextLevel ? (LEVEL_BADGES[levelIndex + 1] || (LEVELS[levelIndex + 1] && LEVELS[levelIndex + 1].icon)) : '';
   const nextName = nextLevel ? _levelNameLocalised(levelIndex + 1) : '';
   const xpToGo = nextLevel ? (nextLevel.min - xp) : 0;
   const progressPct = nextLevel
@@ -73220,6 +74289,49 @@ function renderProfileV7() {
       <button type="button" class="pf7-del" id="pf7-del">${T('Delete account', 'מחיקת חשבון')}</button>
     </div>`;
 
+  // Interactive ch1 A/B debug toggle — visible only in dev/Xcode builds.
+  // Three modes: auto (honor flag), force_interactive, force_control. Stored
+  // in localStorage['_ir_debug_mode']; read by _irDebugMode() before any
+  // flag resolution. Release builds never see this control (the entire
+  // block is skipped when __CORPUS_DEBUG_BUILD !== true).
+  // Debug diagnostics — prominent at TOP of Profile in Debug builds. Shows
+  // every bit of state relevant to the Interactive ch1 toggle so an
+  // on-device user can diagnose why it's working or not. Moved above the
+  // Account section (previously buried near the version line) so testers
+  // don't have to scroll past the whole Profile to find it. Hidden in
+  // Release / TestFlight / App Store builds (strict __CORPUS_DEBUG_BUILD
+  // === true gate, same security contract as before).
+  const _irDbgSection = (window.__CORPUS_DEBUG_BUILD === true) ? (() => {
+    const cur = (function(){ try { return localStorage.getItem('_ir_debug_mode') || 'auto'; } catch(_){ return 'auto'; } })();
+    const row = (val, label) => `<label class="pf7-ir-dbg-row" style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer;">
+      <input type="radio" name="pf7_ir_dbg" value="${val}"${cur===val?' checked':''} style="margin:0;">
+      <span>${label}</span></label>`;
+    // Live diagnostic: shows what the subject-level gate resolves to RIGHT
+    // NOW for each subject. Any value other than 'interactive' means
+    // interactive-arm dialogues won't open for that subject.
+    const resolveFor = (s) => {
+      try { const r = window._irResolveVariant && _irResolveVariant(s); return r ? (r.variant + '/' + r.source) : 'n/a'; }
+      catch(_) { return 'err'; }
+    };
+    const dataOk = (s) => {
+      const k = 'INTERACTIVE_' + s.toUpperCase() + '_CH1';
+      return !!(window[k] && window[k].days && window[k].days.length);
+    };
+    const diagLine = `
+      <div style="font-size:11px;color:#7A6B9B;padding:6px 0;line-height:1.5;">
+        <div>build: ${APP_VERSION} · DEBUG=yes</div>
+        <div>IR data loaded: phil=${dataOk('philosophy')?'✓':'✗'} psy=${dataOk('psychology')?'✓':'✗'} econ=${dataOk('economics')?'✓':'✗'}</div>
+        <div>variant now: phil=${resolveFor('philosophy')} · psy=${resolveFor('psychology')} · econ=${resolveFor('economics')}</div>
+      </div>`;
+    return `<div class="pf7-card pf7-ir-dbg" style="margin-top:16px;padding:14px 16px;border:2px dashed #D4A64A;border-radius:12px;background:#FFFCF0;">
+      <div style="font-weight:800;color:#5B2A00;margin-bottom:8px;font-size:15px;">🧪 Interactive ch1 (dev only)</div>
+      ${row('auto','Auto (honor PostHog flag)')}
+      ${row('force_interactive','Force interactive')}
+      ${row('force_control','Force control')}
+      <div style="font-size:11px;color:#7A6B9B;margin-top:6px;">Next openReader on chapter 1 picks up the change. Variant lock + existing ch1 progress are bypassed in debug mode.</div>
+      ${diagLine}
+    </div>`;
+  })() : '';
   const version = `<div class="pf7-ver">Corpus ${APP_VERSION}</div>`;
   // Build stamp — grey line showing git short hash + build time, used
   // to prove on-device that a fresh bundle landed. Written by
@@ -73227,7 +74339,65 @@ function renderProfileV7() {
   // layout so it's always visible without disturbing other screens.
   const stampLine = `<div class="pf7-stamp" style="font-size:11px;color:var(--text-muted,#9C97B5);text-align:center;padding:4px 0 14px;" id="pf7-build-stamp">build: …</div>`;
 
-  host.innerHTML = identity + guestSub + levelCard + shareCard + journalCard + settingsLabel + settings + privacyCard + account + version + stampLine;
+  host.innerHTML = identity + _irDbgSection + guestSub + levelCard + shareCard + journalCard + settingsLabel + settings + privacyCard + account + version + stampLine;
+  // IR debug radio wiring — sets localStorage and re-renders so the
+  // selected state is reflected on next profile open. Dev-only; bail
+  // silently if the section wasn't rendered (release build).
+  try {
+    host.querySelectorAll('.pf7-ir-dbg input[name="pf7_ir_dbg"]').forEach(function(inp){
+      inp.addEventListener('change', function(){
+        try { localStorage.setItem('_ir_debug_mode', inp.value); } catch(_){}
+      });
+    });
+  } catch(_){}
+  // Debug-build only: 7 taps on the version line cycles the A/B force
+  // mode (auto → force_interactive → force_control → auto) with a toast.
+  // Hidden gesture equivalent of the radio card above, for on-device
+  // use when the keyboard-free version line is easier to hit. Gated on
+  // __CORPUS_DEBUG_BUILD so Release builds never attach the listener.
+  if (window.__CORPUS_DEBUG_BUILD === true) {
+    try {
+      const verEl = host.querySelector('.pf7-ver');
+      if (verEl) {
+        let _tapN = 0, _tapTimer = null;
+        verEl.style.cursor = 'pointer';
+        verEl.addEventListener('click', function(){
+          _tapN++;
+          if (_tapTimer) clearTimeout(_tapTimer);
+          _tapTimer = setTimeout(function(){ _tapN = 0; }, 2000);
+          if (_tapN >= 7) {
+            _tapN = 0;
+            if (_tapTimer) { clearTimeout(_tapTimer); _tapTimer = null; }
+            let cur = 'auto';
+            try { cur = localStorage.getItem('_ir_debug_mode') || 'auto'; } catch(_){}
+            const next = cur === 'auto' ? 'force_interactive'
+                       : cur === 'force_interactive' ? 'force_control'
+                       : 'auto';
+            try { localStorage.setItem('_ir_debug_mode', next); } catch(_){}
+            const isEn = !(state && state.lang === 'he');
+            const base = next === 'force_interactive' ? (isEn ? 'Forced: interactive' : 'כפוי: אינטראקטיבי')
+                       : next === 'force_control'     ? (isEn ? 'Forced: control'     : 'כפוי: ביקורת')
+                       :                                (isEn ? 'A/B: auto'           : 'A/B: אוטומטי');
+            // Live diagnostics appended so the gesture itself proves the
+            // debug-build gate + the override are wired. If DBG=no, the
+            // override is dead and the next openReader will route classic.
+            let _live = '';
+            try {
+              const dbg = (window.__CORPUS_DEBUG_BUILD === true) ? 'yes' : 'no';
+              const grp = (typeof _abGroup === 'function') ? (_abGroup() || 'null') : '?';
+              const eng = window.__IR_ENGINE_READY ? 'yes' : 'no';
+              _live = ' · DBG=' + dbg + ' · ab=' + grp + ' · eng=' + eng;
+            } catch(_){}
+            try { _showToast(base + _live); } catch(_){}
+            try {
+              const sel = host.querySelector('.pf7-ir-dbg input[value="' + next + '"]');
+              if (sel) sel.checked = true;
+            } catch(_){}
+          }
+        });
+      }
+    } catch(_){}
+  }
   try {
     fetch('build-stamp.json', { cache: 'no-store' })
       .then(r => r.json())
@@ -73373,8 +74543,10 @@ function _pfV7OpenJourney() {
   const rows = [];
   // Render lowest to highest (Level 1 at top → Level 8 at bottom) per
   // the mockup. Auto-scroll below pulls the current row ~1/3 down.
+  // Thresholds via getLvls() (scaled); icon/name via raw LEVELS[].
+  const _jrLvls = (typeof getLvls === 'function') ? getLvls() : LEVELS;
   for (let i = 0; i < LEVELS.length; i++) {
-    const lv = LEVELS[i];
+    const lv = _jrLvls[i];
     const earned = i < currentIdx;
     const current = i === currentIdx;
     const locked = i > currentIdx;
@@ -73384,7 +74556,7 @@ function _pfV7OpenJourney() {
     const tag = current ? `<span class="pf7-jri-tag">${T('You', 'אתם כאן')}</span>` : '';
     rows.push(`
       <div class="${cls}" data-level-index="${i}">
-        <img src="${LEVEL_BADGES[i] || lv.icon}" alt="">
+        <img src="${LEVEL_BADGES[i] || LEVELS[i].icon}" alt="">
         <div>
           <small>${T('Level ' + (i + 1), 'רמה ' + (i + 1))}</small>
           <b>${name}</b>
@@ -74296,7 +75468,21 @@ function _hookPillCheck(pillState) {
 
 // Opening hook: inside reader section 0. Subject-agnostic — any
 // dayKey that exists in DIALOGUE_HOOKS is eligible.
+// Interactive-arm gate: when the Interactive Reader is handling the day,
+// the opening ask / "One more thing" callback / "Next dialogue" teaser
+// are all suppressed. The IR engine has its own opener (step 0 ask) and
+// its own completion chain; stacking the legacy hooks on top produces
+// the "pre-question screen twice" user complaint. Delegates to
+// _interactiveEnabled so the hooks system and the reader router can
+// never disagree about who's in charge of this day.
+function _hooksSkippedByIR(subject, weekId) {
+  try {
+    return typeof _interactiveEnabled === 'function'
+        && _interactiveEnabled(subject, weekId);
+  } catch (_) { return false; }
+}
 function _hookOpenNeeded(dKey) {
+  if (_hooksSkippedByIR(state.subject, state.currentWeek)) return false;
   const h = _hooksGetDay(dKey);
   if (!h || !Array.isArray(h.open) || !h.open.length) return false;
   if (typeof state.currentSection === 'number' && state.currentSection > 0) return false;
@@ -74429,6 +75615,7 @@ function _hookCallbackDependency(h) {
   return null;
 }
 function _hookCallbackNeeded(dKey) {
+  if (_hooksSkippedByIR(state.subject, state.currentWeek)) return false;
   if (!_hooksActive()) return false;
   const h = _hooksGetDay(dKey);
   if (!h || !Array.isArray(h.callback) || !h.callback.length) return false;
@@ -74550,6 +75737,7 @@ function _hookTeardownTeaser() {
   try { delete window._hookTeaserBack; } catch (_) { window._hookTeaserBack = null; }
 }
 function _hookShouldEnqueueTeaser(subject, weekId, dayId) {
+  if (_hooksSkippedByIR(subject, weekId)) return false;
   if (!_hooksActive()) return false;
   const dKey = dayKey(weekId, dayId, subject);
   const h = _hooksGetDay(dKey);
@@ -75292,10 +76480,11 @@ function _journalMountWriteBox(host, day, seedText, editTs) {
 
 // === Level Journey screen ===
 function getCurrentLevelIndex() {
-  if (!LEVELS) return 0;
+  const lvls = (typeof getLvls === 'function') ? getLvls() : LEVELS;
+  if (!lvls) return 0;
   const xp = state.xp || 0;
-  for (let i = LEVELS.length - 1; i >= 0; i--) {
-    if (xp >= LEVELS[i].min) return i;
+  for (let i = lvls.length - 1; i >= 0; i--) {
+    if (xp >= lvls[i].min) return i;
   }
   return 0;
 }
@@ -75314,9 +76503,11 @@ function openLevelJourney() {
   scrollContainer.innerHTML = '';
 
   const currentIndex = getCurrentLevelIndex();
-  // Render levels from highest (top) to lowest (bottom)
+  // Render levels from highest (top) to lowest (bottom). Thresholds via
+  // getLvls() (interactive-arm scale applied); icon/name via raw LEVELS[].
+  const _ljLvls = (typeof getLvls === 'function') ? getLvls() : LEVELS;
   for (let i = LEVELS.length - 1; i >= 0; i--) {
-    const level = LEVELS[i];
+    const level = _ljLvls[i];
     const isCurrent = i === currentIndex;
     const isEarned = i < currentIndex;
     const isLocked = i > currentIndex;
