@@ -82,6 +82,7 @@ html.ir-active, html.ir-active body { overflow: hidden !important; height: 100dv
 #screen-ireader .who.c{color:#555}
 #screen-ireader .ln{display:flex;gap:8px;align-items:flex-end;margin-bottom:7px;animation:ir-in .35s both}
 #screen-ireader .ln img{width:46px;height:58px;object-fit:contain;object-position:bottom;flex:none}
+#screen-ireader .ln .av-sp{width:46px;height:1px;flex:none;display:block}
 #screen-ireader .msg{max-width:300px;background:var(--pl);border-radius:20px 20px 20px 6px;padding:11px 15px;font-weight:700;font-size:18px;line-height:1.4}
 #screen-ireader .msg.crit{background:#fff;border:2px solid #1a1a1a;color:#1a1a1a}
 #screen-ireader .msg.hero{background:#fff;border:2px solid var(--line)}

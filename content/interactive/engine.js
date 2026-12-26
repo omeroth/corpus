@@ -132,7 +132,7 @@
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms * (window.SPD == null ? 1 : window.SPD)); }); }
   function guard(r) { if (r !== RUN) throw ABORT; }
   function IM(k) { if (!k) return ''; return (S.key === 'psychology' && IMG['psychology:' + k]) || IMG[k] || ''; }
-  function add(h) { PL = false; var f = feed(); f.insertAdjacentHTML('beforeend', h); f.scrollTop = f.scrollHeight; return f.lastElementChild; }
+  function add(h) { PL = false; var f = feed(); f.insertAdjacentHTML('beforeend', h); return f.lastElementChild; }
 
   // ---------------------------------- emoji strip + text sanitizer
   var EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2300}-\u{23FF}\u{2190}-\u{21FF}\u{FE0F}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu;
@@ -357,6 +357,14 @@
     installHostClickHap._done = true;
     document.addEventListener('click', function (e) {
       var h = host(); if (!h || !h.classList.contains('active')) return;
+      // iOS WKWebView requires creating + resuming the AudioContext
+      // synchronously inside a user-gesture handler; a lazy create
+      // inside tone() during an async flow is treated as autoplay and
+      // the context stays suspended. Prime it once on the first tap.
+      try {
+        if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); }
+        if (AC && AC.state === 'suspended') AC.resume();
+      } catch (_) {}
       var t = e.target && e.target.closest && e.target.closest('#ir-go,.btn,.as-btn,#ir-asgo,#ir-acgo,.back,.x');
       if (t && !t.disabled) { window._contHap = 1; hap(pickNR('hc', [[8], [6], [10], [7, 30, 5]]), 'click'); }
     }, true);
@@ -534,6 +542,19 @@
       buzz(10);
       if (CUR.n > 0) run(CUR.steps, CUR.deep, CUR.n - 1);
     };
+    // Bulb tap in the engine header opens the same bulb sheet the
+    // classic reader opens (free-user drain sheet + info / paid-user
+    // "Unlimited with Premium" toast). Delegates to the app's handler
+    // so the behavior cannot drift. Styled as a button for a11y.
+    try {
+      var _bulbEl = $('.bulb');
+      if (_bulbEl && typeof window._cbBulbClickHandler === 'function') {
+        _bulbEl.style.cursor = 'pointer';
+        _bulbEl.setAttribute('role', 'button');
+        _bulbEl.setAttribute('tabindex', '0');
+        _bulbEl.addEventListener('click', window._cbBulbClickHandler('reader'));
+      }
+    } catch (_) {}
     installHostClickHap();
     run(D.main, false, _startPage);
   }
@@ -606,7 +627,25 @@
         if (PL) { PL = false; continue; }
         await cont(r, n === pages.length - 1 && !deep ? L('Finish') : L('Continue'));
       }
-      appSummary();
+      // End of main run: hand off directly to the app. No engine-owned
+      // summary/card — the app's existing dialogue-complete + card +
+      // summary screens take over via _onFinish. For taste subjects
+      // (onboarding), play the confetti + fanfare celebration here,
+      // right as the last page completes, before the handoff.
+      if (!deep) {
+        if (S && S.taste && _onFinish) {
+          try {
+            fanfare(); hap(pickNR('hb', HAP.big), 'big');
+            var _celH = host() || document.body;
+            confetti(_celH, 60);
+          } catch (_) {}
+          await sleep(350);
+        }
+        if (_onFinish) { _fireFinish(); return; }
+        // Fallback for callers that didn't wire onFinish (shouldn't
+        // happen in production, but keeps the engine standalone-testable).
+        appSummary();
+      }
     } catch (e) { if (e !== ABORT) console.error('[IR]', e); }
   }
 
@@ -633,12 +672,31 @@
     o = o || {};
     var w = o.sp ? whoOf(o.sp, o.img) : (o.img ? whoOf(null, o.img) : whoOf(D.sp));
     var txt = clean(t); if (!txt) return;
+    // Consecutive messages from the same speaker: show the name once at
+    // the top of the group; keep the avatar only next to the latest
+    // bubble of the group. When the same speaker adds a new bubble, we
+    // strip the avatar on the previous bubble (replace with a fixed-
+    // width spacer so the message column stays aligned).
     if (last !== w.key && w.name) add('<div class="who ' + (w.crit ? 'c' : '') + '">' + esc(w.name) + '</div>');
+    if (last === w.key) {
+      try {
+        var f = feed();
+        var prev = f && f.querySelector('.ln:last-child');
+        if (prev && !prev.classList.contains('me')) {
+          var prevImg = prev.querySelector('img');
+          if (prevImg) {
+            var sp = document.createElement('span');
+            sp.className = 'av-sp';
+            prevImg.replaceWith(sp);
+          }
+        }
+      } catch (_) {}
+    }
     last = w.key;
     var ln = add('<div class="ln"><img src="' + w.src + '" alt=""><div class="msg ' + (w.crit ? 'crit' : '') + ' ' + (o.cls || '') + '"><span class="typing"><i></i><i></i><i></i></span></div></div>');
     await sleep(o.fast ? 120 : Math.min(1000, 300 + txt.replace(/<[^>]+>/g, '').length * 8));
     guard(r);
-    $('.msg', ln).innerHTML = txt; feed().scrollTop = feed().scrollHeight;
+    $('.msg', ln).innerHTML = txt;
     await sleep(220); guard(r);
   }
   function me(t) { last = 'me'; add('<div class="ln me"><div class="msg">' + clean(t) + '</div></div>'); }
@@ -662,7 +720,7 @@
                  : '<span class="k">' + (HE() ? 'אבגדהו' : 'ABCDEF')[i] + '</span><span>' + clean(o) + '</span>') +
           '</button>';
       }).join('');
-      feed().scrollTop = feed().scrollHeight;
+      /* no-auto-scroll */
       $$('.opt', box).forEach(function (b) {
         b.onclick = function () {
           if (r !== RUN) return rej(ABORT);
@@ -680,7 +738,7 @@
         return '<button class="opt" data-i="' + i + '"><span class="e">' + o[0] + '</span><span>' + clean(o[1]) + '</span></button>';
       }).join('') +
       '<button class="opt own" data-own><span class="e">✍️</span><span>' + L('Write my own') + '</span></button>';
-      feed().scrollTop = feed().scrollHeight;
+      /* no-auto-scroll */
       $$('.opt[data-i]', box).forEach(function (b) {
         b.onclick = function () {
           if (r !== RUN) return rej(ABORT);
@@ -707,7 +765,7 @@
   function chips(opts, r) {
     return new Promise(function (res, rej) {
       var box = add('<div class="chips">' + opts.map(function (o, i) { return '<button class="chip" data-i="' + i + '">' + clean(o) + '</button>'; }).join('') + '</div>');
-      feed().scrollTop = feed().scrollHeight;
+      /* no-auto-scroll */
       $$('.chip', box).forEach(function (b) {
         b.onclick = function () {
           if (r !== RUN) return rej(ABORT);
@@ -730,8 +788,6 @@
       var f = feed();
       if (f) {
         f.style.paddingBottom = (el.offsetHeight + 16) + 'px';
-        var sel = f.querySelector('.opt.ok,.opt.no,.face.ok,.face.no');
-        (sel || f.lastElementChild) && (sel || f.lastElementChild).scrollIntoView({ block: 'end', behavior: 'smooth' });
       }
       var wb = $('.whyb', el);
       if (wb) wb.onclick = function () {
@@ -749,7 +805,6 @@
   function nudge(box) {
     var h = box.querySelector('.nudge') || box.insertAdjacentElement('beforeend', Object.assign(document.createElement('div'), { className: 'nudge' }));
     h.textContent = L('Almost! Try again.');
-    h.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function patchOf(q) { return (patchTable()[S.key + '|' + (q.q || q.stmt || '') + '|' + ((q.opts || [])[q.c] || '')]) || {}; }
   function thinkerName() { return (D.finale || D.idx === 6) ? '' : (D.cardName || D.who || ''); }
@@ -760,7 +815,6 @@
     var thirdP = !firstPerson && sur && (HE() ? String(clean(t)).includes(sur) : new RegExp('\\b' + sur + '\\b').test(String(clean(t))));
     var w = thirdP ? whoOf('friend') : whoOf(D.sp);
     add('<div class="who">' + esc(w.name) + '</div><div class="ln qln"><img src="' + w.src + '" alt=""><div class="msg q">' + clean(t) + '</div></div>');
-    feed().scrollTop = feed().scrollHeight;
   }
   async function quiz(q, r, o) {
     o = o || {};
@@ -774,7 +828,7 @@
       box.innerHTML = opts.map(function (t, i) {
         return '<button class="opt" data-i="' + i + '"><span class="k">' + (HE() ? 'אבגדהו' : 'ABCDEF')[i] + '</span><span>' + clean(t) + '</span></button>';
       }).join('');
-      feed().scrollTop = feed().scrollHeight;
+      /* no-auto-scroll */
       $$('.opt', box).forEach(function (b) {
         b.onclick = async function () {
           if (r !== RUN) return rej(ABORT);
@@ -853,7 +907,7 @@
       else if (it.ask) {
         last = null; var w = whoOf('friend');
         add('<div class="who">' + esc(w.name) + '</div><div class="ln qln"><img src="' + w.src + '" alt=""><div class="msg q">' + clean(it.ask) + '</div></div>');
-        feed().scrollTop = feed().scrollHeight;
+        /* no-auto-scroll */
       }
       else if (it.paper) await scen(it.paper[1], null, r);
       else if (it.reply) {
@@ -996,7 +1050,7 @@
           b.onclick = function () { if (r !== RUN) return rej(ABORT); tapFx(); b.remove(); res(); };
         });
         add('<div class="card layer l' + n + '"><span>' + layer[0] + '</span><div><b>' + clean(layer[1]) + '</b>' + clean(layer[2]) + '</div></div>');
-        feed().scrollTop = feed().scrollHeight;
+        /* no-auto-scroll */
       }
     },
     async chain(s, r) {
@@ -1008,7 +1062,7 @@
           b.onclick = function () { if (r !== RUN) return rej(ABORT); tapFx(); b.remove(); res(); };
         });
         add('<div class="card"><span>' + it[0] + '</span><div><b>' + clean(it[1]) + '</b></div></div>');
-        feed().scrollTop = feed().scrollHeight;
+        /* no-auto-scroll */
       }
       if (s.after) await say(s.after, { img: s.img }, r);
     },
@@ -1151,6 +1205,17 @@
     HAP = DATA.HAP; QK = DATA.QK; EMO = DATA.EMO; SCALES = DATA.SCALES; TICKS = DATA.TICKS;
     PAL = DATA.PAL; PRAISE = DATA.PRAISE; FNHE = DATA.FNHE; NOTR = DATA.NOTR;
     if (!SUBJ[subject]) return false;
+    // Content references `person:"dana"` in psychology days 3/5/6 for the
+    // "What would you say?" scenarios, but no dana-* image key exists.
+    // Reuse the subject's friend-talk chibi (friend-talk.webp under
+    // images/interactive/psy/ for psychology) while keeping the display
+    // name "Dana" (whoOf fallback already resolves name). Idempotent.
+    try {
+      if (IMG && !IMG['dana'] && IMG['friend-talk']) IMG['dana'] = IMG['friend-talk'];
+      if (IMG && !IMG['psychology:dana'] && IMG['psychology:friend-talk']) {
+        IMG['psychology:dana'] = IMG['psychology:friend-talk'];
+      }
+    } catch (_) {}
     S = SUBJ[subject]; A = S.A = S.A || {};
     try { LANG = (typeof state !== 'undefined' && state && state.lang === 'he') ? 'he' : 'en'; } catch (_) { LANG = 'en'; }
     _onFinish = (opts && typeof opts.onFinish === 'function') ? opts.onFinish : null;

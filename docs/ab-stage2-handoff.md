@@ -860,3 +860,227 @@ docs/ab-stage2-handoff.md                       # this file
   checks fail and why.
 - `www/index.html` getting dirty after `sync-web` is expected; never
   stage it.
+
+---
+
+## 1f device feedback, status
+
+Device feedback from a Debug build off this worktree, 2026-12-25 / -26.
+Each of the 7 items + its current state. **Not committed** — all changes
+are currently unstaged in the worktree. Harnesses related to #3, #5 and
+#6 live in `scripts/ir-1f.mjs` (new) and a reshaped `T4` in
+`scripts/ir-1d.mjs`.
+
+### Tests passed so far (uncommitted engine changes in place)
+
+- `scripts/ir-1b1.mjs` — **9/9 PASS** (engine + CSS port + lazy loader still green).
+- `scripts/ir-1b2.mjs` — **19/19 PASS** (openReader → engine → finishDay handoff; XP delta still exact; abandon via X still clean).
+- `scripts/ir-1f.mjs` — partial: on the previous run before the harness
+  started crashing, **T1 (no-autoscroll) PASSed 6/6**, **T2 (end-handoff,
+  no engine summary) PASSed 6/6**, **T3 (taste handoff, no engine
+  summary) PASSed 3/3**, **T5 (every engine `<img>` loads with
+  naturalWidth>0 across 30 ch1 combos) PASSed**. **T4
+  (same-speaker-single-avatar grouping) FAIL** — `bad=1 of 2`. Diagnosis
+  pending; the engine change strips the previous avatar on same-speaker
+  continuation and the DOM ends in the right state when inspected
+  manually, but the MutationObserver scanner is capturing an
+  intermediate state and recording it as a group violation. T4 needs a
+  settle-then-sample strategy, not a live MO.
+- **`scripts/ir-1f.mjs` crashes on `page.goto` / `browserType.launch`**
+  after the first few sessions. Sequential launches of headless webkit
+  from a single node process start timing out around sessions 4-6 (both
+  30s page.goto and 180s browserType.launch). Looks like a webkit
+  instance is getting orphaned and holding resources. The passes above
+  are from the run that got far enough before the crash; the remaining
+  tests never ran. Workaround ideas (not yet tried): add
+  `await ctx.close()` after every session, launch chromium instead of
+  webkit, or split 1f into several short scripts that each fully exit.
+- Other harnesses not yet re-run: `ab-group-1a`, `ir-1b3`, `ir-1c`,
+  `ir-1d`, `ir-1e`, `ir-1e-gaps`.
+
+### #1 — Bulb tap opens the classic bulb sheet
+
+**Status: done** (not yet verified on device).
+
+- `content/interactive/engine.js` — `_mount`: added a click listener on
+  `.bulb` that delegates to `window._cbBulbClickHandler('reader')` (the
+  app's own classic-reader-bulb handler), so the engine header bulb
+  opens the exact same sheet the classic reader opens, including the
+  "Unlimited with Premium" toast on paid users. Styled as a button
+  (cursor, role, tabindex).
+
+### #2 — Dana white-box + full image coverage test
+
+**Status: done**.
+
+- Root cause (confirmed by parsing `content/interactive/ch1.js` via
+  `vm.runInNewContext` and walking `SUBJ`): psychology days 3/5/6 use
+  `person:"dana"` in the "What would you say?" scenario, but no
+  `dana` key exists in `IMG` (only `friend-talk` / `psychology:friend-talk`
+  do). `whoOf` falls back to the img branch, sets display name to
+  "Dana", and asks `IM('dana')` for a src — which returns `''` and
+  renders an empty `<img>`.
+- Fix in `content/interactive/engine.js` — `_mount`: idempotently
+  aliases `IMG['dana'] = IMG['friend-talk']` and
+  `IMG['psychology:dana'] = IMG['psychology:friend-talk']` so the Dana
+  speaker uses the friend chibi in the subject's folder. Name "Dana"
+  comes from the existing `whoOf` fallback. No content edit.
+- Full audit of every image key referenced by ch1, bonus4 and
+  onboarding content against `IMG` and the on-disk files (see
+  `images/interactive/` + `images/interactive/psy/`): **only `dana` and
+  the 6 economics `card-*` keys were unresolved**. The `card-*` keys
+  are documented soft-misses that only the engine's removed `appCard`
+  used — now moot (see #5). The `none` sentinel on bonus/onboarding
+  subjects is intentional ("no card"), not a missing file.
+- Test: `scripts/ir-1f.mjs` T5 (`T5_all_imgs_load_ch1`) — mounts a
+  MutationObserver on `#screen-ireader`, drives every ch1 d1..d5 in
+  both languages for every subject (30 combos), records every
+  `<img>` that ever gets added, then asserts `complete && naturalWidth
+  > 0` after a 600ms settle. Passed 30/30 on the partial run before
+  the crash.
+
+### #3 — No auto-scroll, ever
+
+**Status: done**.
+
+- `content/interactive/engine.js` — removed every `scrollIntoView` and
+  every `feed().scrollTop = feed().scrollHeight` triggered by new
+  content. Ten total call sites removed: `add()` (prototype's main
+  append), `say1()` (post-type), `choose/chooseOwn/chips` (post-render
+  opts), `panel()` (post-sheet), `nudge()` (retry hint), `askQ()`
+  (question render), and the quiz/classify follow-ups (lines originally
+  at 856/999/1011). Initial page-top mount is untouched.
+- Test: `scripts/ir-1f.mjs` T1 (`T1_<subject>_<lang>_no_autoscroll`):
+  observes `#ir-feed.scrollTop` every 100ms AND listens on the
+  `scroll` event. Drives each ch1 d1 end-to-end. Passes if
+  `scrollTop` stays 0 and no scroll events fire. **Passed 6/6**.
+
+### #4 — iOS sounds / audio unlock
+
+**Status: done in engine, not yet verified on device**.
+
+- Classic index.html has **no** audio mechanism (grepped: zero
+  `new Audio`, zero `AudioContext`, zero `playTone`). The engine's
+  WebAudio is the only sound path; on iOS WKWebView it was silent
+  because AudioContext was created lazily inside an async `tone()`
+  call, not inside a user-gesture handler — Safari/WKWebView treats
+  that as autoplay and keeps the context suspended forever.
+- Fix in `content/interactive/engine.js` — `installHostClickHap`:
+  **synchronously** `new AudioContext()` and `.resume()` on the first
+  tap inside the engine host, before any haptic/tone call. After that
+  first tap, the context is unlocked for the rest of the session and
+  the existing `tone()` / `ding()` / `tick()` / `fanfare()` fire.
+- Nothing to copy from classic — this is the engine-standard fix.
+  No new permissions needed; no Capacitor plugin involved.
+- No automated test for sound (silent-webkit can't verify audible
+  playback); needs a device ear-check.
+
+### #5 — Remove engine summary + card, hand off to classic flow
+
+**Status: done**.
+
+- `content/interactive/engine.js` — `run()`: after the last page of the
+  main flow, the engine no longer calls `appSummary()`. It calls
+  `_fireFinish()` directly, which runs the caller's `onFinish`:
+   - For `openReader` (ch1 + bonus4): `_irClose('completed')` +
+    `finishDay()` → the app's existing dialogue-complete screen → card
+    screen → three summary screens, exactly as classic.
+   - For `_irOpenTaste` (onboarding): the existing handler fires
+    `onboarding_taste_completed` + closes the engine + calls
+    `_onbAdvanceStep(20, 21)` to the next onboarding step, matching
+    classic taste behavior.
+- Taste celebration (confetti + success fanfare + success haptic) was
+  moved from the old `appSummary()` into the moment the last page
+  completes, BEFORE `_fireFinish()` — plays with a 350ms linger so
+  the user sees it before the handoff.
+- `appSummary` / `appCard` functions are kept **defined** as a safety
+  net for standalone (non-app) harness callers that wire no
+  `onFinish` — they will never execute in production because
+  openReader and _irOpenTaste always wire onFinish. The `appCard`
+  path is dead in production.
+- XP math unchanged: `_runMeta.xp_earned === XP` (no +30 bonus); the
+  app's onFinish handler at `index.html:57141` already pre-sets
+  `state.readerXP = xp_earned - 30 - min(dailyStreak*2, 10)` so
+  `_commitDialogueCompletion` lands a delta of exactly `xp_earned` on
+  `state.xp`. Verified by T1 xpDeltaOk in ir-1b2 (all 6 subjects/langs)
+  and by T2 in ir-1f.
+- Test: `scripts/ir-1f.mjs` T2/T3 (`_end_handoff_no_summary`,
+  `_taste_no_engine_summary`): installs a MutationObserver watching
+  for `.appsum` / `.appcard` and drives to end; passes if no such
+  element ever paints AND the correct completion event fires exactly
+  once AND the host unmounts AND (for ch1) `state.completedDays[key]`
+  is set. **Passed 6/6 for T2 and 3/3 for T3** before the crash.
+- Reshaped test in `scripts/ir-1d.mjs` — T4
+  (`T4_<subject>_<lang>_handoff_no_engine_summary`): replaced the old
+  summary-screenshot parity assertion with an assertion that **no**
+  `.appsum`/`.appcard` renders during a taste drive, exactly one
+  `onboarding_taste_completed` fires, and the host unmounts. The
+  step1/step2 screenshots against the prototype are preserved earlier
+  in T4 — only the summary-parity step is gone. **Not yet rerun
+  because of the 1f crash blocking the test session.**
+
+### #6 — Consecutive same-speaker: name once, avatar on latest only
+
+**Status: partial — engine change done, test flaky**.
+
+- `content/interactive/engine.js` — `say1`: name header behaviour
+  unchanged (already emits one `.who` per group via `last !== w.key`).
+  New behaviour: when the same speaker continues
+  (`last === w.key`), the previous `.ln`'s `<img>` is replaced with a
+  fixed-width `<span class="av-sp">` spacer BEFORE the new `.ln` is
+  appended. Net effect: only the newest bubble of a run has an avatar;
+  earlier bubbles reserve the gutter so text column stays aligned.
+- `content/interactive/style.css` — added `.ln .av-sp` rule matching
+  `.ln img`'s 46px width + flex:none; height:1px to avoid affecting
+  line baseline.
+- Test: `scripts/ir-1f.mjs` T4
+  (`T4_same_speaker_single_avatar_grouping`): currently **FAILING**
+  with `bad=1 of 2 multi-ln groups observed`. The MutationObserver
+  is firing on an intermediate DOM state (after the `.ln` is added
+  but before `.msg` content is filled in) and recording that snapshot
+  as a group violation. Fix pending: dedupe by **final** state per
+  group — settle, then sample — instead of consuming every MO
+  event.
+
+### #7 — "How much of what you did did you consciously choose?" rewording
+
+**Status: done**.
+
+- `content/interactive/ch1.js` — two occurrences replaced via a
+  single-pass string substitution: once in
+  `SUBJ.psychology.days[2].steps[0].q` (the question on the Freud
+  "think about your last hour" step), and once in the `DICT` key
+  mapping the EN string to its HE translation. New EN: **"How much
+  of that hour did you consciously choose?"**. HE unchanged
+  (`כמה ממה שעשיתם בה בחרתם במודע?`). Verified: 0 occurrences of old
+  string remain, 2 occurrences of new string, HE value preserved
+  once in DICT.
+- Doubled-word scan across every string in ch1, bonus4 and onboarding
+  content (EN + HE) via `vm.runInNewContext` → one false positive
+  only (`[object Object]` from a dynamic value render). "סוף סוף" is
+  correct per user note. No other doubled words found.
+
+### Harness crash that's blocking the full rerun
+
+`scripts/ir-1f.mjs` opens many sessions sequentially; around session
+4-6 the webkit launch starts timing out (`browserType.launch: Timeout
+180000ms exceeded`). The passes recorded above are real (from a run
+that got far enough to print them) but the full suite has not been
+exercised end-to-end. The 1b.2 pass (19/19) is from a clean run, as
+is 1b.1 (9/9). Next session should: (a) teach 1f to
+`ctx.close()` and settle between sessions, (b) retune T4 to settle
+before sampling, (c) rerun the whole harness suite.
+
+### Files touched this round (all unstaged)
+
+- `content/interactive/engine.js` — bulb click, dana image alias, 10
+  scroll removals, audio unlock, end-of-run `_fireFinish` bypass +
+  taste celebration move, same-speaker avatar strip.
+- `content/interactive/style.css` — `.ln .av-sp` spacer rule.
+- `content/interactive/ch1.js` — "that hour" rewording (2 string
+  replacements).
+- `scripts/ir-1d.mjs` — T4 reshaped (no more `.appsum` parity
+  screenshot; new "no-engine-summary + taste_completed" assertion).
+- `scripts/ir-1f.mjs` — new harness covering #3 (T1), #5 (T2/T3),
+  #6 (T4, currently FAIL), #2 (T5).
+- `www/*` dirtied by `sync-web`; not to be staged.

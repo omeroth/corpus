@@ -74090,10 +74090,20 @@ function renderProfileV7() {
                        : 'auto';
             try { localStorage.setItem('_ir_debug_mode', next); } catch(_){}
             const isEn = !(state && state.lang === 'he');
-            const label = next === 'force_interactive' ? (isEn ? 'Forced: interactive' : 'כפוי: אינטראקטיבי')
-                        : next === 'force_control'     ? (isEn ? 'Forced: control'     : 'כפוי: ביקורת')
-                        :                                (isEn ? 'A/B: auto'           : 'A/B: אוטומטי');
-            try { _showToast(label); } catch(_){}
+            const base = next === 'force_interactive' ? (isEn ? 'Forced: interactive' : 'כפוי: אינטראקטיבי')
+                       : next === 'force_control'     ? (isEn ? 'Forced: control'     : 'כפוי: ביקורת')
+                       :                                (isEn ? 'A/B: auto'           : 'A/B: אוטומטי');
+            // Live diagnostics appended so the gesture itself proves the
+            // debug-build gate + the override are wired. If DBG=no, the
+            // override is dead and the next openReader will route classic.
+            let _live = '';
+            try {
+              const dbg = (window.__CORPUS_DEBUG_BUILD === true) ? 'yes' : 'no';
+              const grp = (typeof _abGroup === 'function') ? (_abGroup() || 'null') : '?';
+              const eng = window.__IR_ENGINE_READY ? 'yes' : 'no';
+              _live = ' · DBG=' + dbg + ' · ab=' + grp + ' · eng=' + eng;
+            } catch(_){}
+            try { _showToast(base + _live); } catch(_){}
             try {
               const sel = host.querySelector('.pf7-ir-dbg input[value="' + next + '"]');
               if (sel) sel.checked = true;

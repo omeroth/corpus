@@ -377,6 +377,9 @@ async function protoAdvanceToAfterOpening(page) {
 async function appDriveToSummary(page) {
   return await driveInteractiveToEnd(page, { stopAtSummary: true });
 }
+async function appDriveToEnd(page) {
+  return await driveInteractiveToEnd(page, {});
+}
 // Drive proto to the summary WITHOUT clicking #asgo. Correct-answer-
 // first via the proto's _IR_* data equivalent: the proto holds the
 // current step on CUR but doesn't expose a peek; mirror the engine's
@@ -457,29 +460,33 @@ for (const subject of SUBJECTS) {
       await protoAdvanceToAfterOpening(p.page);
       await shotApp(a.page, `${subject}-${lang}-step2-app.png`);
       await shotProto(p.page, `${subject}-${lang}-step2-proto.png`);
-      // Summary — stop at the engine's summary screen (confetti +
-      // fanfare already fired) and screenshot BEFORE tapping finish.
-      const appAt   = await appDriveToSummary(a.page);
-      const protoAt = await protoDriveToSummary(p.page);
-      // Give the confetti/fanfare time to paint (confetti fires 300ms
-      // after the summary paints in taste mode, with a ~900ms animation
-      // tail).
-      await a.page.waitForTimeout(500);
-      await p.page.waitForTimeout(500);
-      // Verify the engine summary surface is actually present before
-      // snapping — otherwise the screenshot would capture an unrelated
-      // mid-run state and lie about what "summary" means.
-      const appSumOk = await a.page.evaluate(() => {
+      // Post-fix #5: the engine no longer renders its own summary (.appsum)
+      // or card (.appcard) — the last page completes and onFinish fires
+      // immediately, handing off to the app flow. T4 now verifies that
+      // the engine never paints .appsum during a drive-to-end, the
+      // handoff completes (onboarding_taste_completed fires once), and
+      // the step1/step2 screenshots still match the prototype.
+      let appsumSeen = false;
+      await a.page.exposeFunction('_t4AppsumSeen', () => { appsumSeen = true; });
+      await a.page.evaluate(() => {
         const h = document.getElementById('screen-ireader');
-        return !!(h && h.classList.contains('active') && h.querySelector('.appsum'));
+        if (!h) return;
+        const mo = new MutationObserver(() => {
+          if (h.querySelector('.appsum') || h.querySelector('.appcard')) window._t4AppsumSeen();
+        });
+        mo.observe(h, { childList: true, subtree: true });
       });
-      const protoSumOk = await p.page.evaluate(() => !!document.querySelector('#app .appsum'));
-      await shotApp(a.page,  `${subject}-${lang}-summary-app.png`);
-      await shotProto(p.page, `${subject}-${lang}-summary-proto.png`);
-      const ok = appAt.atSummary && protoAt.atSummary && appSumOk && protoSumOk
-        && a.errs.length === 0 && p.errs.length === 0;
-      rec(`T4_${subject}_${lang}_screenshots`, ok,
-        `appSumOk=${appSumOk} protoSumOk=${protoSumOk} appAtSummary=${appAt.atSummary} protoAtSummary=${protoAt.atSummary} appErrs=${a.errs.length} protoErrs=${p.errs.length}`);
+      await appDriveToEnd(a.page);
+      await a.page.waitForTimeout(400);
+      const appHandoff = await a.page.evaluate(() => {
+        const log = window.__corpusPhLog || [];
+        const comp = log.filter(e => e.event === 'onboarding_taste_completed').length;
+        const h = document.getElementById('screen-ireader');
+        return { comp, stillActive: !!(h && h.classList.contains('active')) };
+      });
+      const ok = !appsumSeen && appHandoff.comp === 1 && !appHandoff.stillActive && a.errs.length === 0;
+      rec(`T4_${subject}_${lang}_handoff_no_engine_summary`, ok,
+        `appsum=${appsumSeen} taste_completed=${appHandoff.comp} stillActive=${appHandoff.stillActive} appErrs=${a.errs.length}`);
     } finally {
       await safeClose(a); await safeClose(p);
       try { app.s.close(); } catch(_){} try { proto.s.close(); } catch(_){}
