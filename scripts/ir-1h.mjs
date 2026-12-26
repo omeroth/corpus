@@ -268,12 +268,19 @@ try {
         };
       }, null, 'T2-post');
       const langOk = (lang === 'en') ? (post.firstMsgHasHe === false) : (post.firstMsgHasHe === true);
+      // v5 content check: philosophy taste must open with Socrates'
+      // "Who am I?" self-introduction (EN: "I am Socrates"; HE: "סוקרטס").
+      // Replaces the weaker has-Hebrew-chars check so a future content
+      // swap that lands the wrong subject's intro also fails this test.
+      const introOk = (lang === 'en')
+        ? /I am Socrates/i.test(post.firstSnippet)
+        : /סוקרטס/.test(post.firstSnippet);
       const pass = post.irActive && post.htmlIrActive && post.centerInsideIr
-        && post.firstVisible && langOk
+        && post.firstVisible && langOk && introOk
         && !post.classicVisible
         && post.stateLang === lang && post.onbReady && s.errs.length === 0;
       rec(`T2_${subject}_${lang}_fresh_onboarding_engine_on_top_of_classic`, pass,
-        `irActive=${post.irActive} htmlIr=${post.htmlIrActive} centerIn=${post.centerInsideIr} centerTag=${post.centerTag} firstVis=${post.firstVisible} firstSnip="${post.firstSnippet}" classicDisp=${post.classicDisplay} stateLang=${post.stateLang} dir=${post.dir} onbReady=${post.onbReady} errs=${s.errs.length}`);
+        `irActive=${post.irActive} htmlIr=${post.htmlIrActive} centerIn=${post.centerInsideIr} centerTag=${post.centerTag} firstVis=${post.firstVisible} firstSnip="${post.firstSnippet}" introOk=${introOk} classicDisp=${post.classicDisplay} stateLang=${post.stateLang} dir=${post.dir} onbReady=${post.onbReady} errs=${s.errs.length}`);
     } catch (e) {
       rec(`T2_${subject}_${lang}_fresh_onboarding_engine_on_top_of_classic`, false, `THROW ${String(e.message||e).slice(0,160)}`);
     } finally {

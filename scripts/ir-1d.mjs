@@ -205,7 +205,20 @@ for (const subject of SUBJECTS) {
     await s.page.waitForTimeout(900);
     // Language sanity BEFORE driving — if this is a HE case and the
     // engine mounted in English, the run is invalid regardless of the
-    // drive outcome.
+    // drive outcome. v5 philosophy's opener is ~90 chars (Socrates
+    // self-intro) so the engine's typing animation (~300+len*8 ms,
+    // cap 1000ms) can still be running at the initial 900ms wait.
+    // Poll until the first bubble has at least 20 chars of text (or
+    // timeout at 4s) so the snapshot reflects the typed-in message
+    // rather than a transient empty/partial state.
+    for (let _p = 0; _p < 40; _p++) {
+      const ready = await s.page.evaluate(() => {
+        const first = document.querySelector('#screen-ireader #ir-feed .ln .msg');
+        return !!(first && (first.textContent || '').trim().length >= 20);
+      });
+      if (ready) break;
+      await s.page.waitForTimeout(100);
+    }
     const langSnap = await s.page.evaluate(() => {
       const first = document.querySelector('#screen-ireader #ir-feed .ln .msg');
       return {
@@ -294,8 +307,16 @@ for (const subject of SUBJECTS) {
   await s.page.evaluate(() => { try { state.subject = 'philosophy'; } catch(_){} });
   await s.page.evaluate(() => window._irOpenTaste('philosophy', { entry: 'test' }));
   await s.page.waitForTimeout(700);
-  // Advance the dialogue 3 pages then X-close.
-  await driveInteractiveToEnd(s.page, { stopAtIter: 8 });
+  // v5 content: philosophy step 0 is a chat with a longer "Who am I?"
+  // self-introduction + reply-chip branch before the first ask page.
+  // The old 8-iter stop was enough with v4's ask-first opener; v5
+  // needs to cross into page 1 to exercise the resume assertion.
+  // Drive until step_index >= 1, capped at 40 iterations.
+  for (let _k = 0; _k < 40; _k++) {
+    await driveInteractiveToEnd(s.page, { stopAtIter: 1 });
+    const si = await s.page.evaluate(() => (typeof window._irRunMeta === 'function') ? (window._irRunMeta().step_index | 0) : 0);
+    if (si >= 1) break;
+  }
   const mid = await s.page.evaluate(() => {
     const meta = (typeof window._irRunMeta === 'function') ? window._irRunMeta() : {};
     return { stepAtClose: meta.step_index, xpAtClose: meta.xp_earned, resumeSnap: state.irResume };
