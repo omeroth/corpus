@@ -660,7 +660,22 @@
     var pages = []; var buf = [];
     for (var i = 0; i < steps.length; i++) {
       var s = steps[i];
-      if (s.tail) { buf.push(s); pages.push(buf); buf = []; continue; }
+      if (s.tail) {
+        // A tail:1 step continues the page it tails off. When the
+        // current buffer already has preceding content, flush it with
+        // the tail appended. When the buffer is empty (the preceding
+        // step closed its own page — a chat with a reply/quiz, or any
+        // hasQ step), append the tail onto the LAST page instead of
+        // starting a new one. Previously we always flushed, which
+        // produced a one-step page beginning with a reply chip and no
+        // speaker line above it — so the user saw only chips and
+        // answered a question they never saw (device-reported for
+        // psychology d2 "The river", philbonus d1-d5, econbonus d1-d5).
+        if (buf.length) { buf.push(s); pages.push(buf); buf = []; }
+        else if (pages.length) { pages[pages.length - 1].push(s); }
+        else { pages.push([s]); }
+        continue;
+      }
       if (hasQ(s)) {
         if (buf.length) { pages.push(buf); buf = []; }
         pages.push([s]);

@@ -277,7 +277,7 @@ function lit(v, seen = new WeakSet()) {
   // the Onboarding v5 prototype).
   const INTROS_JSON = join(REPO, 'content', 'interactive', 'thinker-intros.json');
   const introUi = {};
-  const introReport = { inserted: 0, skipped: [], chAdded: 0 };
+  const introReport = { inserted: 0, skipped: [], chAdded: 0, shifted: [] };
   if (MODE !== 'onboarding' && existsSync(INTROS_JSON)) {
     const intros = JSON.parse(readFileSync(INTROS_JSON, 'utf8'));
     // Dedicated label; every dialogue's intro step uses the same chat
@@ -296,16 +296,14 @@ function lit(v, seen = new WeakSet()) {
       psychology: 'freud', psybonus: 'freud',
       economics:  'smith', econbonus: 'smith',
     };
-    // Idempotency: before inserting, strip any existing first step
-    // labeled "Who am I?" so re-extraction replaces the intro cleanly.
+    // Idempotency: strip any existing "Who am I?" step at ANY index so
+    // re-extraction works whether the prior build placed the intro
+    // first (1o/1p) or second (1q onward).
     for (const sk of SUBJECTS) {
       const S = subj[sk];
       if (!S || !S.days) continue;
       for (const d of S.days) {
-        const first = d.steps && d.steps[0];
-        if (first && first.k === 'chat' && first.label === 'Who am I?') {
-          d.steps = d.steps.slice(1);
-        }
+        d.steps = (d.steps || []).filter(s => !(s && s.k === 'chat' && s.label === 'Who am I?'));
       }
     }
     for (const entry of intros) {
@@ -398,7 +396,17 @@ function lit(v, seen = new WeakSet()) {
         label: 'Who am I?',
         script: [{ s: sKey, t: entry.line }],
       };
-      day.steps = [introStep].concat(day.steps || []);
+      // 1q: opening hook first (page 1), intro second (page 2).
+      // The hook is always the dialogue's original first step.
+      if (day.steps && day.steps.length > 0) {
+        day.steps = [day.steps[0], introStep].concat(day.steps.slice(1));
+      } else {
+        day.steps = [introStep];
+      }
+      // Remember that this (subject, 0-based-day) got an intro so the
+      // TAILS / MIDS key shift below moves every reference to
+      // original step index ≥ 1 by +1 to track the new insertion point.
+      introReport.shifted.push(entry.subject + ':' + (entry.day - 1));
       // HE registrations. DICT lookups cover both the line itself and the
       // speaker's display name (engine's whoOf renders L(CH[sp].n)).
       // HE translations land in UI (engine's TRS() checks UI before
@@ -409,8 +417,50 @@ function lit(v, seen = new WeakSet()) {
       if (entry.name_he)  introUi[entry.name]  = entry.name_he;
       introReport.inserted++;
     }
+    // TAILS / MIDS key shift. Prototype keys reference original step
+    // indices (subject:dayIdx:stepIdx[:line]). Inserting our intro at
+    // step index 1 shifts every original step index ≥ 1 by +1. For
+    // each (subject, dayIdx) that got an intro, rewrite matching keys
+    // so TAILS[...:ix+1] = old TAILS[...:ix] (ix ≥ 1). Keys with ix=0
+    // are untouched (none observed in practice; defensive if any
+    // appear). Processed on descending step indices so we never
+    // overwrite a key that hasn't moved yet.
+    const shiftTargets = new Set(introReport.shifted);
+    function shiftIntroKeys(dict, keyShape) {
+      // keyShape = 'tail'  (subject:day:step)  or
+      //            'mids'  (subject:day:step:line)
+      const keys = Object.keys(dict || {});
+      // Group keys by (subject:day) prefix so we only process targets.
+      const byPrefix = new Map();
+      for (const k of keys) {
+        const parts = k.split(':');
+        if (parts.length < 3) continue;
+        const sub = parts[0], dayIdx = parts[1];
+        const prefix = sub + ':' + dayIdx;
+        if (!shiftTargets.has(prefix)) continue;
+        if (!byPrefix.has(prefix)) byPrefix.set(prefix, []);
+        byPrefix.get(prefix).push({ k, parts });
+      }
+      for (const [, items] of byPrefix) {
+        // Sort descending on step index so the rewrite never clobbers
+        // an unprocessed entry.
+        items.sort((a, b) => Number(b.parts[2]) - Number(a.parts[2]));
+        for (const { k, parts } of items) {
+          const step = Number(parts[2]);
+          if (!(step >= 1)) continue;  // only shift ≥1; 0 stays put
+          const newParts = parts.slice();
+          newParts[2] = String(step + 1);
+          const newK = newParts.join(':');
+          dict[newK] = dict[k];
+          delete dict[k];
+        }
+      }
+    }
+    shiftIntroKeys(data.TAILS, 'tail');
+    shiftIntroKeys(data.MIDS,  'mids');
     console.log('[extractor] thinker-intros: inserted=' + introReport.inserted +
       ' chAdded=' + introReport.chAdded +
+      ' shiftedKeys=' + shiftTargets.size +
       (introReport.skipped.length ? ' skipped=' + JSON.stringify(introReport.skipped) : ''));
   } else if (MODE !== 'onboarding') {
     console.log('[extractor] thinker-intros: ' + INTROS_JSON + ' not found — no intros injected');

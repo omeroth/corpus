@@ -115,15 +115,43 @@ async function openDialogueAndProbeFirstBubble(page, subject, weekId, dayId, lan
   await safeEval(page, (arg) => {
     try { openReader(arg.w, arg.d, { entry: 'test' }); } catch(_){}
   }, { w: weekId, d: dayId }, 'open-reader');
-  // Wait for engine host + first bubble populated with Hebrew-or-English
-  // intro text (>= 30 chars so the typing animation is settled).
-  for (let i = 0; i < 60; i++) {
+  // Wait for engine host active.
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(150);
+    const ready = await safeEval(page, () => {
+      const h = document.getElementById('screen-ireader');
+      return !!(h && h.classList.contains('active'));
+    });
+    if (ready) break;
+  }
+  // 1q: the intro lives on page 2. Advance past page 1 (the opening
+  // hook, k='ask') by clicking the first ask option. The ask step
+  // renders options via .opt buttons.
+  for (let i = 0; i < 20; i++) {
+    const advanced = await safeEval(page, () => {
+      const h = document.getElementById('screen-ireader');
+      const lab = (h.querySelector('#ir-lab') || {}).textContent || '';
+      if (lab === 'Who am I?' || lab === 'מי אני?') return 'onIntro';
+      const opt = h.querySelector('.opt[data-i]:not([disabled]):not(.dim):not(.no):not(.ok):not(.own)');
+      if (opt) { opt.click(); return 'tappedOpt'; }
+      const go = h.querySelector('#ir-go:not([disabled])');
+      if (go) { go.click(); return 'tappedGo'; }
+      return null;
+    });
+    if (advanced === 'onIntro') break;
+    await page.waitForTimeout(250);
+  }
+  // Settle typing animation on the intro page before snapping.
+  for (let i = 0; i < 40; i++) {
     await page.waitForTimeout(150);
     const ready = await safeEval(page, () => {
       const h = document.getElementById('screen-ireader');
       if (!h || !h.classList.contains('active')) return false;
+      const lab = (h.querySelector('#ir-lab') || {}).textContent || '';
+      if (lab !== 'Who am I?' && lab !== 'מי אני?') return false;
       const msg = h.querySelector('#ir-feed .ln .msg');
-      return !!(msg && (msg.textContent || '').trim().length >= 30);
+      const typing = h.querySelector('.typing');
+      return !typing && !!(msg && (msg.textContent || '').trim().length >= 25);
     });
     if (ready) break;
   }
@@ -158,12 +186,13 @@ try {
       const nameOk = lang === 'en'
         ? /^(Sigmund )?Freud$/i.test(probe.firstWho || '')
         : /פרויד/.test(probe.firstWho || '');
-      // v2 content (speaker='self'): first-person opener.
+      // v3 content: first-person opener, no year digits anywhere.
       const textOk = lang === 'en'
         ? /^Hi, I am Sigmund Freud/.test(probe.firstText || '')
         : /^היי, אני זיגמונד פרויד/.test(probe.firstText || '');
+      const noDigits = !/\b\d{3,4}\b/.test(probe.firstText || '');
       const imgOk = /freud/i.test(probe.firstSrc || '');
-      const pass = labelOk && nameOk && textOk && imgOk && s.errs.length === 0;
+      const pass = labelOk && nameOk && textOk && noDigits && imgOk && s.errs.length === 0;
       rec(`T${lang === 'en' ? 1 : 2}_psychology_d3_freud_intro_${lang}`, pass,
         `label="${probe.labelText}" who="${probe.firstWho}" text="${(probe.firstText||'').slice(0,60)}" img=${probe.firstSrc} labelOk=${labelOk} nameOk=${nameOk} textOk=${textOk} imgOk=${imgOk} errs=${s.errs.length}`);
     } catch (e) {
@@ -193,7 +222,8 @@ try {
         ? /^Meet Warren Buffett/.test(probe.firstText || '')
         : /^הכירו את וורן באפט/.test(probe.firstText || '');
       const imgOk = /smith/i.test(probe.firstSrc || '');
-      const pass = labelOk && narratorWhoOk && notLivingWho && textOk && imgOk && s.errs.length === 0;
+      const noDigits = !/\b\d{3,4}\b/.test(probe.firstText || '');
+      const pass = labelOk && narratorWhoOk && notLivingWho && textOk && noDigits && imgOk && s.errs.length === 0;
       rec(`T${lang === 'en' ? 3 : 4}_econbonus_d5_buffett_narrator_intro_${lang}`, pass,
         `label="${probe.labelText}" who="${probe.firstWho}" text="${(probe.firstText||'').slice(0,60)}" img=${probe.firstSrc} labelOk=${labelOk} narratorWhoOk=${narratorWhoOk} notLivingWho=${notLivingWho} textOk=${textOk} imgOk=${imgOk} errs=${s.errs.length}`);
     } catch (e) {
@@ -252,7 +282,8 @@ try {
         const S = SUBJ[e.subject];
         if (!S) { bad.push(e.subject + ' d' + e.day + ' (no SUBJ)'); continue; }
         const d = S.days[e.day - 1];
-        const s0 = d && d.steps && d.steps[0];
+        // 1q: intro lives at step index 1 (hook at 0).
+        const s0 = d && d.steps && d.steps[1];
         const line = s0 && s0.script && s0.script[0];
         const spCH = line && S.CH[line.s];
         const lblOk = s0 && s0.k === 'chat' && s0.label === 'Who am I?';
