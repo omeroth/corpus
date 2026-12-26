@@ -39651,11 +39651,13 @@ function _onbMeasureLabelLeft(container) {
 // progress bar via _onbRenderProgress, and toggles the .onb-active
 // class on the step's DOM node. If the step's DOM id is null, treats
 // it as a partial-ladder ship — see the mitigation below.
-// Interactive onboarding taste (steps 18-21). The classic sequence runs
-// taste-1 → taste-2 → taste-q → first-card, four separate screens the
-// user tapped through. The interactive arm replaces all four with the
-// engine-driven semi-dialogue. _onbEnterInteractiveTaste below drives
-// the handoff; _onbIrTasteFallback flips true on load/engine failure so
+// Interactive onboarding taste (steps 18-20). The classic sequence runs
+// taste-1 → taste-2 → taste-q → first-card. The interactive arm replaces
+// the first three with the engine-driven semi-dialogue and then hands
+// off to the classic first-card screen (step 21) so the user still
+// gets the thinker-card reveal + collection beat. Fallback renders the
+// full 18-21 classic sequence. _onbEnterInteractiveTaste drives the
+// handoff; _onbIrTasteFallback flips true on load/engine failure so
 // the intercept inside _onbShowStep stops firing and the classic flow
 // takes over from the first taste screen onwards. Scoped to this
 // onboarding session (not persisted) so a reload re-attempts the engine.
@@ -39685,9 +39687,10 @@ function _onbEnterInteractiveTaste() {
       onFinish: function () {
         try { document.documentElement.classList.remove('ir-onb-taste-pending'); } catch (_) {}
         _onbIrTasteFiring = false;
-        // Semi-dialogue replaces steps 18..21. Advance to step 22 (streak)
-        // — the first classic screen after the taste sequence.
-        try { _onbAdvanceStep(21, 22); } catch (_) {}
+        // Semi-dialogue replaces steps 18-20 only. Hand off to the
+        // classic first-card screen (step 21) so the thinker reveal
+        // plays, then onwards to step 22 as classic does.
+        try { _onbAdvanceStep(20, 21); } catch (_) {}
       },
     });
   } catch (_) { p = Promise.resolve(false); }
@@ -39698,7 +39701,7 @@ function _onbEnterInteractiveTaste() {
       try { document.documentElement.classList.remove('ir-onb-taste-pending'); } catch (_) {}
       // Fallback: render the full classic taste sequence starting at
       // the first classic screen. _onbIrTasteFallback suppresses the
-      // intercept on this and subsequent renders of steps 18-21.
+      // intercept on this and subsequent renders of steps 18-20.
       try { _onbShowStep(18); } catch (_) {}
     }
   }).catch(function () {
@@ -39727,15 +39730,15 @@ function _onbShowStep(n) {
       _irEnsureLoaded('onboarding');
     }
   } catch (_) {}
-  // Interactive-arm taste intercept. Steps 18-21 are the four classic
-  // taste screens (taste-1 quote card, taste-2 reveal prose, taste-q
-  // question, first-card thinker preview). The semi-dialogue replaces
-  // the entire sequence in the interactive arm; the engine handles
-  // visibility (html.ir-onb-taste-pending hides the classic layer
-  // until html.ir-active takes over on mount). Fallback flag flips
-  // the intercept off on load/engine failure so the classic sequence
-  // renders from the first taste screen.
-  if (n >= 18 && n <= 21
+  // Interactive-arm taste intercept. Steps 18-20 are the three classic
+  // taste screens that lead up to the thinker reveal (taste-1 quote card,
+  // taste-2 reveal prose, taste-q scenario question). The semi-dialogue
+  // replaces those three; step 21 (first-card thinker preview) stays
+  // in the classic path so the user still meets the thinker as a card.
+  // html.ir-onb-taste-pending hides the classic layer until html.ir-active
+  // takes over on engine mount. Fallback flag flips the intercept off on
+  // load/engine failure so the full classic 18→19→20→21 sequence renders.
+  if (n >= 18 && n <= 20
       && !_onbIrTasteFallback
       && typeof _abGroup === 'function' && _abGroup() === 'interactive') {
     _onbEnterInteractiveTaste();

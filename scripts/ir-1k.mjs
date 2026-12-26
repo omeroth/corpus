@@ -36,7 +36,7 @@ import { homedir } from 'node:os';
 const RUN_TIMEOUT_MS = 10 * 60 * 1000;
 const EVAL_TIMEOUT_MS = 30 * 1000;
 const GOTO_TIMEOUT_MS = 30 * 1000;
-const SHOT_DIR = join(homedir(), 'Downloads', 'ir_ab', '1k');
+const SHOT_DIR = join(homedir(), 'Downloads', 'ir_ab', '1l');
 
 await mkdir(SHOT_DIR, { recursive: true });
 
@@ -330,26 +330,49 @@ try {
       // which shows the streak step.
       const drv = await driveInteractive(s.page, { maxIter: 350 });
       await s.page.waitForTimeout(600);
+      // After engine finish the wrapper advances 20→21 (first-card),
+      // not 22. The first-card screen must be visible and must host
+      // the correct subject's thinker portrait. Classic taste-1 /
+      // taste-2 / taste-q never paint; first-card does.
       const post = await safeEval(s.page, () => {
         const seen = window.__tasteClassicSeen || {};
-        const streak = document.getElementById('onb-v2-streak');
-        const streakVis = !!(streak && streak.classList.contains('onb-active') && getComputedStyle(streak).display !== 'none');
+        const firstCard = document.getElementById('onb-v2-first-card');
+        const fcVis = !!(firstCard && firstCard.classList.contains('onb-active') && getComputedStyle(firstCard).display !== 'none');
+        const img = document.getElementById('onb-v2-first-card-img');
+        const nameEl = document.getElementById('onb-v2-first-card-name');
         const cur = parseInt(localStorage.getItem('corpus_onboarding_step') || '0', 10);
         return {
           classicSeen: seen,
           taste1Seen: (seen['onb-v2-taste-1'] || 0),
           taste2Seen: (seen['onb-v2-taste-2'] || 0),
           tasteQSeen: (seen['onb-v2-taste-q'] || 0),
-          firstCardSeen: (seen['onb-v2-first-card'] || 0),
-          streakVisible: streakVis,
+          firstCardVisible: fcVis,
+          firstCardImgSrc: img ? (img.getAttribute('src') || '') : null,
+          firstCardName: nameEl ? (nameEl.textContent || '').trim() : null,
           cursorAfter: cur,
           onbReady: !!window._IR_ONBOARDING_READY,
         };
       }, null, 'T1-post');
-      const noClassicFlash = post.taste1Seen === 0 && post.taste2Seen === 0 && post.tasteQSeen === 0 && post.firstCardSeen === 0;
-      const pass = atStep17 && irActive && drv.ok && noClassicFlash && post.streakVisible && post.cursorAfter === 22 && post.onbReady && s.errs.length === 0;
-      rec('T1_fresh_interactive_taste_sequence_replaced', pass,
-        `step17=${atStep17} irActive=${irActive} drvOk=${drv.ok} iters=${drv.iter} seen=${JSON.stringify(post.classicSeen)} streak=${post.streakVisible} cursor=${post.cursorAfter} ready=${post.onbReady} errs=${s.errs.length}`);
+      // Advance through step 21 → 22 (streak) to verify the classic
+      // post-taste chain still flows forward from first-card.
+      await safeEval(s.page, () => { try { _onbAdvanceStep(21, 22); } catch(_){} }, null, 'T1-adv-22');
+      await s.page.waitForTimeout(400);
+      const atStreak = await safeEval(s.page, () => {
+        const streak = document.getElementById('onb-v2-streak');
+        return !!(streak && streak.classList.contains('onb-active') && getComputedStyle(streak).display !== 'none');
+      }, null, 'T1-streak');
+      // The onboarding taste-q subjects are: philosophy → Socrates,
+      // psychology → Freud, economics → Smith. We ran philosophy so
+      // the first-card thinker name should contain "Socrates".
+      const nameOk = post.firstCardName && /socrates/i.test(post.firstCardName);
+      const imgOk = post.firstCardImgSrc && /socrates|plato|philosophy/i.test(post.firstCardImgSrc);
+      const noClassicFlash = post.taste1Seen === 0 && post.taste2Seen === 0 && post.tasteQSeen === 0;
+      const pass = atStep17 && irActive && drv.ok && noClassicFlash
+        && post.firstCardVisible && nameOk
+        && post.cursorAfter === 21
+        && atStreak && post.onbReady && s.errs.length === 0;
+      rec('T1_fresh_interactive_taste_sequence_replaces_18_to_20_keeps_first_card', pass,
+        `step17=${atStep17} irActive=${irActive} drvOk=${drv.ok} iters=${drv.iter} seen=${JSON.stringify(post.classicSeen)} fcVis=${post.firstCardVisible} name="${post.firstCardName}" nameOk=${nameOk} imgSrc=${post.firstCardImgSrc} imgOk=${imgOk} cursor=${post.cursorAfter} streak=${atStreak} ready=${post.onbReady} errs=${s.errs.length}`);
     } catch (e) {
       rec('T1_fresh_interactive_taste_sequence_replaced', false, `THROW ${String(e.message||e).slice(0,160)}`);
     } finally {
@@ -455,127 +478,211 @@ try {
     }
   }
 
-  // ========= T3  Paid bulb alignment, classic vs engine =========
-  {
+  // ========= T3  Paid bulb matches HOME TOP BAR, both EN + HE =========
+  // Device bug: the paid bulb in the engine header rendered the ∞
+  // clipped at the right edge, visible only as a small purple ring.
+  // The home top bar's #cb-bulb-pill paid bulb is the source of truth;
+  // the engine slot must now carry the same classes + styling so it
+  // renders identically (bulb + bold purple ∞ in Nunito 900 at 21px,
+  // gap 2px, both fully visible inside the .top row). Checked at
+  // 393×852 in EN and HE.
+  for (const lang of ['en', 'he']) {
     let s;
     try {
-      s = await openSession(server.port, { lang: 'en', subject: 'philosophy', force: 'force_interactive', paid: true });
-      // Open classic reader (control-arm style) first so we can snap
-      // #cb-reader-bulb. Classic path: toggle to control locally for
-      // this snap, then flip back and open interactive.
-      await safeEval(s.page, () => {
-        try {
-          localStorage.setItem('_ir_debug_mode', 'force_control');
-          // Re-prime the cached _abGroup result.
-          if (typeof window._abGroupCached === 'function') window._abGroupCached(null);
-        } catch (_) {}
-      }, null, 'T3-force-control');
-      await safeEval(s.page, () => openReader(1, 1, { entry: 'test' }), null, 'T3-open-classic');
-      await s.page.waitForTimeout(800);
-      // Repaint paid pill for good measure (paid state override).
-      await safeEval(s.page, () => { try { _cbRenderReaderBulb(); } catch(_){} }, null, 'T3-render-paid');
-      await s.page.waitForTimeout(200);
-      const classicBulb = await safeEval(s.page, () => {
-        const el = document.getElementById('cb-reader-bulb');
-        if (!el) return null;
+      s = await openSession(server.port, { lang, subject: 'philosophy', force: 'force_interactive', paid: true });
+      // First snap the home top bar paid bulb for reference.
+      await safeEval(s.page, (l) => { try { setAppLang(l); } catch(_){} try { _cbRenderBulbPill(); } catch(_) {} }, lang, 'T3-home-render');
+      await s.page.waitForTimeout(300);
+      const homeBulb = await safeEval(s.page, () => {
+        const el = document.getElementById('cb-bulb-pill');
+        if (!el) return { present: false };
         const bulb = el.querySelector('.cb-bulb');
         const inf = el.querySelector('.cb-bulb-inf');
-        if (!bulb || !inf) return { present: false };
+        if (!bulb || !inf) return { present: false, hasBulb: !!bulb, hasInf: !!inf };
         const er = el.getBoundingClientRect();
         const br = bulb.getBoundingClientRect();
         const ir = inf.getBoundingClientRect();
         const cs = getComputedStyle(el);
+        const infCs = getComputedStyle(inf);
         return {
           present: true,
-          hostBox: { w: er.width, h: er.height },
-          bulbBox: { w: br.width, h: br.height },
-          infBox: { w: ir.width, h: ir.height },
+          hostBox: { w: er.width, h: er.height, l: er.left, r: er.right },
+          bulbBox: { w: br.width, h: br.height, l: br.left },
+          infBox: { w: ir.width, h: ir.height, l: ir.left, r: ir.right },
           display: cs.display,
           gap: cs.gap || cs.columnGap,
-          align: cs.alignItems,
-          infLeftOfBulbInLTR: ir.left > br.left,
-          vCenterDelta: Math.abs((br.top + br.height / 2) - (ir.top + ir.height / 2)),
+          infFontSize: infCs.fontSize,
+          infFontWeight: infCs.fontWeight,
+          infColor: infCs.color,
+          infFontFamily: infCs.fontFamily,
+          infText: (inf.textContent || '').trim(),
         };
-      }, null, 'T3-classic-probe');
-      // Screenshot the classic reader bulb area.
+      }, null, 'T3-home-probe');
       try {
-        const el = await s.page.$('#cb-reader-bulb');
-        if (el) await el.screenshot({ path: join(SHOT_DIR, 'bulb-paid-classic.png') });
+        const el = await s.page.$('#cb-bulb-pill');
+        if (el) await el.screenshot({ path: join(SHOT_DIR, `bulb-paid-home-${lang}.png`) });
       } catch (_) {}
-      // Now flip to interactive and open the engine so we can snap #ir-bulb-slot.
-      await safeEval(s.page, () => {
-        try {
-          // Close classic reader.
-          document.getElementById('screen-reader').classList.remove('active');
-          localStorage.setItem('_ir_debug_mode', 'force_interactive');
-        } catch(_) {}
-      }, null, 'T3-flip');
-      await s.page.waitForTimeout(200);
+      // Open an interactive dialogue so the engine header is live.
       await safeEval(s.page, async () => {
         try { state.subject = 'philosophy'; } catch(_) {}
         try { await _irEnsureLoaded('ch1'); } catch(_) {}
         try { openReader(1, 1, { entry: 'test' }); } catch(_) {}
       }, null, 'T3-open-interactive');
-      await s.page.waitForTimeout(1200);
+      await s.page.waitForTimeout(1500);
       await safeEval(s.page, () => { try { _cbRenderInteractiveBulb(); } catch(_){} }, null, 'T3-render-ir');
       await s.page.waitForTimeout(200);
       const irBulb = await safeEval(s.page, () => {
         const el = document.getElementById('ir-bulb-slot');
-        if (!el) return null;
+        if (!el) return { present: false };
         const bulb = el.querySelector('.cb-bulb');
         const inf = el.querySelector('.cb-bulb-inf');
-        if (!bulb || !inf) return { present: false };
+        if (!bulb || !inf) return { present: false, hasBulb: !!bulb, hasInf: !!inf };
         const er = el.getBoundingClientRect();
         const br = bulb.getBoundingClientRect();
         const ir = inf.getBoundingClientRect();
+        const top = el.closest('.top');
+        const topRect = top ? top.getBoundingClientRect() : null;
+        const vp = { w: window.innerWidth, h: window.innerHeight };
         const cs = getComputedStyle(el);
+        const infCs = getComputedStyle(inf);
         return {
           present: true,
-          hostBox: { w: er.width, h: er.height },
-          bulbBox: { w: br.width, h: br.height },
-          infBox: { w: ir.width, h: ir.height },
+          hostBox: { w: er.width, h: er.height, l: er.left, r: er.right },
+          bulbBox: { w: br.width, h: br.height, l: br.left },
+          infBox: { w: ir.width, h: ir.height, l: ir.left, r: ir.right, t: ir.top, b: ir.bottom },
+          topBox: topRect ? { l: topRect.left, r: topRect.right, t: topRect.top, b: topRect.bottom } : null,
+          vp,
           display: cs.display,
           gap: cs.gap || cs.columnGap,
-          align: cs.alignItems,
-          infLeftOfBulbInLTR: ir.left > br.left,
-          vCenterDelta: Math.abs((br.top + br.height / 2) - (ir.top + ir.height / 2)),
+          infFontSize: infCs.fontSize,
+          infFontWeight: infCs.fontWeight,
+          infColor: infCs.color,
+          infFontFamily: infCs.fontFamily,
+          infText: (inf.textContent || '').trim(),
+          infInViewport: ir.left >= 0 && ir.right <= vp.w && ir.top >= 0 && ir.bottom <= vp.h,
+          infInsideTop: topRect ? (ir.left >= topRect.left && ir.right <= topRect.right + 0.5 && ir.top >= topRect.top - 0.5 && ir.bottom <= topRect.bottom + 2) : false,
         };
       }, null, 'T3-ir-probe');
       try {
         const el = await s.page.$('#ir-bulb-slot');
-        if (el) await el.screenshot({ path: join(SHOT_DIR, 'bulb-paid-interactive.png') });
+        if (el) await el.screenshot({ path: join(SHOT_DIR, `bulb-paid-interactive-${lang}.png`) });
       } catch (_) {}
-      // "Look exactly like the classic" is interpreted as: same host
-      // dims (width + height), same display/gap/align contract, same
-      // ∞ font-size / height, ∞ next to the bulb horizontally (not
-      // below) with vertical centers aligned. The host flex box
-      // packs .cb-bulb + .cb-bulb-inf with flex-shrink:1, so the
-      // internal bulb/inf widths depend on content metrics and are
-      // not pixel-stable across webkit renders — we do not pixel-match
-      // the two.
-      const close = (a, b, tol = 2) => Math.abs(a - b) <= tol;
-      const hostMatch = classicBulb && irBulb && classicBulb.present && irBulb.present
-        && close(classicBulb.hostBox.w, irBulb.hostBox.w)
-        && close(classicBulb.hostBox.h, irBulb.hostBox.h);
-      const infMatch = classicBulb && irBulb && classicBulb.present && irBulb.present
-        && close(classicBulb.infBox.h, irBulb.infBox.h);
-      const contractMatch = classicBulb && irBulb && classicBulb.present && irBulb.present
-        && classicBulb.display === irBulb.display
-        && classicBulb.gap === irBulb.gap
-        && classicBulb.align === irBulb.align;
-      // Flex children inside a flex parent (the engine .top row is
-      // display:flex) have getComputedStyle.display reported as 'flex'
-      // even when declared inline-flex — blockification. Accept either.
-      const layoutOk = irBulb && irBulb.present
-        && (irBulb.display === 'inline-flex' || irBulb.display === 'flex')
-        && irBulb.infLeftOfBulbInLTR  // ∞ to the right of bulb in LTR
-        && irBulb.vCenterDelta <= 4;  // vertical centers aligned within 4px
-      const pass = !!(classicBulb && classicBulb.present && irBulb && irBulb.present
-        && hostMatch && infMatch && contractMatch && layoutOk);
-      rec('T3_paid_bulb_matches_classic_and_aligned', pass,
-        `classic=${JSON.stringify(classicBulb)} ir=${JSON.stringify(irBulb)} host=${hostMatch} inf=${infMatch} contract=${contractMatch} layout=${layoutOk}`);
+      const tol = (a, b, t = 2) => Math.abs(a - b) <= t;
+      const styleMatch = homeBulb && irBulb && homeBulb.present && irBulb.present
+        && homeBulb.infFontSize === irBulb.infFontSize
+        && homeBulb.infFontWeight === irBulb.infFontWeight
+        && homeBulb.infColor === irBulb.infColor
+        && homeBulb.infFontFamily === irBulb.infFontFamily
+        && homeBulb.infText === irBulb.infText;
+      const sizeMatch = homeBulb && irBulb && homeBulb.present && irBulb.present
+        && tol(homeBulb.bulbBox.w, irBulb.bulbBox.w)
+        && tol(homeBulb.bulbBox.h, irBulb.bulbBox.h)
+        && tol(homeBulb.infBox.w, irBulb.infBox.w)
+        && tol(homeBulb.infBox.h, irBulb.infBox.h);
+      const notClipped = irBulb && irBulb.present && irBulb.infInViewport && irBulb.infInsideTop;
+      const pass = !!(homeBulb && homeBulb.present && irBulb && irBulb.present
+        && styleMatch && sizeMatch && notClipped && s.errs.length === 0);
+      rec(`T3_${lang}_paid_bulb_matches_home_topbar_and_not_clipped`, pass,
+        `home=${JSON.stringify(homeBulb)} ir=${JSON.stringify(irBulb)} styleMatch=${styleMatch} sizeMatch=${sizeMatch} notClipped=${notClipped} errs=${s.errs.length}`);
     } catch (e) {
-      rec('T3_paid_bulb_matches_classic_and_aligned', false, `THROW ${String(e.message||e).slice(0,160)}`);
+      rec(`T3_${lang}_paid_bulb_matches_home_topbar_and_not_clipped`, false, `THROW ${String(e.message||e).slice(0,160)}`);
+    } finally {
+      await closeSession(s);
+    }
+  }
+
+  // ========= T5  No "Unlimited with Premium" leak during taste =========
+  // Device bug: during the onboarding semi-dialogue a footer bar
+  // reading "Unlimited with Premium" / "ללא הגבלה במנוי Premium"
+  // was visible at the bottom. Nothing with that text should be
+  // visible on the engine host while the dialogue is running.
+  // Enumerates every visible element with the toast/sheet strings to
+  // identify the culprit if present.
+  for (const lang of ['en', 'he']) {
+    let s;
+    try {
+      s = await openSession(server.port, { lang, subject: 'economics', force: 'force_interactive', paid: true, fresh: true });
+      await safeEval(s.page, (l) => {
+        try { state.subject = 'economics'; localStorage.setItem('corpus_subject', 'economics'); } catch(_){}
+        try { setAppLang(l); } catch(_){}
+      }, lang, 'T5-seed');
+      // Enter the taste step via the real production path.
+      await safeEval(s.page, () => { try { _onbShowStep(18); } catch(_){} }, null, 'T5-show18');
+      // Wait for engine mount.
+      let irActive = false;
+      for (let i = 0; i < 40 && !irActive; i++) {
+        await s.page.waitForTimeout(150);
+        irActive = await safeEval(s.page, () => {
+          const h = document.getElementById('screen-ireader');
+          return !!(h && h.classList.contains('active'));
+        }, null, 'T5-poll');
+      }
+      await s.page.waitForTimeout(600);
+      // Enumerate every element that contains either premium phrase
+      // AND is actually visible (non-zero bounding box + non-none
+      // display + opacity > 0).
+      const leaks = await safeEval(s.page, () => {
+        const needles = [
+          'Unlimited with Premium',
+          'ללא הגבלה במנוי',
+          'Unlimited ideas',
+          'רעיונות בלי הגבלה',
+          'You have unlimited',
+          'יש לכם רעיונות בלי',
+          'Get unlimited',
+          '7 DAYS FREE',
+          'GO UNLIMITED',
+          'לפתוח גישה',
+          'PLUS',
+          'FULL IN',
+          'CHARGING',
+          'מלאה בעוד',
+          'נטען',
+        ];
+        const seen = [];
+        const nodes = document.body.querySelectorAll('*');
+        for (const el of nodes) {
+          const t = (el.textContent || '').trim();
+          if (!t) continue;
+          const hit = needles.find(n => t.includes(n));
+          if (!hit) continue;
+          // Visibility probe: rect dims non-zero + no ancestor with display:none + opacity > 0.
+          let cur = el;
+          let hidden = false;
+          while (cur && cur.nodeType === 1) {
+            const cs = getComputedStyle(cur);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') { hidden = true; break; }
+            cur = cur.parentElement;
+          }
+          if (hidden) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          // Report the DEEPEST matching node: skip if a descendant
+          // also matches the same needle (avoid listing every
+          // ancestor of a hit).
+          let deeper = false;
+          for (const child of el.querySelectorAll('*')) {
+            if ((child.textContent || '').trim().includes(hit) && child !== el) { deeper = true; break; }
+          }
+          if (deeper) continue;
+          seen.push({
+            needle: hit,
+            id: el.id || null,
+            cls: el.className ? String(el.className).slice(0, 80) : null,
+            tag: el.tagName,
+            rect: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) },
+            text: t.slice(0, 80),
+          });
+        }
+        return seen;
+      }, null, 'T5-leaks');
+      // Save full-page screenshot for post-mortem.
+      try { await s.page.screenshot({ path: join(SHOT_DIR, `taste-no-leak-${lang}.png`), fullPage: false }); } catch (_) {}
+      const pass = irActive && leaks.length === 0 && s.errs.length === 0;
+      rec(`T5_${lang}_economics_taste_no_unlimited_leak`, pass,
+        `irActive=${irActive} leaks=${leaks.length} ${leaks.length ? JSON.stringify(leaks).slice(0, 300) : ''} errs=${s.errs.length}`);
+    } catch (e) {
+      rec(`T5_${lang}_economics_taste_no_unlimited_leak`, false, `THROW ${String(e.message||e).slice(0,160)}`);
     } finally {
       await closeSession(s);
     }

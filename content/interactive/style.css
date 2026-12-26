@@ -94,17 +94,26 @@ html.ir-onb-taste-pending .onb-screen { display: none !important; }
 #screen-ireader .prog{flex:1;height:14px;border-radius:8px;background:var(--pl2);position:relative;overflow:hidden}
 #screen-ireader .prog i{position:absolute;inset:0 auto 0 0;width:4%;background:linear-gradient(90deg,var(--g),var(--p));border-radius:8px;transition:width .5s}
 #screen-ireader .prog i::after{content:"";position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:3px;background:rgba(255,255,255,.35)}
-/* Engine-header bulb slot. #ir-bulb-slot also carries the classic
-   .cb-reader-bulb class so the paid/free display/sizing rules in
-   index.html drive it: html.cb-has-bulbs → inline-block (free draining
-   bulb); html.cb-paid-bulb → inline-flex with gap:4px for the ∞ glyph.
-   Without the classic class, _cbPopulatePaidBulbPill appended the
-   .cb-bulb-inf span to a default inline-flow .bulb span, so the ∞
-   wrapped below and to the right of the bulb (device-reported bug).
-   Keep overflow:visible so the .cb-low drop-shadow breathes outside
-   the 28x36 glass — same contract as the classic reader bulb. */
-#screen-ireader .bulb { align-self: center; }
-#screen-ireader .bulb .cb-bulb-inf { font-size: 24px; }
+/* Engine-header bulb slot. #ir-bulb-slot carries .cb-bulb-pill — the
+   exact classes the HOME top-bar bulb uses — so the paid/free rules
+   from index.html drive it identically: html.cb-has-bulbs → the free
+   draining bulb; html.cb-paid-bulb → bulb + bold purple ∞ in Nunito
+   900 at 21px, inline-flex with gap:2px, aligned center. The engine
+   .top row owns the surrounding layout; the progress bar (.prog) is
+   flex:1 and shrinks before the bulb pill does (flex-shrink:0 below). */
+#screen-ireader .bulb {
+  align-self: center;
+  flex-shrink: 0;         /* progress bar shrinks first, not the pill */
+  overflow: visible;      /* ∞ glyph must not clip past the pill box */
+  cursor: pointer;
+  min-height: 28px;
+}
+#screen-ireader .top { overflow: visible; }  /* don't clip the paid ∞ */
+#screen-ireader .prog { min-width: 0; }      /* allow the track to shrink */
+/* Hide the 5-line "Daily Ideas Reset" sub-label if a legacy label
+   markup somehow leaks into the slot — the home top bar renders the
+   pill as just bulb + ∞ in paid mode. */
+#screen-ireader .bulb > :not(.cb-bulb):not(.cb-bulb-inf) { display: none; }
 #screen-ireader .meta{display:flex;justify-content:space-between;gap:10px;padding:10px 20px 0;font-weight:700;font-size:13.5px;color:var(--mut)}
 #screen-ireader #ir-feed{flex:1;overflow-y:auto;padding:6px 18px 24px}
 #screen-ireader .tag{display:inline-block;background:var(--pl2);color:var(--p);font-weight:800;font-size:12.5px;padding:5px 10px;border-radius:8px;margin-top:8px}

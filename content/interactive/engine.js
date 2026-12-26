@@ -543,7 +543,7 @@
       // top-bar, keyed on _bulbLevel(). Classic bulb-sheet / drain events
       // already refresh through _cbRenderBulbPill + _cbRenderReaderBulb; we
       // hook the interactive slot into the same cadence from index.html.
-      + '<span class="bulb cb-reader-bulb" id="ir-bulb-slot" data-ir-subj="' + esc(S.key) + '"></span></div>'
+      + '<span class="bulb cb-bulb-pill corpus-tb-bulb" id="ir-bulb-slot" role="button" tabindex="0" data-ir-subj="' + esc(S.key) + '"></span></div>'
       + '<div class="meta"><span id="ir-lab"></span><span>' + esc(D.cardName || D.who || L('Summary')) + '</span></div>'
       + '<div id="ir-feed"></div>'
       + '<div class="foot">'
