@@ -681,8 +681,14 @@
     if (last === w.key) {
       try {
         var f = feed();
-        var prev = f && f.querySelector('.ln:last-child');
-        if (prev && !prev.classList.contains('me')) {
+        // Find the most recent non-me .ln anywhere in the feed. Prior
+        // code used `.ln:last-child`, which only matches a .ln that is
+        // the last child of its parent — opts panels, ctx separators
+        // etc. appended between say1 calls hid the preceding bubble
+        // and left two consecutive same-speaker avatars visible.
+        var lns = f ? f.querySelectorAll('.ln:not(.me)') : null;
+        var prev = lns && lns.length ? lns[lns.length - 1] : null;
+        if (prev) {
           var prevImg = prev.querySelector('img');
           if (prevImg) {
             var sp = document.createElement('span');
