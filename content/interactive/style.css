@@ -44,6 +44,17 @@
    (6px short, Continue button right-edge 12px too early). */
 html.ir-active, html.ir-active body { overflow: hidden !important; height: 100dvh; }
 
+/* Onboarding taste (step 20) mounts the classic #onb-v2-taste-q surface
+   synchronously from _onbShowStep before the async _irOpenTaste resolves,
+   and .onb-screen sits at z:1100 — well above #screen-ireader (z:250).
+   Without this rule the engine mounts correctly but is painted under the
+   classic one-question taste reveal, which is what the user sees on
+   device. Scoped to html.ir-active (added by engine _mount, removed by
+   _irClose) so a fallback path — _irOpenTaste returning false on
+   load_failed/engine_throw/content_missing never sets the class — still
+   renders the classic taste as the intended fallback. */
+html.ir-active .onb-screen { display: none !important; }
+
 /* Hide scrollbars on any scrollable surface inside the engine host. The
    prototype hides them via `body::-webkit-scrollbar{display:none}`; the
    ported layout uses per-pane scrollers (#ir-feed, .home, .appsum) so we

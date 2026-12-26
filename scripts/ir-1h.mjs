@@ -212,37 +212,113 @@ try {
   }
 
   // ---------- T2  onboarding taste under force_interactive mounts the engine ----------
-  // _onbV2PrepareTasteQ is the entry; interactive arm must call
-  // _irOpenTaste(state.subject) → #screen-ireader active with lang
-  // matching state.lang. Classic taste surface #onb-v2-taste-q may mount
-  // underneath (fallback target); the pass condition is that the engine
-  // host is active with the right subject and lang.
+  // Fresh install (no corpus_onboarding_done). Enters step 20 via the
+  // real production path _onbShowStep(20) — the same function the real
+  // step 19 advance calls — which synchronously shows the classic
+  // #onb-v2-taste-q and then runs _onbV2PrepareTasteQ's prepare hook
+  // (which fires-and-forgets _irOpenTaste). Pass only when the engine
+  // is visibly ON TOP: elementFromPoint at the screen center lands
+  // inside #screen-ireader, the first Socrates message is visible, AND
+  // the classic #onb-v2-taste-q is NOT visible (display:none under the
+  // html.ir-active CSS rule). The historical bug was that the engine
+  // mounted at z:250 under the onboarding overlay at z:1100 and the
+  // user saw the classic taste.
   for (const [subject, lang] of [['philosophy','en'], ['philosophy','he']]) {
     let s;
     try {
-      s = await openSession(server.port, { subject, lang, force: 'force_interactive' });
-      await safeEval(s.page, (sb) => { try { state.subject = sb; } catch(_){} }, subject, 'T2-setup');
+      s = await openSession(server.port, { subject, lang, force: 'force_interactive', fresh: true });
+      // Seed state.subject (the real onboarding sets it at step 11 via
+      // the subject picker; steps 1-10 use Socrates regardless). Stepping
+      // from 1 would require the user to answer every intermediate
+      // screen; jumping to step 20 with subject set is the minimal
+      // reproduction of the device scenario at the taste step itself.
+      await safeEval(s.page, (sb) => { try { state.subject = sb; localStorage.setItem('corpus_subject', sb); } catch(_){} }, subject, 'T2-subject');
       await safeEval(s.page, (l) => { try { setAppLang(l); } catch(_){} }, lang, 'T2-lang');
-      await safeEval(s.page, () => { try { _onbV2PrepareTasteQ(); } catch(_){} }, null, 'T2-prep');
-      await s.page.waitForTimeout(800);
+      // Enter the taste step via the real production function.
+      await safeEval(s.page, () => { try { _onbShowStep(20); } catch(_){} }, null, 'T2-show');
+      // Give the async _irEnsureLoaded('onboarding') + _irOpen time to
+      // land. 1200ms covers content/interactive/ch1.js + engine.js +
+      // style.css + onboarding.js over the loopback server plus the
+      // engine's own mount + first-type animation.
+      await s.page.waitForTimeout(1200);
       const post = await safeEval(s.page, () => {
+        const vw = Math.round(window.innerWidth / 2);
+        const vh = Math.round(window.innerHeight / 2);
+        const centerEl = document.elementFromPoint(vw, vh);
         const h = document.getElementById('screen-ireader');
+        const centerInsideIr = !!(h && centerEl && (centerEl === h || h.contains(centerEl)));
         const first = h ? h.querySelector('.ln .msg') : null;
-        const hasHe = first ? /[֐-׿]/.test(first.textContent || '') : null;
+        const firstRect = first ? first.getBoundingClientRect() : null;
+        const firstVisible = !!(firstRect && firstRect.width > 0 && firstRect.height > 0);
+        const firstText = first ? (first.textContent || '').trim() : '';
+        const hasHe = firstText ? /[֐-׿]/.test(firstText) : null;
+        const classic = document.getElementById('onb-v2-taste-q');
+        const classicDisplay = classic ? getComputedStyle(classic).display : null;
+        const classicVisible = classicDisplay && classicDisplay !== 'none';
         return {
           irActive: !!(h && h.classList.contains('active')),
+          htmlIrActive: document.documentElement.classList.contains('ir-active'),
+          centerInsideIr, centerTag: centerEl ? (centerEl.tagName + (centerEl.id ? '#' + centerEl.id : '')) : null,
+          firstVisible, firstSnippet: firstText.slice(0, 40),
+          firstMsgHasHe: hasHe,
+          classicDisplay, classicVisible,
           stateLang: state.lang,
           dir: document.documentElement.dir,
-          firstMsgHasHe: hasHe,
           onbReady: !!window._IR_ONBOARDING_READY,
         };
       }, null, 'T2-post');
       const langOk = (lang === 'en') ? (post.firstMsgHasHe === false) : (post.firstMsgHasHe === true);
-      const pass = post.irActive && post.stateLang === lang && post.onbReady && langOk && s.errs.length === 0;
-      rec(`T2_${subject}_${lang}_taste_opens_engine_in_interactive_arm`, pass,
-        `irActive=${post.irActive} stateLang=${post.stateLang} dir=${post.dir} firstMsgHe=${post.firstMsgHasHe} onbReady=${post.onbReady} errs=${s.errs.length}`);
+      const pass = post.irActive && post.htmlIrActive && post.centerInsideIr
+        && post.firstVisible && langOk
+        && !post.classicVisible
+        && post.stateLang === lang && post.onbReady && s.errs.length === 0;
+      rec(`T2_${subject}_${lang}_fresh_onboarding_engine_on_top_of_classic`, pass,
+        `irActive=${post.irActive} htmlIr=${post.htmlIrActive} centerIn=${post.centerInsideIr} centerTag=${post.centerTag} firstVis=${post.firstVisible} firstSnip="${post.firstSnippet}" classicDisp=${post.classicDisplay} stateLang=${post.stateLang} dir=${post.dir} onbReady=${post.onbReady} errs=${s.errs.length}`);
     } catch (e) {
-      rec(`T2_${subject}_${lang}_taste_opens_engine_in_interactive_arm`, false, `THROW ${String(e.message||e).slice(0,160)}`);
+      rec(`T2_${subject}_${lang}_fresh_onboarding_engine_on_top_of_classic`, false, `THROW ${String(e.message||e).slice(0,160)}`);
+    } finally {
+      await closeSession(s);
+    }
+  }
+
+  // ---------- T2c  control arm shows classic taste, engine never mounts ---
+  // Reverse assertion: under force_control the same real-onboarding path
+  // leaves #screen-ireader inactive, html.ir-active unset, classic
+  // #onb-v2-taste-q visible, and elementFromPoint(center) lands inside
+  // the onboarding surface — not inside #screen-ireader.
+  {
+    let s;
+    try {
+      s = await openSession(server.port, { subject: 'philosophy', lang: 'en', force: 'force_control', fresh: true });
+      await safeEval(s.page, () => { try { state.subject = 'philosophy'; localStorage.setItem('corpus_subject','philosophy'); } catch(_){} }, null, 'T2c-subject');
+      await safeEval(s.page, () => { try { setAppLang('en'); } catch(_){} }, null, 'T2c-lang');
+      await safeEval(s.page, () => { try { _onbShowStep(20); } catch(_){} }, null, 'T2c-show');
+      await s.page.waitForTimeout(1200);
+      const post = await safeEval(s.page, () => {
+        const vw = Math.round(window.innerWidth / 2);
+        const vh = Math.round(window.innerHeight / 2);
+        const centerEl = document.elementFromPoint(vw, vh);
+        const h = document.getElementById('screen-ireader');
+        const centerInsideIr = !!(h && centerEl && (centerEl === h || h.contains(centerEl)));
+        const classic = document.getElementById('onb-v2-taste-q');
+        const classicInside = !!(classic && centerEl && (centerEl === classic || classic.contains(centerEl)));
+        const classicDisplay = classic ? getComputedStyle(classic).display : null;
+        return {
+          irActive: !!(h && h.classList.contains('active')),
+          htmlIrActive: document.documentElement.classList.contains('ir-active'),
+          centerInsideIr, centerInsideClassic: classicInside,
+          centerTag: centerEl ? (centerEl.tagName + (centerEl.id ? '#' + centerEl.id : '')) : null,
+          classicDisplay,
+        };
+      }, null, 'T2c-post');
+      const pass = !post.irActive && !post.htmlIrActive
+        && !post.centerInsideIr && post.centerInsideClassic
+        && post.classicDisplay !== 'none'
+        && s.errs.length === 0;
+      rec('T2c_control_fresh_onboarding_classic_on_top_engine_absent', pass,
+        `irActive=${post.irActive} htmlIr=${post.htmlIrActive} centerInIr=${post.centerInsideIr} centerInClassic=${post.centerInsideClassic} centerTag=${post.centerTag} classicDisp=${post.classicDisplay} errs=${s.errs.length}`);
+    } catch (e) {
+      rec('T2c_control_fresh_onboarding_classic_on_top_engine_absent', false, `THROW ${String(e.message||e).slice(0,160)}`);
     } finally {
       await closeSession(s);
     }
