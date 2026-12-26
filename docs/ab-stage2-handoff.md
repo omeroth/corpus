@@ -1087,6 +1087,161 @@ before sampling, (c) rerun the whole harness suite.
 
 ---
 
+## 1i summary page, status
+
+Device feedback 2026-12-26: the interactive arm skipped the in-reader
+SUMMARY page that classic ends every dialogue on (header X + QUESTIONS
+progress bar, SUMMARY pill, celebrating-thinker chibi with rays, N star
+coins, headline like "Two correct answers!", XP pill, Try Again, blue
+Complete Dialogue ✓ footer, confetti). Users went straight from the
+last engine page to the dc-stats screen. **Fixed in this round** —
+the classic `quiz_summary` section is reused verbatim; the engine's
+onFinish now routes through it.
+
+### Traced call chain (before anything changed)
+
+- **Renderer**: `renderReader()` in `index.html` (around 58245).
+  When the current section `s.type === 'quiz_summary'`, the
+  renderer at ~57654 builds the summary in a `.section-card[data-sec="quiz_summary"]`:
+  `.qs-sum` container (with `.qs-full` class when `correct === total`),
+  `.qs-stage` (`.qs-rays` + `.qs-cel` chibi `./images/onb-thinkers/<subject-slug>-<celebrate|happy>.png`),
+  `.qs-meds` row of `.qs-med` stars (first `correct` carry `.qs-on`),
+  `h2.qs-hl` headline (EN/HE lookup `HL[lang][Math.min(correct,3)]`),
+  `p.qs-sl` sub-line keyed to the day's thinker name,
+  `div.qs-xp > .qs-xpn` pill animating from +0 to
+  `earnedXp = max(0, state.readerXP) + 30`, and
+  `button.qs-retry` (onclick `_quizSummaryRetry()`) only when
+  `correct < total`. Confetti `.qs-conf` only when `correct > 0`.
+  `makeNextBtn(ui.finishBtn, true)` paints the blue footer
+  `button#reader-next-btn.btn-reader-next[data-finish="1"]` with
+  label "Complete Dialogue ✓" ("השלמת דיאלוג ✓").
+- **Data sources** (`index.html:57661`):
+  `state.dayQuizResults[dqKey]` → `Object.values` → `total` = count,
+  `correct` = truthy count. `state.readerXP` drives the XP pill
+  (`+30` baked in at display time). Thinker name resolved from
+  `day.thinkerId` via `getT().find(...).{name|nameEn}`. HE sub-line
+  uses the HE thinker name; chapter-summary days (no thinkerId) fall
+  back to chapter-level phrasing.
+- **Try Again** (`index.html:57816 _quizSummaryRetry`):
+  snapshots `dayQuizResults[key]` into `dayQuizFirstTry[key]` on the
+  first retry (idempotent), clears `quizAnswered` / `quizAttempts` /
+  `dayQuizResults[key]`, resets `state.currentSection` to the first
+  `s.type === 'quiz'` section, re-renders. XP stays locked to first
+  attempt via `handleQuiz`'s retry gate that reads `dayQuizFirstTry`.
+  No XP re-award; `completedDays` is written exclusively by
+  `_commitDialogueCompletion` which only runs on Complete Dialogue.
+- **Complete Dialogue**: `makeNextBtn`'s nextBtn onclick calls
+  `_readerBtnFire('reader-next-btn', isFinish=true, 'click')` which
+  routes to `finishDay()` → `_commitDialogueCompletion(subject,
+  weekId, dayId, 'normal')`. `_commitDialogueCompletion`
+  adds `+30` and `min(dailyStreak*2, 10)` to `state.readerXP`, adds
+  that to `state.xp`, sets `completedDays[dayKey]`, writes bulb drain
+  / streak / analytics. `finishDay` then opens `#modal-complete.active`
+  with `_showDcStats` (v7 metrics: XP tile, Accuracy tile reads
+  `state.dayQuizFirstTry[dqKey]`, Streak tile) → Continue →
+  `_renderV7ThinkerReveal`.
+- **Reader-btn-bar touchend delegate** (`index.html:~68038`): a
+  direct `touchend` listener on `#reader-btn-bar` calls
+  `_readerBtnFire` and bypasses any `onclick` wrap. Any Complete
+  Dialogue hook that relies on `nextBtn.onclick` is silently skipped
+  on iOS/Android where touchend fires first. The 1i implementation
+  works around this by pre-subtracting the streak bonus from
+  `state.readerXP` immediately after `renderReader` — the renderer
+  has already captured `earnedXp` in its animation closure, so the
+  pill still animates to the full engine XP.
+
+### What changed
+
+- `index.html` — openReader interactive onFinish (around 57197) now:
+  1. Keys per-dialogue retry state on `state._irSummary[dqKey]`.
+  2. On first completion: snapshots `_results` (q0..qN-1 booleans:
+     `i < questions_correct`) into `state.dayQuizFirstTry[dqKey]`,
+     runs the one-time bulb drain (1c logic preserved), records
+     `_irSummary[dqKey] = { xp: meta.xp_earned, streakBonus }`.
+  3. On every completion (first or retry): updates
+     `state.dayQuizResults[dqKey]` to the latest attempt (classic
+     parity — the summary star count reflects the current run), sets
+     `state.readerXP = _firstRunXp - 30` so the pill target is
+     exactly `meta.xp_earned` from the first run (retry replays
+     show the locked-in first-attempt XP).
+  4. Adds `on-reader-v7` + `reader-editorial` body classes, sets
+     `state.currentSection` to the `quiz_summary` index (computed
+     using renderReader's own normalize + v7 reflection filter),
+     calls `showScreen('reader')` + `renderReader()`.
+  5. Post-render: `state.readerXP -= streakBonus` so
+     `_commitDialogueCompletion`'s `+30` + streak-bonus land a
+     state.xp delta of exactly `meta.xp_earned`. Done synchronously
+     before any tap can reach Complete Dialogue; the animation
+     closure already captured the full target.
+  6. Rebinds `.qs-retry` onclick to clear `state.irResume`, wipe
+     `reader-content` + `reader-btn-bar`, drop the body scope
+     classes, and re-invoke `openReader(weekId, dayId)` — which
+     re-enters the engine from step 0. `_irSummary[dqKey]` stays
+     set so the next onFinish takes the retry branch.
+  7. Attaches a one-shot click + touchend cleanup on
+     `#reader-next-btn` that deletes `state._irSummary[dqKey]`
+     before `finishDay` runs — housekeeping only; the readerXP
+     math is already correct.
+- `scripts/ir-1i-summary.mjs` — new, tracked harness (6/6 PASS).
+- `scripts/ir-1g-dc-handoff.mjs`, `scripts/ir-1h.mjs`,
+  `scripts/ir-1f.mjs` — `driveInteractive` / `drive` loops gained a
+  `_tapSummaryIfPresent` helper so the drivers tap the new
+  Complete Dialogue footer when they see `.qs-sum` instead of
+  stopping at host_gone. Needed because the summary now sits
+  between the engine's last page and the dc-stats screen.
+
+### Harness results — all green
+
+| harness                         | result     |
+|---------------------------------|------------|
+| `scripts/ir-1i-summary.mjs`     | 6/6 PASS   |
+| `scripts/ir-1g-dc-handoff.mjs`  | 3/3 PASS   |
+| `scripts/ir-1h.mjs`             | 5/5 PASS   |
+| `scripts/ir-1f.mjs`             | 17/17 PASS |
+
+1i acceptance rows (every row from this session's run, same server
+instance, 30s per goto/evaluate, 10min watchdog, try/finally closing
+the browser on every path):
+- `A_philosophy_en_summary_renders_with_engine_data` — PASS.
+  `drvOk=true qsSum=true meds=3/1 (want 3/1) hl="One correct answer!"
+  xp=45 want=45 retry=true finish=1`.
+- `B_psychology_he_summary_renders_rtl` — PASS.
+  `drvOk=true qsSum=true dir=rtl meds=3/2 hl="שתי תשובות נכונות!"
+  xp=80 want=80`.
+- `C_signature_matches_classic` — PASS. Every element signature
+  key (`hasQsSum`, `stagePresent`, `raysPresent`, `celPresent`,
+  `xpPresent`, `screenReaderActive`, `headerUnitPresent`,
+  `progressPresent`, `nextBtnFinish`, `bodyV7`, `bodyEditorial`)
+  matches a classic quiz_summary render of the same dialogue.
+- `D_complete_dialogue_to_dc_stats_exact_xp` — PASS. Complete
+  Dialogue → `#modal-complete.active` + `#dc-stats-screen display=flex`
+  + `completedDays[key]` set + `dc-v7-acc=33` (expected
+  `round(1/3*100)=33`) + state.xp delta = 65 = xp_earned.
+- `E_try_again_restarts_no_double_award` — PASS. Try Again on
+  summary → engine host active, summary DOM cleared, step 0.
+  After a perfect retry run, re-renders summary with the first-run
+  XP locked in; Complete Dialogue delta = 60 = first-run xp_earned
+  (never doubled); `dayQuizFirstTry[key]` identical to first-run
+  snapshot; `completedDays[key]` set exactly once.
+- `F_onboarding_taste_no_summary` — PASS. `_irOpenTaste(philosophy)`
+  drives to completion with `qsSumSeen=false`. The summary render
+  only lives inside openReader's interactive onFinish; taste runs
+  go through `_irOpenTaste`'s own onFinish which bypasses it.
+
+### Files to stage (source only — never stage `www/*`)
+
+```
+content/interactive/engine.js  # unchanged this round; already carries D.qn/D.score telemetry from 1g
+index.html                     # openReader interactive onFinish rewritten
+scripts/ir-1i-summary.mjs      # new harness (6/6 PASS)
+scripts/ir-1g-dc-handoff.mjs   # drive loops tap through the new summary
+scripts/ir-1h.mjs              # drive loops tap through the new summary
+scripts/ir-1f.mjs              # drive loops tap through the new summary
+docs/ab-stage2-handoff.md      # this file
+```
+
+---
+
 ## Backlog (not now)
 
 Device-feedback items we are NOT building this round, kept here so the

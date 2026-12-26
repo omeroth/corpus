@@ -57201,89 +57201,149 @@ async function openReader(weekId, dayId, opts) {
             steps_total: meta.steps_total, xp_earned: meta.xp_earned,
             celebrations: meta.celebrations, duration_ms: meta.duration_ms,
           })); } catch (_) {}
-          // Pre-set readerXP so _commitDialogueCompletion's +30 base +
-          // daily-streak bonus (capped at 10) lands on state.xp as an
-          // exact delta of meta.xp_earned — the 1.5× level thresholds
-          // then apply to real engine XP, not engine XP + classic bonus.
+
+          const _dqKey = state.subject + '-' + weekId + '-' + dayId;
+          const _streakBonus = Math.min((state.dailyStreak || 0) * 2, 10);
+          const _qt = (meta && typeof meta.questions_total === 'number') ? meta.questions_total : 0;
+          const _qc = (meta && typeof meta.questions_correct === 'number') ? meta.questions_correct : 0;
+          state._irSummary = state._irSummary || {};
+          const _isRetry = !!state._irSummary[_dqKey];
+          const _results = {};
+          for (let _i = 0; _i < _qt; _i++) _results['q' + _i] = (_i < _qc);
+
+          if (!_isRetry) {
+            // First completion — snapshot first-try stats, run the one-time
+            // bulb drain. Retry runs skip both.
+            if (!state.dayQuizFirstTry) state.dayQuizFirstTry = {};
+            state.dayQuizFirstTry[_dqKey] = _results;
+            // Bulb parity (1c). Engine ran atomically with no per-page
+            // nextSection drains, so without this the trailing
+            // _bulbDrainOncePerPage in _commitDialogueCompletion subtracts
+            // only 1/N of the cost. Up-front full drain + seed every
+            // section index so the trailing call dedupes. Day 0 and paid
+            // users skip, matching _commitDialogueCompletion's guard.
+            try {
+              if (dayId !== 0 && typeof _isUserPaidOrTrialNow === 'function' && !_isUserPaidOrTrialNow()) {
+                const _w = (typeof getW === 'function') ? getW(state.subject).find(w => w && w.id === weekId) : null;
+                const _d = _w && Array.isArray(_w.days) ? _w.days.find(d => d && d.id === dayId) : null;
+                const _secLen = (_d && Array.isArray(_d.sections)) ? _d.sections.length : 1;
+                let _drainAmount = (typeof BULB_COST_PER_DIALOGUE === 'number') ? BULB_COST_PER_DIALOGUE : 0.43;
+                try {
+                  if (typeof _bulbCurrentPlan === 'function' && _d) {
+                    const _plan = _bulbCurrentPlan(_d);
+                    if (_plan && typeof _plan.perPageDrain === 'number') {
+                      const _trimmed = _d.sections.filter(s => s && s.type !== 'reflection').length;
+                      _drainAmount = _plan.perPageDrain * Math.max(_trimmed, 1);
+                    }
+                  }
+                } catch (_) {}
+                if (typeof _bulbDrain === 'function') _bulbDrain(_drainAmount);
+                const _pages = [];
+                for (let _i = 0; _i < Math.max(_secLen, 1); _i++) _pages.push(_i);
+                state._bulbDrain = { key: _irKey, pages: _pages };
+              }
+            } catch (_) {}
+            state._irSummary[_dqKey] = { xp: (meta.xp_earned | 0), streakBonus: _streakBonus };
+          }
+          // Latest-attempt star pattern (classic parity: the summary renderer
+          // reads state.dayQuizResults, so retry improvements show up).
+          if (!state.dayQuizResults) state.dayQuizResults = {};
+          state.dayQuizResults[_dqKey] = _results;
+
+          // Restore readerXP to (first-run xp_earned - 30) so the classic
+          // quiz_summary pill animates to the first-attempt XP on every
+          // render — including retry re-renders, which must keep showing
+          // the locked-in first-attempt value (XP is never re-awarded).
+          const _firstRunXp = (state._irSummary[_dqKey] && state._irSummary[_dqKey].xp) | 0;
           try {
-            const _streakBonus = Math.min((state.dailyStreak || 0) * 2, 10);
-            state.currentWeek = weekId; state.currentDay = dayId;
-            state.currentSection = 0;
-            state.readerXP = (meta.xp_earned | 0) - 30 - _streakBonus;
+            state.readerXP = _firstRunXp - 30;
             state.correctInRow = 0;
           } catch (_) {}
-          // Bulb parity (1c): engine runs atomically with no per-page
-          // nextSection drains, so the trailing _bulbDrainOncePerPage
-          // inside _commitDialogueCompletion would only subtract 1/N of
-          // the dialogue cost. Drain the full cost up-front and seed
-          // state._bulbDrain with every section index so the trailing
-          // call is a no-op dedupe. Day 0 and paid users skip, matching
-          // the classic guard in _commitDialogueCompletion.
-          try {
-            if (dayId !== 0 && typeof _isUserPaidOrTrialNow === 'function' && !_isUserPaidOrTrialNow()) {
-              const _w = (typeof getW === 'function') ? getW(state.subject).find(w => w && w.id === weekId) : null;
-              const _d = _w && Array.isArray(_w.days) ? _w.days.find(d => d && d.id === dayId) : null;
-              const _secLen = (_d && Array.isArray(_d.sections)) ? _d.sections.length : 1;
-              // Parity: classic's per-page drain is derived from the
-              // _bulbCurrentPlan (perPageDrain × totalPages == 1/capacity,
-              // typically 0.40 on first-fill), not from the raw
-              // BULB_COST_PER_DIALOGUE constant. Resolve the plan with
-              // the day the engine just ran so our up-front drain matches
-              // the amount classic would accumulate across nextSection calls.
-              let _drainAmount = (typeof BULB_COST_PER_DIALOGUE === 'number') ? BULB_COST_PER_DIALOGUE : 0.43;
-              try {
-                if (typeof _bulbCurrentPlan === 'function' && _d) {
-                  const _plan = _bulbCurrentPlan(_d);
-                  if (_plan && typeof _plan.perPageDrain === 'number') {
-                    const _trimmed = _d.sections.filter(s => s && s.type !== 'reflection').length;
-                    _drainAmount = _plan.perPageDrain * Math.max(_trimmed, 1);
-                  }
-                }
-              } catch (_) {}
-              if (typeof _bulbDrain === 'function') _bulbDrain(_drainAmount);
-              // Seed every section index so the trailing
-              // _bulbDrainOncePerPage call in _commitDialogueCompletion
-              // dedupes regardless of whether it targets a non-reflection
-              // or reflection index.
-              const _pages = [];
-              for (let _i = 0; _i < Math.max(_secLen, 1); _i++) _pages.push(_i);
-              state._bulbDrain = { key: _irKey, pages: _pages };
-            }
-          } catch (_) {}
+
           try { window._irClose('completed'); } catch (_) {}
-          // Scope required for the classic dialogue-complete surfaces:
-          // _showDcStats routes through its v7 metrics branch (XP / Accuracy
-          // / Streak tiles + thinker-celebrate hero) and showThinkerCardScreen
-          // routes through _renderV7ThinkerReveal only when body carries
-          // 'on-reader-v7'. Classic openReader (index.html:56511) adds this
-          // the moment the reader opens; the interactive engine never does.
-          // Without this, finishDay() falls through to the ~18-versions-old
-          // legacy "+X TOTAL XP" screen + legacy "A NEW THINKER JOINS THE
-          // PANTHEON" card. closeCompleteModal / goHome remove the class on
-          // every exit path.
+          // Scope required for the classic quiz_summary section + the
+          // v7 dc-stats + thinker-card surfaces finishDay later walks.
           try {
             document.body.classList.add('on-reader-v7');
             document.body.classList.add('reader-editorial');
           } catch (_) {}
-          // Classic's dc-stats accuracy tile reads state.dayQuizFirstTry[dqKey]
-          // (Object.values -> truthy count / total). Engine _runMeta.questions_total
-          // / questions_correct already count first-try correctness via D.qn /
-          // D.score. Mirror them into the classic shape so "X of Y correct"
-          // and accuracy reflect the real interactive run, not a missing map.
+          // Point the classic reader at the dialogue's quiz_summary section
+          // so renderReader paints the exact same page (header X + QUESTIONS
+          // progress bar + SUMMARY pill + chibi + star row + headline + XP
+          // pill + Try Again + Complete Dialogue footer) a classic run ends
+          // on. Mirrors renderReader's own normalize+filter so the index
+          // lands on the same section renderReader will pick.
           try {
-            const _dqKey = state.subject + '-' + weekId + '-' + dayId;
-            const _qt = (meta && typeof meta.questions_total === 'number') ? meta.questions_total : 0;
-            const _qc = (meta && typeof meta.questions_correct === 'number') ? meta.questions_correct : 0;
-            if (_qt > 0) {
-              const _results = {};
-              for (let _i = 0; _i < _qt; _i++) _results['q' + _i] = (_i < _qc);
-              if (!state.dayQuizFirstTry) state.dayQuizFirstTry = {};
-              state.dayQuizFirstTry[_dqKey] = _results;
-              if (!state.dayQuizResults) state.dayQuizResults = {};
-              state.dayQuizResults[_dqKey] = _results;
+            state.currentWeek = weekId;
+            state.currentDay = dayId;
+            const _week = getW().find(w => w && w.id === weekId);
+            const _day = _week && _week.days.find(d => d && d.id === dayId);
+            let _secs = ((_day && _day.sections) || []).slice();
+            const _rI = _secs.findIndex(s => s && s.type === 'reflection');
+            const _qI = _secs.findIndex(s => s && s.type === 'quiz');
+            if (_rI !== -1 && _qI !== -1 && _rI < _qI) {
+              const _t = _secs[_rI]; _secs[_rI] = _secs[_qI]; _secs[_qI] = _t;
+            }
+            _secs = _secs.filter(s => !s || s.type !== 'reflection');
+            const _qsI = _secs.findIndex(s => s && s.type === 'quiz_summary');
+            state.currentSection = _qsI >= 0 ? _qsI : Math.max(0, _secs.length - 1);
+          } catch (_) {}
+          try { showScreen('reader'); } catch (_) {}
+          try { renderReader(); } catch (_) {}
+          // After renderReader captures `earnedXp = readerXP + 30` in its
+          // animation closure, subtract the daily-streak bonus from
+          // readerXP so _commitDialogueCompletion's +30 base + streak
+          // bonus nets state.xp to an exact delta of meta.xp_earned.
+          // The animation already holds the full (xp_earned) target.
+          try {
+            state.readerXP = (state.readerXP | 0) - _streakBonus;
+          } catch (_) {}
+
+          // Rebind Try Again: classic's _quizSummaryRetry jumps into the
+          // classic reader's first quiz section, which is the wrong arm.
+          // Interactive retry re-enters the engine from step 0. The
+          // _irSummary flag stays set so the next onFinish takes the
+          // retry branch (no XP re-award, no double bulb drain, no new
+          // first-try snapshot).
+          try {
+            const _retry = document.querySelector('.qs-retry');
+            if (_retry) {
+              _retry.onclick = function (ev) {
+                if (ev && ev.preventDefault) ev.preventDefault();
+                try { state.irResume = null; saveStateLocal(); } catch (_) {}
+                // Tear down the summary DOM so a mid-retry inspection
+                // doesn't see .qs-sum co-existing with the engine host —
+                // openReader's interactive branch returns before any
+                // showScreen/renderReader call, so without this the
+                // reader-content stays rendered behind the engine.
+                try {
+                  const _rc = document.getElementById('reader-content');
+                  if (_rc) _rc.innerHTML = '';
+                  const _rb = document.getElementById('reader-btn-bar');
+                  if (_rb) _rb.innerHTML = '';
+                } catch (_) {}
+                try { document.body.classList.remove('reader-editorial'); } catch (_) {}
+                try { document.body.classList.remove('on-reader-v7'); } catch (_) {}
+                try { openReader(weekId, dayId); } catch (_) {}
+              };
             }
           } catch (_) {}
-          try { finishDay(); } catch (e) { console.error('[IR] finishDay', e); }
+
+          // Housekeeping on Complete Dialogue: clear the _irSummary marker
+          // so a future replay of a now-completed day doesn't look like a
+          // mid-retry. Listener runs on both click (desktop) and touchend
+          // (iOS/Android — the reader-btn-bar uses a direct touchend
+          // handler that bypasses onclick).
+          try {
+            const _next = document.getElementById('reader-next-btn');
+            if (_next) {
+              const _cleanup = function () {
+                try { if (state._irSummary) delete state._irSummary[_dqKey]; } catch (_) {}
+              };
+              _next.addEventListener('click', _cleanup, { once: true });
+              _next.addEventListener('touchend', _cleanup, { once: true });
+            }
+          } catch (_) {}
         },
         onAbandon: function (meta) {
           if (_irFinished) return;

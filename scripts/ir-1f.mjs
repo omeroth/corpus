@@ -117,6 +117,17 @@ async function closeSession(s) {
 // Drive loop. Taps every real control until the host loses .active, with
 // a hard cap on iters. Between taps we wait for `.typing` to clear so the
 // DOM is stable when the next scan hook runs.
+async function _tapSummaryIfPresent(page) {
+  const tapped = await safeEval(page, () => {
+    const qs = document.querySelector('.qs-sum');
+    if (!qs) return false;
+    const n = document.getElementById('reader-next-btn');
+    if (n && !n.disabled && n.dataset.finish === '1') { n.click(); return true; }
+    return false;
+  }, null, 'drv-summary');
+  if (tapped) await page.waitForTimeout(600);
+  return tapped;
+}
 async function drive(page, { maxIter = 300, stepWait = 100, onStable } = {}) {
   let i = 0;
   while (i++ < maxIter) {
@@ -127,7 +138,7 @@ async function drive(page, { maxIter = 300, stepWait = 100, onStable } = {}) {
       const typing = f && f.querySelector('.typing');
       return { done: false, typing: !!typing };
     }, null, 'drive-stable');
-    if (stable.done) return { ok: true, iter: i };
+    if (stable.done) { await _tapSummaryIfPresent(page); return { ok: true, iter: i }; }
     if (stable.typing) { await page.waitForTimeout(100); continue; }
     if (onStable) { try { await onStable(); } catch(_){} }
     const kind = await safeEval(page, () => {
@@ -147,7 +158,7 @@ async function drive(page, { maxIter = 300, stepWait = 100, onStable } = {}) {
       if (go) { go.click(); return 'go'; }
       return null;
     }, null, 'drive-tap');
-    if (kind === 'host_gone') return { ok: true, iter: i };
+    if (kind === 'host_gone') { await _tapSummaryIfPresent(page); return { ok: true, iter: i }; }
     if (kind) { await page.waitForTimeout(stepWait); continue; }
     await page.waitForTimeout(220);
   }

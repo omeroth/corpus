@@ -107,7 +107,18 @@ async function closeSession(s) {
   try { if (s.browser) await s.browser.close(); } catch (_) {}
 }
 
-async function driveInteractive(page, { maxIter = 350, stepWait = 100 } = {}) {
+async function _tapSummaryIfPresent(page) {
+  const tapped = await safeEval(page, () => {
+    const qs = document.querySelector('.qs-sum');
+    if (!qs) return false;
+    const n = document.getElementById('reader-next-btn');
+    if (n && !n.disabled && n.dataset.finish === '1') { n.click(); return true; }
+    return false;
+  }, null, 'drv-summary');
+  if (tapped) await page.waitForTimeout(600);
+  return tapped;
+}
+async function driveInteractive(page, { maxIter = 400, stepWait = 100 } = {}) {
   let i = 0;
   while (i++ < maxIter) {
     const stable = await safeEval(page, () => {
@@ -116,7 +127,7 @@ async function driveInteractive(page, { maxIter = 350, stepWait = 100 } = {}) {
       const typing = h.querySelector('.typing');
       return { done: false, typing: !!typing };
     }, null, 'drv-stable');
-    if (stable.done) return { ok: true, iter: i };
+    if (stable.done) { await _tapSummaryIfPresent(page); return { ok: true, iter: i }; }
     if (stable.typing) { await page.waitForTimeout(100); continue; }
     const kind = await safeEval(page, () => {
       const h = document.getElementById('screen-ireader');
@@ -142,7 +153,7 @@ async function driveInteractive(page, { maxIter = 350, stepWait = 100 } = {}) {
       if (go) { go.click(); return 'go'; }
       return null;
     }, null, 'drv-tap');
-    if (kind === 'host_gone') return { ok: true, iter: i };
+    if (kind === 'host_gone') { await _tapSummaryIfPresent(page); return { ok: true, iter: i }; }
     if (kind) { await page.waitForTimeout(stepWait); continue; }
     await page.waitForTimeout(220);
   }
