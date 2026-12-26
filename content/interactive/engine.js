@@ -63,6 +63,14 @@
       xp_earned: XP,
       celebrations: _celebrations,
       duration_ms: _startedAt ? (Date.now() - _startedAt) : 0,
+      // Quiz telemetry for the classic dc-stats handoff: D.qn is the
+      // total number of quiz questions scored on this dialogue (first-try
+      // counted), D.score is the number answered correctly on first try.
+      // Classic's accuracy readout at _showDcStats reads this out of
+      // state.dayQuizFirstTry[dqKey]; openReader's interactive onFinish
+      // mirrors D.score/D.qn into that shape before calling finishDay.
+      questions_total: (typeof D !== 'undefined' && D && typeof D.qn === 'number') ? D.qn : 0,
+      questions_correct: (typeof D !== 'undefined' && D && typeof D.score === 'number') ? D.score : 0,
     };
   }
   function _fireAbandon(reason) {

@@ -57180,6 +57180,38 @@ async function openReader(weekId, dayId, opts) {
             }
           } catch (_) {}
           try { window._irClose('completed'); } catch (_) {}
+          // Scope required for the classic dialogue-complete surfaces:
+          // _showDcStats routes through its v7 metrics branch (XP / Accuracy
+          // / Streak tiles + thinker-celebrate hero) and showThinkerCardScreen
+          // routes through _renderV7ThinkerReveal only when body carries
+          // 'on-reader-v7'. Classic openReader (index.html:56511) adds this
+          // the moment the reader opens; the interactive engine never does.
+          // Without this, finishDay() falls through to the ~18-versions-old
+          // legacy "+X TOTAL XP" screen + legacy "A NEW THINKER JOINS THE
+          // PANTHEON" card. closeCompleteModal / goHome remove the class on
+          // every exit path.
+          try {
+            document.body.classList.add('on-reader-v7');
+            document.body.classList.add('reader-editorial');
+          } catch (_) {}
+          // Classic's dc-stats accuracy tile reads state.dayQuizFirstTry[dqKey]
+          // (Object.values -> truthy count / total). Engine _runMeta.questions_total
+          // / questions_correct already count first-try correctness via D.qn /
+          // D.score. Mirror them into the classic shape so "X of Y correct"
+          // and accuracy reflect the real interactive run, not a missing map.
+          try {
+            const _dqKey = state.subject + '-' + weekId + '-' + dayId;
+            const _qt = (meta && typeof meta.questions_total === 'number') ? meta.questions_total : 0;
+            const _qc = (meta && typeof meta.questions_correct === 'number') ? meta.questions_correct : 0;
+            if (_qt > 0) {
+              const _results = {};
+              for (let _i = 0; _i < _qt; _i++) _results['q' + _i] = (_i < _qc);
+              if (!state.dayQuizFirstTry) state.dayQuizFirstTry = {};
+              state.dayQuizFirstTry[_dqKey] = _results;
+              if (!state.dayQuizResults) state.dayQuizResults = {};
+              state.dayQuizResults[_dqKey] = _results;
+            }
+          } catch (_) {}
           try { finishDay(); } catch (e) { console.error('[IR] finishDay', e); }
         },
         onAbandon: function (meta) {
