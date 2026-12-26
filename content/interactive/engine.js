@@ -535,7 +535,15 @@
     host().innerHTML = '<div class="top">'
       + '<button class="x" aria-label="Back">✕</button>'
       + '<div class="prog"><i id="ir-pb"></i></div>'
-      + '<img class="bulb" src="' + BULB[S.key] + '" alt=""></div>'
+      // Bulb host for the app's live draining/paid SVG. Previously a static
+      // <img src=BULB[S.key]> — but that was a subject-tinted full-bulb
+      // graphic, so the header read "full" even after the shared bulb had
+      // drained. Now a span slot that index.html's _cbRenderInteractiveBulb
+      // populates with the exact same .cb-bulb used by the classic reader /
+      // top-bar, keyed on _bulbLevel(). Classic bulb-sheet / drain events
+      // already refresh through _cbRenderBulbPill + _cbRenderReaderBulb; we
+      // hook the interactive slot into the same cadence from index.html.
+      + '<span class="bulb" id="ir-bulb-slot" data-ir-subj="' + esc(S.key) + '"></span></div>'
       + '<div class="meta"><span id="ir-lab"></span><span>' + esc(D.cardName || D.who || L('Summary')) + '</span></div>'
       + '<div id="ir-feed"></div>'
       + '<div class="foot">'
@@ -564,6 +572,10 @@
       }
     } catch (_) {}
     installHostClickHap();
+    // Mount the live app-bulb SVG inside #ir-bulb-slot. The app's own
+    // _cbRender* functions will keep it refreshed on every drain + sheet
+    // close; this is the first paint.
+    try { if (typeof window._cbRenderInteractiveBulb === 'function') window._cbRenderInteractiveBulb(); } catch (_) {}
     run(D.main, false, _startPage);
   }
   function hasQ(s) {

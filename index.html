@@ -39951,6 +39951,41 @@ function _onbV7PrepareWelcome() {
   // Language pill state reflects state.lang.
   _onbV7UpdateLangPill(screen);
   try { _haptic('onb-screen', {}); } catch (_) {}
+  // Debug-build only: mirror the profile's 7-tap A/B force toggle on
+  // the welcome-screen wordmark so a fresh install (Profile not yet
+  // reachable) can still force the interactive arm before onboarding
+  // runs the taste step. Idempotent — the listener is attached once
+  // per screen; subsequent prepares skip re-binding.
+  try {
+    if (window.__CORPUS_DEBUG_BUILD === true) {
+      const wmk = screen.querySelector('.onb-v7-wmk');
+      if (wmk && !wmk.__abDebugTapAttached) {
+        wmk.__abDebugTapAttached = true;
+        wmk.style.cursor = 'pointer';
+        let _tapN = 0, _tapTimer = null;
+        wmk.addEventListener('click', function () {
+          _tapN++;
+          if (_tapTimer) clearTimeout(_tapTimer);
+          _tapTimer = setTimeout(function () { _tapN = 0; }, 2000);
+          if (_tapN >= 7) {
+            _tapN = 0;
+            if (_tapTimer) { clearTimeout(_tapTimer); _tapTimer = null; }
+            let cur = 'auto';
+            try { cur = localStorage.getItem('_ir_debug_mode') || 'auto'; } catch (_) {}
+            const next = cur === 'auto' ? 'force_interactive'
+                       : cur === 'force_interactive' ? 'force_control'
+                       : 'auto';
+            try { localStorage.setItem('_ir_debug_mode', next); } catch (_) {}
+            const isEn = !(state && state.lang === 'he');
+            const label = next === 'force_interactive' ? (isEn ? 'Forced: interactive' : 'כפוי: אינטראקטיבי')
+                        : next === 'force_control'     ? (isEn ? 'Forced: control'     : 'כפוי: ביקורת')
+                        :                                (isEn ? 'A/B: auto'           : 'A/B: אוטומטי');
+            try { _showToast(label); } catch (_) {}
+          }
+        });
+      }
+    }
+  } catch (_) {}
 }
 
 function _onbV7PrepareGreet() {
@@ -51377,6 +51412,10 @@ function _cbSetLevel(slotEl, level) {
 // hides the pill entirely via the html.cb-has-bulbs toggle.
 function _cbRenderBulbPill() {
   if (typeof document === 'undefined') return;
+  // Interactive engine's header slot (if mounted) refreshes alongside
+  // the classic pills so a drain fired from _bulbDrain or a paid-state
+  // flip propagates everywhere in one pass.
+  try { _cbRenderInteractiveBulb(); } catch (_) {}
   const html = document.documentElement;
   const show = _cbShouldShow();                  // free-user drain pill
   const paid = _cbShouldShowPaidBulb();           // paid/trial glow pill
@@ -51426,6 +51465,8 @@ function _cbHideAlmostOut() {
   if (_cbAlmostOutTimer) { clearTimeout(_cbAlmostOutTimer); _cbAlmostOutTimer = null; }
 }
 function _cbRenderReaderBulb() {
+  // Engine header slot mirrors every classic reader-bulb refresh.
+  try { _cbRenderInteractiveBulb(); } catch (_) {}
   const host = document.getElementById('cb-reader-bulb');
   if (!host) return;
   // Click is bound ONCE via addEventListener and dispatches on every
@@ -51497,6 +51538,32 @@ function _cbFlushPendingDrainOnHome() {
   _cbPendingDrain = false;
   _cbRenderBulbPill();
 }
+// Interactive-engine header bulb. The engine mounts #ir-bulb-slot as an
+// empty span inside its own top chrome; this function populates it with
+// the exact same .cb-bulb SVG the classic reader + top-bar use, so a
+// drain mid-dialogue (or a paid/trial state change) shows up in the
+// engine header without the engine owning any bulb geometry. Safe when
+// the slot is absent (engine not mounted) — a no-op. Called from the
+// engine's _mount and from _cbRenderBulbPill / _cbRenderReaderBulb so
+// every classic refresh also refreshes the interactive header.
+function _cbRenderInteractiveBulb() {
+  const host = document.getElementById('ir-bulb-slot');
+  if (!host) return;
+  _cbEnsureBulbHandler(host, 'reader');
+  if (_cbShouldShowPaidBulb()) {
+    host.classList.add('cb-paid-pill');
+    _cbPopulatePaidBulbPill(host);
+    return;
+  }
+  if (host.classList.contains('cb-paid-pill')) {
+    host.classList.remove('cb-paid-pill');
+    host.innerHTML = '';
+  }
+  let slot = host.querySelector('.cb-bulb');
+  if (!slot) { slot = document.createElement('span'); host.appendChild(slot); _cbMountBulbInto(slot); }
+  _cbSetLevel(slot, _bulbLevel());
+}
+try { window._cbRenderInteractiveBulb = _cbRenderInteractiveBulb; } catch (_) {}
 // Countdown formatter — Xh Ym (EN) / X ש׳ Y ד׳ (HE). Used by the
 // sheet ("FULL IN …"), the sheet cards, and the paywall ("more ideas
 // in …").
@@ -51682,6 +51749,10 @@ function _cbCloseSheet() {
   _corpusSheetStackPop('cb-sheet');
   if (_cbSheetInterval) { clearInterval(_cbSheetInterval); _cbSheetInterval = null; }
   _cbUnlockScroll();
+  // Interactive engine header shares the same shared bulb; refresh on
+  // close so a user who opened the sheet from the engine header sees the
+  // slot repainted at the current _bulbLevel() when the sheet dismisses.
+  try { _cbRenderInteractiveBulb(); } catch (_) {}
 }
 
 // ─── Sheet-stack bookkeeping ───────────────────────────────────────

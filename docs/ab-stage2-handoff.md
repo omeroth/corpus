@@ -1084,3 +1084,21 @@ before sampling, (c) rerun the whole harness suite.
 - `scripts/ir-1f.mjs` — new harness covering #3 (T1), #5 (T2/T3),
   #6 (T4, currently FAIL), #2 (T5).
 - `www/*` dirtied by `sync-web`; not to be staged.
+
+---
+
+## Backlog (not now)
+
+Device-feedback items we are NOT building this round, kept here so the
+next session knows they exist and the user can prioritize them.
+
+- **Introduce thinkers, places and terms in-dialogue.** New users
+  currently drop into dialogues (notably Wundt / Leipzig) that assume
+  they already know who the thinker is, what the place is, and why the
+  term matters. The reader gets names and jargon with no on-ramp. A
+  pass is needed through chapter 1 + the bonus chapters to add short
+  openers — a sentence of situating prose per new thinker, a phrase
+  of context per place, a parenthetical gloss per technical term —
+  wired into the engine's `intro` / opening-ask step so it reads as
+  natural dialogue, not a glossary. No content changes this round;
+  flagged here so the eventual author pass has a captured target.
