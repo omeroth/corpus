@@ -36,7 +36,7 @@ import { homedir } from 'node:os';
 const RUN_TIMEOUT_MS = 10 * 60 * 1000;
 const EVAL_TIMEOUT_MS = 30 * 1000;
 const GOTO_TIMEOUT_MS = 30 * 1000;
-const SHOT_DIR = join(homedir(), 'Downloads', 'ir_ab', '1l');
+const SHOT_DIR = join(homedir(), 'Downloads', 'ir_ab', '1m');
 
 await mkdir(SHOT_DIR, { recursive: true });
 
@@ -804,6 +804,94 @@ try {
       rec('T4c_chrome_signature_matches_classic', false, 'skipped (T4b throw)');
     } finally {
       await closeSession(s2);
+    }
+  }
+  // ========= T6  Trial / paywall reachable in BOTH arms =========
+  // Device bug (round 5): on a fresh install, forced interactive, the
+  // onboarding never showed the "start your 7-day free trial" screen;
+  // the user reached home already showing the paid ∞ bulb. _onbShowStep
+  // short-circuits step 35 via _onbComplete() when _isUserPaidOrTrialNow()
+  // returns true. On a fresh install, every path to a true return from
+  // that function should be empty: _isDevPremium needs debug localStorage
+  // flags (_corpus_dev_premium + _corpus_debug, neither set), state.isPaid
+  // / state.subscription / state.subscriptionOptimistic / state.grandfathered
+  // are all unset. The interactive-arm engine never writes those fields.
+  // Run both arms from step 17 (classic lets-start) → engine taste →
+  // step 21 (first-card) → step 35 (paywall): the paywall must become
+  // visible with its "7 days free" copy in both arms, and
+  // _isUserPaidOrTrialNow() must be false throughout the taste.
+  for (const [force, armName] of [['force_interactive', 'interactive'], ['force_control', 'control']]) {
+    let s;
+    try {
+      s = await openSession(server.port, { lang: 'en', subject: 'philosophy', force, fresh: true });
+      await safeEval(s.page, () => {
+        try { state.subject = 'philosophy'; localStorage.setItem('corpus_subject', 'philosophy'); } catch(_){}
+        try { setAppLang('en'); } catch(_){}
+      }, null, 'T6-seed');
+      const beforePaid = await safeEval(s.page, () => ({
+        paidStart: (typeof _isUserPaidOrTrialNow === 'function') ? _isUserPaidOrTrialNow() : null,
+        devPremStart: (typeof _isDevPremium === 'function') ? _isDevPremium() : null,
+      }), null, 'T6-before');
+      if (force === 'force_interactive') {
+        // Drive the engine taste (1k path).
+        await safeEval(s.page, () => { try { _onbShowStep(17); } catch(_){} }, null, 'T6-show17');
+        await s.page.waitForTimeout(300);
+        await safeEval(s.page, () => { try { _onbAdvanceStep(17, 18); } catch(_){} }, null, 'T6-advance18');
+        // Wait for engine mount, then drive to completion.
+        for (let i = 0; i < 40; i++) {
+          await s.page.waitForTimeout(150);
+          const active = await safeEval(s.page, () => {
+            const h = document.getElementById('screen-ireader');
+            return !!(h && h.classList.contains('active'));
+          }, null, 'T6-poll');
+          if (active) break;
+        }
+        await driveInteractive(s.page, { maxIter: 350 });
+        await s.page.waitForTimeout(500);
+      }
+      // Paid state probe AFTER taste: the engine (and any wrapper) must
+      // not have flipped a premium flag during the taste.
+      const midPaid = await safeEval(s.page, () => ({
+        paidMid: (typeof _isUserPaidOrTrialNow === 'function') ? _isUserPaidOrTrialNow() : null,
+        stateIsPaid: !!(window.state && state.isPaid),
+        subscriptionStatus: (window.state && state.subscription) ? state.subscription.status : null,
+        hasOpt: !!(window.state && state.subscriptionOptimistic),
+        hasGrandfathered: !!(window.state && state.grandfathered),
+      }), null, 'T6-mid');
+      // Jump to step 35 (paywall). The device bug short-circuits
+      // _onbShowStep(35) via _onbComplete() when _isUserPaidOrTrialNow()
+      // returns true, which lands the user on home with the paid ∞
+      // bulb. On a fresh install, every premium-flag path should be
+      // clean (confirmed by beforePaid / midPaid probes above), so
+      // #onb-v2-paywall must be the active onb-screen with no home
+      // transition and no corpus_onboarding_done flag.
+      await safeEval(s.page, () => { try { _onbShowStep(35); } catch(_){} }, null, 'T6-show35');
+      await s.page.waitForTimeout(700);
+      const post = await safeEval(s.page, () => {
+        const paywall = document.getElementById('onb-v2-paywall');
+        const paywallVis = !!(paywall && paywall.classList.contains('onb-active') && getComputedStyle(paywall).display !== 'none');
+        // Paywall copy — headline is subject-agnostic and eligibility-
+        // agnostic, so always renders in both arms and matches the
+        // "ready to go deeper?" / "מוכנים להעמיק?" copy.
+        const head = document.getElementById('paywall-headline');
+        const headText = head ? (head.textContent || '').trim() : null;
+        // Final-answer probe: after _onbShowStep(35), did it short-
+        // circuit to _onbComplete (which sets onbDone + renders home)?
+        const onbDone = !!localStorage.getItem('corpus_onboarding_done');
+        const homeActive = !!(document.getElementById('screen-home') && document.getElementById('screen-home').classList.contains('active'));
+        return { paywallVis, headText, onbDone, homeActive };
+      }, null, 'T6-post-paywall');
+      try { await s.page.screenshot({ path: join(SHOT_DIR, `paywall-${armName}.png`), fullPage: false }); } catch (_) {}
+      const pass = !beforePaid.paidStart && !beforePaid.devPremStart
+        && !midPaid.paidMid && !midPaid.stateIsPaid && !midPaid.hasOpt && !midPaid.hasGrandfathered
+        && post.paywallVis && !post.onbDone && !post.homeActive
+        && s.errs.length === 0;
+      rec(`T6_${armName}_paywall_reached_not_skipped`, pass,
+        `beforePaid=${JSON.stringify(beforePaid)} midPaid=${JSON.stringify(midPaid)} paywallVis=${post.paywallVis} headText="${(post.headText||'').slice(0,40)}" onbDone=${post.onbDone} homeActive=${post.homeActive} errs=${s.errs.length}`);
+    } catch (e) {
+      rec(`T6_${armName}_paywall_reached_not_skipped`, false, `THROW ${String(e.message||e).slice(0,160)}`);
+    } finally {
+      await closeSession(s);
     }
   }
 } finally {
