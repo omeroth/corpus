@@ -48917,6 +48917,20 @@ window._debugWidgetPrompt = function (source) {
   });
 };
 
+// Sound setting shared by every audio producer in the app. Current
+// readers: content/interactive/engine.js tone() gates on this. Returns
+// true unless the user has explicitly turned sounds off via
+// localStorage.corpus_sound_off='1'. There's no user-facing toggle
+// yet — this is the shim both classic (when it grows audio) and the
+// interactive engine already route through, so a future Settings UI
+// is a single-line add rather than a cross-module change. The ir-1n
+// harness toggles it to prove the engine respects the setting.
+function _corpusSoundEnabled() {
+  try { return localStorage.getItem('corpus_sound_off') !== '1'; }
+  catch (_) { return true; }
+}
+try { window._corpusSoundEnabled = _corpusSoundEnabled; } catch (_) {}
+
 // Round 12 — debug-only premium override. Set localStorage._corpus_dev_premium='1'
 // (and ensure _corpus_debug=1 or _corpus_dev_test is set so production
 // builds never carry this) → every entitlement reader short-circuits

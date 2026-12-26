@@ -238,16 +238,58 @@
     do { i = Math.floor(Math.random() * arr.length); } while (arr.length > 1 && i === LASTP[key]);
     LASTP[key] = i; return arr[i];
   }
-  function audioCtx() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === 'suspended') AC.resume();
+  // Sound setting — sourced from the app so classic + engine stay in
+  // sync. localStorage.corpus_sound_off === '1' disables all engine
+  // audio (no settings UI yet; setter is window._corpusSetSoundOff).
+  function _soundOn() {
+    try {
+      if (typeof window._corpusSoundEnabled === 'function') return !!window._corpusSoundEnabled();
+      return localStorage.getItem('corpus_sound_off') !== '1';
+    } catch (_) { return true; }
+  }
+  // iOS WKWebView audio unlock: the AudioContext must be created
+  // (and then resumed) inside a user-gesture handler, AND a silent
+  // buffer must play to actually flip state from 'suspended' to
+  // 'running' synchronously. Without the silent-buffer play, tone()
+  // scheduled microseconds later on iOS 14+ fires into a context that
+  // is still transitioning — the oscillator starts but the system
+  // audio session silences the output. Haptics work either way,
+  // which is exactly what the device report shows.
+  function _primeAudio() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch (_) {}
+    try {
+      if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (_) {}
+    if (!AC) return null;
+    try {
+      // resume() is a Promise; iOS 14+ flips state sync on success but
+      // we still fire the silent buffer below to force unlock in a
+      // single gesture tick.
+      if (AC.state === 'suspended' && typeof AC.resume === 'function') AC.resume();
+    } catch (_) {}
+    if (_primeAudio._unlocked) return AC;
+    try {
+      var buf = AC.createBuffer(1, 1, 22050);
+      var src = AC.createBufferSource();
+      src.buffer = buf;
+      src.connect(AC.destination);
+      // Must call start(0) synchronously in the same gesture; this
+      // is the Safari/WKWebView "silent buffer" unlock pattern.
+      if (typeof src.start === 'function') src.start(0);
+      else if (typeof src.noteOn === 'function') src.noteOn(0);
+      _primeAudio._unlocked = true;
+    } catch (_) {}
     return AC;
   }
+  function audioCtx() { return _primeAudio(); }
   function tone(notes, type, vol) {
+    if (!_soundOn()) return;
     type = type || 'triangle'; vol = vol == null ? 0.24 : vol;
     try {
-      var ac = audioCtx(), t0 = ac.currentTime + 0.01;
+      var ac = audioCtx(); if (!ac) return;
+      var t0 = ac.currentTime + 0.01;
       notes.forEach(function (n, i) {
         var f = n[0], d = n[1], st = n[2];
         var o = ac.createOscillator(), g = ac.createGain();
@@ -260,7 +302,19 @@
       });
     } catch (_) {}
   }
+  // Debug-build spy sink: every tone() emission records its kind on
+  // window.__irSoundCalls so the ir-1n harness can verify the right
+  // sound fires on the right gesture. No-op in production bundles
+  // (gated on __CORPUS_DEBUG_BUILD).
+  function _sfxLog(kind) {
+    try {
+      if (window.__CORPUS_DEBUG_BUILD !== true) return;
+      if (!Array.isArray(window.__irSoundCalls)) window.__irSoundCalls = [];
+      window.__irSoundCalls.push({ kind: kind, t: Date.now(), state: AC ? AC.state : 'none' });
+    } catch (_) {}
+  }
   function ding(lvl) {
+    _sfxLog('ding');
     lvl = lvl || 0;
     var b = pickNR('base', [523, 587, 659, 698]) * Math.pow(2, Math.min(lvl, 8) / 12);
     var sc = pickNR('sc', SCALES);
@@ -268,10 +322,11 @@
          pickNR('wave', ['triangle', 'sine']));
   }
   function tick() {
+    _sfxLog('tick');
     var b = pickNR('tk', [660, 740, 784, 880, 988]);
     tone(pickNR('tp', TICKS)(b), pickNR('tw', ['sine', 'triangle']), 0.18);
   }
-  function fanfare() { tone([[784, 0.15], [988, 0.15], [1175, 0.15], [1568, 0.45]]); }
+  function fanfare() { _sfxLog('fanfare'); tone([[784, 0.15], [988, 0.15], [1175, 0.15], [1568, 0.45]]); }
   function fxLayer() {
     var l = document.createElement('div'); l.className = 'ir-fxl';
     document.body.appendChild(l); setTimeout(function () { l.remove(); }, 1800);
@@ -356,27 +411,43 @@
     }
     if (S && S.taste && first) { SINCE = 0; party(el); } else { maybeParty(el); }
   }
-  function missFirst() { STREAK = 0; hap(pickNR('hm', HAP.miss), 'miss'); }
+  function miss() {
+    _sfxLog('miss');
+    // Short descending low tone — matches "wrong answer" feedback on
+    // iOS where haptics-only was silent on device. 130→98 Hz, triangle,
+    // moderate gain; routed through the same tone() pipeline so the
+    // iOS unlock path is shared with correct-answer dings.
+    tone([[180, 0.12], [130, 0.18]], 'triangle', 0.22);
+  }
+  function missFirst() { STREAK = 0; hap(pickNR('hm', HAP.miss), 'miss'); miss(); }
 
   // Global click haptics within the host — prototype listens on document;
   // we scope to the engine's host so classic UI clicks don't buzz.
+  // Also runs the iOS audio unlock sequence (create + resume context +
+  // play a 0-sample silent buffer) synchronously inside the gesture.
+  // Without the silent-buffer step iOS 14+ WKWebView leaves the context
+  // 'suspended' long enough that tone() scheduled in the same tick emits
+  // nothing — which is what the device report describes (haptics fire,
+  // sound does not). Capture phase so the unlock runs before any
+  // target-specific handler calls tone().
   function installHostClickHap() {
     if (installHostClickHap._done) return;
     installHostClickHap._done = true;
     document.addEventListener('click', function (e) {
       var h = host(); if (!h || !h.classList.contains('active')) return;
-      // iOS WKWebView requires creating + resuming the AudioContext
-      // synchronously inside a user-gesture handler; a lazy create
-      // inside tone() during an async flow is treated as autoplay and
-      // the context stays suspended. Prime it once on the first tap.
-      try {
-        if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); }
-        if (AC && AC.state === 'suspended') AC.resume();
-      } catch (_) {}
+      try { _primeAudio(); } catch (_) {}
       var t = e.target && e.target.closest && e.target.closest('#ir-go,.btn,.as-btn,#ir-asgo,#ir-acgo,.back,.x');
       if (t && !t.disabled) { window._contHap = 1; hap(pickNR('hc', [[8], [6], [10], [7, 30, 5]]), 'click'); }
     }, true);
   }
+
+  // Test hook (debug-only): return the live AudioContext state so the
+  // ir-1n harness can assert the unlock worked after the first tap.
+  try {
+    if (window.__CORPUS_DEBUG_BUILD === true) {
+      window._irAudioState = function () { return AC ? AC.state : null; };
+    }
+  } catch (_) {}
 
   // ------------------------------------------------------------ home
   function home() {
